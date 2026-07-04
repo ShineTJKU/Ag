@@ -1,0 +1,131 @@
+services:
+  reverse-proxy:
+    image: nginx:1.27-alpine
+    ports:
+      - "80:80"
+    volumes:
+      - ../nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ../nginx/conf.d:/etc/nginx/conf.d:ro
+    depends_on:
+      - console-web
+      - cloud-api
+
+  console-web:
+    image: aegisdrive-console-web:latest
+    container_name: aegisdrive-console-web
+    build:
+      context: ../../apps/console-web
+      dockerfile: Dockerfile
+    environment:
+      VITE_API_BASE_URL: /api/v1
+    ports:
+      - "5173:5173"
+    depends_on:
+      - cloud-api
+
+  # Now Go runtime (migrated from Python/FastAPI)
+  cloud-api:
+    image: aegisdrive-cloud-api-go:latest
+    container_name: aegisdrive-cloud-api
+    build:
+      context: ../../apps/cloud-api-go
+      dockerfile: Dockerfile
+    env_file:
+      - ../../configs/env/platform.local.env
+    environment:
+      - REPORTS_DIR=/app/reports
+    ports:
+      - "8000:8000"
+    volumes:
+      - ../../configs/chain:/app/configs/chain
+      - ../../runtime:/app/runtime
+      - ../../reports/GO_FINAL:/app/reports:ro
+    depends_on:
+      mysql:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+      besu:
+        condition: service_started
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://127.0.0.1:8000/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+
+  mysql:
+    image: mysql:8.4
+    container_name: aegisdrive-mysql
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    env_file:
+      - ../../configs/env/platform.local.env
+    ports:
+      - "127.0.0.1:3307:3306"
+    volumes:
+      - aegisdrive_mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u$${MYSQL_USER} -p$${MYSQL_PASSWORD} --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+  minio:
+    image: minio/minio:RELEASE.2025-04-22T22-12-26Z
+    container_name: aegisdrive-minio
+    command: server /data --console-address ":9001"
+    env_file:
+      - ../../configs/env/platform.local.env
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ACCESS_KEY:-aegisdrive}
+      MINIO_ROOT_PASSWORD: ${MINIO_SECRET_KEY:-aegisdrive_local_dev_password}
+    ports:
+      - "127.0.0.1:9000:9000"
+      - "127.0.0.1:9001:9001"
+    volumes:
+      - aegisdrive_minio_data:/data
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+  besu:
+    image: hyperledger/besu:24.12.0
+    container_name: aegisdrive-besu-rpc
+    command:
+      - --genesis-file=/config/genesis.json
+      - --data-path=/opt/besu/data
+      - --node-private-key-file=/config/nodekey.hex
+      - --miner-enabled
+      - --miner-coinbase=0xfe3b557e8fb62b89f4916b721be55ceb828dbd73
+      - --min-gas-price=0
+      - --rpc-http-enabled
+      - --rpc-http-host=0.0.0.0
+      - --rpc-http-port=8545
+      - --rpc-http-cors-origins=*
+      - --host-allowlist=*
+    ports:
+      - "127.0.0.1:8545:8545"
+    volumes:
+      - ../besu/genesis.json:/config/genesis.json:ro
+      - ../../runtime/besu/nodekey.hex:/config/nodekey.hex:ro
+      - aegisdrive_besu_rpc_data:/opt/besu
+
+  aegisdrive-chain-init:
+    image: alpine:3.20
+    container_name: aegisdrive-besu-init
+    command: ["sh", "-c", "echo AegisDrive Besu platform init ready"]
+    depends_on:
+      - besu
+      - mysql
+      - minio
+
+volumes:
+  aegisdrive_mysql_data:
+  aegisdrive_minio_data:
+  aegisdrive_besu_rpc_data:
+
+networks:
+  default:
+    name: aegisdrive-net

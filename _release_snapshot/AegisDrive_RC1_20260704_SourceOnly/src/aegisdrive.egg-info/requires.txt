@@ -1,0 +1,4 @@
+fastapi<1,>=0.115
+uvicorn<1,>=0.30
+pydantic<3,>=2.8
+requests<3,>=2.32

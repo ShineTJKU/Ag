@@ -1,0 +1,17 @@
+{
+  "name": "@aegisdrive/ui",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AegisDrive shared UI components and composables",
+  "type": "module",
+  "main": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "vue": "^3.5.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.5.0"
+  }
+}

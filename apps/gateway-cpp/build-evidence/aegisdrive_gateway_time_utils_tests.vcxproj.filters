@@ -1,0 +1,19 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="17.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <ClCompile Include="C:\Users\29170\Desktop\AegisDrive\apps\gateway-cpp\tests\test_time_utils.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\29170\Desktop\AegisDrive\apps\gateway-cpp\src\time_utils.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <CustomBuild Include="C:\Users\29170\Desktop\AegisDrive\apps\gateway-cpp\CMakeLists.txt" />
+  </ItemGroup>
+  <ItemGroup>
+    <Filter Include="Source Files">
+      <UniqueIdentifier>{7938843B-BEE5-35BE-8CFC-DBDE5E221D88}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+</Project>

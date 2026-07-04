@@ -1,0 +1,10 @@
+{
+  "name": "@aegisdrive/eslint-config",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AegisDrive ESLint shared configuration",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js"
+  }
+}

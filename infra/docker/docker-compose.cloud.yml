@@ -1,0 +1,100 @@
+services:
+  cloud-api:
+    build:
+      context: ../../apps/cloud-api-go
+      dockerfile: Dockerfile
+    container_name: aegisdrive-cloud-api
+    ports: ["8000:8000"]
+    environment:
+      AEGIS_PROFILE: local
+      AEGIS_CHAIN_RPC_URL: ${AEGIS_CHAIN_RPC_URL:-http://qbft-rpc:8545}
+      CHAIN_RPC_URL: ${AEGIS_CHAIN_RPC_URL:-http://qbft-rpc:8545}
+      BESU_RPC_URL: ${AEGIS_CHAIN_RPC_URL:-http://qbft-rpc:8545}
+      CHAIN_MODE: ${CHAIN_MODE:-qbft}
+      CHAIN_ID: ${CHAIN_ID:-20261209}
+      AEGIS_CHAIN_ID: ${AEGIS_CHAIN_ID:-20261209}
+      ANCHOR_PROVIDER: ${ANCHOR_PROVIDER:-besu-real}
+      DATABASE_URL: mysql+pymysql://aegisdrive_app:aegisdrive_local_dev_password@mysql:3306/aegisdrive?charset=utf8mb4
+      MINIO_ENDPOINT: http://minio:9000
+      MINIO_ACCESS_KEY: aegisdrive
+      MINIO_SECRET_KEY: aegisdrive_local_dev_password
+      MINIO_BUCKET: aegisdrive-ota
+      JWT_SECRET: change-me-local-demo
+      AEGIS_BOOTSTRAP_ADMIN_PASSWORD: AegisDrive@2026
+    env_file:
+      - ../../.env.example
+      - ../../configs/env/platform.qbft.local.env
+    volumes:
+      - ../../runtime:/app/runtime
+      - ../../reports:/app/reports
+    networks: [aegis-net, docker_default, docker_aegisdrive-qbft-net]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://127.0.0.1:8000/health || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped
+  signal-hub:
+    build:
+      context: ../../apps/signal-hub
+      dockerfile: Dockerfile
+    container_name: aegisdrive-signal-hub
+    ports: ["8300:8300"]
+    environment:
+      AEGIS_SIGNAL_HUB_PORT: 8300
+    env_file: [../../.env.example]
+    volumes:
+      - ../../runtime:/app/runtime
+    networks: [aegis-net]
+    healthcheck:
+      test: ["CMD", "python", "-c", "print('ok')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped
+  console-web:
+    build:
+      context: ../../apps/console-web
+      dockerfile: Dockerfile
+    container_name: aegisdrive-console-web
+    ports: ["5173:5173"]
+    environment:
+      PROXY_API_TARGET: http://cloud-api:8000
+    env_file: [../../.env.example]
+    volumes: []
+    networks: [aegis-net]
+    healthcheck:
+      test: ["CMD", "node", "-e", "console.log('ok')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped
+  besu:
+    image: hyperledger/besu:24.5.2
+    container_name: aegisdrive-besu
+    ports: ["8545:8545"]
+    environment:
+      BESU_OPTS: "--rpc-http-enabled=true"
+    volumes:
+      - besu-data:/opt/besu/data
+      - ../besu/genesis.json:/config/genesis.json:ro
+      - ../besu/config.toml:/config/config.toml:ro
+    networks: [aegis-net]
+    healthcheck:
+      test: ["CMD", "sh", "-c", "echo ok"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped
+networks:
+  aegis-net: {}
+  docker_default:
+    external: true
+  docker_aegisdrive-qbft-net:
+    external: true
+volumes:
+  besu-data: {}
+  cloud-runtime: {}
+  gateway-runtime: {}
+  signal-runtime: {}
+  reports-data: {}

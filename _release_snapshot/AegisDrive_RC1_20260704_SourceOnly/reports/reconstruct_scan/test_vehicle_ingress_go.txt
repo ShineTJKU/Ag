@@ -1,0 +1,7 @@
+ok  	aegisdrive/vehicle-ingress-go/cmd/loadtest	(cached)
+?   	aegisdrive/vehicle-ingress-go/cmd/vehicle-ingress	[no test files]
+ok  	aegisdrive/vehicle-ingress-go/internal/bus	(cached)
+?   	aegisdrive/vehicle-ingress-go/internal/config	[no test files]
+ok  	aegisdrive/vehicle-ingress-go/internal/ingress	(cached)
+ok  	aegisdrive/vehicle-ingress-go/internal/protocol	(cached)
+?   	aegisdrive/vehicle-ingress-go/internal/registry	[no test files]

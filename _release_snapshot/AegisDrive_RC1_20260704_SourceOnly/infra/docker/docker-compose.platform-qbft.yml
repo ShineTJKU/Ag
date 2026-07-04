@@ -1,0 +1,230 @@
+services:
+  reverse-proxy:
+    image: nginx:1.27-alpine
+    ports:
+      - "80:80"
+    volumes:
+      - ../nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ../nginx/conf.d:/etc/nginx/conf.d:ro
+    depends_on:
+      - console-web
+      - cloud-api
+
+  console-web:
+    build:
+      context: ../../apps/console-web
+      dockerfile: Dockerfile
+    environment:
+      PROXY_API_TARGET: http://cloud-api:8000
+      PROXY_GATEWAY_TARGET: http://host.docker.internal:8200
+      PROXY_SIMULATOR_TARGET: http://host.docker.internal:8400
+    ports:
+      - "5173:5173"
+
+  cloud-api:
+    build:
+      context: ../../apps/cloud-api-go
+      dockerfile: Dockerfile
+    env_file:
+      - ../../configs/env/platform.qbft.local.env
+    ports:
+      - "8000:8000"
+    volumes:
+      - ../../configs/chain:/app/configs/chain
+      - ../../runtime:/app/runtime
+    depends_on:
+      mysql:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+      qbft-rpc:
+        condition: service_started
+    networks:
+      - default
+      - aegisdrive-qbft-net
+
+  mysql:
+    image: mysql:8.4
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    env_file:
+      - ../../configs/env/platform.qbft.local.env
+    ports:
+      - "127.0.0.1:3306:3306"
+    volumes:
+      - platform-qbft-mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u$${MYSQL_USER} -p$${MYSQL_PASSWORD} --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+  minio:
+    image: minio/minio:RELEASE.2025-04-22T22-12-26Z
+    command: server /data --console-address ":9001"
+    env_file:
+      - ../../configs/env/platform.qbft.local.env
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ACCESS_KEY:-aegisdrive}
+      MINIO_ROOT_PASSWORD: ${MINIO_SECRET_KEY:-aegisdrive_local_dev_password}
+    ports:
+      - "127.0.0.1:9000:9000"
+      - "127.0.0.1:9001:9001"
+    volumes:
+      - platform-qbft-minio-data:/data
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+  qbft-validator-1:
+    image: hyperledger/besu:24.12.0
+    command:
+      - --genesis-file=/config/genesis.json
+      - --data-path=/opt/besu/data
+      - --node-private-key-file=/config/nodekey
+      - --static-nodes-file=/config/static-nodes.json
+      - --p2p-host=0.0.0.0
+      - --p2p-port=30303
+      - --host-allowlist=*
+      - --rpc-http-enabled=true
+      - --rpc-http-host=0.0.0.0
+      - --rpc-http-api=ETH,NET,WEB3,QBFT,TXPOOL
+      - --min-gas-price=0
+    volumes:
+      - ../besu/qbft-final/genesis.json:/config/genesis.json:ro
+      - ../besu/qbft-final/validator-1/nodekey:/config/nodekey:ro
+      - ../besu/qbft-final/static-nodes.json:/config/static-nodes.json:ro
+      - platform-qbft-validator-1-data:/opt/besu/data
+    networks:
+      aegisdrive-qbft-net:
+        ipv4_address: 172.28.0.11
+  qbft-validator-2:
+    image: hyperledger/besu:24.12.0
+    command:
+      - --genesis-file=/config/genesis.json
+      - --data-path=/opt/besu/data
+      - --node-private-key-file=/config/nodekey
+      - --static-nodes-file=/config/static-nodes.json
+      - --p2p-host=0.0.0.0
+      - --p2p-port=30303
+      - --host-allowlist=*
+      - --rpc-http-enabled=true
+      - --rpc-http-host=0.0.0.0
+      - --rpc-http-api=ETH,NET,WEB3,QBFT,TXPOOL
+      - --min-gas-price=0
+    volumes:
+      - ../besu/qbft-final/genesis.json:/config/genesis.json:ro
+      - ../besu/qbft-final/validator-2/nodekey:/config/nodekey:ro
+      - ../besu/qbft-final/static-nodes.json:/config/static-nodes.json:ro
+      - platform-qbft-validator-2-data:/opt/besu/data
+    networks:
+      aegisdrive-qbft-net:
+        ipv4_address: 172.28.0.12
+  qbft-validator-3:
+    image: hyperledger/besu:24.12.0
+    command:
+      - --genesis-file=/config/genesis.json
+      - --data-path=/opt/besu/data
+      - --node-private-key-file=/config/nodekey
+      - --static-nodes-file=/config/static-nodes.json
+      - --p2p-host=0.0.0.0
+      - --p2p-port=30303
+      - --host-allowlist=*
+      - --rpc-http-enabled=true
+      - --rpc-http-host=0.0.0.0
+      - --rpc-http-api=ETH,NET,WEB3,QBFT,TXPOOL
+      - --min-gas-price=0
+    volumes:
+      - ../besu/qbft-final/genesis.json:/config/genesis.json:ro
+      - ../besu/qbft-final/validator-3/nodekey:/config/nodekey:ro
+      - ../besu/qbft-final/static-nodes.json:/config/static-nodes.json:ro
+      - platform-qbft-validator-3-data:/opt/besu/data
+    networks:
+      aegisdrive-qbft-net:
+        ipv4_address: 172.28.0.13
+  qbft-validator-4:
+    image: hyperledger/besu:24.12.0
+    command:
+      - --genesis-file=/config/genesis.json
+      - --data-path=/opt/besu/data
+      - --node-private-key-file=/config/nodekey
+      - --static-nodes-file=/config/static-nodes.json
+      - --p2p-host=0.0.0.0
+      - --p2p-port=30303
+      - --host-allowlist=*
+      - --rpc-http-enabled=true
+      - --rpc-http-host=0.0.0.0
+      - --rpc-http-api=ETH,NET,WEB3,QBFT,TXPOOL
+      - --min-gas-price=0
+    volumes:
+      - ../besu/qbft-final/genesis.json:/config/genesis.json:ro
+      - ../besu/qbft-final/validator-4/nodekey:/config/nodekey:ro
+      - ../besu/qbft-final/static-nodes.json:/config/static-nodes.json:ro
+      - platform-qbft-validator-4-data:/opt/besu/data
+    networks:
+      aegisdrive-qbft-net:
+        ipv4_address: 172.28.0.14
+
+  qbft-rpc:
+    image: hyperledger/besu:24.12.0
+    command:
+      - --genesis-file=/config/genesis.json
+      - --data-path=/opt/besu/data
+      - --node-private-key-file=/config/nodekey
+      - --static-nodes-file=/config/static-nodes.json
+      - --p2p-host=0.0.0.0
+      - --p2p-port=30303
+      - --rpc-http-enabled
+      - --rpc-http-host=0.0.0.0
+      - --rpc-http-port=8545
+      - --rpc-http-api=ETH,NET,WEB3,QBFT,TXPOOL
+      - --rpc-http-cors-origins=*
+      - --min-gas-price=0
+      - --host-allowlist=*
+    ports:
+      - "127.0.0.1:8545:8545"
+    volumes:
+      - ../besu/qbft-final/genesis.json:/config/genesis.json:ro
+      - ../besu/qbft-final/rpc-node/nodekey:/config/nodekey:ro
+      - ../besu/qbft-final/static-nodes.json:/config/static-nodes.json:ro
+      - platform-qbft-rpc-data:/opt/besu/data
+    networks:
+      aegisdrive-qbft-net:
+        ipv4_address: 172.28.0.21
+
+  qbft-init:
+    image: alpine:3.20
+    command: ["sh", "-c", "echo qbft init ready"]
+    depends_on:
+      - qbft-validator-1
+      - qbft-validator-2
+      - qbft-validator-3
+      - qbft-validator-4
+      - qbft-rpc
+    networks:
+      - aegisdrive-qbft-net
+
+  qbft-rpc-check:
+    image: alpine:3.20
+    command: ["sh", "-c", "wget -qO- http://qbft-rpc:8545 || true"]
+    depends_on:
+      - qbft-rpc
+    networks:
+      - aegisdrive-qbft-net
+
+volumes:
+  platform-qbft-mysql-data:
+  platform-qbft-minio-data:
+  platform-qbft-validator-1-data:
+  platform-qbft-validator-2-data:
+  platform-qbft-validator-3-data:
+  platform-qbft-validator-4-data:
+  platform-qbft-rpc-data:
+
+networks:
+  aegisdrive-qbft-net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.28.0.0/16

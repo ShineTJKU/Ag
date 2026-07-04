@@ -1,0 +1,11 @@
+{
+  "cloud_api_url": "http://cloud-gateway:8000",
+  "cloud_api_port": 8000,
+  "gateway_url": "http://edge-device:8200",
+  "signal_hub_url": "http://signal-source-device:8300",
+  "besu_rpc_url": "http://cloud-chain:8545",
+  "console_url": "http://operator-console:5173",
+  "runtime_dir": "runtime",
+  "reports_dir": "reports",
+  "chain_id": 20261209
+}

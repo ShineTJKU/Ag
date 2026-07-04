@@ -1,0 +1,4 @@
+timestamp,path,type,value
+2026-06-14T00:00:00Z,Vehicle.Speed,number,20
+2026-06-14T00:00:01Z,Vehicle.Powertrain.Transmission.CurrentGear,string,D
+2026-06-14T00:00:02Z,Vehicle.Speed,number,32

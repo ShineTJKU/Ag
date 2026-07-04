@@ -1,0 +1,479 @@
+# AegisDrive QBFT Final — 4 Validator + 1 RPC + Cloud API
+# Local single-machine multi-container consortium chain preview only.
+# Not production multi-organization deployment.
+
+services:
+  qbft-validator-1:
+    image: aegisdrive/besu:24.5.2-qbft-final
+    container_name: aegisdrive-besu-validator-01
+    user: "0:0"
+    volumes:
+      - ../besu/qbft-final/genesis.json:/config/genesis.json:ro
+      - ../besu/qbft-final/validator-1/nodekey:/config/nodekey:ro
+      - ../besu/qbft-final/static-nodes.json:/config/static-nodes.json:ro
+      - qbft-validator-1-data:/opt/besu/data
+    command:
+      - --genesis-file=/config/genesis.json
+      - --data-path=/opt/besu/data
+      - --node-private-key-file=/config/nodekey
+      - --static-nodes-file=/config/static-nodes.json
+      - --p2p-host=0.0.0.0
+      - --p2p-port=30303
+      - --host-allowlist=*
+      - --rpc-http-enabled=true
+      - --rpc-http-host=0.0.0.0
+      - --rpc-http-api=ETH,NET,WEB3,QBFT,TXPOOL,ADMIN
+      - --miner-enabled=true
+      - --miner-coinbase=0x068b8248b6fe684875730c0a7d7d5c61a469a98e
+      - --min-gas-price=0
+      - --sync-mode=FULL
+      - --logging=INFO
+    networks:
+      aegisdrive-qbft-net:
+        ipv4_address: 172.28.0.11
+    healthcheck:
+      disable: true
+    restart: unless-stopped
+
+  qbft-validator-2:
+    image: aegisdrive/besu:24.5.2-qbft-final
+    container_name: aegisdrive-besu-validator-02
+    user: "0:0"
+    volumes:
+      - ../besu/qbft-final/genesis.json:/config/genesis.json:ro
+      - ../besu/qbft-final/validator-2/nodekey:/config/nodekey:ro
+      - ../besu/qbft-final/static-nodes.json:/config/static-nodes.json:ro
+      - qbft-validator-2-data:/opt/besu/data
+    command:
+      - --genesis-file=/config/genesis.json
+      - --data-path=/opt/besu/data
+      - --node-private-key-file=/config/nodekey
+      - --static-nodes-file=/config/static-nodes.json
+      - --p2p-host=0.0.0.0
+      - --p2p-port=30303
+      - --host-allowlist=*
+      - --rpc-http-enabled=true
+      - --rpc-http-host=0.0.0.0
+      - --rpc-http-api=ETH,NET,WEB3,QBFT,TXPOOL,ADMIN
+      - --miner-enabled=true
+      - --miner-coinbase=0xba94b1a2e0bda5029dc97e5635c40cf6f75effc8
+      - --min-gas-price=0
+      - --sync-mode=FULL
+      - --logging=INFO
+    networks:
+      aegisdrive-qbft-net:
+        ipv4_address: 172.28.0.12
+    healthcheck:
+      disable: true
+    restart: unless-stopped
+
+  qbft-validator-3:
+    image: aegisdrive/besu:24.5.2-qbft-final
+    container_name: aegisdrive-besu-validator-03
+    user: "0:0"
+    volumes:
+      - ../besu/qbft-final/genesis.json:/config/genesis.json:ro
+      - ../besu/qbft-final/validator-3/nodekey:/config/nodekey:ro
+      - ../besu/qbft-final/static-nodes.json:/config/static-nodes.json:ro
+      - qbft-validator-3-data:/opt/besu/data
+    command:
+      - --genesis-file=/config/genesis.json
+      - --data-path=/opt/besu/data
+      - --node-private-key-file=/config/nodekey
+      - --static-nodes-file=/config/static-nodes.json
+      - --p2p-host=0.0.0.0
+      - --p2p-port=30303
+      - --host-allowlist=*
+      - --rpc-http-enabled=true
+      - --rpc-http-host=0.0.0.0
+      - --rpc-http-api=ETH,NET,WEB3,QBFT,TXPOOL,ADMIN
+      - --miner-enabled=true
+      - --miner-coinbase=0x254501a4c5d61c547bc2e8eee0d26dbe7c03074f
+      - --min-gas-price=0
+      - --sync-mode=FULL
+      - --logging=INFO
+    networks:
+      aegisdrive-qbft-net:
+        ipv4_address: 172.28.0.13
+    healthcheck:
+      disable: true
+    restart: unless-stopped
+
+  qbft-validator-4:
+    image: aegisdrive/besu:24.5.2-qbft-final
+    container_name: aegisdrive-besu-validator-04
+    user: "0:0"
+    volumes:
+      - ../besu/qbft-final/genesis.json:/config/genesis.json:ro
+      - ../besu/qbft-final/validator-4/nodekey:/config/nodekey:ro
+      - ../besu/qbft-final/static-nodes.json:/config/static-nodes.json:ro
+      - qbft-validator-4-data:/opt/besu/data
+    command:
+      - --genesis-file=/config/genesis.json
+      - --data-path=/opt/besu/data
+      - --node-private-key-file=/config/nodekey
+      - --static-nodes-file=/config/static-nodes.json
+      - --p2p-host=0.0.0.0
+      - --p2p-port=30303
+      - --host-allowlist=*
+      - --rpc-http-enabled=true
+      - --rpc-http-host=0.0.0.0
+      - --rpc-http-api=ETH,NET,WEB3,QBFT,TXPOOL,ADMIN
+      - --miner-enabled=true
+      - --miner-coinbase=0x9a35e3110cdd25776adb0302047c5f7b22b586da
+      - --min-gas-price=0
+      - --sync-mode=FULL
+      - --logging=INFO
+    networks:
+      aegisdrive-qbft-net:
+        ipv4_address: 172.28.0.14
+    healthcheck:
+      disable: true
+    restart: unless-stopped
+
+  qbft-rpc:
+    image: aegisdrive/besu:24.5.2-qbft-final
+    container_name: aegisdrive-besu-qbft-rpc
+    user: "0:0"
+    ports:
+      - "8545:8545"
+    volumes:
+      - ../besu/qbft-final/genesis.json:/config/genesis.json:ro
+      - ../besu/qbft-final/rpc-node/nodekey:/config/nodekey:ro
+      - ../besu/qbft-final/static-nodes.json:/config/static-nodes.json:ro
+      - qbft-rpc-data:/opt/besu/data
+    command:
+      - --genesis-file=/config/genesis.json
+      - --data-path=/opt/besu/data
+      - --node-private-key-file=/config/nodekey
+      - --p2p-host=0.0.0.0
+      - --p2p-port=30303
+      - --static-nodes-file=/config/static-nodes.json
+      - --host-allowlist=*
+      - --rpc-http-enabled=true
+      - --rpc-http-host=0.0.0.0
+      - --rpc-http-api=ETH,NET,WEB3,QBFT,TXPOOL,ADMIN
+      - --rpc-http-cors-origins=*
+      - --min-gas-price=0
+      - --sync-mode=FULL
+      - --logging=INFO
+    networks:
+      aegisdrive-qbft-net:
+        ipv4_address: 172.28.0.21
+    healthcheck:
+      disable: true
+    restart: unless-stopped
+
+  qbft-rpc-check:
+    image: python:3.12-slim
+    container_name: aegisdrive-besu-qbft-rpc-check
+    depends_on:
+      qbft-rpc:
+        condition: service_started
+    networks:
+      - aegisdrive-qbft-net
+    entrypoint:
+      - python
+      - -c
+      - |
+        import time, json, urllib.request, sys
+        RPC = 'http://qbft-rpc:8545'
+        print('[qbft-rpc-check] Polling QBFT RPC...')
+        for i in range(120):
+            try:
+                req = urllib.request.Request(RPC,
+                    data=b'{"jsonrpc":"2.0","method":"eth_blockNumber","params":[],"id":1}',
+                    headers={'Content-Type': 'application/json'})
+                resp = urllib.request.urlopen(req, timeout=5)
+                data = json.loads(resp.read())
+                if 'result' in data:
+                    bn = int(data['result'], 16)
+                    print(f'[qbft-rpc-check] QBFT RPC ready. Block: {bn}')
+                    sys.exit(0)
+            except Exception as e:
+                print(f'[qbft-rpc-check] Waiting... ({i+1}/120) {e}')
+            time.sleep(5)
+        print('[qbft-rpc-check] ERROR: QBFT RPC not ready after 120 retries')
+        sys.exit(1)
+    restart: "no"
+
+  mysql:
+    image: mysql:8.4
+    container_name: aegisdrive-qbft-mysql
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-aegisdrive}
+      MYSQL_USER: ${MYSQL_USER:-aegisdrive_app}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-aegisdrive_local_dev_password}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-aegisdrive_local_root_password}
+    ports:
+      - "127.0.0.1:3307:3306"
+    volumes:
+      - qbft-mysql-data:/var/lib/mysql
+    networks:
+      - aegisdrive-qbft-net
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u$${MYSQL_USER} -p$${MYSQL_PASSWORD} --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  minio:
+    image: minio/minio:RELEASE.2025-04-22T22-12-26Z
+    container_name: aegisdrive-qbft-minio
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ACCESS_KEY:-aegisdrive}
+      MINIO_ROOT_PASSWORD: ${MINIO_SECRET_KEY:-aegisdrive_local_dev_password}
+    ports:
+      - "127.0.0.1:9000:9000"
+      - "127.0.0.1:9001:9001"
+    volumes:
+      - qbft-minio-data:/data
+    networks:
+      - aegisdrive-qbft-net
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  gateway-cpp:
+    image: aegisdrive/gateway-cpp:12.11-qbft-final
+    build:
+      context: ../../apps/gateway-cpp
+      dockerfile: Dockerfile
+    container_name: aegisdrive-qbft-gateway-cpp
+    ports:
+      - "8200:8200"
+    environment:
+      - AEGIS_GATEWAY_HOST=0.0.0.0
+      - AEGIS_GATEWAY_PORT=8200
+    networks:
+      - aegisdrive-qbft-net
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8200/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 20s
+    restart: unless-stopped
+
+  signal-hub:
+    image: aegisdrive/signal-hub:12.11-qbft-final
+    build:
+      context: ../..
+      dockerfile: apps/signal-hub/Dockerfile
+    container_name: aegisdrive-qbft-signal-hub
+    depends_on:
+      gateway-cpp:
+        condition: service_started
+    ports:
+      - "8300:8300"
+    environment:
+      - AEGIS_SIGNAL_HUB_HOST=0.0.0.0
+      - AEGIS_SIGNAL_HUB_PORT=8300
+      - AEGIS_GATEWAY_URL=http://gateway-cpp:8200
+      - AEGIS_RUNTIME_DIR=/app/runtime
+    volumes:
+      - qbft-shared-runtime:/app/runtime
+    networks:
+      - aegisdrive-qbft-net
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8300/health', timeout=3)\""]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 20s
+    restart: unless-stopped
+
+  vehicle-digital-twin:
+    image: aegisdrive/vehicle-digital-twin:12.11-qbft-final
+    build:
+      context: ../..
+      dockerfile: apps/vehicle-digital-twin/Dockerfile
+    container_name: aegisdrive-qbft-vehicle-twin
+    depends_on:
+      gateway-cpp:
+        condition: service_started
+    ports:
+      - "8400:8400"
+    environment:
+      - AEGIS_PROFILE=qbft-final
+      - AEGIS_VEHICLE_TWIN_HOST=0.0.0.0
+      - AEGIS_VEHICLE_TWIN_PORT=8400
+      - AEGIS_GATEWAY_URL=http://gateway-cpp:8200
+    networks:
+      - aegisdrive-qbft-net
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8400/health', timeout=3)\""]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 20s
+    restart: unless-stopped
+
+  qbft-cloud-api:
+    image: aegisdrive/cloud-api:12.10-qbft-final
+    build:
+      context: ../../apps/cloud-api-go
+      dockerfile: Dockerfile
+    container_name: aegisdrive-qbft-cloud-api
+    depends_on:
+      qbft-rpc:
+        condition: service_started
+      qbft-rpc-check:
+        condition: service_completed_successfully
+      mysql:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+    ports:
+      - "8001:8000"
+    environment:
+      - AEGIS_PROFILE=${AEGIS_PROFILE:-qbft-final}
+      - AEGIS_CHAIN_ID=${AEGIS_CHAIN_ID:-20261209}
+      - AEGIS_CHAIN_RPC_URL=http://qbft-rpc:8545
+      - CHAIN_RPC_URL=http://qbft-rpc:8545
+      - BESU_RPC_URL=http://qbft-rpc:8545
+      - CHAIN_ID=${AEGIS_CHAIN_ID:-20261209}
+      - CHAIN_MODE=qbft-final
+      - AEGIS_CLOUD_API_HOST=0.0.0.0
+      - AEGIS_CLOUD_API_PORT=8000
+      - SERVER_PORT=8000
+      - AEGIS_RUNTIME_DIR=/app/runtime
+      - AEGIS_REPORTS_DIR=/app/reports
+      - REPORTS_DIR=/app/reports
+      - DATABASE_URL=mysql+pymysql://${MYSQL_USER:-aegisdrive_app}:${MYSQL_PASSWORD:-aegisdrive_local_dev_password}@mysql:3306/${MYSQL_DATABASE:-aegisdrive}?charset=utf8mb4
+      - MINIO_ENDPOINT=minio:9000
+      - MINIO_ACCESS_KEY=${MINIO_ACCESS_KEY:-aegisdrive}
+      - MINIO_SECRET_KEY=${MINIO_SECRET_KEY:-aegisdrive_local_dev_password}
+      - MINIO_BUCKET=${MINIO_BUCKET:-aegisdrive-ota}
+      - JWT_SECRET=${JWT_SECRET:-}
+      - AEGIS_BOOTSTRAP_ADMIN_PASSWORD=${AEGIS_BOOTSTRAP_ADMIN_PASSWORD:-}
+      - OTA_KEY_WRAP_SECRET=${OTA_KEY_WRAP_SECRET:-aegisdrive-kek-32-bytes-dev-key!!}
+      - GATEWAY_URL=http://gateway-cpp:8200
+      - SIGNAL_HUB_URL=http://signal-hub:8300
+      - VEHICLE_TWIN_URL=http://vehicle-digital-twin:8400
+      - CONSOLE_WEB_URL=${CONSOLE_WEB_URL:-}
+      - ANCHOR_PROVIDER=${ANCHOR_PROVIDER:-besu-real}
+      - EVIDENCE_ANCHOR_CONTRACT=${EVIDENCE_ANCHOR_CONTRACT:-}
+      - ANCHOR_SIGNER_ADDRESS=${ANCHOR_SIGNER_ADDRESS:-}
+      - ANCHOR_SIGNER_PRIVATE_KEY=${ANCHOR_SIGNER_PRIVATE_KEY:-}
+    volumes:
+      - qbft-shared-runtime:/app/runtime
+      - ../../reports:/app/reports:ro
+    networks:
+      - aegisdrive-qbft-net
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://127.0.0.1:8000/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+    restart: unless-stopped
+
+  console-web:
+    image: aegisdrive/console-web:12.11-qbft-final
+    build:
+      context: ../../apps/console-web
+      dockerfile: Dockerfile
+    container_name: aegisdrive-qbft-console-web
+    depends_on:
+      qbft-cloud-api:
+        condition: service_healthy
+    ports:
+      - "5173:5173"
+    environment:
+      - VITE_API_BASE_URL=http://127.0.0.1:8001/api/v1
+    networks:
+      - aegisdrive-qbft-net
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:5173 >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 20s
+    restart: unless-stopped
+
+  qbft-init:
+    image: python:3.12-slim
+    container_name: aegisdrive-besu-qbft-init
+    depends_on:
+      qbft-rpc:
+        condition: service_started
+      qbft-rpc-check:
+        condition: service_completed_successfully
+    environment:
+      - AEGIS_CHAIN_RPC_URL=http://qbft-rpc:8545
+      - AEGIS_CHAIN_ID=${AEGIS_CHAIN_ID:-20261209}
+    networks:
+      - aegisdrive-qbft-net
+    volumes:
+      - qbft-shared-runtime:/app/runtime
+    entrypoint:
+      - python
+      - -c
+      - |
+        import json, os, urllib.request
+        RPC = os.environ.get('AEGIS_CHAIN_RPC_URL', 'http://qbft-rpc:8545')
+        print('[qbft-init] Checking QBFT chain...')
+
+        req = urllib.request.Request(RPC, data=b'{"jsonrpc":"2.0","method":"eth_chainId","params":[],"id":1}',
+            headers={'Content-Type': 'application/json'})
+        resp = urllib.request.urlopen(req, timeout=5)
+        data = json.loads(resp.read())
+        chain_id = int(data.get('result', '0x0'), 16)
+        print(f'[qbft-init] Chain ID: {chain_id} (expected: 20261209)')
+
+        req = urllib.request.Request(RPC, data=b'{"jsonrpc":"2.0","method":"eth_blockNumber","params":[],"id":1}',
+            headers={'Content-Type': 'application/json'})
+        resp = urllib.request.urlopen(req, timeout=5)
+        data = json.loads(resp.read())
+        bn = int(data.get('result', '0x0'), 16)
+        print(f'[qbft-init] Block number: {bn}')
+
+        req = urllib.request.Request(RPC, data=b'{"jsonrpc":"2.0","method":"net_peerCount","params":[],"id":1}',
+            headers={'Content-Type': 'application/json'})
+        resp = urllib.request.urlopen(req, timeout=5)
+        data = json.loads(resp.read())
+        peers = int(data.get('result', '0x0'), 16)
+        print(f'[qbft-init] Peer count: {peers}')
+        if peers < 4:
+            print(f'[qbft-init] WARNING: only {peers} peers, expected 4 validators (PARTIAL)')
+        else:
+            print(f'[qbft-init] OK: {peers} peers connected')
+
+        try:
+            req = urllib.request.Request(RPC, data=json.dumps({
+                'jsonrpc':'2.0','method':'qbft_getValidatorsByBlockNumber','params':['latest'],'id':1
+            }).encode(), headers={'Content-Type': 'application/json'})
+            resp = urllib.request.urlopen(req, timeout=5)
+            data = json.loads(resp.read())
+            if 'result' in data:
+                print(f'[qbft-init] Validators: {data["result"]}')
+            else:
+                print('[qbft-init] qbft_getValidatorsByBlockNumber: PARTIAL (API may not be available in this Besu version)')
+        except Exception:
+            print('[qbft-init] qbft_getValidatorsByBlockNumber: PARTIAL (API query failed)')
+
+        print('[qbft-init] Init complete')
+
+networks:
+  aegisdrive-qbft-net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.28.0.0/16
+
+volumes:
+  qbft-validator-1-data:
+  qbft-validator-2-data:
+  qbft-validator-3-data:
+  qbft-validator-4-data:
+  qbft-rpc-data:
+  qbft-mysql-data:
+  qbft-minio-data:
+  qbft-shared-runtime:

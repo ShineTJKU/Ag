@@ -1,0 +1,2 @@
+Test project C:/Users/29170/Desktop/AegisDrive/apps/gateway-cpp/build
+No tests were found!!!

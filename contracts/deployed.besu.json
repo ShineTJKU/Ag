@@ -1,0 +1,72 @@
+{
+  "chainId": 20261209,
+  "network": "besu",
+  "provider": "besu",
+  "rpc_url": "http://127.0.0.1:8545",
+  "deployer": "0xB415fAf4139fA65032DfF3482cfDA7cABc42e15F",
+  "deployedAt": "2026-06-14T08:56:58.043Z",
+  "contracts": {
+    "EntityIdentityRegistry": "0xcC918B885BC108F83A80DDcc0265D52974e62535",
+    "FirmwareReleaseRegistry": "0x05Df8153F504D987bDd527b0c9bA30a9C581dC93",
+    "OtaAccessGrantRegistry": "0xB564C1492Ced5101f52C03a2A3c3b013B85eDdc2",
+    "DigitalKeyRegistry": "0x820F75900D4A14bb76FAAa01e492c18Fead4e65e",
+    "DigitalKeyAccessEvidenceRegistry": "0x9C464dF3e765d07df8C8643857fE429e70BB19CB",
+    "V2XTrustRegistry": "0xf497FeA54514840Ea775C3189b22D7562528d7c4",
+    "V2XEventEvidenceRegistry": "0x2Ee8D9E6be484fF4deC21BAE6D3c37d8D09B5bf8",
+    "GatewayEvidenceAnchorRegistry": "0x23C294A664E79e9024A5a89D7282757225d4D221",
+    "AuthorizationAuditRegistry": "0x5a9b35ce7e9281Ec919e68845596D703c246F117",
+    "EventAuditLog": "0xb642068114916da4FB151e48d9CD0Dce07f983d1"
+  },
+  "deployment_txs": {
+    "EntityIdentityRegistry": {
+      "tx_hash": "0x31f0205e1c02e2de1c8cc4c2daa438bc82d17c3e5606049252406587f53ca69f",
+      "block_number": 15
+    },
+    "FirmwareReleaseRegistry": {
+      "tx_hash": "0xabf9517adfa788a59060b6c7264bd456848b8716f3d847a7c4c7fe18313fbd13",
+      "block_number": 16
+    },
+    "OtaAccessGrantRegistry": {
+      "tx_hash": "0x35e7350345af676c453b613d16d852eba9eb17f0af2defea1d97b8cababb4e1e",
+      "block_number": 17
+    },
+    "DigitalKeyRegistry": {
+      "tx_hash": "0xc1f28b0d48e8157fe4ece06dad71ca292e91797617853d977156e21163b92fc7",
+      "block_number": 18
+    },
+    "DigitalKeyAccessEvidenceRegistry": {
+      "tx_hash": "0xe6b56874b363803681715dd30bb62595b2974aac1e40ef05f75065a9253c29aa",
+      "block_number": 19
+    },
+    "V2XTrustRegistry": {
+      "tx_hash": "0x457093793042f1b9001f12cbb97709b5b7c5e6a0e6e9e4d1390f08c84dc3bb41",
+      "block_number": 20
+    },
+    "V2XEventEvidenceRegistry": {
+      "tx_hash": "0x593c16c6ca47426e3d694b3e60db9ae714bb905b8ad44211347b1ab3e9451146",
+      "block_number": 21
+    },
+    "GatewayEvidenceAnchorRegistry": {
+      "tx_hash": "0xd1eb2a5fd41a5e3cc0dcf843f02803126aceda10051d420c03bf4f2ad364f2a5",
+      "block_number": 22
+    },
+    "AuthorizationAuditRegistry": {
+      "tx_hash": "0x6777508b3ead30a16b4f06199e5299bd47d33a716bd4e1056c1ae3177ae0198a",
+      "block_number": 23
+    },
+    "EventAuditLog": {
+      "tx_hash": "0x2723f1614ae640be33cbe9132a8e1adab64be1848578776474958264cb3c4c67",
+      "block_number": 24
+    }
+  },
+  "EntityIdentityRegistry": "0xcC918B885BC108F83A80DDcc0265D52974e62535",
+  "FirmwareReleaseRegistry": "0x05Df8153F504D987bDd527b0c9bA30a9C581dC93",
+  "OtaAccessGrantRegistry": "0xB564C1492Ced5101f52C03a2A3c3b013B85eDdc2",
+  "DigitalKeyRegistry": "0x820F75900D4A14bb76FAAa01e492c18Fead4e65e",
+  "DigitalKeyAccessEvidenceRegistry": "0x9C464dF3e765d07df8C8643857fE429e70BB19CB",
+  "V2XTrustRegistry": "0xf497FeA54514840Ea775C3189b22D7562528d7c4",
+  "V2XEventEvidenceRegistry": "0x2Ee8D9E6be484fF4deC21BAE6D3c37d8D09B5bf8",
+  "GatewayEvidenceAnchorRegistry": "0x23C294A664E79e9024A5a89D7282757225d4D221",
+  "AuthorizationAuditRegistry": "0x5a9b35ce7e9281Ec919e68845596D703c246F117",
+  "EventAuditLog": "0xb642068114916da4FB151e48d9CD0Dce07f983d1"
+}

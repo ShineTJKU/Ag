@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: besu-rpc
+  namespace: aegisdrive
+spec:
+  selector:
+    app: besu-rpc
+  ports:
+    - name: rpc
+      port: 8545
+      targetPort: 8545

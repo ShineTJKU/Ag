@@ -1,0 +1,295 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="410.58pt" height="274.968pt" viewBox="0 0 410.58 274.968" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-07-04T14:37:53.616563</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.0, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 274.968 
+L 410.58 274.968 
+L 410.58 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 27.40518 86.933808 
+L 127.63872 86.933808 
+Q 136.35468 86.933808 136.35468 81.201312 
+L 136.35468 53.059968 
+Q 136.35468 47.327472 127.63872 47.327472 
+L 27.40518 47.327472 
+Q 18.68922 47.327472 18.68922 53.059968 
+L 18.68922 81.201312 
+Q 18.68922 86.933808 27.40518 86.933808 
+z
+" clip-path="url(#p34b75ed3f9)" style="fill: #f8fafc; stroke: #94a3b8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 27.40518 131.230368 
+L 127.63872 131.230368 
+Q 136.35468 131.230368 136.35468 125.497872 
+L 136.35468 97.356528 
+Q 136.35468 91.624032 127.63872 91.624032 
+L 27.40518 91.624032 
+Q 18.68922 91.624032 18.68922 97.356528 
+L 18.68922 125.497872 
+Q 18.68922 131.230368 27.40518 131.230368 
+z
+" clip-path="url(#p34b75ed3f9)" style="fill: #f8fafc; stroke: #94a3b8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 27.40518 175.526928 
+L 127.63872 175.526928 
+Q 136.35468 175.526928 136.35468 169.794432 
+L 136.35468 141.653088 
+Q 136.35468 135.920592 127.63872 135.920592 
+L 27.40518 135.920592 
+Q 18.68922 135.920592 18.68922 141.653088 
+L 18.68922 169.794432 
+Q 18.68922 175.526928 27.40518 175.526928 
+z
+" clip-path="url(#p34b75ed3f9)" style="fill: #f8fafc; stroke: #94a3b8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 27.40518 219.823488 
+L 127.63872 219.823488 
+Q 136.35468 219.823488 136.35468 214.090992 
+L 136.35468 185.949648 
+Q 136.35468 180.217152 127.63872 180.217152 
+L 27.40518 180.217152 
+Q 18.68922 180.217152 18.68922 185.949648 
+L 18.68922 214.090992 
+Q 18.68922 219.823488 27.40518 219.823488 
+z
+" clip-path="url(#p34b75ed3f9)" style="fill: #f8fafc; stroke: #94a3b8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 159.7293 186.99192 
+L 250.8507 186.99192 
+L 250.8507 77.55336 
+L 159.7293 77.55336 
+z
+" clip-path="url(#p34b75ed3f9)" style="fill: #eaf4ff; stroke: #2c7bb6; stroke-width: 1.1; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 130.482836 69.074238 
+Q 138.705942 102.515963 158.053482 129.917483 
+" clip-path="url(#p34b75ed3f9)" style="fill: none; stroke: #64748b; stroke-width: 0.8; stroke-linecap: round"/>
+    <path d="M 157.413784 125.717389 
+L 158.053482 129.917483 
+L 154.309588 127.909186 
+z
+" clip-path="url(#p34b75ed3f9)" style="fill: #64748b; stroke: #64748b; stroke-width: 0.8; stroke-linecap: round"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 131.564883 112.698481 
+Q 144.125936 122.915163 157.240857 130.788895 
+" clip-path="url(#p34b75ed3f9)" style="fill: none; stroke: #64748b; stroke-width: 0.8; stroke-linecap: round"/>
+    <path d="M 154.960887 127.203964 
+L 157.240857 130.788895 
+L 153.00493 130.461913 
+z
+" clip-path="url(#p34b75ed3f9)" style="fill: #64748b; stroke: #64748b; stroke-width: 0.8; stroke-linecap: round"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 131.539389 154.424716 
+Q 144.450762 143.463199 157.390907 133.980928 
+" clip-path="url(#p34b75ed3f9)" style="fill: none; stroke: #64748b; stroke-width: 0.8; stroke-linecap: round"/>
+    <path d="M 153.20272 134.694432 
+L 157.390907 133.980928 
+L 155.448798 137.75958 
+z
+" clip-path="url(#p34b75ed3f9)" style="fill: #64748b; stroke: #64748b; stroke-width: 0.8; stroke-linecap: round"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 130.526922 198.089907 
+Q 139.734128 163.892876 158.177437 134.712371 
+" clip-path="url(#p34b75ed3f9)" style="fill: none; stroke: #64748b; stroke-width: 0.8; stroke-linecap: round"/>
+    <path d="M 154.541107 136.909439 
+L 158.177437 134.712371 
+L 157.753293 138.939676 
+z
+" clip-path="url(#p34b75ed3f9)" style="fill: #64748b; stroke: #64748b; stroke-width: 0.8; stroke-linecap: round"/>
+   </g>
+   <g id="patch_11">
+    <path d="M 286.90308 89.539488 
+L 379.21302 89.539488 
+Q 387.92898 89.539488 387.92898 83.806992 
+L 387.92898 60.877008 
+Q 387.92898 55.144512 379.21302 55.144512 
+L 286.90308 55.144512 
+Q 278.18712 55.144512 278.18712 60.877008 
+L 278.18712 83.806992 
+Q 278.18712 89.539488 286.90308 89.539488 
+z
+" clip-path="url(#p34b75ed3f9)" style="fill: #eaf8f0; stroke: #2e8b57; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_12">
+    <path d="M 251.55105 130.39934 
+Q 263.161589 99.76385 282.74051 74.620319 
+" clip-path="url(#p34b75ed3f9)" style="fill: none; stroke: #2e8b57; stroke-width: 0.8; stroke-linecap: round"/>
+    <path d="M 278.90673 76.451201 
+L 282.74051 74.620319 
+L 281.904948 78.785872 
+z
+" clip-path="url(#p34b75ed3f9)" style="fill: #2e8b57; stroke: #2e8b57; stroke-width: 0.8; stroke-linecap: round"/>
+   </g>
+   <g id="patch_13">
+    <path d="M 286.90308 128.624688 
+L 379.21302 128.624688 
+Q 387.92898 128.624688 387.92898 122.892192 
+L 387.92898 99.962208 
+Q 387.92898 94.229712 379.21302 94.229712 
+L 286.90308 94.229712 
+Q 278.18712 94.229712 278.18712 99.962208 
+L 278.18712 122.892192 
+Q 278.18712 128.624688 286.90308 128.624688 
+z
+" clip-path="url(#p34b75ed3f9)" style="fill: #eaf8f0; stroke: #2e8b57; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_14">
+    <path d="M 252.468606 131.092744 
+Q 266.934231 120.631979 281.955797 112.764297 
+" clip-path="url(#p34b75ed3f9)" style="fill: none; stroke: #2e8b57; stroke-width: 0.8; stroke-linecap: round"/>
+    <path d="M 277.70802 112.844276 
+L 281.955797 112.764297 
+L 279.471114 116.210505 
+z
+" clip-path="url(#p34b75ed3f9)" style="fill: #2e8b57; stroke: #2e8b57; stroke-width: 0.8; stroke-linecap: round"/>
+   </g>
+   <g id="patch_15">
+    <path d="M 286.90308 167.709888 
+L 379.21302 167.709888 
+Q 387.92898 167.709888 387.92898 161.977392 
+L 387.92898 139.047408 
+Q 387.92898 133.314912 379.21302 133.314912 
+L 286.90308 133.314912 
+Q 278.18712 133.314912 278.18712 139.047408 
+L 278.18712 161.977392 
+Q 278.18712 167.709888 286.90308 167.709888 
+z
+" clip-path="url(#p34b75ed3f9)" style="fill: #eaf8f0; stroke: #2e8b57; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_16">
+    <path d="M 252.605992 133.22337 
+Q 267.687339 141.391972 281.982212 149.134593 
+" clip-path="url(#p34b75ed3f9)" style="fill: none; stroke: #2e8b57; stroke-width: 0.8; stroke-linecap: round"/>
+    <path d="M 279.545759 145.654119 
+L 281.982212 149.134593 
+L 277.735962 148.995472 
+z
+" clip-path="url(#p34b75ed3f9)" style="fill: #2e8b57; stroke: #2e8b57; stroke-width: 0.8; stroke-linecap: round"/>
+   </g>
+   <g id="patch_17">
+    <path d="M 286.90308 206.795088 
+L 379.21302 206.795088 
+Q 387.92898 206.795088 387.92898 201.062592 
+L 387.92898 178.132608 
+Q 387.92898 172.400112 379.21302 172.400112 
+L 286.90308 172.400112 
+Q 278.18712 172.400112 278.18712 178.132608 
+L 278.18712 201.062592 
+Q 278.18712 206.795088 286.90308 206.795088 
+z
+" clip-path="url(#p34b75ed3f9)" style="fill: #eaf8f0; stroke: #2e8b57; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_18">
+    <path d="M 251.726575 134.068885 
+Q 265.527945 162.202344 282.872032 187.22023 
+" clip-path="url(#p34b75ed3f9)" style="fill: none; stroke: #2e8b57; stroke-width: 0.8; stroke-linecap: round"/>
+    <path d="M 282.268471 183.014791 
+L 282.872032 187.22023 
+L 279.145544 185.179815 
+z
+" clip-path="url(#p34b75ed3f9)" style="fill: #2e8b57; stroke: #2e8b57; stroke-width: 0.8; stroke-linecap: round"/>
+   </g>
+   <g id="text_1">
+    <text style="font-weight: 700; font-size: 12px; font-family: 'Microsoft YaHei', 'SimHei', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start" x="15.1236" y="20.2284" transform="rotate(-0 15.1236 20.2284)">a</text>
+   </g>
+   <g id="text_2">
+    <text style="font-weight: 700; font-size: 11.2px; font-family: 'Microsoft YaHei', 'SimHei', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start" x="34.9326" y="20.2284" transform="rotate(-0 34.9326 20.2284)">法规与研究背景到作品问题的收敛</text>
+   </g>
+   <g id="text_3">
+    <text style="font-size: 6.7px; font-family: 'Microsoft YaHei', 'SimHei', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #475569" x="34.9326" y="34.55964" transform="rotate(-0 34.9326 34.55964)">车联网安全约束从单点防护转向身份、数据、软件更新、运行监测与审计证据的连续治理。</text>
+   </g>
+   <g id="text_4">
+    <text style="font-weight: 700; font-size: 5.6px; font-family: 'Microsoft YaHei', 'SimHei', 'Arial', 'DejaVu Sans', sans-serif; fill: #111827" transform="translate(60.72195 54.29439)">国内数据安全</text>
+    <text style="font-weight: 700; font-size: 5.6px; font-family: 'Microsoft YaHei', 'SimHei', 'Arial', 'DejaVu Sans', sans-serif; fill: #111827" transform="translate(63.52195 61.679171)">网络安全法</text>
+    <text style="font-weight: 700; font-size: 5.6px; font-family: 'Microsoft YaHei', 'SimHei', 'Arial', 'DejaVu Sans', sans-serif; fill: #111827" transform="translate(63.52195 69.077515)">数据安全法</text>
+    <text style="font-weight: 700; font-size: 5.6px; font-family: 'Microsoft YaHei', 'SimHei', 'Arial', 'DejaVu Sans', sans-serif; fill: #111827" transform="translate(57.92195 76.478484)">个人信息保护法</text>
+    <text style="font-weight: 700; font-size: 5.6px; font-family: 'Microsoft YaHei', 'SimHei', 'Arial', 'DejaVu Sans', sans-serif; fill: #111827" transform="translate(55.12195 83.88514)">汽车数据安全规定</text>
+   </g>
+   <g id="text_5">
+    <text style="font-weight: 700; font-size: 5.6px; font-family: 'Microsoft YaHei', 'SimHei', 'Arial', 'DejaVu Sans', sans-serif; fill: #111827" transform="translate(60.72195 102.281809)">新近合规要求</text>
+    <text style="font-weight: 700; font-size: 5.6px; font-family: 'Microsoft YaHei', 'SimHei', 'Arial', 'DejaVu Sans', sans-serif; fill: #111827" transform="translate(49.52195 109.685841)">网络数据安全管理条例</text>
+    <text style="font-weight: 700; font-size: 5.6px; font-family: 'Microsoft YaHei', 'SimHei', 'Arial', 'DejaVu Sans', sans-serif; fill: #111827" transform="translate(55.6627 117.111747)">2025-01-01施行</text>
+    <text style="font-weight: 700; font-size: 5.6px; font-family: 'Microsoft YaHei', 'SimHei', 'Arial', 'DejaVu Sans', sans-serif; fill: #111827" transform="translate(49.139575 124.482528)">重要数据 / 审计 / 责任</text>
+   </g>
+   <g id="text_6">
+    <text style="font-weight: 700; font-size: 5.6px; font-family: 'Microsoft YaHei', 'SimHei', 'Arial', 'DejaVu Sans', sans-serif; fill: #111827" transform="translate(60.72195 142.895823)">国际车辆监管</text>
+    <text style="font-weight: 700; font-size: 5.6px; font-family: 'Microsoft YaHei', 'SimHei', 'Arial', 'DejaVu Sans', sans-serif; fill: #111827" transform="translate(56.036763 150.452979)">UN R155 CSMS</text>
+    <text style="font-weight: 700; font-size: 5.6px; font-family: 'Microsoft YaHei', 'SimHei', 'Arial', 'DejaVu Sans', sans-serif; fill: #111827" transform="translate(55.748013 157.851323)">UN R156 SUMS</text>
+    <text style="font-weight: 700; font-size: 5.6px; font-family: 'Microsoft YaHei', 'SimHei', 'Arial', 'DejaVu Sans', sans-serif; fill: #111827" transform="translate(56.424388 164.935104)">ISO/SAE 21434</text>
+    <text style="font-weight: 700; font-size: 5.6px; font-family: 'Microsoft YaHei', 'SimHei', 'Arial', 'DejaVu Sans', sans-serif; fill: #111827" transform="translate(63.1387 172.637073)">ISO 24089</text>
+   </g>
+   <g id="text_7">
+    <text style="font-weight: 700; font-size: 5.6px; font-family: 'Microsoft YaHei', 'SimHei', 'Arial', 'DejaVu Sans', sans-serif; fill: #111827" transform="translate(60.72195 187.17882)">安全研究线索</text>
+    <text style="font-weight: 700; font-size: 5.6px; font-family: 'Microsoft YaHei', 'SimHei', 'Arial', 'DejaVu Sans', sans-serif; fill: #111827" transform="translate(60.613013 194.079289)">Uptane OTA</text>
+    <text style="font-weight: 700; font-size: 5.6px; font-family: 'Microsoft YaHei', 'SimHei', 'Arial', 'DejaVu Sans', sans-serif; fill: #111827" transform="translate(64.2902 202.136945)">V2X trust</text>
+    <text style="font-weight: 700; font-size: 5.6px; font-family: 'Microsoft YaHei', 'SimHei', 'Arial', 'DejaVu Sans', sans-serif; fill: #111827" transform="translate(54.51295 208.947289)">Digital Key relay</text>
+    <text style="font-weight: 700; font-size: 5.6px; font-family: 'Microsoft YaHei', 'SimHei', 'Arial', 'DejaVu Sans', sans-serif; fill: #111827" transform="translate(54.238638 217.018507)">Blockchain audit</text>
+   </g>
+   <g id="text_8">
+    <text style="font-weight: 700; font-size: 9px; font-family: 'Microsoft YaHei', 'SimHei', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle" x="205.29" y="116.546464" transform="rotate(-0 205.29 116.546464)">AegisDrive</text>
+   </g>
+   <g id="text_9">
+    <text style="font-weight: 700; font-size: 6.4px; font-family: 'Microsoft YaHei', 'SimHei', 'Arial', 'DejaVu Sans', sans-serif" transform="translate(186.09 123.623695)">车端可信网关</text>
+    <text style="font-weight: 700; font-size: 6.4px; font-family: 'Microsoft YaHei', 'SimHei', 'Arial', 'DejaVu Sans', sans-serif" transform="translate(186.09 132.637445)">云端治理编排</text>
+    <text style="font-weight: 700; font-size: 6.4px; font-family: 'Microsoft YaHei', 'SimHei', 'Arial', 'DejaVu Sans', sans-serif" transform="translate(186.09 141.619195)">链上可信注册</text>
+    <text style="font-weight: 700; font-size: 6.4px; font-family: 'Microsoft YaHei', 'SimHei', 'Arial', 'DejaVu Sans', sans-serif" transform="translate(186.09 150.619945)">数字孪生验证</text>
+   </g>
+   <g id="text_10">
+    <text style="font-weight: 700; font-size: 5.8px; font-family: 'Microsoft YaHei', 'SimHei', 'Arial', 'DejaVu Sans', sans-serif; fill: #111827" transform="translate(325.469566 70.527121)">问题1</text>
+    <text style="font-weight: 700; font-size: 5.8px; font-family: 'Microsoft YaHei', 'SimHei', 'Arial', 'DejaVu Sans', sans-serif; fill: #111827" transform="translate(298.25805 78.206457)">谁可以进入车辆运行数据面</text>
+   </g>
+   <g id="text_11">
+    <text style="font-weight: 700; font-size: 5.8px; font-family: 'Microsoft YaHei', 'SimHei', 'Arial', 'DejaVu Sans', sans-serif; fill: #111827" transform="translate(325.469566 109.612321)">问题2</text>
+    <text style="font-weight: 700; font-size: 5.8px; font-family: 'Microsoft YaHei', 'SimHei', 'Arial', 'DejaVu Sans', sans-serif; fill: #111827" transform="translate(295.35805 117.288938)">谁对车辆动作作最终安全判定</text>
+   </g>
+   <g id="text_12">
+    <text style="font-weight: 700; font-size: 5.8px; font-family: 'Microsoft YaHei', 'SimHei', 'Arial', 'DejaVu Sans', sans-serif; fill: #111827" transform="translate(325.469566 148.697521)">问题3</text>
+    <text style="font-weight: 700; font-size: 5.8px; font-family: 'Microsoft YaHei', 'SimHei', 'Arial', 'DejaVu Sans', sans-serif; fill: #111827" transform="translate(295.35805 156.37142)">安全事件如何形成可验证证据</text>
+   </g>
+   <g id="text_13">
+    <text style="font-weight: 700; font-size: 5.8px; font-family: 'Microsoft YaHei', 'SimHei', 'Arial', 'DejaVu Sans', sans-serif; fill: #111827" transform="translate(325.469566 187.782721)">问题4</text>
+    <text style="font-weight: 700; font-size: 5.8px; font-family: 'Microsoft YaHei', 'SimHei', 'Arial', 'DejaVu Sans', sans-serif; fill: #111827" transform="translate(292.45805 195.436682)">链上记录如何避免替代实时控制</text>
+   </g>
+   <g id="text_14">
+    <text style="font-size: 6.6px; font-family: 'Microsoft YaHei', 'SimHei', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #334155" x="27.009" y="243.01404" transform="rotate(-0 27.009 243.01404)">报告写作准则：法规给出责任边界，研究给出机制启示，源码给出实现事实，结论只覆盖已验证的竞赛原型。</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p34b75ed3f9">
+   <rect x="7.2" y="7.2" width="396.18" height="260.568"/>
+  </clipPath>
+ </defs>
+</svg>

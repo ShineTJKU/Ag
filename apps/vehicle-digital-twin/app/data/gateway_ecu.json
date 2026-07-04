@@ -1,0 +1,5 @@
+{
+  "ecu_id": "gateway-primary",
+  "role": "gateway",
+  "active_slot": "A"
+}

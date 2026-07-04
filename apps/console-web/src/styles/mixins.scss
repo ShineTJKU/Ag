@@ -1,0 +1,170 @@
+// ============================================
+// AegisDrive Mixins — Refined Enterprise Dark
+// ============================================
+
+@use 'variables' as *;
+
+// ========== 布局 ==========
+
+@mixin flex($direction: row, $justify: flex-start, $align: stretch, $wrap: nowrap) {
+  display: flex;
+  flex-direction: $direction;
+  justify-content: $justify;
+  align-items: $align;
+  flex-wrap: $wrap;
+}
+
+@mixin flex-center {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+@mixin absolute($top: auto, $right: auto, $bottom: auto, $left: auto) {
+  position: absolute;
+  top: $top;
+  right: $right;
+  bottom: $bottom;
+  left: $left;
+}
+
+@mixin absolute-center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+// ========== 滚动条 ==========
+
+@mixin custom-scrollbar($width: 5px, $thumb-color: rgba(148, 163, 184, 0.25)) {
+  &::-webkit-scrollbar {
+    width: $width;
+    height: $width;
+  }
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  &::-webkit-scrollbar-thumb {
+    background: $thumb-color;
+    border-radius: $width;
+    &:hover {
+      background: rgba(148, 163, 184, 0.4);
+    }
+  }
+  // Firefox
+  scrollbar-width: thin;
+  scrollbar-color: $thumb-color transparent;
+}
+
+// ========== 文本 ==========
+
+@mixin text-ellipsis($lines: 1) {
+  @if $lines == 1 {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  } @else {
+    display: -webkit-box;
+    -webkit-line-clamp: $lines;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+}
+
+// ========== 面板背景 ==========
+
+@mixin panel-bg {
+  background: $bg-raised;
+  border: 1px solid $border-color;
+  border-radius: $radius-md;
+}
+
+@mixin surface-bg {
+  background: $bg-surface;
+  border: 1px solid $border-subtle;
+}
+
+@mixin raised-bg {
+  background: $bg-raised;
+  border: 1px solid $border-color;
+  border-radius: $radius-md;
+  box-shadow: $shadow-sm;
+}
+
+// ========== 焦点环 ==========
+
+@mixin focus-ring {
+  outline: none;
+  &:focus-visible {
+    border-color: $border-focus;
+    box-shadow: $shadow-focus;
+  }
+}
+
+// ========== 状态徽章 ==========
+
+@mixin badge-base {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  font-size: $font-size-xs;
+  font-weight: 500;
+  line-height: 1.4;
+  border-radius: $radius-sm;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+
+@mixin badge-success {
+  @include badge-base;
+  color: $color-success;
+  background: $color-success-muted;
+  border-color: rgba(34, 197, 94, 0.25);
+}
+
+@mixin badge-warning {
+  @include badge-base;
+  color: $color-warning;
+  background: $color-warning-muted;
+  border-color: rgba(245, 158, 11, 0.25);
+}
+
+@mixin badge-danger {
+  @include badge-base;
+  color: $color-danger;
+  background: $color-danger-muted;
+  border-color: rgba(239, 68, 68, 0.25);
+}
+
+@mixin badge-info {
+  @include badge-base;
+  color: $color-primary;
+  background: $color-primary-muted;
+  border-color: rgba(74, 158, 255, 0.25);
+}
+
+@mixin badge-neutral {
+  @include badge-base;
+  color: $text-tertiary;
+  background: rgba(148, 163, 184, 0.08);
+  border-color: $border-color;
+}
+
+// ========== 兼容旧 mixin（渐进迁移）==========
+
+@mixin text-glow($color: $color-primary, $intensity: 0.6) {
+  // 已弃用 — 新设计不使用文字发光
+  // 保留空实现以兼容旧代码引用
+}
+
+@mixin box-glow($color: $color-primary, $intensity: 0.3) {
+  // 已弃用 — 新设计使用 shadow 系统替代
+  // 保留空实现以兼容旧代码引用
+}
+
+@mixin tech-corners($color: $color-primary, $size: 12px) {
+  // 已弃用 — 新设计不使用科技角装饰
+  // 保留空实现以兼容旧代码引用
+}

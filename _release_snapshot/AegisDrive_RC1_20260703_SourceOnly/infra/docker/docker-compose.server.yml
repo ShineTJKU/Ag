@@ -1,0 +1,116 @@
+services:
+  cloud-api:
+    build:
+      context: ../../apps/cloud-api-go
+      dockerfile: Dockerfile
+    container_name: aegisdrive-cloud-api
+    ports: ["8000:8000"]
+    environment:
+      AEGIS_PROFILE: local
+      AEGIS_CHAIN_RPC_URL: http://besu:8545
+    env_file: [../../.env.example]
+    volumes:
+      - ../../runtime:/app/runtime
+      - ../../reports:/app/reports
+    networks: [aegis-net]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://127.0.0.1:8000/health || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped
+  signal-hub:
+    build:
+      context: ../../apps/signal-hub
+      dockerfile: Dockerfile
+    container_name: aegisdrive-signal-hub
+    ports: ["8300:8300"]
+    environment:
+      AEGIS_SIGNAL_HUB_PORT: 8300
+    env_file: [../../.env.example]
+    volumes:
+      - ../../runtime:/app/runtime
+    networks: [aegis-net]
+    healthcheck:
+      test: ["CMD", "python", "-c", "print('ok')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped
+  gateway-cpp:
+    build:
+      context: ../../apps/gateway-cpp
+      dockerfile: Dockerfile
+    container_name: aegisdrive-gateway-cpp
+    ports: ["8200:8200"]
+    environment:
+      AEGIS_GATEWAY_PORT: 8200
+    volumes:
+      - ../../runtime:/app/runtime
+    networks: [aegis-net]
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8200/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped
+  vehicle-digital-twin:
+    build:
+      context: ../../apps/vehicle-digital-twin
+      dockerfile: Dockerfile
+    container_name: aegisdrive-vehicle-digital-twin
+    ports: ["8400:8400"]
+    environment:
+      AEGIS_PROFILE: server
+      AEGIS_GATEWAY_URL: http://gateway-cpp:8200
+    volumes:
+      - ../../runtime:/app/runtime
+    networks: [aegis-net]
+    healthcheck:
+      test: ["CMD", "python", "-c", "print('ok')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped
+  console-web:
+    build:
+      context: ../../apps/console-web
+      dockerfile: Dockerfile
+    container_name: aegisdrive-console-web
+    ports: ["5173:4173"]
+    environment:
+      VITE_API_BASE: http://cloud-api:8000
+    env_file: [../../.env.example]
+    volumes: []
+    networks: [aegis-net]
+    healthcheck:
+      test: ["CMD", "node", "-e", "console.log('ok')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped
+  besu:
+    image: hyperledger/besu:24.5.2
+    container_name: aegisdrive-besu
+    ports: ["8545:8545"]
+    environment:
+      BESU_OPTS: "--rpc-http-enabled=true"
+    volumes:
+      - besu-data:/opt/besu/data
+      - ../besu/genesis.json:/config/genesis.json:ro
+      - ../besu/config.toml:/config/config.toml:ro
+    networks: [aegis-net]
+    healthcheck:
+      test: ["CMD", "sh", "-c", "echo ok"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped
+networks:
+  aegis-net: {}
+volumes:
+  besu-data: {}
+  cloud-runtime: {}
+  gateway-runtime: {}
+  signal-runtime: {}
+  reports-data: {}

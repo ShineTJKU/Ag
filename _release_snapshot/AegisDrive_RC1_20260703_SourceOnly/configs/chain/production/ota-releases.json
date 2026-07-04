@@ -1,0 +1,24 @@
+{
+  "_comment": "AegisDrive 生产环境配置 - OTA 固件发布",
+  "_warning": "⚠️ 固件二进制文件必须存储在安全的文件服务器上",
+  
+  "firmware_releases": [
+    {
+      "firmwareId": "<REPLACE_WITH_REAL_FIRMWARE_ID>",
+      "version": "<REPLACE_WITH_VERSION>",
+      "publisherId": "<REPLACE_WITH_OEM_ID>",
+      "manifestHash": "<REPLACE_WITH_64CHAR_MANIFEST_HASH>",
+      "packageHash": "<REPLACE_WITH_64CHAR_PACKAGE_HASH>",
+      "merkleRoot": "<REPLACE_WITH_64CHAR_MERKLE_ROOT>",
+      "packageSize": 0,
+      "chunkSize": 1024,
+      "chunkCount": 0,
+      "metadataUri": "https://<REPLACE_WITH_SECURE_SERVER>/firmware/<FIRMWARE_ID>/metadata.json",
+      "minInstallVersion": "<REPLACE_WITH_MIN_VERSION>",
+      "revoked": false,
+      "releaseDate": "2026-06-23T00:00:00Z"
+    }
+  ],
+  
+  "_note": "实际部署时，packageSize 和 chunkCount 会根据二进制文件自动计算"
+}

@@ -1,0 +1,247 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="739.8pt" height="402.48pt" viewBox="0 0 739.8 402.48" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-07-04T15:21:30.980114</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.0, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 402.48 
+L 739.8 402.48 
+L 739.8 -0 
+L 0 -0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 50.724 131.3856 
+L 217.566 131.3856 
+Q 239.328 131.3856 239.328 119.7432 
+L 239.328 61.5312 
+Q 239.328 49.8888 217.566 49.8888 
+L 50.724 49.8888 
+Q 28.962 49.8888 28.962 61.5312 
+L 28.962 119.7432 
+Q 28.962 131.3856 50.724 131.3856 
+z
+" clip-path="url(#pd834e7df94)" style="fill: #e8f1ff; stroke: #2d3748; stroke-width: 1.2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 282.852 131.3856 
+L 449.694 131.3856 
+Q 471.456 131.3856 471.456 119.7432 
+L 471.456 61.5312 
+Q 471.456 49.8888 449.694 49.8888 
+L 282.852 49.8888 
+Q 261.09 49.8888 261.09 61.5312 
+L 261.09 119.7432 
+Q 261.09 131.3856 282.852 131.3856 
+z
+" clip-path="url(#pd834e7df94)" style="fill: #e8f1ff; stroke: #2d3748; stroke-width: 1.2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 514.98 131.3856 
+L 681.822 131.3856 
+Q 703.584 131.3856 703.584 119.7432 
+L 703.584 61.5312 
+Q 703.584 49.8888 681.822 49.8888 
+L 514.98 49.8888 
+Q 493.218 49.8888 493.218 61.5312 
+L 493.218 119.7432 
+Q 493.218 131.3856 514.98 131.3856 
+z
+" clip-path="url(#pd834e7df94)" style="fill: #e8f6ef; stroke: #2d3748; stroke-width: 1.2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 50.724 247.8096 
+L 217.566 247.8096 
+Q 239.328 247.8096 239.328 236.1672 
+L 239.328 177.9552 
+Q 239.328 166.3128 217.566 166.3128 
+L 50.724 166.3128 
+Q 28.962 166.3128 28.962 177.9552 
+L 28.962 236.1672 
+Q 28.962 247.8096 50.724 247.8096 
+z
+" clip-path="url(#pd834e7df94)" style="fill: #f6f7f9; stroke: #2d3748; stroke-width: 1.2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 282.852 247.8096 
+L 449.694 247.8096 
+Q 471.456 247.8096 471.456 236.1672 
+L 471.456 177.9552 
+Q 471.456 166.3128 449.694 166.3128 
+L 282.852 166.3128 
+Q 261.09 166.3128 261.09 177.9552 
+L 261.09 236.1672 
+Q 261.09 247.8096 282.852 247.8096 
+z
+" clip-path="url(#pd834e7df94)" style="fill: #fff4da; stroke: #2d3748; stroke-width: 1.2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 514.98 247.8096 
+L 681.822 247.8096 
+Q 703.584 247.8096 703.584 236.1672 
+L 703.584 177.9552 
+Q 703.584 166.3128 681.822 166.3128 
+L 514.98 166.3128 
+Q 493.218 166.3128 493.218 177.9552 
+L 493.218 236.1672 
+Q 493.218 247.8096 514.98 247.8096 
+z
+" clip-path="url(#pd834e7df94)" style="fill: #f1ecff; stroke: #2d3748; stroke-width: 1.2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 166.788 356.472 
+L 333.63 356.472 
+Q 355.392 356.472 355.392 344.8296 
+L 355.392 286.6176 
+Q 355.392 274.9752 333.63 274.9752 
+L 166.788 274.9752 
+Q 145.026 274.9752 145.026 286.6176 
+L 145.026 344.8296 
+Q 145.026 356.472 166.788 356.472 
+z
+" clip-path="url(#pd834e7df94)" style="fill: #f8fafc; stroke: #2d3748; stroke-width: 1.2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 413.424 356.472 
+L 580.266 356.472 
+Q 602.028 356.472 602.028 344.8296 
+L 602.028 286.6176 
+Q 602.028 274.9752 580.266 274.9752 
+L 413.424 274.9752 
+Q 391.662 274.9752 391.662 286.6176 
+L 391.662 344.8296 
+Q 391.662 356.472 413.424 356.472 
+z
+" clip-path="url(#pd834e7df94)" style="fill: #f8fafc; stroke: #2d3748; stroke-width: 1.2; stroke-linejoin: miter"/>
+   </g>
+   <g id="text_1">
+    <text style="font-weight: 700; font-size: 14px; font-family: 'Microsoft YaHei', 'SimHei', 'SimSun', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #111827" x="21.708" y="30.565212" transform="rotate(-0 21.708 30.565212)">工程模块与源码映射</text>
+   </g>
+   <g id="text_2">
+    <text style="font-size: 7.6px; font-family: 'Microsoft YaHei', 'SimHei', 'SimSun', 'DejaVu Sans', sans-serif; fill: #1a202c" transform="translate(116.163281 73.383567)">Cloud API</text>
+    <text style="font-size: 7.6px; font-family: 'Microsoft YaHei', 'SimHei', 'SimSun', 'DejaVu Sans', sans-serif; fill: #1a202c" transform="translate(100.028125 82.586618)">apps/cloud-api-go</text>
+    <text style="font-size: 7.6px; font-family: 'Microsoft YaHei', 'SimHei', 'SimSun', 'DejaVu Sans', sans-serif; fill: #1a202c" transform="translate(117.578781 92.331169)">router.go</text>
+    <text style="font-size: 7.6px; font-family: 'Microsoft YaHei', 'SimHei', 'SimSun', 'DejaVu Sans', sans-serif; fill: #1a202c" transform="translate(97.069469 102.829782)">ota.go / keygrantsvc</text>
+    <text style="font-size: 7.6px; font-family: 'Microsoft YaHei', 'SimHei', 'SimSun', 'DejaVu Sans', sans-serif; fill: #1a202c" transform="translate(95.5085 112.951364)">chain write boundary</text>
+   </g>
+   <g id="text_3">
+    <text style="font-size: 7.6px; font-family: 'Microsoft YaHei', 'SimHei', 'SimSun', 'DejaVu Sans', sans-serif; fill: #1a202c" transform="translate(339.295969 72.465036)">Vehicle Ingress</text>
+    <text style="font-size: 7.6px; font-family: 'Microsoft YaHei', 'SimHei', 'SimSun', 'DejaVu Sans', sans-serif; fill: #1a202c" transform="translate(322.395469 82.586618)">apps/vehicle-ingress-go</text>
+    <text style="font-size: 7.6px; font-family: 'Microsoft YaHei', 'SimHei', 'SimSun', 'DejaVu Sans', sans-serif; fill: #1a202c" transform="translate(345.138469 92.7082)">protocol.go</text>
+    <text style="font-size: 7.6px; font-family: 'Microsoft YaHei', 'SimHei', 'SimSun', 'DejaVu Sans', sans-serif; fill: #1a202c" transform="translate(349.744187 101.892845)">server.go</text>
+    <text style="font-size: 7.6px; font-family: 'Microsoft YaHei', 'SimHei', 'SimSun', 'DejaVu Sans', sans-serif; fill: #1a202c" transform="translate(341.238125 112.947802)">redis_state.go</text>
+   </g>
+   <g id="text_4">
+    <text style="font-size: 7.6px; font-family: 'Microsoft YaHei', 'SimHei', 'SimSun', 'DejaVu Sans', sans-serif; fill: #1a202c" transform="translate(573.518719 72.349848)">C++ Gateway</text>
+    <text style="font-size: 7.6px; font-family: 'Microsoft YaHei', 'SimHei', 'SimSun', 'DejaVu Sans', sans-serif; fill: #1a202c" transform="translate(564.475312 82.423337)">apps/gateway-cpp</text>
+    <text style="font-size: 7.6px; font-family: 'Microsoft YaHei', 'SimHei', 'SimSun', 'DejaVu Sans', sans-serif; fill: #1a202c" transform="translate(576.76475 92.704637)">*_policy.cpp</text>
+    <text style="font-size: 7.6px; font-family: 'Microsoft YaHei', 'SimHei', 'SimSun', 'DejaVu Sans', sans-serif; fill: #1a202c" transform="translate(551.925219 102.792376)">gateway_ota_runtime.cpp</text>
+    <text style="font-size: 7.6px; font-family: 'Microsoft YaHei', 'SimHei', 'SimSun', 'DejaVu Sans', sans-serif; fill: #1a202c" transform="translate(558.698719 112.947802)">protocol_contract.cpp</text>
+   </g>
+   <g id="text_5">
+    <text style="font-size: 7.6px; font-family: 'Microsoft YaHei', 'SimHei', 'SimSun', 'DejaVu Sans', sans-serif; fill: #1a202c" transform="translate(112.761687 194.868358)">Go Workers</text>
+    <text style="font-size: 7.6px; font-family: 'Microsoft YaHei', 'SimHei', 'SimSun', 'DejaVu Sans', sans-serif; fill: #1a202c" transform="translate(91.329687 204.071409)">apps/cloud-workers-go</text>
+    <text style="font-size: 7.6px; font-family: 'Microsoft YaHei', 'SimHei', 'SimSun', 'DejaVu Sans', sans-serif; fill: #1a202c" transform="translate(96.260187 214.682835)">ota/evidence/anchor</text>
+    <text style="font-size: 7.6px; font-family: 'Microsoft YaHei', 'SimHei', 'SimSun', 'DejaVu Sans', sans-serif; fill: #1a202c" transform="translate(89.716469 224.314573)">v2x/digitalkey/telemetry</text>
+   </g>
+   <g id="text_6">
+    <text style="font-size: 7.6px; font-family: 'Microsoft YaHei', 'SimHei', 'SimSun', 'DejaVu Sans', sans-serif; fill: #1a202c" transform="translate(348.926 184.631589)">Contracts</text>
+    <text style="font-size: 7.6px; font-family: 'Microsoft YaHei', 'SimHei', 'SimSun', 'DejaVu Sans', sans-serif; fill: #1a202c" transform="translate(331.228687 194.276389)">contracts/contracts</text>
+    <text style="font-size: 7.6px; font-family: 'Microsoft YaHei', 'SimHei', 'SimSun', 'DejaVu Sans', sans-serif; fill: #1a202c" transform="translate(321.114156 204.071409)">FirmwareReleaseRegistry</text>
+    <text style="font-size: 7.6px; font-family: 'Microsoft YaHei', 'SimHei', 'SimSun', 'DejaVu Sans', sans-serif; fill: #1a202c" transform="translate(306.715719 214.192991)">GatewayEvidenceAnchorRegistry</text>
+    <text style="font-size: 7.6px; font-family: 'Microsoft YaHei', 'SimHei', 'SimSun', 'DejaVu Sans', sans-serif; fill: #1a202c" transform="translate(333.106125 224.314573)">DigitalKeyRegistry</text>
+    <text style="font-size: 7.6px; font-family: 'Microsoft YaHei', 'SimHei', 'SimSun', 'DejaVu Sans', sans-serif; fill: #1a202c" transform="translate(335.400969 234.402311)">V2XTrustRegistry</text>
+   </g>
+   <g id="text_7">
+    <text style="font-size: 7.6px; font-family: 'Microsoft YaHei', 'SimHei', 'SimSun', 'DejaVu Sans', sans-serif; fill: #1a202c" transform="translate(574.282875 189.807567)">Console Web</text>
+    <text style="font-size: 7.6px; font-family: 'Microsoft YaHei', 'SimHei', 'SimSun', 'DejaVu Sans', sans-serif; fill: #1a202c" transform="translate(564.850562 199.032587)">apps/console-web</text>
+    <text style="font-size: 7.6px; font-family: 'Microsoft YaHei', 'SimHei', 'SimSun', 'DejaVu Sans', sans-serif; fill: #1a202c" transform="translate(585.127125 209.5882)">views/*</text>
+    <text style="font-size: 7.6px; font-family: 'Microsoft YaHei', 'SimHei', 'SimSun', 'DejaVu Sans', sans-serif; fill: #1a202c" transform="translate(552.440594 219.743626)">stores/dashboard.store.ts</text>
+    <text style="font-size: 7.6px; font-family: 'Microsoft YaHei', 'SimHei', 'SimSun', 'DejaVu Sans', sans-serif; fill: #1a202c" transform="translate(581.508812 230.293895)">vite build</text>
+   </g>
+   <g id="text_8">
+    <text style="font-size: 7.6px; font-family: 'Microsoft YaHei', 'SimHei', 'SimSun', 'DejaVu Sans', sans-serif; fill: #1a202c" transform="translate(225.697812 298.514498)">Infrastructure</text>
+    <text style="font-size: 7.6px; font-family: 'Microsoft YaHei', 'SimHei', 'SimSun', 'DejaVu Sans', sans-serif; fill: #1a202c" transform="translate(228.017 308.207393)">infra/docker</text>
+    <text style="font-size: 7.6px; font-family: 'Microsoft YaHei', 'SimHei', 'SimSun', 'DejaVu Sans', sans-serif; fill: #1a202c" transform="translate(231.67925 318.328975)">infra/besu</text>
+    <text style="font-size: 7.6px; font-family: 'Microsoft YaHei', 'SimHei', 'SimSun', 'DejaVu Sans', sans-serif; fill: #1a202c" transform="translate(237.027156 327.960713)">configs</text>
+    <text style="font-size: 7.6px; font-family: 'Microsoft YaHei', 'SimHei', 'SimSun', 'DejaVu Sans', sans-serif; fill: #1a202c" transform="translate(226.806937 338.059733)">.env.example</text>
+   </g>
+   <g id="text_9">
+    <text style="font-size: 7.6px; font-family: 'Microsoft YaHei', 'SimHei', 'SimSun', 'DejaVu Sans', sans-serif; fill: #1a202c" transform="translate(477.400875 297.877998)">Docs/Tests</text>
+    <text style="font-size: 7.6px; font-family: 'Microsoft YaHei', 'SimHei', 'SimSun', 'DejaVu Sans', sans-serif; fill: #1a202c" transform="translate(465.2005 308.162862)">docs/architecture</text>
+    <text style="font-size: 7.6px; font-family: 'Microsoft YaHei', 'SimHei', 'SimSun', 'DejaVu Sans', sans-serif; fill: #1a202c" transform="translate(472.658594 317.7946)">docs/security</text>
+    <text style="font-size: 7.6px; font-family: 'Microsoft YaHei', 'SimHei', 'SimSun', 'DejaVu Sans', sans-serif; fill: #1a202c" transform="translate(486.747688 328.242745)">tests/</text>
+    <text style="font-size: 7.6px; font-family: 'Microsoft YaHei', 'SimHei', 'SimSun', 'DejaVu Sans', sans-serif; fill: #1a202c" transform="translate(459.245188 338.171358)">Go/pytest/build 日志</text>
+   </g>
+   <g id="patch_10">
+    <path d="M 227.816968 96.4584 
+Q 250.207036 96.4584 270.920053 96.4584 
+" style="fill: none; stroke: #356ac3; stroke-width: 1.5; stroke-linecap: round"/>
+    <path d="M 266.920053 94.4584 
+L 270.920053 96.4584 
+L 266.920053 98.4584 
+" style="fill: none; stroke: #356ac3; stroke-width: 1.5; stroke-linecap: round"/>
+   </g>
+   <g id="patch_11">
+    <path d="M 459.944968 96.4584 
+Q 482.335036 96.4584 503.048053 96.4584 
+" style="fill: none; stroke: #356ac3; stroke-width: 1.5; stroke-linecap: round"/>
+    <path d="M 499.048053 94.4584 
+L 503.048053 96.4584 
+L 499.048053 98.4584 
+" style="fill: none; stroke: #356ac3; stroke-width: 1.5; stroke-linecap: round"/>
+   </g>
+   <g id="patch_12">
+    <path d="M 363.340729 124.271412 
+Q 252.020895 148.849554 142.338673 173.066131 
+" style="fill: none; stroke: #6b7280; stroke-width: 1.5; stroke-linecap: round"/>
+    <path d="M 146.675796 174.156712 
+L 142.338673 173.066131 
+L 145.813411 170.250781 
+" style="fill: none; stroke: #6b7280; stroke-width: 1.5; stroke-linecap: round"/>
+   </g>
+   <g id="patch_13">
+    <path d="M 366.487955 126.61395 
+Q 368.086414 148.848 369.564616 169.409317 
+" style="fill: none; stroke: #6b7280; stroke-width: 1.5; stroke-linecap: round"/>
+    <path d="M 371.272638 165.2762 
+L 369.564616 169.409317 
+L 367.282935 165.563029 
+" style="fill: none; stroke: #6b7280; stroke-width: 1.5; stroke-linecap: round"/>
+   </g>
+   <g id="patch_14">
+    <path d="M 369.204829 124.251397 
+Q 484.150967 148.8493 597.457183 173.096268 
+" style="fill: none; stroke: #6b7280; stroke-width: 1.5; stroke-linecap: round"/>
+    <path d="M 593.964255 170.303517 
+L 597.457183 173.096268 
+L 593.127226 174.21496 
+" style="fill: none; stroke: #6b7280; stroke-width: 1.5; stroke-linecap: round"/>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="pd834e7df94">
+   <rect x="7.2" y="7.2" width="725.4" height="388.08"/>
+  </clipPath>
+ </defs>
+</svg>

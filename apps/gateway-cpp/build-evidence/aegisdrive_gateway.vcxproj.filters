@@ -1,0 +1,112 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="17.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <ClCompile Include="C:\Users\29170\Desktop\AegisDrive\apps\gateway-cpp\src\main.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\29170\Desktop\AegisDrive\apps\gateway-cpp\src\api_server.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\29170\Desktop\AegisDrive\apps\gateway-cpp\src\campaign_policy_guard.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\29170\Desktop\AegisDrive\apps\gateway-cpp\src\cloud_profile_client.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\29170\Desktop\AegisDrive\apps\gateway-cpp\src\cross_domain_consistency_checker.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\29170\Desktop\AegisDrive\apps\gateway-cpp\src\decision_result.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\29170\Desktop\AegisDrive\apps\gateway-cpp\src\digital_key_runtime_client.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\29170\Desktop\AegisDrive\apps\gateway-cpp\src\digital_key_policy.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\29170\Desktop\AegisDrive\apps\gateway-cpp\src\ecu_slot_attestation_verifier.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\29170\Desktop\AegisDrive\apps\gateway-cpp\src\evidence_event_factory.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\29170\Desktop\AegisDrive\apps\gateway-cpp\src\evidence_policy.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\29170\Desktop\AegisDrive\apps\gateway-cpp\src\gateway_api_routes.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\29170\Desktop\AegisDrive\apps\gateway-cpp\src\gateway_http_server.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\29170\Desktop\AegisDrive\apps\gateway-cpp\src\gateway_identity_manager.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\29170\Desktop\AegisDrive\apps\gateway-cpp\src\gateway_ota_runtime.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\29170\Desktop\AegisDrive\apps\gateway-cpp\src\gateway_response_mapper.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\29170\Desktop\AegisDrive\apps\gateway-cpp\src\hash_utils.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\29170\Desktop\AegisDrive\apps\gateway-cpp\src\ingress_client.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\29170\Desktop\AegisDrive\apps\gateway-cpp\src\message_envelope.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\29170\Desktop\AegisDrive\apps\gateway-cpp\src\ota_decryptor.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\29170\Desktop\AegisDrive\apps\gateway-cpp\src\ota_install_policy_guard.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\29170\Desktop\AegisDrive\apps\gateway-cpp\src\ota_runtime_client.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\29170\Desktop\AegisDrive\apps\gateway-cpp\src\safe_json.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\29170\Desktop\AegisDrive\apps\gateway-cpp\src\simulator_client.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\29170\Desktop\AegisDrive\apps\gateway-cpp\src\signal_flood_detector.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\29170\Desktop\AegisDrive\apps\gateway-cpp\src\signal_policy_engine.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\29170\Desktop\AegisDrive\apps\gateway-cpp\src\signal_replay_detector.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\29170\Desktop\AegisDrive\apps\gateway-cpp\src\signal_risk_detector.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\29170\Desktop\AegisDrive\apps\gateway-cpp\src\time_utils.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\29170\Desktop\AegisDrive\apps\gateway-cpp\src\vehicle_sim_client.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\29170\Desktop\AegisDrive\apps\gateway-cpp\src\v2x_runtime_client.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\29170\Desktop\AegisDrive\apps\gateway-cpp\src\v2x_policy.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\29170\Desktop\AegisDrive\apps\gateway-cpp\src\vss_signal_validator.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <CustomBuild Include="C:\Users\29170\Desktop\AegisDrive\apps\gateway-cpp\CMakeLists.txt" />
+  </ItemGroup>
+  <ItemGroup>
+    <Filter Include="Source Files">
+      <UniqueIdentifier>{7938843B-BEE5-35BE-8CFC-DBDE5E221D88}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+</Project>

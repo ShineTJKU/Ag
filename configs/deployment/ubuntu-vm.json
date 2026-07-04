@@ -1,0 +1,11 @@
+{
+  "cloud_api_url": "http://vm-cloud-api:8000",
+  "cloud_api_port": 8000,
+  "gateway_url": "http://vm-gateway:8200",
+  "signal_hub_url": "http://vm-signal-hub:8300",
+  "besu_rpc_url": "http://vm-besu:8545",
+  "console_url": "http://vm-console:5173",
+  "runtime_dir": "runtime",
+  "reports_dir": "reports",
+  "chain_id": 20261209
+}

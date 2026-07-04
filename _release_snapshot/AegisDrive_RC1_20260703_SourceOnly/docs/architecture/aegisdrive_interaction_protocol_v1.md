@@ -1,0 +1,106 @@
+# AegisDrive Interaction Protocol v1
+
+## Response Wrapper
+
+Success:
+
+```json
+{
+  "ok": true,
+  "code": "OK",
+  "message": "ok",
+  "data": {},
+  "flow_id": "flow-...",
+  "request_id": "req-...",
+  "correlation_id": "corr-...",
+  "timestamp": 1782720000
+}
+```
+
+Failure:
+
+```json
+{
+  "ok": false,
+  "code": "INVALID_SIGNATURE",
+  "message": "signature is invalid",
+  "detail": {},
+  "flow_id": "flow-...",
+  "request_id": "req-...",
+  "correlation_id": "corr-...",
+  "timestamp": 1782720000
+}
+```
+
+## Vehicle Error Codes
+
+1. `SCHEMA_ERROR`
+2. `UNAUTHORIZED`
+3. `FORBIDDEN`
+4. `REVOKED`
+5. `REPLAY_DETECTED`
+6. `SEQ_ROLLBACK`
+7. `INVALID_PAYLOAD_HASH`
+8. `INVALID_SIGNATURE`
+9. `DUPLICATE`
+10. `RATE_LIMITED`
+11. `SCOPE_MISMATCH`
+12. `INTERNAL_ERROR`
+
+## OTA States
+
+1. `UPLOAD_RECEIVED`
+2. `UPLOAD_VALIDATED`
+3. `PUBLISHER_VERIFIED`
+4. `RELEASE_PUBLISHED`
+5. `CAMPAIGN_CREATED`
+6. `CAMPAIGN_AUTHORIZED`
+7. `GATEWAY_PROFILE_LOADED`
+8. `MANIFEST_DOWNLOADED`
+9. `MANIFEST_VERIFIED`
+10. `CHUNKS_DOWNLOADING`
+11. `CHUNKS_DOWNLOADED`
+12. `KEY_GRANT_REQUESTED`
+13. `KEY_GRANT_ALLOWED`
+14. `KEY_GRANT_DENIED`
+15. `KEY_DECRYPTION_STARTED`
+16. `KEY_DECRYPTION_COMPLETED`
+17. `PACKAGE_DECRYPTION_STARTED`
+18. `PACKAGE_DECRYPTION_COMPLETED`
+19. `REASSEMBLED_HASH_VERIFIED`
+20. `REASSEMBLED_HASH_MISMATCH`
+21. `SIMULATOR_INSTALL_REQUESTED`
+22. `SIMULATOR_INSTALL_SUCCESS`
+23. `SIMULATOR_INSTALL_FAILED`
+24. `EVIDENCE_CREATED`
+25. `EVIDENCE_STORED`
+26. `ANCHOR_PENDING`
+27. `ANCHORED`
+28. `ANCHOR_FAILED`
+29. `INSTALL_SUCCESS`
+30. `INSTALL_FAILED`
+31. `INSTALL_REJECTED`
+
+## Key Grant States
+
+1. `KEY_GRANT_NOT_REQUIRED`
+2. `KEY_GRANT_REQUESTED`
+3. `KEY_GRANT_ALLOWED`
+4. `KEY_GRANT_DENIED`
+5. `KEY_GRANT_EXPIRED`
+6. `KEY_GRANT_REVOKED`
+7. `KEY_GRANT_SCOPE_MISMATCH`
+
+## Evidence States
+
+1. `EVIDENCE_CREATED`
+2. `EVIDENCE_STORED`
+3. `ANCHOR_PENDING`
+4. `ANCHORED`
+5. `ANCHOR_FAILED`
+6. `RECOVERY_PENDING`
+7. `RECOVERED`
+
+## Anchor Rule
+
+`ANCHORED` requires both a real `tx_hash` and a real `block_number`. A transaction hash without a receipt remains `ANCHOR_PENDING` or `RECEIPT_PENDING`.

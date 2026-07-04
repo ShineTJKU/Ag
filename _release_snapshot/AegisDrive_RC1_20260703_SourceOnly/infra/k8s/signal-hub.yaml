@@ -1,0 +1,57 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: signal-hub
+  namespace: aegisdrive
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: signal-hub
+  template:
+    metadata:
+      labels:
+        app: signal-hub
+    spec:
+      containers:
+        - name: signal-hub
+          image: aegisdrive/signal-hub:0.1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8010
+          envFrom:
+            - configMapRef:
+                name: aegisdrive-config
+            - secretRef:
+                name: aegisdrive-secrets
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8010
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8010
+            initialDelaySeconds: 30
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: signal-hub
+  namespace: aegisdrive
+spec:
+  selector:
+    app: signal-hub
+  ports:
+    - port: 8010
+      targetPort: 8010

@@ -1,0 +1,78 @@
+# AUDIT-TEST-ONLY — Minimal infra stack for AUD-08 / AUD-12 / AUD-13 integration tests.
+# Provides MySQL + Redis + Besu (Clique dev network) on localhost.
+# This is NOT the production stack. For production use docker-compose.aegisdrive-final.yml.
+# DO NOT deploy to production.
+#
+# Usage:
+#   docker compose -f infra/docker/docker-compose.audit-test.yml up -d
+#   docker compose -f infra/docker/docker-compose.audit-test.yml down
+#
+# Ports (all bound to 127.0.0.1 only):
+#   MySQL  -> 3306
+#   Redis  -> 6379
+#   Besu   -> 8545
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: aegisdrive-audit-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: aegisdrive_test
+    ports:
+      - "127.0.0.1:3307:3306"
+    volumes:
+      - audit-mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -proot --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: "no"
+
+  redis:
+    image: redis:7.4-alpine
+    container_name: aegisdrive-audit-redis
+    ports:
+      - "127.0.0.1:6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: "no"
+
+  besu:
+    image: hyperledger/besu:24.5.2
+    container_name: aegisdrive-audit-besu
+    user: "0:0"
+    ports:
+      - "127.0.0.1:8545:8545"
+    volumes:
+      - ../besu/genesis.json:/config/genesis.json:ro
+      - ../besu/nodekey.hex:/config/nodekey.hex:ro
+      - audit-besu-data:/opt/besu/data
+    command:
+      - --genesis-file=/config/genesis.json
+      - --data-path=/opt/besu/data
+      - --node-private-key-file=/config/nodekey.hex
+      - --rpc-http-enabled=true
+      - --rpc-http-host=0.0.0.0
+      - --host-allowlist=*
+      - --rpc-http-api=ETH,NET,WEB3,CLIQUE,DEBUG,TXPOOL,MINER
+      - --rpc-http-cors-origins=*
+      - --miner-enabled=true
+      - --miner-coinbase=0x7e42deE45FB72d16e27B8B2F1f18427E85417813
+      - --min-gas-price=0
+      - --sync-mode=FULL
+      - --logging=INFO
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O - http://127.0.0.1:8545 --post-data='{\"jsonrpc\":\"2.0\",\"method\":\"eth_blockNumber\",\"params\":[],\"id\":1}' --header='Content-Type: application/json' || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+    restart: "no"
+
+volumes:
+  audit-mysql-data:
+  audit-besu-data:

@@ -1,0 +1,200 @@
+{
+  "$schema": "aegisdrive-v2x-golden-cases-v1",
+  "description": "Golden V2X trust cases extracted from the Python reference model (packages/v2x/aegisdrive_v2x). These cases pin the expected outputs that the Go v2x-worker and C++ Gateway must reproduce. Source: apps/cloud-workers-go/internal/v2x/golden_test.go",
+  "protocol_version": "AEGIS-V2X-TRUST-V1",
+  "score_delta_cases": [
+    {
+      "name": "positive_BSM",
+      "event_type": "BSM",
+      "consecutive_rejected": 0,
+      "expected_delta": 0.5,
+      "expected_consecutive": 0,
+      "expected_reason": ""
+    },
+    {
+      "name": "positive_CAM",
+      "event_type": "CAM",
+      "consecutive_rejected": 2,
+      "expected_delta": 0.5,
+      "expected_consecutive": 0,
+      "expected_reason": ""
+    },
+    {
+      "name": "positive_DENM",
+      "event_type": "DENM",
+      "consecutive_rejected": 0,
+      "expected_delta": 0.5,
+      "expected_consecutive": 0,
+      "expected_reason": ""
+    },
+    {
+      "name": "positive_heartbeat",
+      "event_type": "heartbeat",
+      "consecutive_rejected": 0,
+      "expected_delta": 0.5,
+      "expected_consecutive": 0,
+      "expected_reason": ""
+    },
+    {
+      "name": "spoofing",
+      "event_type": "spoofing",
+      "consecutive_rejected": 0,
+      "expected_delta": -15.0,
+      "expected_consecutive": 0,
+      "expected_reason": "SPOOFING_DETECTED"
+    },
+    {
+      "name": "false_report",
+      "event_type": "false_report",
+      "consecutive_rejected": 0,
+      "expected_delta": -15.0,
+      "expected_consecutive": 0,
+      "expected_reason": "FALSE_REPORT"
+    },
+    {
+      "name": "replay",
+      "event_type": "replay",
+      "consecutive_rejected": 0,
+      "expected_delta": -15.0,
+      "expected_consecutive": 0,
+      "expected_reason": "REPLAY_ATTACK_DETECTED"
+    },
+    {
+      "name": "deception",
+      "event_type": "deception",
+      "consecutive_rejected": 0,
+      "expected_delta": -15.0,
+      "expected_consecutive": 0,
+      "expected_reason": "V2X_DECEPTION_DETECTED"
+    },
+    {
+      "name": "v2x_rejected_single",
+      "event_type": "v2x_rejected",
+      "consecutive_rejected": 0,
+      "expected_delta": -2.0,
+      "expected_consecutive": 1,
+      "expected_reason": "V2X_CONSENSUS_REJECTED"
+    },
+    {
+      "name": "v2x_rejected_3consecutive",
+      "event_type": "v2x_rejected",
+      "consecutive_rejected": 2,
+      "expected_delta": -4.0,
+      "expected_consecutive": 3,
+      "expected_reason": "V2X_CONSENSUS_REJECTED"
+    },
+    {
+      "name": "v2x_rejected_5consecutive",
+      "event_type": "v2x_rejected",
+      "consecutive_rejected": 4,
+      "expected_delta": -7.0,
+      "expected_consecutive": 5,
+      "expected_reason": "V2X_CONSENSUS_REJECTED"
+    },
+    {
+      "name": "unknown_event",
+      "event_type": "unknown_event",
+      "consecutive_rejected": 0,
+      "expected_delta": -0.1,
+      "expected_consecutive": 0,
+      "expected_reason": ""
+    }
+  ],
+  "service_status_cases": [
+    {"score": 100.0, "expected_status": "ACTIVE"},
+    {"score": 70.0, "expected_status": "ACTIVE"},
+    {"score": 69.9, "expected_status": "ACTIVE_WITH_MONITORING"},
+    {"score": 50.0, "expected_status": "ACTIVE_WITH_MONITORING"},
+    {"score": 40.0, "expected_status": "ACTIVE_WITH_MONITORING"},
+    {"score": 39.9, "expected_status": "LIMITED"},
+    {"score": 20.0, "expected_status": "LIMITED"},
+    {"score": 19.9, "expected_status": "ISOLATED"},
+    {"score": 0.1, "expected_status": "ISOLATED"},
+    {"score": 0.0, "expected_status": "BANNED"},
+    {"score": -5.0, "expected_status": "BANNED"}
+  ],
+  "trust_level_cases": [
+    {"score": 100.0, "expected_level": "HIGH"},
+    {"score": 70.0, "expected_level": "HIGH"},
+    {"score": 69.9, "expected_level": "MEDIUM"},
+    {"score": 40.0, "expected_level": "MEDIUM"},
+    {"score": 39.9, "expected_level": "LOW"},
+    {"score": 0.0, "expected_level": "LOW"}
+  ],
+  "candidate_pool_cases": [
+    {
+      "name": "quorum_reached",
+      "description": "3 supporters with score 80 each: total_weight=240 >= 150, support_count=3 >= 3 -> CONFIRMED",
+      "threshold": 3,
+      "weight_threshold": 150.0,
+      "votes": [
+        {"source_id": "SUP-A", "score": 80.0},
+        {"source_id": "SUP-B", "score": 80.0},
+        {"source_id": "SUP-C", "score": 80.0}
+      ],
+      "expected_status": "CONFIRMED",
+      "expected_support_count": 3,
+      "expected_total_weight": 240.0,
+      "expected_reason_code": "V2X_THRESHOLD_CONFIRMED"
+    },
+    {
+      "name": "low_reputation_ignored",
+      "description": "LOW reputation supporter (score=30) vote is ignored",
+      "votes": [{"source_id": "SUP-LOW", "score": 30.0}],
+      "expected_support_count": 0,
+      "expected_status": "PENDING"
+    },
+    {
+      "name": "duplicate_vote_idempotent",
+      "description": "Same supporter voting twice is idempotent",
+      "votes": [
+        {"source_id": "SUP-DUP", "score": 80.0},
+        {"source_id": "SUP-DUP", "score": 80.0}
+      ],
+      "expected_support_count": 1,
+      "expected_total_weight": 80.0
+    }
+  ],
+  "trust_policy_cases": [
+    {
+      "name": "banned_subject_denied",
+      "service_status": "BANNED",
+      "expected_decision": "DENY",
+      "expected_reason_code": "SUBJECT_BANNED",
+      "expected_report_event": "v2x_rejected"
+    },
+    {
+      "name": "isolated_subject_denied",
+      "service_status": "ISOLATED",
+      "expected_decision": "DENY",
+      "expected_report_event": "v2x_rejected"
+    },
+    {
+      "name": "limited_subject_candidate",
+      "service_status": "LIMITED",
+      "expected_decision": "CANDIDATE",
+      "expected_report_event": "v2x_rejected"
+    },
+    {
+      "name": "revoked_identity_denied",
+      "service_status": "ACTIVE",
+      "identity_status": "REVOKED",
+      "expected_decision": "DENY",
+      "expected_reason_code": "SUBJECT_REVOKED"
+    },
+    {
+      "name": "quarantined_identity_denied",
+      "service_status": "ACTIVE",
+      "identity_status": "QUARANTINE",
+      "expected_decision": "DENY",
+      "expected_reason_code": "SUBJECT_REVOKED"
+    }
+  ],
+  "reason_code_mapping_cases": [
+    {"gateway_code": "REPLAY_DETECTED", "canonical_code": "REPLAY_ATTACK_DETECTED"},
+    {"gateway_code": "SENDER_REVOKED", "canonical_code": "SUBJECT_REVOKED"},
+    {"gateway_code": "SENDER_UNTRUSTED", "canonical_code": "TRUST_SCORE_TOO_LOW"},
+    {"gateway_code": "FRESHNESS_CHECK_FAILED", "canonical_code": "FRESHNESS_CHECK_FAILED"},
+    {"gateway_code": "UNKNOWN_FUTURE_CODE", "canonical_code": "UNKNOWN_FUTURE_CODE"}
+  ]
+}

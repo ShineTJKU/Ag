@@ -1,0 +1,7 @@
+README.md
+pyproject.toml
+src/aegisdrive.egg-info/PKG-INFO
+src/aegisdrive.egg-info/SOURCES.txt
+src/aegisdrive.egg-info/dependency_links.txt
+src/aegisdrive.egg-info/requires.txt
+src/aegisdrive.egg-info/top_level.txt

@@ -1,0 +1,10 @@
+{
+  "Vehicle.Speed": 0,
+  "Vehicle.Cabin.Door.Row1.Left.IsLocked": true,
+  "Vehicle.Powertrain.TractionBattery.StateOfCharge.Current": 88,
+  "Vehicle.CurrentLocation.Latitude": 31.23,
+  "Vehicle.CurrentLocation.Longitude": 121.47,
+  "Vehicle.Powertrain.CombustionEngine.Speed": 0,
+  "Vehicle.Powertrain.PowerMode": "READY",
+  "Vehicle.Connectivity.NetworkMode": "LTE"
+}

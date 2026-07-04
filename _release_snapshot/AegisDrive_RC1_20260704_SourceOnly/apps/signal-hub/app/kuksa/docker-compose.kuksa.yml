@@ -1,0 +1,4 @@
+services:
+  kuksa-databroker:
+    image: ghcr.io/eclipse-kuksa/kuksa-databroker:latest
+    profiles: ["planned"]

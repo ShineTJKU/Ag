@@ -1,0 +1,16 @@
+**/node_modules
+**/.next
+**/dist
+**/build
+**/__pycache__
+**/*.pyc
+**/*.pyo
+.env
+*.local.env
+runtime
+reports
+uploads
+mysql-data
+minio-data
+infra/besu/data
+*.log

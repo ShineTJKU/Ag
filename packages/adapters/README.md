@@ -1,0 +1,1 @@
+Adapters placeholder root.

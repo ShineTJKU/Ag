@@ -1,0 +1,10 @@
+{
+  "name": "@aegisdrive/ts-config",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AegisDrive TypeScript shared configuration",
+  "main": "tsconfig.json",
+  "exports": {
+    ".": "./tsconfig.json"
+  }
+}

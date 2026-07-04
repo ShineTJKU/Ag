@@ -1,0 +1,950 @@
+configs\deployment\cloud-chain.server.json:5:  "besu_rpc_url": "http://YOUR_SERVER_IP:8545",
+configs\deployment\cloud-chain.server.json:9:  "anchor_provider": "besu-real",
+configs\env\server.example.env:3:ANCHOR_PROVIDER=besu-real
+configs\deployment\cloud-chain.local.json:5:  "besu_rpc_url": "http://127.0.0.1:8545",
+configs\deployment\cloud-chain.local.json:9:  "anchor_provider": "besu-real",
+configs\deployment\local.json:6:  "besu_rpc_url": "http://127.0.0.1:8545",
+configs\deployment\ubuntu-vm.json:6:  "besu_rpc_url": "http://vm-besu:8545",
+scripts\aegis-docker-clean-qbft.ps1:1:# AegisDrive QBFT Clean Script (PowerShell)
+scripts\aegis-docker-clean-qbft.ps1:2:# Removes QBFT containers and images only. Volumes preserved by default.
+scripts\aegis-docker-clean-qbft.ps1:10:Write-Host " AegisDrive QBFT Final - Docker Clean" -ForegroundColor Cyan
+scripts\aegis-docker-clean-qbft.ps1:14:    "aegisdrive-qbft-validator-1",
+scripts\aegis-docker-clean-qbft.ps1:15:    "aegisdrive-qbft-validator-2",
+scripts\aegis-docker-clean-qbft.ps1:16:    "aegisdrive-qbft-validator-3",
+scripts\aegis-docker-clean-qbft.ps1:17:    "aegisdrive-qbft-validator-4",
+scripts\aegis-docker-clean-qbft.ps1:27:    "aegisdrive/besu:24.5.2-qbft-final"
+scripts\aegis-docker-clean-qbft.ps1:36:    "docker_qbft-validator-1-data",
+scripts\aegis-docker-clean-qbft.ps1:37:    "docker_qbft-validator-2-data",
+scripts\aegis-docker-clean-qbft.ps1:38:    "docker_qbft-validator-3-data",
+scripts\aegis-docker-clean-qbft.ps1:39:    "docker_qbft-validator-4-data",
+scripts\aegis-docker-clean-qbft.ps1:100:Write-Host "[DONE] QBFT cleanup complete." -ForegroundColor Green
+configs\env\qbft-final.server.example.env:1:# AegisDrive QBFT Final - Server Environment Template
+configs\env\qbft-final.server.example.env:11:ANCHOR_PROVIDER=besu-real
+scripts\aegis-qbft-final-up.sh:2:# AegisDrive QBFT Final - Start Script (Bash)
+scripts\aegis-qbft-final-up.sh:3:# Starts 4 validators + 1 rpc node + Cloud API via docker-compose.qbft-final.yml
+scripts\aegis-qbft-final-up.sh:8:echo " AegisDrive QBFT Final - Start"
+scripts\aegis-qbft-final-up.sh:30:# Check QBFT config
+scripts\aegis-qbft-final-up.sh:31:GENESIS_FILE="infra/besu/qbft-final/genesis.json"
+scripts\aegis-qbft-final-up.sh:32:STATIC_NODES="infra/besu/qbft-final/static-nodes.json"
+scripts\aegis-qbft-final-up.sh:35:    echo "[WARN] QBFT config not found. Run generate script first:"
+scripts\aegis-qbft-final-up.sh:41:NODEKEY1=$(head -1 "infra/besu/qbft-final/validator-1/nodekey" 2>/dev/null || true)
+scripts\aegis-qbft-final-up.sh:43:    echo "[WARN] QBFT nodekeys are placeholders. Run generate script:"
+scripts\aegis-qbft-final-up.sh:69:if docker images -q hyperledger/besu:24.5.2 &>/dev/null; then
+scripts\aegis-qbft-final-up.sh:70:    docker tag hyperledger/besu:24.5.2 aegisdrive/besu:24.5.2-qbft-final 2>/dev/null || true
+scripts\aegis-qbft-final-up.sh:76:echo "[INFO] Starting QBFT Final (4 validators + 1 rpc + Cloud API)..."
+scripts\aegis-qbft-final-up.sh:77:echo "[INFO] This may take 2-3 minutes for all validators to sync..."
+scripts\aegis-qbft-final-up.sh:82:echo " QBFT Final started!"
+configs\deployment\hardware-preview.json:6:  "besu_rpc_url": "http://preview-chain:8545",
+configs\deployment\split.json:6:  "besu_rpc_url": "http://chain-server.internal:8545",
+configs\deployment\qbft-final.json:5:  "besu_rpc_url": "http://127.0.0.1:8545",
+configs\deployment\qbft-final.json:9:  "anchor_provider": "besu-real",
+configs\deployment\qbft-final.json:14:  "notes": "QBFT final preview: 4 validators + 1 rpc node + Cloud API. Local single-machine multi-container preview only."
+infra\k8s\configmap.yaml:12:  BESU_RPC_URL: "http://besu-rpc:8545"
+configs\chain\production\entities.json:6:  "network": "besu-mainnet",
+configs\deployment\edge-gateway.json:6:  "besu_rpc_url": "http://cloud-chain:8545",
+scripts\aegis-qbft-final-up.ps1:1:# AegisDrive QBFT Final - Start Script (PowerShell)
+scripts\aegis-qbft-final-up.ps1:2:# Starts 4 validators + 1 rpc node + Cloud API via docker-compose.qbft-final.yml
+scripts\aegis-qbft-final-up.ps1:7:Write-Host " AegisDrive QBFT Final - Start" -ForegroundColor Cyan
+scripts\aegis-qbft-final-up.ps1:36:# Check QBFT config
+scripts\aegis-qbft-final-up.ps1:37:$genesisFile = "infra\besu\qbft-final\genesis.json"
+scripts\aegis-qbft-final-up.ps1:38:$staticNodes = "infra\besu\qbft-final\static-nodes.json"
+scripts\aegis-qbft-final-up.ps1:40:if (-not (Test-Path $genesisFile) -or -not (Test-Path $staticNodes)) {
+scripts\aegis-qbft-final-up.ps1:41:    Write-Host "[WARN] QBFT config not found. Run generate script first:" -ForegroundColor Yellow
+scripts\aegis-qbft-final-up.ps1:47:$nodekey1 = Get-Content "infra\besu\qbft-final\validator-1\nodekey" -Raw
+scripts\aegis-qbft-final-up.ps1:49:    Write-Host "[WARN] QBFT nodekeys are placeholders. Run generate script:" -ForegroundColor Yellow
+scripts\aegis-qbft-final-up.ps1:75:$besuId = docker images -q hyperledger/besu:24.5.2 2>$null
+scripts\aegis-qbft-final-up.ps1:76:if ($besuId) {
+scripts\aegis-qbft-final-up.ps1:77:    docker tag hyperledger/besu:24.5.2 aegisdrive/besu:24.5.2-qbft-final 2>$null
+scripts\aegis-qbft-final-up.ps1:83:Write-Host "[INFO] Starting QBFT Final (4 validators + 1 rpc + Cloud API)..." -ForegroundColor Cyan
+scripts\aegis-qbft-final-up.ps1:84:Write-Host "[INFO] This may take 2-3 minutes for all validators to sync..." -ForegroundColor Cyan
+scripts\aegis-qbft-final-up.ps1:90:    Write-Host " QBFT Final started!" -ForegroundColor Green
+configs\deployment\platform-qbft.json:7:  "besu_rpc_url": "http://127.0.0.1:8545",
+configs\deployment\consortium-preview.json:4:  "validator_count": 4,
+configs\deployment\consortium-preview.json:6:  "notes": "QBFT preview config only; no live 4-node consortium launched in this environment."
+configs\deployment\server.json:6:  "besu_rpc_url": "http://YOUR_SERVER_IP:8545",
+configs\deployment\server.json:11:  "anchor_provider": "besu-real",
+configs\env\qbft-final.local.example.env:1:# AegisDrive QBFT Final - Local Environment Template
+configs\env\qbft-final.local.example.env:15:ANCHOR_PROVIDER=besu-real
+configs\env\cloud-chain.local.example.env:6:AEGIS_CHAIN_PROVIDER=besu
+configs\env\cloud-chain.local.example.env:8:AEGIS_CHAIN_RPC_URL=http://besu:8545
+configs\env\cloud-chain.local.example.env:11:ANCHOR_PROVIDER=besu-real
+configs\chain\contract_addresses.besu.json:71:  "network": "besu",
+configs\chain\contract_addresses.besu.json:72:  "provider": "besu",
+scripts\aegis-qbft-final-package.sh:2:# AegisDrive QBFT Final - Package Script (Bash)
+scripts\aegis-qbft-final-package.sh:8:echo " AegisDrive QBFT Final - Package"
+scripts\aegis-qbft-final-package.sh:17:    "$PACKAGE_DIR/infra/besu/qbft-final/validator-1" \
+scripts\aegis-qbft-final-package.sh:18:    "$PACKAGE_DIR/infra/besu/qbft-final/validator-2" \
+scripts\aegis-qbft-final-package.sh:19:    "$PACKAGE_DIR/infra/besu/qbft-final/validator-3" \
+scripts\aegis-qbft-final-package.sh:20:    "$PACKAGE_DIR/infra/besu/qbft-final/validator-4" \
+scripts\aegis-qbft-final-package.sh:21:    "$PACKAGE_DIR/infra/besu/qbft-final/rpc-node" \
+scripts\aegis-qbft-final-package.sh:31:# Copy QBFT configs
+scripts\aegis-qbft-final-package.sh:32:echo "[INFO] Copying QBFT configs..."
+scripts\aegis-qbft-final-package.sh:33:cp "infra/besu/qbft-final/genesis.json" "$PACKAGE_DIR/infra/besu/qbft-final/"
+scripts\aegis-qbft-final-package.sh:34:cp "infra/besu/qbft-final/static-nodes.json" "$PACKAGE_DIR/infra/besu/qbft-final/"
+scripts\aegis-qbft-final-package.sh:35:[ -f "infra/besu/qbft-final/README.md" ] && cp "infra/besu/qbft-final/README.md" "$PACKAGE_DIR/infra/besu/qbft-final/"
+scripts\aegis-qbft-final-package.sh:36:echo "  [OK] genesis.json + static-nodes.json"
+scripts\aegis-qbft-final-package.sh:39:for nd in validator-1 validator-2 validator-3 validator-4 rpc-node; do
+scripts\aegis-qbft-final-package.sh:40:    if [ -f "infra/besu/qbft-final/$nd/nodekey" ]; then
+scripts\aegis-qbft-final-package.sh:41:        cp "infra/besu/qbft-final/$nd/nodekey" "$PACKAGE_DIR/infra/besu/qbft-final/$nd/"
+scripts\aegis-qbft-final-package.sh:79:[ -f "docs/deployment/besu_qbft_final_release.md" ] && cp "docs/deployment/besu_qbft_final_release.md" "$PACKAGE_DIR/docs/deployment/"
+scripts\aegis-qbft-final-package.sh:88:if ! docker images -q hyperledger/besu:24.5.2 &>/dev/null; then
+scripts\aegis-qbft-final-package.sh:89:    echo "[INFO] Pulling hyperledger/besu:24.5.2..."
+scripts\aegis-qbft-final-package.sh:90:    docker pull hyperledger/besu:24.5.2
+scripts\aegis-qbft-final-package.sh:92:docker tag hyperledger/besu:24.5.2 aegisdrive/besu:24.5.2-qbft-final 2>/dev/null || true
+scripts\aegis-qbft-final-package.sh:93:echo "  [OK] aegisdrive/besu:24.5.2-qbft-final"
+scripts\aegis-qbft-final-package.sh:107:docker save -o "$IMAGES_DIR/aegisdrive-besu-24.5.2-qbft-final.tar" aegisdrive/besu:24.5.2-qbft-final
+scripts\aegis-qbft-final-package.sh:108:echo "  [OK] aegisdrive-besu-24.5.2-qbft-final.tar"
+scripts\aegis-qbft-final-package.sh:124:        "aegisdrive/besu:24.5.2-qbft-final",
+scripts\aegis-qbft-final-package.sh:129:        "4 QBFT validators + 1 RPC node + 1 Cloud API",
+scripts\aegis-qbft-final-package.sh:155:cat > "$PACKAGE_DIR/README_QBFT_FINAL.md" << 'READMEEOF'
+scripts\aegis-qbft-final-package.sh:156:# AegisDrive QBFT Final - Consortium Preview
+scripts\aegis-qbft-final-package.sh:159:Local single-machine multi-container QBFT consortium preview.
+scripts\aegis-qbft-final-package.sh:160:- 4 validator nodes (QBFT consensus)
+scripts\aegis-qbft-final-package.sh:197:refer to docs/deployment/besu_qbft_final_release.md
+scripts\aegis-qbft-final-package.sh:199:echo "  [OK] README_QBFT_FINAL.md"
+scripts\aegis-qbft-final-package.sh:203:echo " QBFT Final package created!"
+configs\env\cloud-chain.server.example.env:7:AEGIS_CHAIN_PROVIDER=besu
+configs\env\cloud-chain.server.example.env:12:ANCHOR_PROVIDER=besu-real
+configs\env\platform.local.env:21:CHAIN_RPC_URL=http://besu:8545
+configs\env\platform.local.env:22:AEGIS_CHAIN_RPC_URL=http://besu:8545
+configs\env\platform.local.env:25:ANCHOR_PROVIDER=besu-real
+configs\env\platform.local.example.env:21:CHAIN_RPC_URL=http://besu:8545
+configs\env\platform.local.example.env:22:AEGIS_CHAIN_RPC_URL=http://besu:8545
+configs\chain\chain_profile.besu.json:2:  "provider": "besu",
+configs\env\platform.qbft.local.env:25:ANCHOR_PROVIDER=besu-real
+scripts\aegis-docker-clean-cloudchain.sh:15:    "aegisdrive-cloudchain-besu"
+scripts\aegis-docker-clean-cloudchain.sh:16:    "aegisdrive-cloudchain-besu-rpc-check"
+scripts\aegis-docker-clean-cloudchain.sh:19:    "aegisdrive-besu"
+scripts\aegis-docker-clean-cloudchain.sh:21:    "aegisdrive-besu-rpc"
+scripts\aegis-docker-clean-cloudchain.sh:22:    "aegisdrive-besu-rpc-check"
+scripts\aegis-docker-clean-cloudchain.sh:23:    "aegisdrive-besu-init"
+scripts\aegis-docker-clean-cloudchain.sh:36:    "aegisdrive/besu:24.5.2-cloudchain-final"
+scripts\aegis-docker-clean-cloudchain.sh:47:    "docker_cloudchain-besu-data"
+scripts\aegis-docker-clean-cloudchain.sh:52:    "docker_cloud-besu-data"
+scripts\aegis-docker-clean-cloudchain.sh:53:    "docker_aegisdrive_besu_rpc_data"
+scripts\aegis-qbft-final-package.ps1:1:# AegisDrive QBFT Final - Package Script (PowerShell)
+scripts\aegis-qbft-final-package.ps1:7:Write-Host " AegisDrive QBFT Final - Package" -ForegroundColor Cyan
+scripts\aegis-qbft-final-package.ps1:18:    "$packageDir\infra\besu\qbft-final\validator-1",
+scripts\aegis-qbft-final-package.ps1:19:    "$packageDir\infra\besu\qbft-final\validator-2",
+scripts\aegis-qbft-final-package.ps1:20:    "$packageDir\infra\besu\qbft-final\validator-3",
+scripts\aegis-qbft-final-package.ps1:21:    "$packageDir\infra\besu\qbft-final\validator-4",
+scripts\aegis-qbft-final-package.ps1:22:    "$packageDir\infra\besu\qbft-final\rpc-node",
+scripts\aegis-qbft-final-package.ps1:39:# Copy QBFT configs
+scripts\aegis-qbft-final-package.ps1:40:Write-Host "[INFO] Copying QBFT configs..." -ForegroundColor Cyan
+scripts\aegis-qbft-final-package.ps1:41:Copy-Item "infra\besu\qbft-final\genesis.json" "$packageDir\infra\besu\qbft-final\" -Force
+scripts\aegis-qbft-final-package.ps1:42:Copy-Item "infra\besu\qbft-final\static-nodes.json" "$packageDir\infra\besu\qbft-final\" -Force
+scripts\aegis-qbft-final-package.ps1:43:Copy-Item "infra\besu\qbft-final\README.md" "$packageDir\infra\besu\qbft-final\" -Force -ErrorAction SilentlyContinue
+scripts\aegis-qbft-final-package.ps1:44:Write-Host "  [OK] genesis.json + static-nodes.json" -ForegroundColor Green
+scripts\aegis-qbft-final-package.ps1:47:$nodekeyDirs = @("validator-1", "validator-2", "validator-3", "validator-4", "rpc-node")
+scripts\aegis-qbft-final-package.ps1:49:    $src = "infra\besu\qbft-final\$nd\nodekey"
+scripts\aegis-qbft-final-package.ps1:51:        Copy-Item $src "$packageDir\infra\besu\qbft-final\$nd\" -Force
+scripts\aegis-qbft-final-package.ps1:91:if (Test-Path "docs\deployment\besu_qbft_final_release.md") {
+scripts\aegis-qbft-final-package.ps1:92:    Copy-Item "docs\deployment\besu_qbft_final_release.md" "$packageDir\docs\deployment\" -Force
+scripts\aegis-qbft-final-package.ps1:93:    Write-Host "  [OK] besu_qbft_final_release.md" -ForegroundColor Green
+scripts\aegis-qbft-final-package.ps1:107:$besuId = docker images -q hyperledger/besu:24.5.2 2>$null
+scripts\aegis-qbft-final-package.ps1:108:if (-not $besuId) {
+scripts\aegis-qbft-final-package.ps1:109:    Write-Host "[INFO] Pulling hyperledger/besu:24.5.2..." -ForegroundColor Yellow
+scripts\aegis-qbft-final-package.ps1:110:    docker pull hyperledger/besu:24.5.2
+scripts\aegis-qbft-final-package.ps1:112:docker tag hyperledger/besu:24.5.2 aegisdrive/besu:24.5.2-qbft-final 2>$null
+scripts\aegis-qbft-final-package.ps1:113:Write-Host "  [OK] aegisdrive/besu:24.5.2-qbft-final" -ForegroundColor Green
+scripts\aegis-qbft-final-package.ps1:131:docker save -o "$imagesDir\aegisdrive-besu-24.5.2-qbft-final.tar" aegisdrive/besu:24.5.2-qbft-final
+scripts\aegis-qbft-final-package.ps1:132:Write-Host "  [OK] aegisdrive-besu-24.5.2-qbft-final.tar" -ForegroundColor Green
+scripts\aegis-qbft-final-package.ps1:146:        "aegisdrive/besu:24.5.2-qbft-final",
+scripts\aegis-qbft-final-package.ps1:151:        "4 QBFT validators + 1 RPC node + 1 Cloud API",
+scripts\aegis-qbft-final-package.ps1:176:# AegisDrive QBFT Final - Consortium Preview
+scripts\aegis-qbft-final-package.ps1:179:Local single-machine multi-container QBFT consortium preview.
+scripts\aegis-qbft-final-package.ps1:180:- 4 validator nodes (QBFT consensus)
+scripts\aegis-qbft-final-package.ps1:217:refer to docs/deployment/besu_qbft_final_release.md
+scripts\aegis-qbft-final-package.ps1:219:Set-Content -Path "$packageDir\README_QBFT_FINAL.md" -Value $readme -Encoding UTF8
+scripts\aegis-qbft-final-package.ps1:220:Write-Host "  [OK] README_QBFT_FINAL.md" -ForegroundColor Green
+scripts\aegis-qbft-final-package.ps1:224:Write-Host " QBFT Final package created!" -ForegroundColor Green
+scripts\aegis-docker-clean-cloudchain.ps1:14:    "aegisdrive-cloudchain-besu",
+scripts\aegis-docker-clean-cloudchain.ps1:15:    "aegisdrive-cloudchain-besu-rpc-check",
+scripts\aegis-docker-clean-cloudchain.ps1:18:    "aegisdrive-besu",
+scripts\aegis-docker-clean-cloudchain.ps1:20:    "aegisdrive-besu-rpc",
+scripts\aegis-docker-clean-cloudchain.ps1:21:    "aegisdrive-besu-rpc-check",
+scripts\aegis-docker-clean-cloudchain.ps1:22:    "aegisdrive-besu-init",
+scripts\aegis-docker-clean-cloudchain.ps1:35:    "aegisdrive/besu:24.5.2-cloudchain-final"
+scripts\aegis-docker-clean-cloudchain.ps1:46:    "docker_cloudchain-besu-data",
+scripts\aegis-docker-clean-cloudchain.ps1:51:    "docker_cloud-besu-data",
+scripts\aegis-docker-clean-cloudchain.ps1:52:    "docker_aegisdrive_besu_rpc_data",
+infra\k8s\besu\qbft-rpc.yaml:4:  name: besu-rpc
+infra\k8s\besu\qbft-rpc.yaml:10:      app: besu-rpc
+infra\k8s\besu\qbft-rpc.yaml:14:        app: besu-rpc
+infra\k8s\besu\qbft-rpc.yaml:17:        - name: besu-rpc
+infra\k8s\besu\qbft-rpc.yaml:18:          image: hyperledger/besu:24.12.2
+infra\k8s\besu\qbft-rpc.yaml:23:            - "--rpc-http-api=ETH,NET,WEB3,QBFT,ADMIN"
+infra\k8s\kustomization.yaml:10:  - besu/qbft-validator-1.yaml
+infra\k8s\kustomization.yaml:11:  - besu/qbft-validator-2.yaml
+infra\k8s\kustomization.yaml:12:  - besu/qbft-validator-3.yaml
+infra\k8s\kustomization.yaml:13:  - besu/qbft-validator-4.yaml
+infra\k8s\kustomization.yaml:14:  - besu/qbft-rpc.yaml
+infra\k8s\kustomization.yaml:15:  - besu/service.yaml
+infra\k8s\README.md:5:本目录提供 Kustomize 交付清单，覆盖 `cloud-api-go`、`gateway-cpp`、`signal-hub`、`vehicle-digital-twin`、`console-web`、MySQL、MinIO 与四节点 Besu/QBFT 占位部署。Secret 使用 `secret.example.yaml`，不得提交真实密钥。
+infra\k8s\README.md:30:本清单可用于 dry-run 与本地集群部署。Besu QBFT 的生产级 key、genesis、permissioning 与安全组策略需要按目标环境重新生成；本轮不提交真实私钥。
+infra\k8s\besu\qbft-validator-3.yaml:4:  name: besu-validator-3
+infra\k8s\besu\qbft-validator-3.yaml:10:      app: besu-validator-3
+infra\k8s\besu\qbft-validator-3.yaml:14:        app: besu-validator-3
+infra\k8s\besu\qbft-validator-3.yaml:17:        - name: besu-validator-3
+infra\k8s\besu\qbft-validator-3.yaml:18:          image: hyperledger/besu:24.12.2
+infra\k8s\besu\qbft-validator-3.yaml:24:            - "--rpc-http-api=ETH,NET,WEB3,QBFT"
+infra\k8s\besu\qbft-validator-3.yaml:50:  name: besu-validator-3
+infra\k8s\besu\qbft-validator-3.yaml:54:    app: besu-validator-3
+infra\k8s\besu\qbft-validator-1.yaml:4:  name: besu-validator-1
+infra\k8s\besu\qbft-validator-1.yaml:10:      app: besu-validator-1
+infra\k8s\besu\qbft-validator-1.yaml:14:        app: besu-validator-1
+infra\k8s\besu\qbft-validator-1.yaml:17:        - name: besu-validator-1
+infra\k8s\besu\qbft-validator-1.yaml:18:          image: hyperledger/besu:24.12.2
+infra\k8s\besu\qbft-validator-1.yaml:24:            - "--rpc-http-api=ETH,NET,WEB3,QBFT"
+infra\k8s\besu\qbft-validator-1.yaml:50:  name: besu-validator-1
+infra\k8s\besu\qbft-validator-1.yaml:54:    app: besu-validator-1
+infra\k8s\besu\qbft-validator-2.yaml:4:  name: besu-validator-2
+infra\k8s\besu\qbft-validator-2.yaml:10:      app: besu-validator-2
+infra\k8s\besu\qbft-validator-2.yaml:14:        app: besu-validator-2
+infra\k8s\besu\qbft-validator-2.yaml:17:        - name: besu-validator-2
+infra\k8s\besu\qbft-validator-2.yaml:18:          image: hyperledger/besu:24.12.2
+infra\k8s\besu\qbft-validator-2.yaml:24:            - "--rpc-http-api=ETH,NET,WEB3,QBFT"
+infra\k8s\besu\qbft-validator-2.yaml:50:  name: besu-validator-2
+infra\k8s\besu\qbft-validator-2.yaml:54:    app: besu-validator-2
+infra\k8s\besu\service.yaml:4:  name: besu-rpc
+infra\k8s\besu\service.yaml:8:    app: besu-rpc
+infra\docker\clean.ps1:23:  'aegisdrive-minio', 'aegisdrive-besu-rpc', 'aegisdrive-gateway-cpp', 'aegisdrive-vehicle-simulator'
+infra\docker\clean.ps1:25:$volumes = @('aegisdrive_mysql_data', 'aegisdrive_minio_data', 'aegisdrive_besu_rpc_data', 'aegisdrive_redis_data')
+scripts\aegis-qbft-final-logs.sh:2:# AegisDrive QBFT Final - Logs Script (Bash)
+scripts\aegis-qbft-final-logs.sh:16:$COMPOSE_CMD -f "infra/docker/docker-compose.qbft-final.yml" --env-file "$ENV_FILE" logs --tail=20 qbft-validator-1
+scripts\aegis-qbft-final-logs.sh:20:$COMPOSE_CMD -f "infra/docker/docker-compose.qbft-final.yml" --env-file "$ENV_FILE" logs --tail=20 qbft-validator-2
+infra\k8s\besu\qbft-validator-4.yaml:4:  name: besu-validator-4
+infra\k8s\besu\qbft-validator-4.yaml:10:      app: besu-validator-4
+infra\k8s\besu\qbft-validator-4.yaml:14:        app: besu-validator-4
+infra\k8s\besu\qbft-validator-4.yaml:17:        - name: besu-validator-4
+infra\k8s\besu\qbft-validator-4.yaml:18:          image: hyperledger/besu:24.12.2
+infra\k8s\besu\qbft-validator-4.yaml:24:            - "--rpc-http-api=ETH,NET,WEB3,QBFT"
+infra\k8s\besu\qbft-validator-4.yaml:50:  name: besu-validator-4
+infra\k8s\besu\qbft-validator-4.yaml:54:    app: besu-validator-4
+infra\docker\docker-compose.aegisdrive-final.yml:6:#     cloud-*-worker, gateway-cpp, redis, mysql, minio, besu.
+infra\docker\docker-compose.aegisdrive-final.yml:22:#   Third-party images (redis/mysql/minio/besu/python) ARE pinned to explicit
+infra\docker\docker-compose.aegisdrive-final.yml:70:      besu:
+infra\docker\docker-compose.aegisdrive-final.yml:159:      besu:
+infra\docker\docker-compose.aegisdrive-final.yml:377:  besu:
+infra\docker\docker-compose.aegisdrive-final.yml:378:    image: hyperledger/besu:24.12.0
+infra\docker\docker-compose.aegisdrive-final.yml:379:    container_name: aegisdrive-besu-rpc
+infra\docker\docker-compose.aegisdrive-final.yml:381:      - --genesis-file=/config/genesis.json
+infra\docker\docker-compose.aegisdrive-final.yml:382:      - --data-path=/opt/besu/data
+infra\docker\docker-compose.aegisdrive-final.yml:386:      - --min-gas-price=0
+infra\docker\docker-compose.aegisdrive-final.yml:395:      - ../besu/genesis.json:/config/genesis.json:ro
+infra\docker\docker-compose.aegisdrive-final.yml:396:      - ../../runtime/besu/nodekey.hex:/config/nodekey.hex:ro
+infra\docker\docker-compose.aegisdrive-final.yml:397:      - aegisdrive_besu_rpc_data:/opt/besu
+infra\docker\docker-compose.aegisdrive-final.yml:402:  aegisdrive_besu_rpc_data:
+scripts\aegis-qbft-final-logs.ps1:1:# AegisDrive QBFT Final - Logs Script (PowerShell)
+scripts\aegis-qbft-final-logs.ps1:11:& $composeCmd -f "infra\docker\docker-compose.qbft-final.yml" --env-file $envFile logs --tail=20 qbft-validator-1 2>&1
+scripts\aegis-qbft-final-logs.ps1:15:& $composeCmd -f "infra\docker\docker-compose.qbft-final.yml" --env-file $envFile logs --tail=20 qbft-validator-2 2>&1
+infra\besu\config.toml:1:data-path="/opt/besu/data"
+scripts\aegis-cloud-chain-check.ps1:16:$besuRunning = docker ps --filter "name=aegisdrive-besu-rpc" --format "{{.Status}}" 2>$null
+scripts\aegis-cloud-chain-check.ps1:19:if ($besuRunning) {
+scripts\aegis-cloud-chain-check.ps1:20:    Write-Host "  [PASS] Besu container running: $besuRunning" -ForegroundColor Green
+scripts\aegis-cloud-chain-check.sh:15:BESU_RUNNING=$(docker ps --filter "name=aegisdrive-besu-rpc" --format "{{.Status}}" 2>/dev/null)
+infra\docker\docker-compose.chain.yml:10:      AEGIS_CHAIN_RPC_URL: http://besu:8545
+infra\docker\docker-compose.chain.yml:57:  besu:
+infra\docker\docker-compose.chain.yml:58:    image: hyperledger/besu:24.5.2
+infra\docker\docker-compose.chain.yml:59:    container_name: aegisdrive-besu
+infra\docker\docker-compose.chain.yml:64:      - besu-data:/opt/besu/data
+infra\docker\docker-compose.chain.yml:65:      - ../besu/genesis.json:/config/genesis.json:ro
+infra\docker\docker-compose.chain.yml:66:      - ../besu/config.toml:/config/config.toml:ro
+infra\docker\docker-compose.chain.yml:77:  besu-data: {}
+infra\besu\docker-compose.yml:2:  besu:
+infra\besu\docker-compose.yml:3:    image: hyperledger/besu:24.5.2
+infra\besu\docker-compose.yml:4:    container_name: aegisdrive-besu
+infra\besu\docker-compose.yml:13:      - ./genesis.json:/config/genesis.json:ro
+infra\besu\docker-compose.yml:14:      - ../../runtime/besu/nodekey.hex:/config/nodekey.hex:ro
+infra\besu\docker-compose.yml:15:      - ./data:/opt/besu/data
+infra\besu\docker-compose.yml:17:      - --genesis-file=/config/genesis.json
+infra\besu\docker-compose.yml:18:      - --data-path=/opt/besu/data
+infra\besu\docker-compose.yml:30:      - --min-gas-price=0
+scripts\aegis-cloud-chain-package.sh:67:if ! docker images -q hyperledger/besu:24.5.2 &>/dev/null; then
+scripts\aegis-cloud-chain-package.sh:68:    echo "[INFO] Pulling hyperledger/besu:24.5.2..."
+scripts\aegis-cloud-chain-package.sh:69:    docker pull hyperledger/besu:24.5.2
+scripts\aegis-cloud-chain-package.sh:71:docker tag hyperledger/besu:24.5.2 aegisdrive/besu:24.5.2-cloudchain-final 2>/dev/null || true
+scripts\aegis-cloud-chain-package.sh:72:echo "  [OK] aegisdrive/besu:24.5.2-cloudchain-final"
+scripts\aegis-cloud-chain-package.sh:86:docker save -o "$IMAGES_DIR/aegisdrive-besu-24.5.2-cloudchain-final.tar" aegisdrive/besu:24.5.2-cloudchain-final
+scripts\aegis-cloud-chain-package.sh:87:echo "  [OK] aegisdrive-besu-24.5.2-cloudchain-final.tar"
+scripts\aegis-cloud-chain-package.sh:103:        "aegisdrive/besu:24.5.2-cloudchain-final",
+scripts\aegis-qbft-final-down.sh:2:# AegisDrive QBFT Final - Stop Script (Bash)
+scripts\aegis-qbft-final-down.sh:5:echo " AegisDrive QBFT Final - Stop"
+scripts\aegis-qbft-final-down.sh:24:echo "[INFO] Stopping QBFT Final..."
+scripts\aegis-qbft-final-down.sh:27:echo "[OK] QBFT Final stopped."
+scripts\aegis-cloud-chain-package.ps1:87:$besuId = docker images -q hyperledger/besu:24.5.2 2>$null
+scripts\aegis-cloud-chain-package.ps1:88:if (-not $besuId) {
+scripts\aegis-cloud-chain-package.ps1:89:    Write-Host "[INFO] Pulling hyperledger/besu:24.5.2..." -ForegroundColor Yellow
+scripts\aegis-cloud-chain-package.ps1:90:    docker pull hyperledger/besu:24.5.2
+scripts\aegis-cloud-chain-package.ps1:92:docker tag hyperledger/besu:24.5.2 aegisdrive/besu:24.5.2-cloudchain-final 2>$null
+scripts\aegis-cloud-chain-package.ps1:93:Write-Host "  [OK] aegisdrive/besu:24.5.2-cloudchain-final" -ForegroundColor Green
+scripts\aegis-cloud-chain-package.ps1:111:docker save -o "$imagesDir\aegisdrive-besu-24.5.2-cloudchain-final.tar" aegisdrive/besu:24.5.2-cloudchain-final
+scripts\aegis-cloud-chain-package.ps1:112:Write-Host "  [OK] aegisdrive-besu-24.5.2-cloudchain-final.tar" -ForegroundColor Green
+scripts\aegis-cloud-chain-package.ps1:126:        "aegisdrive/besu:24.5.2-cloudchain-final",
+scripts\aegis-qbft-final-down.ps1:1:# AegisDrive QBFT Final - Stop Script (PowerShell)
+scripts\aegis-qbft-final-down.ps1:6:Write-Host " AegisDrive QBFT Final - Stop" -ForegroundColor Cyan
+scripts\aegis-qbft-final-down.ps1:18:Write-Host "[INFO] Stopping QBFT Final..." -ForegroundColor Cyan
+scripts\aegis-qbft-final-down.ps1:21:Write-Host "[OK] QBFT Final stopped." -ForegroundColor Green
+scripts\aegis-cloud-chain-logs.ps1:11:& $composeCmd -f "infra\docker\docker-compose.cloud-chain.yml" --env-file $envFile logs --tail=30 besu 2>&1
+infra\besu\genesis.json:6:    "zeroBaseFee": true,
+infra\besu\genesis.json:8:    "clique": {
+infra\docker\docker-compose.cloud.yml:16:      ANCHOR_PROVIDER: ${ANCHOR_PROVIDER:-besu-real}
+infra\docker\docker-compose.cloud.yml:72:  besu:
+infra\docker\docker-compose.cloud.yml:73:    image: hyperledger/besu:24.5.2
+infra\docker\docker-compose.cloud.yml:74:    container_name: aegisdrive-besu
+infra\docker\docker-compose.cloud.yml:79:      - besu-data:/opt/besu/data
+infra\docker\docker-compose.cloud.yml:80:      - ../besu/genesis.json:/config/genesis.json:ro
+infra\docker\docker-compose.cloud.yml:81:      - ../besu/config.toml:/config/config.toml:ro
+infra\docker\docker-compose.cloud.yml:96:  besu-data: {}
+scripts\aegis-docker-clean-qbft.sh:2:# AegisDrive QBFT Clean Script
+scripts\aegis-docker-clean-qbft.sh:11:echo " AegisDrive QBFT Final - Docker Clean"
+scripts\aegis-docker-clean-qbft.sh:15:    "aegisdrive-qbft-validator-1"
+scripts\aegis-docker-clean-qbft.sh:16:    "aegisdrive-qbft-validator-2"
+scripts\aegis-docker-clean-qbft.sh:17:    "aegisdrive-qbft-validator-3"
+scripts\aegis-docker-clean-qbft.sh:18:    "aegisdrive-qbft-validator-4"
+scripts\aegis-docker-clean-qbft.sh:28:    "aegisdrive/besu:24.5.2-qbft-final"
+scripts\aegis-docker-clean-qbft.sh:37:    "docker_qbft-validator-1-data"
+scripts\aegis-docker-clean-qbft.sh:38:    "docker_qbft-validator-2-data"
+scripts\aegis-docker-clean-qbft.sh:39:    "docker_qbft-validator-3-data"
+scripts\aegis-docker-clean-qbft.sh:40:    "docker_qbft-validator-4-data"
+scripts\aegis-docker-clean-qbft.sh:97:echo "[DONE] QBFT cleanup complete."
+infra\docker\docker-compose.cloud-chain.yml:2:# Besu healthcheck: disabled (hyperledger/besu:24.5.2 has no curl)
+infra\docker\docker-compose.cloud-chain.yml:6:  besu:
+infra\docker\docker-compose.cloud-chain.yml:7:    image: aegisdrive/besu:24.5.2-cloudchain-final
+infra\docker\docker-compose.cloud-chain.yml:8:    container_name: aegisdrive-besu-rpc
+infra\docker\docker-compose.cloud-chain.yml:13:      - aegisdrive_besu_rpc_data:/opt/besu/data
+infra\docker\docker-compose.cloud-chain.yml:14:      - ../besu/genesis.json:/config/genesis.json:ro
+infra\docker\docker-compose.cloud-chain.yml:15:      - ../besu/config.toml:/config/config.toml:ro
+infra\docker\docker-compose.cloud-chain.yml:17:      - --genesis-file=/config/genesis.json
+infra\docker\docker-compose.cloud-chain.yml:18:      - --data-path=/opt/besu/data
+infra\docker\docker-compose.cloud-chain.yml:26:      - --min-gas-price=0
+infra\docker\docker-compose.cloud-chain.yml:36:  besu-rpc-check:
+infra\docker\docker-compose.cloud-chain.yml:38:    container_name: aegisdrive-besu-rpc-check
+infra\docker\docker-compose.cloud-chain.yml:40:      besu:
+infra\docker\docker-compose.cloud-chain.yml:49:        RPC = 'http://besu:8545'
+infra\docker\docker-compose.cloud-chain.yml:50:        print('[besu-rpc-check] Polling Besu RPC...')
+infra\docker\docker-compose.cloud-chain.yml:60:                    print(f'[besu-rpc-check] Besu RPC ready. Block: {bn}')
+infra\docker\docker-compose.cloud-chain.yml:63:                print(f'[besu-rpc-check] Waiting... ({i+1}/60) {e}')
+infra\docker\docker-compose.cloud-chain.yml:65:        print('[besu-rpc-check] ERROR: Besu RPC not ready after 60 retries')
+infra\docker\docker-compose.cloud-chain.yml:76:      besu:
+infra\docker\docker-compose.cloud-chain.yml:78:      besu-rpc-check:
+infra\docker\docker-compose.cloud-chain.yml:85:      - AEGIS_CHAIN_RPC_URL=http://besu:8545
+infra\docker\docker-compose.cloud-chain.yml:90:      - ANCHOR_PROVIDER=${ANCHOR_PROVIDER:-besu-real}
+infra\docker\docker-compose.cloud-chain.yml:109:    container_name: aegisdrive-besu-init
+infra\docker\docker-compose.cloud-chain.yml:111:      besu:
+infra\docker\docker-compose.cloud-chain.yml:113:      besu-rpc-check:
+infra\docker\docker-compose.cloud-chain.yml:116:      - AEGIS_CHAIN_RPC_URL=http://besu:8545
+infra\docker\docker-compose.cloud-chain.yml:130:        RPC = os.environ.get('AEGIS_CHAIN_RPC_URL', 'http://besu:8545')
+infra\docker\docker-compose.cloud-chain.yml:176:  aegisdrive_besu_rpc_data:
+scripts\aegis-cloud-chain-logs.sh:15:$COMPOSE_CMD -f "infra/docker/docker-compose.cloud-chain.yml" --env-file "$ENV_FILE" logs --tail=30 besu
+scripts\aegis-package.sh:4:find . \( -path "./.venv/*" -o -path "./node_modules/*" -o -path "./runtime/*" -o -path "./reports/test-runs/*" -o -path "./reports/acceptance/*" -o -path "./infra/besu/data/*" -o -path "*/__pycache__/*" -o -name "*.pyc" -o -name "*.pyo" -o -name "*.key" -o -name "*.pem" -o -name "*.p12" -o -path "*/dist/*" -o -path "*/build/*" -o -name "*.log" \) -prune -o -type f -print | zip -@ -q AegisDrive_SourceOnly.zip
+scripts\aegis-qbft-final-check.ps1:1:# AegisDrive QBFT Final - Check Script (PowerShell)
+scripts\aegis-qbft-final-check.ps1:2:# Verifies 4 validators + 1 rpc node + Cloud API are healthy and functional
+scripts\aegis-qbft-final-check.ps1:7:Write-Host " AegisDrive QBFT Final - Health Check" -ForegroundColor Cyan
+scripts\aegis-qbft-final-check.ps1:17:    $running = docker ps --filter "name=aegisdrive-qbft-validator-$i" --format "{{.Status}}" 2>$null
+scripts\aegis-qbft-final-check.ps1:19:        Write-Host "  [PASS] qbft-validator-$i Running: $running" -ForegroundColor Green
+scripts\aegis-qbft-final-check.ps1:21:        Write-Host "  [FAIL] qbft-validator-$i NOT running" -ForegroundColor Red
+scripts\aegis-qbft-final-check.ps1:93:# 7. QBFT validators
+scripts\aegis-qbft-final-check.ps1:94:Write-Host "--- 7. QBFT Validators ---" -ForegroundColor Cyan
+scripts\aegis-qbft-final-check.ps1:99:        Write-Host "  [PASS] QBFT validators: $($resp.result.Count) nodes" -ForegroundColor Green
+scripts\aegis-qbft-final-check.ps1:101:        Write-Host "  [PARTIAL] QBFT validators: $($resp.result.Count) nodes (expected >=4)" -ForegroundColor Yellow
+scripts\aegis-qbft-final-check.ps1:237:    Write-Host " QBFT Final Status: HEALTHY" -ForegroundColor Green
+scripts\aegis-qbft-final-check.ps1:239:    Write-Host " QBFT Final Status: ISSUES DETECTED" -ForegroundColor Red
+scripts\aegis-qbft-final-check.ps1:242:    Write-Host " PARTIAL items: $partialCount (signer/contract not configured or QBFT API limited)" -ForegroundColor Yellow
+scripts\aegis-package.ps1:18:  "^infra\\besu\\data\\",
+docs\XR_INTERFACE_ARCHITECTURE.md:282:| `[4]` | blockchain | evidence + merkle + besu |
+docs\XR_INTERFACE_ARCHITECTURE.md:312:| 8 | besu_validator | 远侧 | Besu 验证者节点 |
+infra\besu\README.md:1:Besu dev-clique is the current true-transaction acceptance chain and is not a production QBFT deployment.
+scripts\check_aegisdrive_fullstack.ps1:30:$validators = Invoke-AegisJson -Method GET -Url "$CloudBaseUrl/api/v1/besu/validators" -Headers $auth
+scripts\check_aegisdrive_fullstack.ps1:62:$validatorCount = if ($validators.json) {
+scripts\check_aegisdrive_fullstack.ps1:63:    if ($validators.json.data) { @($validators.json.data).Count } else { @($validators.json).Count }
+scripts\check_aegisdrive_fullstack.ps1:72:    besu_block_present = (-not [string]::IsNullOrWhiteSpace([string]$latestBlock))
+scripts\check_aegisdrive_fullstack.ps1:73:    validators_present = ($validatorCount -gt 0)
+scripts\check_aegisdrive_fullstack.ps1:90:    "- Validator count: $validatorCount",
+scripts\check_aegisdrive_fullstack.ps1:101:    "| Besu latest block present | $($checks.besu_block_present) |",
+scripts\check_aegisdrive_fullstack.ps1:102:    "| Besu validators present | $($checks.validators_present) |",
+scripts\fix-min-gas-price.ps1:1:# Fix: Add --min-gas-price=0 to all Besu validators
+scripts\fix-min-gas-price.ps1:5:Write-Host "  Fixing Docker Compose (min-gas-price)" -ForegroundColor Cyan
+scripts\fix-min-gas-price.ps1:12:if ($content -match "--min-gas-price=0") {
+scripts\fix-min-gas-price.ps1:13:    Write-Host "[SKIP] --min-gas-price=0 already present" -ForegroundColor Yellow
+scripts\fix-min-gas-price.ps1:17:# Add --min-gas-price=0 after each --rpc-http-api=... line
+scripts\fix-min-gas-price.ps1:24:    # If line contains --rpc-http-api= and next line is NOT --min-gas-price=0
+scripts\fix-min-gas-price.ps1:25:    if ($line -match "--rpc-http-api=ETH,NET,WE3,QBFT,TXPOOL,ADMIN") {
+scripts\fix-min-gas-price.ps1:26:        $newLines += "      - --min-gas-price=0"
+scripts\fix-min-gas-price.ps1:35:Write-Host "[OK] Fixed $fixed validator(s)" -ForegroundColor Green
+scripts\fix-min-gas-price.ps1:36:Write-Host "  Added: --min-gas-price=0" -ForegroundColor Green
+scripts\aegisdrive_delivery_generator.py:46:    ("Contracts", "contracts", "Besu/QBFT 侧 Solidity 合约、部署脚本与地址记录"),
+scripts\aegisdrive_delivery_generator.py:73:        "infra/k8s/besu",
+scripts\aegisdrive_delivery_generator.py:369:        "| Besu RPC | 8545 | Hyperledger Besu | QBFT 链、合约交易、anchor 查询 | PARTIAL，依赖外部节点运行 |",
+scripts\aegisdrive_delivery_generator.py:458:本目录提供 Kustomize 交付清单，覆盖 `cloud-api-go`、`gateway-cpp`、`signal-hub`、`vehicle-digital-twin`、`console-web`、MySQL、MinIO 与四节点 Besu/QBFT 占位部署。Secret 使用 `secret.example.yaml`，不得提交真实密钥。
+scripts\aegisdrive_delivery_generator.py:483:本清单可用于 dry-run 与本地集群部署。Besu QBFT 的生产级 key、genesis、permissioning 与安全组策略需要按目标环境重新生成；本轮不提交真实私钥。
+scripts\aegisdrive_delivery_generator.py:507:  BESU_RPC_URL: "http://besu-rpc:8545"
+scripts\aegisdrive_delivery_generator.py:546:  - besu/qbft-validator-1.yaml
+scripts\aegisdrive_delivery_generator.py:547:  - besu/qbft-validator-2.yaml
+scripts\aegisdrive_delivery_generator.py:548:  - besu/qbft-validator-3.yaml
+scripts\aegisdrive_delivery_generator.py:549:  - besu/qbft-validator-4.yaml
+scripts\aegisdrive_delivery_generator.py:550:  - besu/qbft-rpc.yaml
+scripts\aegisdrive_delivery_generator.py:551:  - besu/service.yaml
+scripts\aegisdrive_delivery_generator.py:574:        files[f"infra/k8s/besu/qbft-validator-{name}.yaml"] = besu_validator_yaml(name)
+scripts\aegisdrive_delivery_generator.py:575:    files["infra/k8s/besu/qbft-rpc.yaml"] = deployment_yaml("besu-rpc", "hyperledger/besu:24.12.2", 8545, "/liveness", args=["--rpc-http-enabled=true", "--rpc-http-host=0.0.0.0", "--rpc-http-api=ETH,NET,WEB3,QBFT,ADMIN"], include_service=False)
+scripts\aegisdrive_delivery_generator.py:576:    files["infra/k8s/besu/service.yaml"] = """apiVersion: v1
+scripts\aegisdrive_delivery_generator.py:579:  name: besu-rpc
+scripts\aegisdrive_delivery_generator.py:583:    app: besu-rpc
+scripts\aegisdrive_delivery_generator.py:623:            - containerPort: {port}{env_from if name != "console-web" and not name.startswith("besu") else ""}
+scripts\aegisdrive_delivery_generator.py:807:def besu_validator_yaml(index: int) -> str:
+scripts\aegisdrive_delivery_generator.py:808:    return deployment_yaml(f"besu-validator-{index}", "hyperledger/besu:24.12.2", 8545, "/liveness", args=["--network=dev", "--rpc-http-enabled=true", "--rpc-http-host=0.0.0.0", "--rpc-http-api=ETH,NET,WEB3,QBFT"])
+scripts\aegisdrive_delivery_generator.py:875:        "scripts/k8s-check.ps1": "param([switch]$DryRun)\nif ($DryRun) { kubectl apply -k infra/k8s --dry-run=client; exit $LASTEXITCODE }\nkubectl get namespace aegisdrive\nkubectl -n aegisdrive get pods,svc,ingress\nkubectl -n aegisdrive exec deploy/besu-rpc -- wget -qO- http://127.0.0.1:8545/liveness\n",
+scripts\aegisdrive_delivery_generator.py:907:            "系统按职责划分为 Cloud API、Gateway C++、Signal Hub、Vehicle Digital Twin、Besu/QBFT、Contracts、Console Web 和 TestBench。Cloud API 是云端控制面，负责业务编排、数据库状态、对象存储、链上调用、报告读取和前端 API。Gateway C++ 是车端唯一安全核心，负责 OTA install guard、signal policy engine、v2x policy、digital key policy、evidence agent 和 offline recovery。Signal Hub 提供信号输入，Vehicle Twin 提供仿真车辆环境，二者不能替代 Gateway 做最终安全裁决。",
+scripts\aegisdrive_delivery_generator.py:908:            "Besu/QBFT 与 Solidity 合约提供证据锚定、身份注册、授权审计、V2X trust registry、Digital Key registry 等链上信任视图。Console Web 负责把这些业务状态、测试结果和 3D 数字孪生演示统一呈现。TestBench 负责把正向路径、负向攻击、反作弊检查和部署检查转化为可追溯报告。",
+scripts\aegisdrive_delivery_generator.py:916:            "Go Cloud API 是正式云端运行时。源码中 `apps/cloud-api-go/internal/http/router.go` 暴露 health、system、chain、besu、auth、fleet、gateway、ota、evidence、governance、reports 等接口。它依赖 MySQL 保存业务状态，依赖 MinIO 保存 OTA 对象，依赖 Besu RPC 完成链状态查询和交易锚定。Python `apps/cloud-api` 若存在不应作为正式 runtime，文档和部署应以 Go 服务为准。",
+scripts\aegisdrive_delivery_generator.py:925:            "AegisDrive 使用 Besu/QBFT 作为联盟链底座。合约目录包含 FirmwareReleaseRegistry、OtaAccessGrantRegistry、GatewayEvidenceAnchorRegistry、EntityIdentityRegistry、AuthorizationAuditRegistry、V2XTrustRegistry、V2XEventEvidenceRegistry、DigitalKeyRegistry 和 DigitalKeyAccessEvidenceRegistry。链上不承载大文件和明文密钥，而承载 hash、状态、授权、吊销、证据摘要和交易索引。",
+scripts\aegisdrive_delivery_generator.py:966:            "生产环境需要替换 secret.example 中所有值，重新生成 Besu 节点 key、genesis 和 permissioning 配置，配置 TLS、Ingress 域名、镜像仓库、资源限额和日志采集。",
+scripts\aegisdrive_delivery_generator.py:981:            "后续扩展包括 QNX 或 Linux 车端部署、真实 CAN/DBC 接入、KUKSA Databroker、完整 SOME/IP、硬件 HSM、TEE 安全存储、生产级 PKI、证书吊销机制、正式 QBFT 节点运维、OpenAPI 自动生成、CI/CD、灰度发布、日志平台和安全运营面板。",
+scripts\aegisdrive_delivery_generator.py:1098:| Besu/QBFT | PARTIAL | 合约与部署文件存在 | 本生成器未执行真实交易 |
+scripts\aegis-qbft-generate.sh:2:# AegisDrive QBFT Generate Script (Bash)
+scripts\aegis-qbft-generate.sh:3:# Generates 4 validator + 1 rpc node QBFT config using Besu operator tool.
+scripts\aegis-qbft-generate.sh:14:echo " AegisDrive QBFT Config Generator"
+scripts\aegis-qbft-generate.sh:17:OUTPUT_DIR="infra/besu/qbft-final"
+scripts\aegis-qbft-generate.sh:18:BESU_IMAGE="hyperledger/besu:24.5.2"
+scripts\aegis-qbft-generate.sh:27:LOCAL_AEGIS=$(docker images -q aegisdrive/besu:24.5.2-qbft-final 2>/dev/null || true)
+scripts\aegis-qbft-generate.sh:36:    docker tag "$BESU_IMAGE" aegisdrive/besu:24.5.2-qbft-final
+scripts\aegis-qbft-generate.sh:37:    echo "[OK] Tagged aegisdrive/besu:24.5.2-qbft-final"
+scripts\aegis-qbft-generate.sh:41:if [ -f "$OUTPUT_DIR/genesis.json" ] && [ -f "$OUTPUT_DIR/static-nodes.json" ] && [ "$FORCE" != "true" ]; then
+scripts\aegis-qbft-generate.sh:42:    echo "[SKIP] QBFT config already exists. Use -Force to regenerate."
+scripts\aegis-qbft-generate.sh:44:    echo "Existing validator nodekeys at: $OUTPUT_DIR/validator-{1..4}/nodekey"
+scripts\aegis-qbft-generate.sh:67:    "genesis": {
+scripts\aegis-qbft-generate.sh:85:        { "name": "validator-1" },
+scripts\aegis-qbft-generate.sh:86:        { "name": "validator-2" },
+scripts\aegis-qbft-generate.sh:87:        { "name": "validator-3" },
+scripts\aegis-qbft-generate.sh:88:        { "name": "validator-4" },
+scripts\aegis-qbft-generate.sh:92:        { "file": "validator-1/nodekey" },
+scripts\aegis-qbft-generate.sh:93:        { "file": "validator-2/nodekey" },
+scripts\aegis-qbft-generate.sh:94:        { "file": "validator-3/nodekey" },
+scripts\aegis-qbft-generate.sh:95:        { "file": "validator-4/nodekey" },
+scripts\aegis-qbft-generate.sh:111:for dir in "$OUTPUT_DIR" "$OUTPUT_DIR/validator-1" "$OUTPUT_DIR/validator-2" "$OUTPUT_DIR/validator-3" "$OUTPUT_DIR/validator-4" "$OUTPUT_DIR/rpc-node"; do
+scripts\aegis-qbft-generate.sh:115:# Copy genesis
+scripts\aegis-qbft-generate.sh:116:GEN_SRC=$(find "$TEMP_DIR/output" -name "genesis.json" -type f 2>/dev/null | head -1)
+scripts\aegis-qbft-generate.sh:118:    cp "$GEN_SRC" "$OUTPUT_DIR/genesis.json"
+scripts\aegis-qbft-generate.sh:119:    echo "  [OK] genesis.json"
+scripts\aegis-qbft-generate.sh:121:    echo "  [FAIL] genesis.json not found in output"
+scripts\aegis-qbft-generate.sh:129:        validator-1|validator1) DEST_NODE_DIR="$OUTPUT_DIR/validator-1" ;;
+scripts\aegis-qbft-generate.sh:130:        validator-2|validator2) DEST_NODE_DIR="$OUTPUT_DIR/validator-2" ;;
+scripts\aegis-qbft-generate.sh:131:        validator-3|validator3) DEST_NODE_DIR="$OUTPUT_DIR/validator-3" ;;
+scripts\aegis-qbft-generate.sh:132:        validator-4|validator4) DEST_NODE_DIR="$OUTPUT_DIR/validator-4" ;;
+scripts\aegis-qbft-generate.sh:170:echo " QBFT config generated!"
+infra\besu\qbft\validators.json:2:  {"name": "validator1", "type": "validator"},
+infra\besu\qbft\validators.json:3:  {"name": "validator2", "type": "validator"},
+infra\besu\qbft\validators.json:4:  {"name": "validator3", "type": "validator"},
+infra\besu\qbft\validators.json:5:  {"name": "validator4", "type": "validator"}
+scripts\aegis-qbft-generate.ps1:1:# AegisDrive QBFT Generate Script (PowerShell)
+scripts\aegis-qbft-generate.ps1:2:# Generates 4 validator + 1 rpc node QBFT config using Besu operator tool.
+scripts\aegis-qbft-generate.ps1:10:Write-Host " AegisDrive QBFT Config Generator" -ForegroundColor Cyan
+scripts\aegis-qbft-generate.ps1:13:$outputDir = "infra\besu\qbft-final"
+scripts\aegis-qbft-generate.ps1:14:$besuImage = "hyperledger/besu:24.5.2"
+scripts\aegis-qbft-generate.ps1:20:$localBesu = docker images -q aegisdrive/besu:24.5.2-qbft-final 2>$null
+scripts\aegis-qbft-generate.ps1:21:$localHyperledger = docker images -q $besuImage 2>$null
+scripts\aegis-qbft-generate.ps1:23:    Write-Host "[INFO] Pulling $besuImage..." -ForegroundColor Cyan
+scripts\aegis-qbft-generate.ps1:24:    docker pull $besuImage
+scripts\aegis-qbft-generate.ps1:27:    docker tag $besuImage aegisdrive/besu:24.5.2-qbft-final
+scripts\aegis-qbft-generate.ps1:28:    Write-Host "[OK] Tagged aegisdrive/besu:24.5.2-qbft-final" -ForegroundColor Green
+scripts\aegis-qbft-generate.ps1:32:if ((Test-Path "$outputDir\genesis.json") -and (Test-Path "$outputDir\static-nodes.json") -and -not $Force) {
+scripts\aegis-qbft-generate.ps1:33:    Write-Host "[SKIP] QBFT config already exists. Use -Force to regenerate." -ForegroundColor Yellow
+scripts\aegis-qbft-generate.ps1:35:    Write-Host "Existing validator nodekeys at: $outputDir\validator-{1..4}\nodekey" -ForegroundColor Cyan
+scripts\aegis-qbft-generate.ps1:53:        genesis = @{
+scripts\aegis-qbft-generate.ps1:71:            @{ name = "validator-1" },
+scripts\aegis-qbft-generate.ps1:72:            @{ name = "validator-2" },
+scripts\aegis-qbft-generate.ps1:73:            @{ name = "validator-3" },
+scripts\aegis-qbft-generate.ps1:74:            @{ name = "validator-4" },
+scripts\aegis-qbft-generate.ps1:78:            @{ file = "validator-1/nodekey" },
+scripts\aegis-qbft-generate.ps1:79:            @{ file = "validator-2/nodekey" },
+scripts\aegis-qbft-generate.ps1:80:            @{ file = "validator-3/nodekey" },
+scripts\aegis-qbft-generate.ps1:81:            @{ file = "validator-4/nodekey" },
+scripts\aegis-qbft-generate.ps1:93:    docker run --rm -v "${pwd}\${tempDir}:/work" $besuImage operator generate-blockchain-config `
+scripts\aegis-qbft-generate.ps1:100:    foreach ($dir in @("$outputDir", "$outputDir\validator-1", "$outputDir\validator-2", "$outputDir\validator-3", "$outputDir\validator-4", "$outputDir\rpc-node")) {
+scripts\aegis-qbft-generate.ps1:104:    # Copy genesis (there should be one in the output)
+scripts\aegis-qbft-generate.ps1:105:    $genSrc = Get-ChildItem -Path "$tempDir\output" -Recurse -Filter "genesis.json" | Select-Object -First 1
+scripts\aegis-qbft-generate.ps1:107:        Copy-Item $genSrc.FullName "$outputDir\genesis.json" -Force
+scripts\aegis-qbft-generate.ps1:108:        Write-Host "  [OK] genesis.json" -ForegroundColor Green
+scripts\aegis-qbft-generate.ps1:110:        Write-Host "  [FAIL] genesis.json not found in output" -ForegroundColor Red
+scripts\aegis-qbft-generate.ps1:118:        if ($name -match "validator-1|validator1") { $destNodeDir = "$outputDir\validator-1" }
+scripts\aegis-qbft-generate.ps1:119:        elseif ($name -match "validator-2|validator2") { $destNodeDir = "$outputDir\validator-2" }
+scripts\aegis-qbft-generate.ps1:120:        elseif ($name -match "validator-3|validator3") { $destNodeDir = "$outputDir\validator-3" }
+scripts\aegis-qbft-generate.ps1:121:        elseif ($name -match "validator-4|validator4") { $destNodeDir = "$outputDir\validator-4" }
+scripts\aegis-qbft-generate.ps1:157:    Write-Host " QBFT config generated!" -ForegroundColor Green
+scripts\check_runtime_ports.ps1:62:        ProcNames   = @("java", "besu")
+scripts\aegis-qbft-generate-simple.ps1:1:# AegisDrive QBFT Config Generator (Simplified)
+scripts\aegis-qbft-generate-simple.ps1:9:Write-Host "  AegisDrive QBFT Config (Simplified)" -ForegroundColor Cyan
+scripts\aegis-qbft-generate-simple.ps1:12:$outputDir = "infra\besu\qbft-final"
+scripts\aegis-qbft-generate-simple.ps1:13:$besuImage = "hyperledger/besu:24.5.2"
+scripts\aegis-qbft-generate-simple.ps1:19:if ((Test-Path "$outputDir\genesis.json") -and (Test-Path "$outputDir\static-nodes.json") -and -not $Force) {
+scripts\aegis-qbft-generate-simple.ps1:20:    Write-Host "[SKIP] QBFT config already exists. Use -Force to regenerate." -ForegroundColor Yellow
+scripts\aegis-qbft-generate-simple.ps1:39:  "genesis": {
+scripts\aegis-qbft-generate-simple.ps1:82:    { "name": "validator-1" },
+scripts\aegis-qbft-generate-simple.ps1:83:    { "name": "validator-2" },
+scripts\aegis-qbft-generate-simple.ps1:84:    { "name": "validator-3" },
+scripts\aegis-qbft-generate-simple.ps1:85:    { "name": "validator-4" },
+scripts\aegis-qbft-generate-simple.ps1:89:    { "file": "validator-1/nodekey" },
+scripts\aegis-qbft-generate-simple.ps1:90:    { "file": "validator-2/nodekey" },
+scripts\aegis-qbft-generate-simple.ps1:91:    { "file": "validator-3/nodekey" },
+scripts\aegis-qbft-generate-simple.ps1:92:    { "file": "validator-4/nodekey" },
+scripts\aegis-qbft-generate-simple.ps1:106:    docker run --rm -v "$dockerVolume" $besuImage operator generate-blockchain-config `
+scripts\aegis-qbft-generate-simple.ps1:113:    foreach ($dir in @("$outputDir", "$outputDir\validator-1", "$outputDir\validator-2", "$outputDir\validator-3", "$outputDir\validator-4", "$outputDir\rpc-node")) {
+scripts\aegis-qbft-generate-simple.ps1:117:    # Copy genesis
+scripts\aegis-qbft-generate-simple.ps1:118:    $genSrc = Get-ChildItem -Path "$tempDir\output" -Recurse -Filter "genesis.json" | Select-Object -First 1
+scripts\aegis-qbft-generate-simple.ps1:120:        Copy-Item $genSrc.FullName "$outputDir\genesis.json" -Force
+scripts\aegis-qbft-generate-simple.ps1:121:        Write-Host "  [OK] genesis.json (with deployer)" -ForegroundColor Green
+scripts\aegis-qbft-generate-simple.ps1:129:        if ($name -match "validator-1|validator1") { $destNodeDir = "$outputDir\validator-1" }
+scripts\aegis-qbft-generate-simple.ps1:130:        elseif ($name -match "validator-2|validator2") { $destNodeDir = "$outputDir\validator-2" }
+scripts\aegis-qbft-generate-simple.ps1:131:        elseif ($name -match "validator-3|validator3") { $destNodeDir = "$outputDir\validator-3" }
+scripts\aegis-qbft-generate-simple.ps1:132:        elseif ($name -match "validator-4|validator4") { $destNodeDir = "$outputDir\validator-4" }
+scripts\aegis-qbft-generate-simple.ps1:154:    Write-Host " QBFT config generated (with deployer)!" -ForegroundColor Green
+infra\docker\docker-compose.audit-test.yml:44:  besu:
+infra\docker\docker-compose.audit-test.yml:45:    image: hyperledger/besu:24.5.2
+infra\docker\docker-compose.audit-test.yml:46:    container_name: aegisdrive-audit-besu
+infra\docker\docker-compose.audit-test.yml:51:      - ../besu/genesis.json:/config/genesis.json:ro
+infra\docker\docker-compose.audit-test.yml:52:      - ../besu/nodekey.hex:/config/nodekey.hex:ro
+infra\docker\docker-compose.audit-test.yml:53:      - audit-besu-data:/opt/besu/data
+infra\docker\docker-compose.audit-test.yml:55:      - --genesis-file=/config/genesis.json
+infra\docker\docker-compose.audit-test.yml:56:      - --data-path=/opt/besu/data
+infra\docker\docker-compose.audit-test.yml:65:      - --min-gas-price=0
+infra\docker\docker-compose.audit-test.yml:78:  audit-besu-data:
+infra\besu\qbft\static-nodes.json:2:  "enode://validator1@validator1:30303",
+infra\besu\qbft\static-nodes.json:3:  "enode://validator2@validator2:30303",
+infra\besu\qbft\static-nodes.json:4:  "enode://validator3@validator3:30303",
+infra\besu\qbft\static-nodes.json:5:  "enode://validator4@validator4:30303"
+scripts\aegis-qbft-generate-modified.ps1:1:# AegisDrive QBFT Generate Script (Modified) - Adds deployer address to alloc
+scripts\aegis-qbft-generate-modified.ps1:9:Write-Host "  AegisDrive QBFT Config Generator (Modified)" -ForegroundColor Cyan
+scripts\aegis-qbft-generate-modified.ps1:12:$outputDir = "infra\besu\qbft-final"
+scripts\aegis-qbft-generate-modified.ps1:13:$besuImage = "hyperledger/besu:24.5.2"
+scripts\aegis-qbft-generate-modified.ps1:33:        genesis = @{
+scripts\aegis-qbft-generate-modified.ps1:60:            @{ name = "validator-1" },
+scripts\aegis-qbft-generate-modified.ps1:61:            @{ name = "validator-2" },
+scripts\aegis-qbft-generate-modified.ps1:62:            @{ name = "validator-3" },
+scripts\aegis-qbft-generate-modified.ps1:63:            @{ name = "validator-4" },
+scripts\aegis-qbft-generate-modified.ps1:67:            @{ file = "validator-1/nodekey" },
+scripts\aegis-qbft-generate-modified.ps1:68:            @{ file = "validator-2/nodekey" },
+scripts\aegis-qbft-generate-modified.ps1:69:            @{ file = "validator-3/nodekey" },
+scripts\aegis-qbft-generate-modified.ps1:70:            @{ file = "validator-4/nodekey" },
+scripts\aegis-qbft-generate-modified.ps1:83:    docker run --rm -v "${pwd}\${tempDir}:/work" $besuImage operator generate-blockchain-config `
+scripts\aegis-qbft-generate-modified.ps1:90:    foreach ($dir in @("$outputDir", "$outputDir\validator-1", "$outputDir\validator-2", "$outputDir\validator-3", "$outputDir\validator-4", "$outputDir\rpc-node")) {
+scripts\aegis-qbft-generate-modified.ps1:94:    # Copy genesis
+scripts\aegis-qbft-generate-modified.ps1:95:    $genSrc = Get-ChildItem -Path "$tempDir\output" -Recurse -Filter "genesis.json" | Select-Object -First 1
+scripts\aegis-qbft-generate-modified.ps1:97:        Copy-Item $genSrc.FullName "$outputDir\genesis.json" -Force
+scripts\aegis-qbft-generate-modified.ps1:98:        Write-Host "  [OK] genesis.json (with deployer address)" -ForegroundColor Green
+scripts\aegis-qbft-generate-modified.ps1:100:        Write-Host "  [FAIL] genesis.json not found in output" -ForegroundColor Red
+scripts\aegis-qbft-generate-modified.ps1:108:        if ($name -match "validator-1|validator1") { $destNodeDir = "$outputDir\validator-1" }
+scripts\aegis-qbft-generate-modified.ps1:109:        elseif ($name -match "validator-2|validator2") { $destNodeDir = "$outputDir\validator-2" }
+scripts\aegis-qbft-generate-modified.ps1:110:        elseif ($name -match "validator-3|validator3") { $destNodeDir = "$outputDir\validator-3" }
+scripts\aegis-qbft-generate-modified.ps1:111:        elseif ($name -match "validator-4|validator4") { $destNodeDir = "$outputDir\validator-4" }
+scripts\aegis-qbft-generate-modified.ps1:133:    Write-Host " QBFT config generated (with deployer)!" -ForegroundColor Green
+infra\docker\docker-compose.console.yml:10:      AEGIS_CHAIN_RPC_URL: http://besu:8545
+infra\docker\docker-compose.console.yml:57:  besu:
+infra\docker\docker-compose.console.yml:58:    image: hyperledger/besu:24.5.2
+infra\docker\docker-compose.console.yml:59:    container_name: aegisdrive-besu
+infra\docker\docker-compose.console.yml:64:      - besu-data:/opt/besu/data
+infra\docker\docker-compose.console.yml:65:      - ../besu/genesis.json:/config/genesis.json:ro
+infra\docker\docker-compose.console.yml:66:      - ../besu/config.toml:/config/config.toml:ro
+infra\docker\docker-compose.console.yml:77:  besu-data: {}
+infra\docker\docker-compose.edge-gateway.yml:10:      AEGIS_CHAIN_RPC_URL: http://besu:8545
+infra\docker\docker-compose.edge-gateway.yml:57:  besu:
+infra\docker\docker-compose.edge-gateway.yml:58:    image: hyperledger/besu:24.5.2
+infra\docker\docker-compose.edge-gateway.yml:59:    container_name: aegisdrive-besu
+infra\docker\docker-compose.edge-gateway.yml:64:      - besu-data:/opt/besu/data
+infra\docker\docker-compose.edge-gateway.yml:65:      - ../besu/genesis.json:/config/genesis.json:ro
+infra\docker\docker-compose.edge-gateway.yml:66:      - ../besu/config.toml:/config/config.toml:ro
+infra\docker\docker-compose.edge-gateway.yml:77:  besu-data: {}
+infra\besu\qbft\permissioned-nodes.json:2:  "validator1",
+infra\besu\qbft\permissioned-nodes.json:3:  "validator2",
+infra\besu\qbft\permissioned-nodes.json:4:  "validator3",
+infra\besu\qbft\permissioned-nodes.json:5:  "validator4",
+scripts\k8s-check.ps1:5:kubectl -n aegisdrive exec deploy/besu-rpc -- wget -qO- http://127.0.0.1:8545/liveness
+scripts\reproduce_backend_crash.ps1:44:    "besu-chain"           = @{ Port = 8545; Container = "aegisdrive-besu-chain" }
+scripts\reproduce_backend_crash.ps1:497:    $besuBody = '{"jsonrpc":"2.0","method":"eth_blockNumber","params":[],"id":1}'
+scripts\reproduce_backend_crash.ps1:498:    $besuResult = DoRequest -Service "besu-chain" -Method "POST" -Uri "http://127.0.0.1:8545" -Body $besuBody
+scripts\reproduce_backend_crash.ps1:499:    $AllResults += $besuResult
+scripts\reproduce_backend_crash.ps1:500:    $csvLine = "`"$($besuResult.Timestamp)`",$($besuResult.Round),`"$($besuResult.Service)`",`"$($besuResult.Method)`",`"$($besuResult.Url)`",$($besuResult.StatusCode),`"$($besuResult.Error)`",$($besuResult.LatencyMs),$($besuResult.BodySizeBytes),$($besuResult.BodySizeKB)"
+scripts\reproduce_backend_crash.ps1:502:    Write-Host "  POST http://127.0.0.1:8545 (eth_blockNumber) -> $($besuResult.StatusCode) $($besuResult.LatencyMs)ms" -ForegroundColor $(if ($besuResult.StatusCode -ge 200 -and $besuResult.StatusCode -lt 300) { "Green" } elseif ($besuResult.StatusCode -eq 0) { "Red" } else { "Yellow" })
+scripts\reproduce_backend_crash.ps1:503:    if ($besuResult.Crashed) {
+scripts\reproduce_backend_crash.ps1:504:        Write-Host "  !! Crashed !! $($besuResult.Error)" -ForegroundColor Red
+scripts\reproduce_backend_crash.ps1:505:        $diag = CollectDiagnostics -CrashedService $besuResult.Service -CrashedPort $Services[$besuResult.Service].Port -CrashedContainer $Services[$besuResult.Service].Container
+scripts\reproduce_backend_crash.ps1:506:        $summaryContent = WriteSummary -Crashed $true -CrashDiagnostics $diag -CrashedService $besuResult.Service -AllResults $AllResults
+infra\besu\qbft-final\README.md:4:#   0x068b8248b6Fe684875730C0a7d7d5c61A469A98e (validator-1)
+infra\besu\qbft-final\README.md:5:#   0xBa94B1A2e0BDa5029dC97e5635C40Cf6F75eFFC8 (validator-2)
+infra\besu\qbft-final\README.md:6:#   0x254501A4C5D61c547Bc2E8EEe0d26DBe7C03074f (validator-3)
+infra\besu\qbft-final\README.md:7:#   0x9A35E3110cDD25776ADb0302047c5f7B22B586dA (validator-4)
+scripts\templates\qbft-node-config-template.properties:1:# Besu QBFT Node Configuration Template
+scripts\templates\qbft-node-config-template.properties:44:# ============ QBFT Configuration ============
+scripts\templates\qbft-node-config-template.properties:48:qbft.node.address=<REPLACE_WITH_QBFT_NODE_ADDRESS>
+scripts\README.md:53:- `fix-min-gas-price.ps1` — 修复 Besu min-gas-price 配置
+scripts\README.md:65:### 云链 / QBFT 生命周期
+scripts\README.md:71:- `aegis-docker-clean-qbft.ps1` / `.sh` — 清理 QBFT 容器
+scripts\README.md:72:- `aegis-qbft-final-up.ps1` / `.sh` — QBFT final 启动
+scripts\README.md:73:- `aegis-qbft-final-down.ps1` / `.sh` — QBFT final 停止
+scripts\README.md:74:- `aegis-qbft-final-package.ps1` / `.sh` — QBFT final 打包
+scripts\README.md:75:- `aegis-qbft-final-logs.ps1` / `.sh` — QBFT final 日志
+scripts\README.md:76:- `aegis-qbft-generate.ps1` / `.sh` — QBFT 配置生成
+scripts\README.md:77:- `aegis-qbft-generate-modified.ps1` — QBFT 配置生成（变体）
+scripts\README.md:78:- `aegis-qbft-generate-simple.ps1` — QBFT 配置生成（简化）
+scripts\README.md:129:- `aegis-qbft-final-check.ps1` / `.sh` — QBFT final 检查
+scripts\README.md:231:- `templates/qbft-node-config-template.properties` — QBFT 节点配置模板
+scripts\test_only\_p0_promote_binding.py:129:        "gasPrice": 0,  # Besu dev chain: min-gas-price=0
+docs\frontend_polling_strategy.md:72:| BesuNetworkConsole | `/besu/*` | 15s | 已有 visibilitychange 暂停 |
+docs\free_gas_permissioned_chain_design.md:5:AegisDrive uses a private permissioned Besu/QBFT consortium chain for OTA anchor, evidence anchor, governance visibility, and audit-trace workloads.
+docs\free_gas_permissioned_chain_design.md:13:- `--min-gas-price=0` on all Besu nodes
+docs\free_gas_permissioned_chain_design.md:14:- `zeroBaseFee=true` when London or later hard forks are enabled
+docs\free_gas_permissioned_chain_design.md:54:1. All Besu nodes must start with `--min-gas-price=0`.
+docs\free_gas_permissioned_chain_design.md:55:2. Genesis must enable `zeroBaseFee=true` when London or later is active.
+docs\free_gas_permissioned_chain_design.md:58:5. Chain data volumes must be reset after genesis changes.
+docs\free_gas_permissioned_chain_design.md:78:- `eth_gasPrice` returns zero
+docs\free_gas_permissioned_chain_design.md:79:- QBFT validators are healthy
+docs\api_interface_registry.md:62:| besu/block/latest | GET /api/v1/besu/block/latest | Besu 区块 |
+docs\api_interface_registry.md:63:| besu/validators | GET /api/v1/besu/validators | 验证者列表 |
+infra\docker\docker-compose.platform-cloudchain.yml:48:      besu:
+infra\docker\docker-compose.platform-cloudchain.yml:93:  besu:
+infra\docker\docker-compose.platform-cloudchain.yml:94:    image: hyperledger/besu:24.12.0
+infra\docker\docker-compose.platform-cloudchain.yml:95:    container_name: aegisdrive-besu-rpc
+infra\docker\docker-compose.platform-cloudchain.yml:97:      - --genesis-file=/config/genesis.json
+infra\docker\docker-compose.platform-cloudchain.yml:98:      - --data-path=/opt/besu/data
+infra\docker\docker-compose.platform-cloudchain.yml:102:      - --min-gas-price=0
+infra\docker\docker-compose.platform-cloudchain.yml:111:      - ../besu/genesis.json:/config/genesis.json:ro
+infra\docker\docker-compose.platform-cloudchain.yml:112:      - ../../runtime/besu/nodekey.hex:/config/nodekey.hex:ro
+infra\docker\docker-compose.platform-cloudchain.yml:113:      - aegisdrive_besu_rpc_data:/opt/besu
+infra\docker\docker-compose.platform-cloudchain.yml:117:    container_name: aegisdrive-besu-init
+infra\docker\docker-compose.platform-cloudchain.yml:120:      - besu
+infra\docker\docker-compose.platform-cloudchain.yml:127:  aegisdrive_besu_rpc_data:
+docs\console_subpage_workflow_audit.md:40:| Dashboard | `/dashboard` | `views/dashboard/DashboardView.vue` | Dashboard 总览 | 左右双侧态势面板 + 3D Demo + 命令面板 | 跳转业务页、切换 Demo 模式 | `/api/v1/runtime/matrix`, `/api/v1/fleet/status`, `/api/v1/fleet/security-stream`, `/api/v1/evidence/status`, `/api/v1/evidence/batches`, `/api/v1/evidence/pending`, `/api/v1/chain/status`, `/api/v1/besu/validators`, `/api/v1/governance/identities`, `/api/v1/governance/authorizations`, `/api/v1/governance/revocations`, `/api/v1/fleet/gateway-bindings`, `/api/v1/digital-key/status`, `/api/v1/v2x/candidates`, `/gateway/health`, `/gateway/profile`, `/simulator/health` | Cloud API + Gateway + Simulator | 大部分是 | 有。告警处置率、队列闭环率、风险来源、Demo phase 文案均为前端推导；3D 场景是演示层 | 有，最近高风险事件 | 否 | 否 / 否 / 否 | 是 | 否 | 保留 | Dashboard 总览 | 页面已偏“聚合态势 + Demo”，但不提供 drill-down 详情与处置闭环 |
+docs\console_subpage_workflow_audit.md:49:| Besu | `/besu` | `views/besu/BesuNetworkConsole.vue` | 链上治理 | 验证者、区块、交易、Anchor History、链路摘要 | 刷新 | `/api/v1/besu/client-version`, `/api/v1/besu/network`, `/api/v1/besu/block/latest`, `/api/v1/besu/peers`, `/api/v1/besu/validators`, `/api/v1/besu/metrics/summary`, `/api/v1/evidence/batches`, `/api/v1/evidence/events` | Cloud API | 是 | 有。`anchorHistory` 是前端用 evidence batch/event 拼出的派生历史 | 有，Anchor History/Latest Blocks | 否 | 否 / 否 / 否 | 是 | 否 | 保留 | 链上治理 | 15s 轮询偏高；只读且无治理动作；与 Governance 边界需重新划分 |
+docs\console_subpage_workflow_audit.md:66:- `Blockchain / QBFT` 旧入口不存在实体页面，只有 `/besu` 与 `/governance`。
+docs\console_subpage_workflow_audit.md:77:- 调用哪些接口：`refresh()` 一次加载 16 组接口，`poll()` 每 30 秒轮询 `runtime/matrix`、`chain/status`、`evidence/status`、`gateway/health`、`evidence/batches`、`evidence/pending`、`besu/validators`。
+docs\console_subpage_workflow_audit.md:195:### 页面：Blockchain / Besu / QBFT
+docs\console_subpage_workflow_audit.md:198:- `/besu` 为真实页面。
+docs\console_subpage_workflow_audit.md:199:- 用户能看到什么：validator、latest blocks、latest tx、anchor history、metrics。
+docs\console_subpage_workflow_audit.md:201:- 调用哪些接口：`besu/*` + `evidence/events|batches`。
+docs\console_subpage_workflow_audit.md:266:| Besu Anchor History | Besu | `components/besu/BesuAnchorHistory.vue` | 由 `/api/v1/evidence/batches` + `/api/v1/evidence/events` 组装 | `batch/status/txHash/blockNumber` | 卡片 | 是 + 前端派生 | 否 | 否 | 否 | 状态 | Chain/Evidence | 有 tx/block | 一般 | Evidence / Anchor 日志 | 不是后端原生日志接口 |
+docs\console_subpage_workflow_audit.md:318:| `/api/v1/besu/validators` | GET | Cloud API | Dashboard、Besu | Validator 列表/数量 | `validators` | 是 | 是 | 否 | 否 | 中 | Dashboard 30s, Besu 15s | 是 | ACTIVE | Besu 页 15s 轮询偏高 |
+docs\console_subpage_workflow_audit.md:437:| AUD-013 | P3 | Besu | Besu 页面 15s 轮询，频率高于其他页面且未统一配置 | `views/besu/BesuNetworkConsole.vue` | `besu/*` | 不一致的轮询策略 | 纳入统一 polling config |
+docs\console_subpage_workflow_audit.md:525:- Besu 页是只读链状态台，能看 validator、区块、交易、anchor history，但不提供治理处置。
+infra\docker\docker-compose.qbft-preview.yml:2:  validator1:
+infra\docker\docker-compose.qbft-preview.yml:3:    image: hyperledger/besu:24.5.2
+infra\docker\docker-compose.qbft-preview.yml:5:  validator2:
+infra\docker\docker-compose.qbft-preview.yml:6:    image: hyperledger/besu:24.5.2
+infra\docker\docker-compose.qbft-preview.yml:8:  validator3:
+infra\docker\docker-compose.qbft-preview.yml:9:    image: hyperledger/besu:24.5.2
+infra\docker\docker-compose.qbft-preview.yml:11:  validator4:
+infra\docker\docker-compose.qbft-preview.yml:12:    image: hyperledger/besu:24.5.2
+infra\docker\docker-compose.qbft-preview.yml:15:    image: hyperledger/besu:24.5.2
+infra\docker\docker-compose.yml:10:      AEGIS_CHAIN_RPC_URL: http://besu:8545
+infra\docker\docker-compose.yml:92:  besu:
+infra\docker\docker-compose.yml:93:    image: hyperledger/besu:24.5.2
+infra\docker\docker-compose.yml:94:    container_name: aegisdrive-besu
+infra\docker\docker-compose.yml:98:      - besu-data:/opt/besu/data
+infra\docker\docker-compose.yml:99:      - ../besu/genesis.json:/config/genesis.json:ro
+infra\docker\docker-compose.yml:100:      - ../besu/config.toml:/config/config.toml:ro
+infra\docker\docker-compose.yml:101:      - ../../runtime/besu/nodekey.hex:/config/nodekey.hex:ro
+infra\docker\docker-compose.yml:104:      - --genesis-file=/config/genesis.json
+infra\docker\docker-compose.yml:105:      - --data-path=/opt/besu/data
+infra\docker\docker-compose.yml:117:      - --min-gas-price=0
+infra\docker\docker-compose.yml:130:  besu-data: {}
+scripts\aegis-qbft-final-check.sh:2:# AegisDrive QBFT Final - Check Script (Bash)
+scripts\aegis-qbft-final-check.sh:3:# Verifies 4 validators + 1 rpc node + Cloud API are healthy and functional
+scripts\aegis-qbft-final-check.sh:9:echo " AegisDrive QBFT Final - Health Check"
+scripts\aegis-qbft-final-check.sh:16:    RUNNING=$(docker ps --filter "name=aegisdrive-qbft-validator-$i" --format "{{.Status}}" 2>/dev/null)
+scripts\aegis-qbft-final-check.sh:18:        echo "  [PASS] qbft-validator-$i Running: $RUNNING"
+scripts\aegis-qbft-final-check.sh:20:        echo "  [FAIL] qbft-validator-$i NOT running"
+scripts\aegis-qbft-final-check.sh:98:# 7. QBFT validators
+scripts\aegis-qbft-final-check.sh:99:echo "--- 7. QBFT Validators ---"
+scripts\aegis-qbft-final-check.sh:109:    echo "  [PASS] QBFT validators query successful"
+scripts\aegis-qbft-final-check.sh:205:    echo " QBFT Final Status: HEALTHY"
+scripts\aegis-qbft-final-check.sh:207:    echo " QBFT Final Status: ISSUES DETECTED"
+scripts\aegis-qbft-final-check.sh:210:    echo " PARTIAL items: $PARTIAL_COUNT (signer/contract not configured or QBFT API limited)"
+infra\docker\SERVICES.md:39:| 15 | `besu` | aegisdrive-besu-rpc | hyperledger/besu:24.12.0 | 127.0.0.1:8545 | Hyperledger Besu RPC node (miner-enabled) |
+infra\docker\SERVICES.md:62:| `aegisdrive_besu_rpc_data` | besu | Besu chain data |
+infra\docker\SERVICES.md:70:- `runtime/besu/nodekey.hex` → besu (read-only node key)
+infra\docker\SERVICES.md:79:Third-party images (redis, mysql, minio, besu, python) ARE pinned to explicit
+docs\console_frontend_backend_closure_audit.md:43:| 13 | GET | `/api/v1/besu/client-version` | 无 | `GetBesuClientVersion` | ACTIVE | Besu 版本 |
+docs\console_frontend_backend_closure_audit.md:44:| 14 | GET | `/api/v1/besu/network` | 无 | `GetBesuNetwork` | ACTIVE | 网络信息 |
+docs\console_frontend_backend_closure_audit.md:45:| 15 | GET | `/api/v1/besu/block/latest` | 无 | `GetBesuBlockLatest` | ACTIVE | Besu 最新区块 |
+docs\console_frontend_backend_closure_audit.md:46:| 16 | GET | `/api/v1/besu/peers` | 无 | `GetBesuPeers` | ACTIVE | Besu 节点 |
+docs\console_frontend_backend_closure_audit.md:47:| 17 | GET | `/api/v1/besu/validators` | 无 | `GetBesuValidators` | ACTIVE | 验证者列表 |
+docs\console_frontend_backend_closure_audit.md:48:| 18 | GET | `/api/v1/besu/pending-votes` | 无 | `GetBesuPendingVotes` | ACTIVE | 待投票列表 |
+docs\console_frontend_backend_closure_audit.md:49:| 19 | GET | `/api/v1/besu/permissioning/nodes` | 无 | `GetBesuPermissioningNodes` | ACTIVE | 许可节点 |
+docs\console_frontend_backend_closure_audit.md:50:| 20 | GET | `/api/v1/besu/permissioning/accounts` | 无 | `GetBesuPermissioningAccounts` | ACTIVE | 许可账户 |
+docs\console_frontend_backend_closure_audit.md:51:| 21 | GET | `/api/v1/besu/metrics/summary` | 无 | `GetBesuMetricsSummary` | ACTIVE | Besu 指标 |
+docs\console_frontend_backend_closure_audit.md:52:| 22 | POST | `/api/v1/besu/permissioning/nodes/propose-add` | 无 | `PostBesuPermissioningNodesProposeAdd` | ACTIVE | 提议添加节点 |
+docs\console_frontend_backend_closure_audit.md:53:| 23 | POST | `/api/v1/besu/permissioning/nodes/propose-remove` | 无 | `PostBesuPermissioningNodesProposeRemove` | ACTIVE | 提议移除节点 |
+docs\console_frontend_backend_closure_audit.md:184:| 2 | **Dashboard** | `/dashboard` | `DashboardView.vue` | 3D 场景 + 左侧操作面板 + 右侧状态 + 底部事件 | runtime/matrix, chain/status, fleet, ota, evidence, besu, simulator/health, gateway/health | **Dashboard 首页** |
+docs\console_frontend_backend_closure_audit.md:191:| 9 | Besu 四节点管理 | `/besu` | `BesuNetworkConsole.vue` | Besu 节点管理 | `GET /besu/*` | 链上治理 |
+docs\console_frontend_backend_closure_audit.md:349:| `GET /api/v1/besu/*` | Besu 详细操作（链管理用） |
+docs\console_frontend_backend_closure_audit.md:425:  domain: 'cloud_api' | 'gateway' | 'simulator' | 'besu' | 'internal'
+docs\api\AegisDrive_Backend_API_Reference.md:42:| Besu RPC | 8545 | Hyperledger Besu | QBFT 链、合约交易、anchor 查询 | PARTIAL，依赖外部节点运行 |
+docs\api\AegisDrive_Backend_API_Reference.md:132:| GET | `/api/v1/validators` | JWT/RBAC | IMPLEMENTED | `apps/cloud-api-go/internal/http/router.go:48` |
+docs\API_REFERENCE.md:362:    "chain_mode": "besu",
+docs\API_REFERENCE.md:403:      "mode": "besu"
+docs\API_REFERENCE.md:1053:    "chain_mode": "besu",
+docs\API_REFERENCE.md:1068:    "chain_mode": "besu",
+infra\docker\down.ps1:6:  Runs `docker compose down` WITHOUT -v. Named volumes (mysql/minio/besu/redis
+infra\docker\down.ps1:20:  $confirm = Read-Host "Type 'YES' to delete volumes (mysql/minio/besu/redis data)"
+docs\AegisDrive_Project_Manual.md:23:系统按职责划分为 Cloud API、Gateway C++、Signal Hub、Vehicle Digital Twin、Besu/QBFT、Contracts、Console Web 和 TestBench。Cloud API 是云端控制面，负责业务编排、数据库状态、对象存储、链上调用、报告读取和前端 API。Gateway C++ 是车端唯一安全核心，负责 OTA install guard、signal policy engine、v2x policy、digital key policy、evidence agent 和 offline recovery。Signal Hub 提供信号输入，Vehicle Twin 提供仿真车辆环境，二者不能替代 Gateway 做最终安全裁决。
+docs\AegisDrive_Project_Manual.md:25:Besu/QBFT 与 Solidity 合约提供证据锚定、身份注册、授权审计、V2X trust registry、Digital Key registry 等链上信任视图。Console Web 负责把这些业务状态、测试结果和 3D 数字孪生演示统一呈现。TestBench 负责把正向路径、负向攻击、反作弊检查和部署检查转化为可追溯报告。
+docs\AegisDrive_Project_Manual.md:41:Go Cloud API 是正式云端运行时。源码中 `apps/cloud-api-go/internal/http/router.go` 暴露 health、system、chain、besu、auth、fleet、gateway、ota、evidence、governance、reports 等接口。它依赖 MySQL 保存业务状态，依赖 MinIO 保存 OTA 对象，依赖 Besu RPC 完成链状态查询和交易锚定。Python `apps/cloud-api` 若存在不应作为正式 runtime，文档和部署应以 Go 服务为准。
+docs\AegisDrive_Project_Manual.md:59:AegisDrive 使用 Besu/QBFT 作为联盟链底座。合约目录包含 FirmwareReleaseRegistry、OtaAccessGrantRegistry、GatewayEvidenceAnchorRegistry、EntityIdentityRegistry、AuthorizationAuditRegistry、V2XTrustRegistry、V2XEventEvidenceRegistry、DigitalKeyRegistry 和 DigitalKeyAccessEvidenceRegistry。链上不承载大文件和明文密钥，而承载 hash、状态、授权、吊销、证据摘要和交易索引。
+docs\AegisDrive_Project_Manual.md:141:生产环境需要替换 secret.example 中所有值，重新生成 Besu 节点 key、genesis 和 permissioning 配置，配置 TLS、Ingress 域名、镜像仓库、资源限额和日志采集。
+docs\AegisDrive_Project_Manual.md:171:后续扩展包括 QNX 或 Linux 车端部署、真实 CAN/DBC 接入、KUKSA Databroker、完整 SOME/IP、硬件 HSM、TEE 安全存储、生产级 PKI、证书吊销机制、正式 QBFT 节点运维、OpenAPI 自动生成、CI/CD、灰度发布、日志平台和安全运营面板。
+infra\docker\docker-compose.test.yml:25:  besu:
+infra\docker\docker-compose.test.yml:26:    image: hyperledger/besu:24.5.2
+infra\docker\docker-compose.test.yml:27:    container_name: aegisdrive-test-besu
+infra\docker\docker-compose.test.yml:32:      - ../besu/genesis.json:/config/genesis.json:ro
+infra\docker\docker-compose.test.yml:33:      - ../besu/nodekey.hex:/config/nodekey.hex:ro
+infra\docker\docker-compose.test.yml:34:      - test-besu-data:/opt/besu/data
+infra\docker\docker-compose.test.yml:36:      - --genesis-file=/config/genesis.json
+infra\docker\docker-compose.test.yml:37:      - --data-path=/opt/besu/data
+infra\docker\docker-compose.test.yml:46:      - --min-gas-price=0
+infra\docker\docker-compose.test.yml:59:  test-besu-data:
+infra\docker\reset.ps1:7:  (mysql/minio/besu/redis data). Requires explicit interactive confirmation.
+infra\docker\reset.ps1:21:Write-Host "   aegisdrive_besu_rpc_data" -ForegroundColor Red
+infra\docker\docker-compose.qbft-final.yml:1:# AegisDrive QBFT Final — 4 Validator + 1 RPC + Cloud API
+infra\docker\docker-compose.qbft-final.yml:6:  qbft-validator-1:
+infra\docker\docker-compose.qbft-final.yml:7:    image: aegisdrive/besu:24.5.2-qbft-final
+infra\docker\docker-compose.qbft-final.yml:8:    container_name: aegisdrive-besu-validator-01
+infra\docker\docker-compose.qbft-final.yml:11:      - ../besu/qbft-final/genesis.json:/config/genesis.json:ro
+infra\docker\docker-compose.qbft-final.yml:12:      - ../besu/qbft-final/validator-1/nodekey:/config/nodekey:ro
+infra\docker\docker-compose.qbft-final.yml:13:      - ../besu/qbft-final/static-nodes.json:/config/static-nodes.json:ro
+infra\docker\docker-compose.qbft-final.yml:14:      - qbft-validator-1-data:/opt/besu/data
+infra\docker\docker-compose.qbft-final.yml:16:      - --genesis-file=/config/genesis.json
+infra\docker\docker-compose.qbft-final.yml:17:      - --data-path=/opt/besu/data
+infra\docker\docker-compose.qbft-final.yml:25:      - --rpc-http-api=ETH,NET,WEB3,QBFT,TXPOOL,ADMIN
+infra\docker\docker-compose.qbft-final.yml:28:      - --min-gas-price=0
+infra\docker\docker-compose.qbft-final.yml:38:  qbft-validator-2:
+infra\docker\docker-compose.qbft-final.yml:39:    image: aegisdrive/besu:24.5.2-qbft-final
+infra\docker\docker-compose.qbft-final.yml:40:    container_name: aegisdrive-besu-validator-02
+infra\docker\docker-compose.qbft-final.yml:43:      - ../besu/qbft-final/genesis.json:/config/genesis.json:ro
+infra\docker\docker-compose.qbft-final.yml:44:      - ../besu/qbft-final/validator-2/nodekey:/config/nodekey:ro
+infra\docker\docker-compose.qbft-final.yml:45:      - ../besu/qbft-final/static-nodes.json:/config/static-nodes.json:ro
+infra\docker\docker-compose.qbft-final.yml:46:      - qbft-validator-2-data:/opt/besu/data
+infra\docker\docker-compose.qbft-final.yml:48:      - --genesis-file=/config/genesis.json
+infra\docker\docker-compose.qbft-final.yml:49:      - --data-path=/opt/besu/data
+infra\docker\docker-compose.qbft-final.yml:57:      - --rpc-http-api=ETH,NET,WEB3,QBFT,TXPOOL,ADMIN
+infra\docker\docker-compose.qbft-final.yml:60:      - --min-gas-price=0
+infra\docker\docker-compose.qbft-final.yml:70:  qbft-validator-3:
+infra\docker\docker-compose.qbft-final.yml:71:    image: aegisdrive/besu:24.5.2-qbft-final
+infra\docker\docker-compose.qbft-final.yml:72:    container_name: aegisdrive-besu-validator-03
+infra\docker\docker-compose.qbft-final.yml:75:      - ../besu/qbft-final/genesis.json:/config/genesis.json:ro
+infra\docker\docker-compose.qbft-final.yml:76:      - ../besu/qbft-final/validator-3/nodekey:/config/nodekey:ro
+infra\docker\docker-compose.qbft-final.yml:77:      - ../besu/qbft-final/static-nodes.json:/config/static-nodes.json:ro
+infra\docker\docker-compose.qbft-final.yml:78:      - qbft-validator-3-data:/opt/besu/data
+infra\docker\docker-compose.qbft-final.yml:80:      - --genesis-file=/config/genesis.json
+infra\docker\docker-compose.qbft-final.yml:81:      - --data-path=/opt/besu/data
+infra\docker\docker-compose.qbft-final.yml:89:      - --rpc-http-api=ETH,NET,WEB3,QBFT,TXPOOL,ADMIN
+infra\docker\docker-compose.qbft-final.yml:92:      - --min-gas-price=0
+infra\docker\docker-compose.qbft-final.yml:102:  qbft-validator-4:
+infra\docker\docker-compose.qbft-final.yml:103:    image: aegisdrive/besu:24.5.2-qbft-final
+infra\docker\docker-compose.qbft-final.yml:104:    container_name: aegisdrive-besu-validator-04
+infra\docker\docker-compose.qbft-final.yml:107:      - ../besu/qbft-final/genesis.json:/config/genesis.json:ro
+infra\docker\docker-compose.qbft-final.yml:108:      - ../besu/qbft-final/validator-4/nodekey:/config/nodekey:ro
+infra\docker\docker-compose.qbft-final.yml:109:      - ../besu/qbft-final/static-nodes.json:/config/static-nodes.json:ro
+infra\docker\docker-compose.qbft-final.yml:110:      - qbft-validator-4-data:/opt/besu/data
+infra\docker\docker-compose.qbft-final.yml:112:      - --genesis-file=/config/genesis.json
+infra\docker\docker-compose.qbft-final.yml:113:      - --data-path=/opt/besu/data
+infra\docker\docker-compose.qbft-final.yml:121:      - --rpc-http-api=ETH,NET,WEB3,QBFT,TXPOOL,ADMIN
+infra\docker\docker-compose.qbft-final.yml:124:      - --min-gas-price=0
+infra\docker\docker-compose.qbft-final.yml:135:    image: aegisdrive/besu:24.5.2-qbft-final
+infra\docker\docker-compose.qbft-final.yml:136:    container_name: aegisdrive-besu-qbft-rpc
+infra\docker\docker-compose.qbft-final.yml:141:      - ../besu/qbft-final/genesis.json:/config/genesis.json:ro
+infra\docker\docker-compose.qbft-final.yml:142:      - ../besu/qbft-final/rpc-node/nodekey:/config/nodekey:ro
+infra\docker\docker-compose.qbft-final.yml:143:      - ../besu/qbft-final/static-nodes.json:/config/static-nodes.json:ro
+infra\docker\docker-compose.qbft-final.yml:144:      - qbft-rpc-data:/opt/besu/data
+infra\docker\docker-compose.qbft-final.yml:146:      - --genesis-file=/config/genesis.json
+infra\docker\docker-compose.qbft-final.yml:147:      - --data-path=/opt/besu/data
+infra\docker\docker-compose.qbft-final.yml:155:      - --rpc-http-api=ETH,NET,WEB3,QBFT,TXPOOL,ADMIN
+infra\docker\docker-compose.qbft-final.yml:157:      - --min-gas-price=0
+infra\docker\docker-compose.qbft-final.yml:169:    container_name: aegisdrive-besu-qbft-rpc-check
+infra\docker\docker-compose.qbft-final.yml:181:        print('[qbft-rpc-check] Polling QBFT RPC...')
+infra\docker\docker-compose.qbft-final.yml:191:                    print(f'[qbft-rpc-check] QBFT RPC ready. Block: {bn}')
+infra\docker\docker-compose.qbft-final.yml:196:        print('[qbft-rpc-check] ERROR: QBFT RPC not ready after 120 retries')
+infra\docker\docker-compose.qbft-final.yml:361:      - ANCHOR_PROVIDER=${ANCHOR_PROVIDER:-besu-real}
+infra\docker\docker-compose.qbft-final.yml:403:    container_name: aegisdrive-besu-qbft-init
+infra\docker\docker-compose.qbft-final.yml:422:        print('[qbft-init] Checking QBFT chain...')
+infra\docker\docker-compose.qbft-final.yml:445:            print(f'[qbft-init] WARNING: only {peers} peers, expected 4 validators (PARTIAL)')
+infra\docker\docker-compose.qbft-final.yml:472:  qbft-validator-1-data:
+infra\docker\docker-compose.qbft-final.yml:473:  qbft-validator-2-data:
+infra\docker\docker-compose.qbft-final.yml:474:  qbft-validator-3-data:
+infra\docker\docker-compose.qbft-final.yml:475:  qbft-validator-4-data:
+docs\design-system\05-implementation-timeline.md:219:- `views/besu/BesuNetworkConsole.vue`（整改）
+docs\console_control_panel_information_architecture.md:60:副标题：核心依赖、Gateway、Evidence、Besu/QBFT 与接口探测
+docs\console_control_panel_information_architecture.md:67:| Besu / QBFT 链诊断 | QBFT 健康度 = RPC+Block+Validators+Peers | RPC, Latest Block, Validators, Peers |
+docs\console_control_panel_information_architecture.md:73:1. **Besu 区块号统一来源**：`besuDiagnostic.latestBlock`（唯一真相源），不允许 `Number(undefined) || 0`
+docs\architecture\aegisdrive_protocol_contract_v1.md:52:| `blockchain_node_id` | infrastructure node | Besu / validator node. MUST NOT participate in business reputation |
+infra\docker\doctor.ps1:12:    2. Besu nodekey existence (runtime/besu/nodekey.hex)
+infra\docker\doctor.ps1:63:$nodekey = Join-Path $repoRoot 'runtime\besu\nodekey.hex'
+infra\docker\doctor.ps1:67:    Add-Result '2. Besu nodekey' 'PASS' "runtime\besu\nodekey.hex present ($len bytes)"
+infra\docker\doctor.ps1:69:    Add-Result '2. Besu nodekey' 'FAIL' "runtime\besu\nodekey.hex exists but is empty — Besu will fail to start"
+infra\docker\doctor.ps1:72:  Add-Result '2. Besu nodekey' 'FAIL' "runtime\besu\nodekey.hex missing — Besu will fail to start (mount /config/nodekey.hex)"
+infra\docker\doctor.ps1:115:$besuOk = $false
+infra\docker\doctor.ps1:116:$besuVer = $null
+infra\docker\doctor.ps1:120:  if ($resp.result) { $besuOk = $true; $besuVer = $resp.result }
+infra\docker\doctor.ps1:122:if ($besuOk) {
+infra\docker\doctor.ps1:123:  Add-Result '6. Besu RPC connectivity' 'PASS' "8545 reachable: $besuVer"
+infra\docker\doctor.ps1:125:  Add-Result '6. Besu RPC connectivity' 'FAIL' '127.0.0.1:8545 JSON-RPC not reachable — besu container not running?'
+infra\docker\docker-compose.platform-qbft.yml:80:  qbft-validator-1:
+infra\docker\docker-compose.platform-qbft.yml:81:    image: hyperledger/besu:24.12.0
+infra\docker\docker-compose.platform-qbft.yml:83:      - --genesis-file=/config/genesis.json
+infra\docker\docker-compose.platform-qbft.yml:84:      - --data-path=/opt/besu/data
+infra\docker\docker-compose.platform-qbft.yml:92:      - --rpc-http-api=ETH,NET,WEB3,QBFT,TXPOOL
+infra\docker\docker-compose.platform-qbft.yml:93:      - --min-gas-price=0
+infra\docker\docker-compose.platform-qbft.yml:95:      - ../besu/qbft-final/genesis.json:/config/genesis.json:ro
+infra\docker\docker-compose.platform-qbft.yml:96:      - ../besu/qbft-final/validator-1/nodekey:/config/nodekey:ro
+infra\docker\docker-compose.platform-qbft.yml:97:      - ../besu/qbft-final/static-nodes.json:/config/static-nodes.json:ro
+infra\docker\docker-compose.platform-qbft.yml:98:      - platform-qbft-validator-1-data:/opt/besu/data
+infra\docker\docker-compose.platform-qbft.yml:102:  qbft-validator-2:
+infra\docker\docker-compose.platform-qbft.yml:103:    image: hyperledger/besu:24.12.0
+infra\docker\docker-compose.platform-qbft.yml:105:      - --genesis-file=/config/genesis.json
+infra\docker\docker-compose.platform-qbft.yml:106:      - --data-path=/opt/besu/data
+infra\docker\docker-compose.platform-qbft.yml:114:      - --rpc-http-api=ETH,NET,WEB3,QBFT,TXPOOL
+infra\docker\docker-compose.platform-qbft.yml:115:      - --min-gas-price=0
+infra\docker\docker-compose.platform-qbft.yml:117:      - ../besu/qbft-final/genesis.json:/config/genesis.json:ro
+infra\docker\docker-compose.platform-qbft.yml:118:      - ../besu/qbft-final/validator-2/nodekey:/config/nodekey:ro
+infra\docker\docker-compose.platform-qbft.yml:119:      - ../besu/qbft-final/static-nodes.json:/config/static-nodes.json:ro
+infra\docker\docker-compose.platform-qbft.yml:120:      - platform-qbft-validator-2-data:/opt/besu/data
+infra\docker\docker-compose.platform-qbft.yml:124:  qbft-validator-3:
+infra\docker\docker-compose.platform-qbft.yml:125:    image: hyperledger/besu:24.12.0
+infra\docker\docker-compose.platform-qbft.yml:127:      - --genesis-file=/config/genesis.json
+infra\docker\docker-compose.platform-qbft.yml:128:      - --data-path=/opt/besu/data
+infra\docker\docker-compose.platform-qbft.yml:136:      - --rpc-http-api=ETH,NET,WEB3,QBFT,TXPOOL
+infra\docker\docker-compose.platform-qbft.yml:137:      - --min-gas-price=0
+infra\docker\docker-compose.platform-qbft.yml:139:      - ../besu/qbft-final/genesis.json:/config/genesis.json:ro
+infra\docker\docker-compose.platform-qbft.yml:140:      - ../besu/qbft-final/validator-3/nodekey:/config/nodekey:ro
+infra\docker\docker-compose.platform-qbft.yml:141:      - ../besu/qbft-final/static-nodes.json:/config/static-nodes.json:ro
+infra\docker\docker-compose.platform-qbft.yml:142:      - platform-qbft-validator-3-data:/opt/besu/data
+infra\docker\docker-compose.platform-qbft.yml:146:  qbft-validator-4:
+infra\docker\docker-compose.platform-qbft.yml:147:    image: hyperledger/besu:24.12.0
+infra\docker\docker-compose.platform-qbft.yml:149:      - --genesis-file=/config/genesis.json
+infra\docker\docker-compose.platform-qbft.yml:150:      - --data-path=/opt/besu/data
+infra\docker\docker-compose.platform-qbft.yml:158:      - --rpc-http-api=ETH,NET,WEB3,QBFT,TXPOOL
+infra\docker\docker-compose.platform-qbft.yml:159:      - --min-gas-price=0
+infra\docker\docker-compose.platform-qbft.yml:161:      - ../besu/qbft-final/genesis.json:/config/genesis.json:ro
+infra\docker\docker-compose.platform-qbft.yml:162:      - ../besu/qbft-final/validator-4/nodekey:/config/nodekey:ro
+infra\docker\docker-compose.platform-qbft.yml:163:      - ../besu/qbft-final/static-nodes.json:/config/static-nodes.json:ro
+infra\docker\docker-compose.platform-qbft.yml:164:      - platform-qbft-validator-4-data:/opt/besu/data
+infra\docker\docker-compose.platform-qbft.yml:170:    image: hyperledger/besu:24.12.0
+infra\docker\docker-compose.platform-qbft.yml:172:      - --genesis-file=/config/genesis.json
+infra\docker\docker-compose.platform-qbft.yml:173:      - --data-path=/opt/besu/data
+infra\docker\docker-compose.platform-qbft.yml:181:      - --rpc-http-api=ETH,NET,WEB3,QBFT,TXPOOL
+infra\docker\docker-compose.platform-qbft.yml:183:      - --min-gas-price=0
+infra\docker\docker-compose.platform-qbft.yml:188:      - ../besu/qbft-final/genesis.json:/config/genesis.json:ro
+infra\docker\docker-compose.platform-qbft.yml:189:      - ../besu/qbft-final/rpc-node/nodekey:/config/nodekey:ro
+infra\docker\docker-compose.platform-qbft.yml:190:      - ../besu/qbft-final/static-nodes.json:/config/static-nodes.json:ro
+infra\docker\docker-compose.platform-qbft.yml:191:      - platform-qbft-rpc-data:/opt/besu/data
+infra\docker\docker-compose.platform-qbft.yml:200:      - qbft-validator-1
+infra\docker\docker-compose.platform-qbft.yml:201:      - qbft-validator-2
+infra\docker\docker-compose.platform-qbft.yml:202:      - qbft-validator-3
+infra\docker\docker-compose.platform-qbft.yml:203:      - qbft-validator-4
+infra\docker\docker-compose.platform-qbft.yml:219:  platform-qbft-validator-1-data:
+infra\docker\docker-compose.platform-qbft.yml:220:  platform-qbft-validator-2-data:
+infra\docker\docker-compose.platform-qbft.yml:221:  platform-qbft-validator-3-data:
+infra\docker\docker-compose.platform-qbft.yml:222:  platform-qbft-validator-4-data:
+infra\docker\docker-compose.server.yml:10:      AEGIS_CHAIN_RPC_URL: http://besu:8545
+infra\docker\docker-compose.server.yml:92:  besu:
+infra\docker\docker-compose.server.yml:93:    image: hyperledger/besu:24.5.2
+infra\docker\docker-compose.server.yml:94:    container_name: aegisdrive-besu
+infra\docker\docker-compose.server.yml:99:      - besu-data:/opt/besu/data
+infra\docker\docker-compose.server.yml:100:      - ../besu/genesis.json:/config/genesis.json:ro
+infra\docker\docker-compose.server.yml:101:      - ../besu/config.toml:/config/config.toml:ro
+infra\docker\docker-compose.server.yml:112:  besu-data: {}
+docs\architecture\api_contract.md:7:Current implementation status is honest about maturity markers. Besu dev-clique is the present true-transaction acceptance chain and is not a production QBFT deployment. KUKSA, CAN DBC, SOME/IP, SUMO, QNX, mTLS, production PKI, and hardware trust anchors remain planned or not implemented.
+docs\architecture\consortium_chain_architecture.md:3:AegisDrive keeps Besu single-node local acceptance for real transaction checks and uses this QBFT preview only as future architecture scaffolding.
+docs\architecture\consortium_chain_architecture.md:5:- 4 validator nodes
+docs\architecture\chain_governance.md:7:Current implementation status is honest about maturity markers. Besu dev-clique is the present true-transaction acceptance chain and is not a production QBFT deployment. KUKSA, CAN DBC, SOME/IP, SUMO, QNX, mTLS, production PKI, and hardware trust anchors remain planned or not implemented.
+docs\deployment\AegisDrive_Kubernetes_Deployment_Guide.md:5:本目录提供 Kustomize 交付清单，覆盖 `cloud-api-go`、`gateway-cpp`、`signal-hub`、`vehicle-digital-twin`、`console-web`、MySQL、MinIO 与四节点 Besu/QBFT 占位部署。Secret 使用 `secret.example.yaml`，不得提交真实密钥。
+docs\deployment\AegisDrive_Kubernetes_Deployment_Guide.md:30:本清单可用于 dry-run 与本地集群部署。Besu QBFT 的生产级 key、genesis、permissioning 与安全组策略需要按目标环境重新生成；本轮不提交真实私钥。
+docs\demo\competition_demo_script.md:7:Current implementation status is honest about maturity markers. Besu dev-clique is the present true-transaction acceptance chain and is not a production QBFT deployment. KUKSA, CAN DBC, SOME/IP, SUMO, QNX, mTLS, production PKI, and hardware trust anchors remain planned or not implemented.
+docs\demo\demo_runbook.md:7:Current implementation status is honest about maturity markers. Besu dev-clique is the present true-transaction acceptance chain and is not a production QBFT deployment. KUKSA, CAN DBC, SOME/IP, SUMO, QNX, mTLS, production PKI, and hardware trust anchors remain planned or not implemented.
+docs\architecture\docker_architecture.md:7:Current implementation status is honest about maturity markers. Besu dev-clique is the present true-transaction acceptance chain and is not a production QBFT deployment. KUKSA, CAN DBC, SOME/IP, SUMO, QNX, mTLS, production PKI, and hardware trust anchors remain planned or not implemented.
+docs\architecture\evidence_model.md:7:Current implementation status is honest about maturity markers. Besu dev-clique is the present true-transaction acceptance chain and is not a production QBFT deployment. KUKSA, CAN DBC, SOME/IP, SUMO, QNX, mTLS, production PKI, and hardware trust anchors remain planned or not implemented.
+docs\deployment\besu_qbft_final_release.md:1:# AegisDrive Besu QBFT Final Release
+docs\deployment\besu_qbft_final_release.md:5:QBFT Final 是 AegisDrive 的多节点联盟链本地预览。使用 Hyperledger Besu 24.5.2 + QBFT 共识 + Cloud API。
+docs\deployment\besu_qbft_final_release.md:14:│ (validator)  │ │ (validator)  │ │ (validator)  │ │ (validator)  │
+docs\deployment\besu_qbft_final_release.md:34:- **4 个 Validator 节点**: QBFT 共识出块，不向宿主机暴露 HTTP RPC
+docs\deployment\besu_qbft_final_release.md:35:- **1 个 RPC 节点**: 连接所有 validator，暴露 `:8545` 供 Cloud API 查询
+docs\deployment\besu_qbft_final_release.md:47:生产部署需要每个 validator 运行在独立服务器上：
+docs\deployment\besu_qbft_final_release.md:49:1. 为每台服务器生成独立的 nodekey（使用 `besu public-key export`）
+docs\deployment\besu_qbft_final_release.md:51:3. 修改 genesis.json 中的 extraData 包含所有 validator 的公钥
+docs\deployment\besu_qbft_final_release.md:62:# 生成 QBFT 配置（仅需运行一次）
+docs\deployment\besu_qbft_final_release.md:89:docker load -i dist/docker/consortium-qbft-final/images/aegisdrive-besu-24.5.2-qbft-final.tar
+docs\deployment\besu_qbft_final_release.md:94:## 7. Validator nodekey / genesis / static-nodes 说明
+docs\deployment\besu_qbft_final_release.md:96:- `infra/besu/qbft-final/validator-{1..4}/nodekey` — 每个 validator 的私钥，由 `aegis-qbft-generate` 脚本生成
+docs\deployment\besu_qbft_final_release.md:97:- `infra/besu/qbft-final/genesis.json` — QBFT 创世配置，chainId=20261209，所有节点共享
+docs\deployment\besu_qbft_final_release.md:98:- `infra/besu/qbft-final/static-nodes.json` — 节点发现列表，RPC 节点通过此文件连接 validators
+docs\deployment\besu_qbft_final_release.md:104:1. **Validator 不暴露 RPC** — validator 节点仅开放 P2P 端口，不向宿主机映射 HTTP RPC
+docs\deployment\besu_qbft_final_release.md:124:- QBFT API (`qbft_getValidatorsByBlockNumber`) 可能需要额外配置才能启用，未启用时检查脚本返回 PARTIAL
+docs\deployment\besu_qbft_final_release.md:125:- 本地单机 4 validator + RPC + API 共 7 个容器，需要至少 8GB 内存
+docs\deployment\besu_qbft_final_release.md:126:- 首次启动需要 2-3 分钟等待 validator 同步和出块
+docs\deployment\besu_qbft_final_release.md:130:- CloudChain 和 QBFT Final 共同构成 AegisDrive 的稳定链底座
+docs\implementation_status_matrix.md:9:| Besu/QBFT | PARTIAL | 合约与部署文件存在 | 本生成器未执行真实交易 |
+docs\deployment\cloud_chain_final_release.md:11:| Besu | `aegisdrive/besu:24.5.2-cloudchain-final` (from `hyperledger/besu:24.5.2`) |
+docs\deployment\cloud_chain_final_release.md:18:`hyperledger/besu:24.5.2` 镜像内部不含 `curl`，导致 Docker healthcheck 中 `curl` 命令失败：
+docs\deployment\cloud_chain_final_release.md:22:Besu 容器显示 `unhealthy`，Cloud API 因 `depends_on besu service_healthy` 卡在 `Created` 状态。
+docs\deployment\cloud_chain_final_release.md:25:采用 **besu-rpc-check sidecar** 模式：
+docs\deployment\cloud_chain_final_release.md:27:- 新增 `besu-rpc-check` 容器：使用 `python:3.12-slim`，通过 `urllib.request` 循环 POST `eth_blockNumber` 直到成功
+docs\deployment\cloud_chain_final_release.md:28:- Cloud API 依赖链：`besu (service_started)` + `besu-rpc-check (service_completed_successfully)`
+docs\deployment\cloud_chain_final_release.md:35:## 4. besu-rpc-check Sidecar
+docs\deployment\cloud_chain_final_release.md:38:- **逻辑**: 循环 60 次，每次间隔 2 秒，POST `http://besu:8545` 请求 `eth_blockNumber`
+docs\deployment\cloud_chain_final_release.md:68:docker load -i dist/docker/cloud-chain-final/images/aegisdrive-besu-24.5.2-cloudchain-final.tar
+docs\deployment\cloud_chain_final_release.md:101:- 多节点 QBFT 联盟链请参考 [besu_qbft_final_release.md](besu_qbft_final_release.md)
+docs\deployment\docker_deployment.md:7:Current implementation status is honest about maturity markers. Besu dev-clique is the present true-transaction acceptance chain and is not a production QBFT deployment. KUKSA, CAN DBC, SOME/IP, SUMO, QNX, mTLS, production PKI, and hardware trust anchors remain planned or not implemented.
+docs\deployment\besu_qbft_consortium.md:1:# Besu QBFT Consortium Preview
+docs\deployment\besu_qbft_consortium.md:3:This preview defines a 4-validator plus 1-RPC-node topology for future consortium deployment.
+docs\deployment\besu_qbft_consortium.md:6:- Runtime status in this workspace: no live multi-node QBFT cluster was started
+docs\architecture\gateway_context.md:7:Current implementation status is honest about maturity markers. Besu dev-clique is the present true-transaction acceptance chain and is not a production QBFT deployment. KUKSA, CAN DBC, SOME/IP, SUMO, QNX, mTLS, production PKI, and hardware trust anchors remain planned or not implemented.
+docs\deployment\local_deployment.md:7:Current implementation status is honest about maturity markers. Besu dev-clique is the present true-transaction acceptance chain and is not a production QBFT deployment. KUKSA, CAN DBC, SOME/IP, SUMO, QNX, mTLS, production PKI, and hardware trust anchors remain planned or not implemented.
+docs\deployment\observability.md:7:Current implementation status is honest about maturity markers. Besu dev-clique is the present true-transaction acceptance chain and is not a production QBFT deployment. KUKSA, CAN DBC, SOME/IP, SUMO, QNX, mTLS, production PKI, and hardware trust anchors remain planned or not implemented.
+docs\deployment\docker_network_contract.md:46:`cloud-api`, `gateway-cpp`, `besu`, `mysql`, `redis`, `minio`). The service name
+docs\deployment\docker_network_contract.md:92:| Besu RPC             | `http://besu:8545`           | Reached by cloud-api and workers (anchoring, receipt polling).   |
+docs\deployment\docker_network_contract.md:171:| Cloud API           | Besu           | Submit anchoring txs, poll receipts, read on-chain state.      | `http://besu:8545`              |
+docs\deployment\docker_network_contract.md:178:| Workers             | Besu           | Anchoring submission, receipt polling.                         | `http://besu:8545`              |
+docs\deployment\docker_network_contract.md:225:- `besu`
+docs\deployment\docker_network_contract.md:251:- `besu`
+docs\deployment\docker_network_contract.md:332:docker exec aegisdrive-cloud-api curl -sS -X POST http://besu:8545 \
+docs\protocols\gateway_profile_fingerprint.md:148:4. **deploy_all 不触碰 profile.json 或 gateway_identities** — 它只写 `contract_addresses.besu.json`。
+docs\architecture\gateway_input_adapter.md:7:Current implementation status is honest about maturity markers. Besu dev-clique is the present true-transaction acceptance chain and is not a production QBFT deployment. KUKSA, CAN DBC, SOME/IP, SUMO, QNX, mTLS, production PKI, and hardware trust anchors remain planned or not implemented.
+docs\deployment\server_deployment.md:7:Current implementation status is honest about maturity markers. Besu dev-clique is the present true-transaction acceptance chain and is not a production QBFT deployment. KUKSA, CAN DBC, SOME/IP, SUMO, QNX, mTLS, production PKI, and hardware trust anchors remain planned or not implemented.
+docs\architecture\hardware_adapter_architecture.md:7:Current implementation status is honest about maturity markers. Besu dev-clique is the present true-transaction acceptance chain and is not a production QBFT deployment. KUKSA, CAN DBC, SOME/IP, SUMO, QNX, mTLS, production PKI, and hardware trust anchors remain planned or not implemented.
+docs\deployment\split_deployment.md:7:Current implementation status is honest about maturity markers. Besu dev-clique is the present true-transaction acceptance chain and is not a production QBFT deployment. KUKSA, CAN DBC, SOME/IP, SUMO, QNX, mTLS, production PKI, and hardware trust anchors remain planned or not implemented.
+docs\deployment\troubleshooting.md:7:Current implementation status is honest about maturity markers. Besu dev-clique is the present true-transaction acceptance chain and is not a production QBFT deployment. KUKSA, CAN DBC, SOME/IP, SUMO, QNX, mTLS, production PKI, and hardware trust anchors remain planned or not implemented.
+docs\deployment\cloud_chain_docker_product.md:13:- **Hyperledger Besu** 许可链节点（dev-clique 共识）
+docs\deployment\cloud_chain_docker_product.md:30:| **Besu** | 8545 | Hyperledger Besu 24.5.2，dev-clique，chainId 20261209 |
+docs\deployment\cloud_chain_docker_product.md:242:- 查看 Besu 日志：`docker logs aegisdrive-cloudchain-besu`
+docs\deployment\cloud_chain_docker_product.md:243:- 确认 genesis.json 和 config.toml 正确挂载
+docs\deployment\cloud_chain_docker_product.md:247:- 确认 `AEGIS_CHAIN_RPC_URL=http://besu:8545`
+docs\deployment\cloud_chain_docker_product.md:269:- 检查 Besu 是否正在出块（dev-clique 模式下，signer 必须运行）
+docs\deployment\ubuntu_vm_deployment.md:7:Current implementation status is honest about maturity markers. Besu dev-clique is the present true-transaction acceptance chain and is not a production QBFT deployment. KUKSA, CAN DBC, SOME/IP, SUMO, QNX, mTLS, production PKI, and hardware trust anchors remain planned or not implemented.
+docs\testing\acceptance_criteria.md:7:Current implementation status is honest about maturity markers. Besu dev-clique is the present true-transaction acceptance chain and is not a production QBFT deployment. KUKSA, CAN DBC, SOME/IP, SUMO, QNX, mTLS, production PKI, and hardware trust anchors remain planned or not implemented.
+docs\hardware\hardware_migration_plan.md:7:Current implementation status is honest about maturity markers. Besu dev-clique is the present true-transaction acceptance chain and is not a production QBFT deployment. KUKSA, CAN DBC, SOME/IP, SUMO, QNX, mTLS, production PKI, and hardware trust anchors remain planned or not implemented.
+docs\release\release_snapshot_plan.md:44:- `runtime/` (all runtime data: vehicles, gateway-cpp runtime, besu data, test-fixtures runtime)
+docs\release\release_snapshot_plan.md:61:| `runtime/` | Runtime data — vehicles, gateway-cpp, besu, test-fixtures |
+docs\migration\from_saferoadchain.md:7:Current implementation status is honest about maturity markers. Besu dev-clique is the present true-transaction acceptance chain and is not a production QBFT deployment. KUKSA, CAN DBC, SOME/IP, SUMO, QNX, mTLS, production PKI, and hardware trust anchors remain planned or not implemented.
+docs\hardware\someip_future_adapter.md:7:Current implementation status is honest about maturity markers. Besu dev-clique is the present true-transaction acceptance chain and is not a production QBFT deployment. KUKSA, CAN DBC, SOME/IP, SUMO, QNX, mTLS, production PKI, and hardware trust anchors remain planned or not implemented.
+docs\hardware\can_dbc_adapter.md:7:Current implementation status is honest about maturity markers. Besu dev-clique is the present true-transaction acceptance chain and is not a production QBFT deployment. KUKSA, CAN DBC, SOME/IP, SUMO, QNX, mTLS, production PKI, and hardware trust anchors remain planned or not implemented.
+docs\security\contract_access_control_audit.md:237:当前 Hardhat 部署脚本（`scripts/deploy_besu.js`）使用单一 deployer 签名部署所有合约，初始化脚本（`init_entities.js`、`init_authorizations.js`、`init_ota_releases.js`）也使用相同签名者。
+docs\architecture\identity_authorization.md:7:Current implementation status is honest about maturity markers. Besu dev-clique is the present true-transaction acceptance chain and is not a production QBFT deployment. KUKSA, CAN DBC, SOME/IP, SUMO, QNX, mTLS, production PKI, and hardware trust anchors remain planned or not implemented.
+docs\hardware\raspberry_pi_gateway.md:7:Current implementation status is honest about maturity markers. Besu dev-clique is the present true-transaction acceptance chain and is not a production QBFT deployment. KUKSA, CAN DBC, SOME/IP, SUMO, QNX, mTLS, production PKI, and hardware trust anchors remain planned or not implemented.
+docs\architecture\ota_encrypted_distribution.md:7:Current implementation status is honest about maturity markers. Besu dev-clique is the present true-transaction acceptance chain and is not a production QBFT deployment. KUKSA, CAN DBC, SOME/IP, SUMO, QNX, mTLS, production PKI, and hardware trust anchors remain planned or not implemented.
+docs\hardware\kuksa_databroker_adapter.md:7:Current implementation status is honest about maturity markers. Besu dev-clique is the present true-transaction acceptance chain and is not a production QBFT deployment. KUKSA, CAN DBC, SOME/IP, SUMO, QNX, mTLS, production PKI, and hardware trust anchors remain planned or not implemented.
+docs\reports\FINAL_ACCEPTANCE_FREEZE_REPORT.md:27:### 2.1 Besu final volume / genesis mismatch
+docs\reports\FINAL_ACCEPTANCE_FREEZE_REPORT.md:29:- **问题**: final 栈 Besu RPC 容器因 `genesis.json` 中 Clique `extraData` signer 与 `nodekey` 派生地址不一致，无法出块。
+docs\reports\FINAL_ACCEPTANCE_FREEZE_REPORT.md:32:  2. 重建卷，使用修正后的 `genesis.json` 重新初始化 Besu。
+docs\reports\FINAL_ACCEPTANCE_FREEZE_REPORT.md:35:  5. 更新 `contract_addresses.besu.json` 与编译时常量（`contracts.go` / `abi.go`）。
+docs\reports\FINAL_ACCEPTANCE_FREEZE_REPORT.md:97:| aegisdrive-besu-rpc | Up (healthy) |
+docs\frontend_route_ownership.md:21:| `/besu` | Besu 节点 | `besu/BesuNetworkConsole.vue` | 链上治理 | 四节点管理 |
+docs\frontend_route_ownership.md:58:- `/besu` — Besu 节点
+docs\reports\final_engineering_closure_report.md:105:- `contracts/contract_addresses.besu.json` / `configs/chain/contract_addresses.besu.json` — 更新 `GatewayEvidenceAnchorRegistry` 地址。
+docs\reports\final_engineering_closure_report.md:151:- **修复**：将 `genesis.json` 中 `extraData` 的 vanity bytes 后 signer 地址改为 `nodekey` 对应地址 `0x7e42dee45fb72d16e27b8b2f1f18427e85417813`。
+docs\reports\final_engineering_closure_report.md:153:- **注意**：修改 `genesis.json` 后必须清理旧 Besu 数据卷（`docker volume rm`），否则旧链状态不会生效。
+docs\reports\final_engineering_closure_report.md:162:  2. `contracts/contract_addresses.besu.json` 或 `configs/chain/contract_addresses.besu.json` 中的 `GatewayEvidenceAnchorRegistry` 字段
+docs\architecture\system_architecture.md:7:Current implementation status is honest about maturity markers. Besu dev-clique is the present true-transaction acceptance chain and is not a production QBFT deployment. KUKSA, CAN DBC, SOME/IP, SUMO, QNX, mTLS, production PKI, and hardware trust anchors remain planned or not implemented.
+docs\architecture\testing_architecture.md:7:Current implementation status is honest about maturity markers. Besu dev-clique is the present true-transaction acceptance chain and is not a production QBFT deployment. KUKSA, CAN DBC, SOME/IP, SUMO, QNX, mTLS, production PKI, and hardware trust anchors remain planned or not implemented.
+docs\architecture\signal_layer.md:7:Current implementation status is honest about maturity markers. Besu dev-clique is the present true-transaction acceptance chain and is not a production QBFT deployment. KUKSA, CAN DBC, SOME/IP, SUMO, QNX, mTLS, production PKI, and hardware trust anchors remain planned or not implemented.
+docs\architecture\vehicle_information_gateway.md:7:Current implementation status is honest about maturity markers. Besu dev-clique is the present true-transaction acceptance chain and is not a production QBFT deployment. KUKSA, CAN DBC, SOME/IP, SUMO, QNX, mTLS, production PKI, and hardware trust anchors remain planned or not implemented.
+docs\testing\test_report_format.md:7:Current implementation status is honest about maturity markers. Besu dev-clique is the present true-transaction acceptance chain and is not a production QBFT deployment. KUKSA, CAN DBC, SOME/IP, SUMO, QNX, mTLS, production PKI, and hardware trust anchors remain planned or not implemented.
+docs\testing\test_plan.md:7:Current implementation status is honest about maturity markers. Besu dev-clique is the present true-transaction acceptance chain and is not a production QBFT deployment. KUKSA, CAN DBC, SOME/IP, SUMO, QNX, mTLS, production PKI, and hardware trust anchors remain planned or not implemented.
+docs\testing\test_layers.md:7:Current implementation status is honest about maturity markers. Besu dev-clique is the present true-transaction acceptance chain and is not a production QBFT deployment. KUKSA, CAN DBC, SOME/IP, SUMO, QNX, mTLS, production PKI, and hardware trust anchors remain planned or not implemented.
+docs\testing\test_case_index.md:7:Current implementation status is honest about maturity markers. Besu dev-clique is the present true-transaction acceptance chain and is not a production QBFT deployment. KUKSA, CAN DBC, SOME/IP, SUMO, QNX, mTLS, production PKI, and hardware trust anchors remain planned or not implemented.

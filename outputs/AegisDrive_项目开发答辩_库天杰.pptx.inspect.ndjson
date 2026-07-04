@@ -1,0 +1,249 @@
+{"kind":"deck","id":"pr/7njwyx","name":"Deck"}
+{"kind":"layout","layoutId":"e0496f5a-034b-445b-8e57-f1764428ae1a","name":"Master","type":"master"}
+{"kind":"layout","layoutId":"ebca0d71-cf91-4bc7-a0e4-2596779b1dbf","name":"Title Slide","type":"title"}
+{"kind":"slide","id":"sl/fau1p8","slide":1,"title":"AegisDrive","textShapes":6}
+{"kind":"shape","id":"sh/fil0rqd4","slide":1,"bbox":[0,0,1280,720]}
+{"kind":"shape","id":"sh/83itgfml","slide":1,"bbox":[0,0,1280,160]}
+{"kind":"shape","id":"sh/xobm58z2","slide":1,"bbox":[72,104,180,8]}
+{"kind":"textbox","id":"sh/m94fu18j","slide":1,"text":"AegisDrive","textPreview":"AegisDrive","textChars":10,"textLines":1,"bbox":[72,150,580,72]}
+{"kind":"textbox","id":"sh/fu18jqh0","slide":1,"text":"项目开发答辩","textPreview":"项目开发答辩","textChars":6,"textLines":1,"bbox":[72,232,500,58]}
+{"kind":"textbox","id":"sh/4fu18jqh","slide":1,"text":"围绕开发过程、工程验证与个人感悟的汇报","textPreview":"围绕开发过程、工程验证与个人感悟的汇报","textChars":19,"textLines":1,"bbox":[76,316,640,38]}
+{"kind":"shape","id":"sh/x0nuxc3y","slide":1,"bbox":[820,128,306,360]}
+{"kind":"shape","id":"sh/mlkjm1cf","slide":1,"bbox":[872,188,202,12]}
+{"kind":"shape","id":"sh/f6dcbulw","slide":1,"bbox":[872,256,202,12]}
+{"kind":"shape","id":"sh/vixczed8","slide":1,"bbox":[872,324,202,12]}
+{"kind":"textbox","id":"sh/2x4nap4r","slide":1,"text":"Presenter","textPreview":"Presenter","textChars":9,"textLines":1,"bbox":[872,392,180,24]}
+{"kind":"textbox","id":"sh/donyd0z6","slide":1,"text":"库天杰","textPreview":"库天杰","textChars":3,"textLines":1,"bbox":[872,424,190,44]}
+{"kind":"textbox","id":"sh/k3q5o7qp","slide":1,"text":"2026","textPreview":"2026","textChars":4,"textLines":1,"bbox":[72,650,90,24]}
+{"kind":"notes","id":"nt/fau1p8","slide":1,"text":""}
+{"kind":"slide","id":"sl/bmc4en","slide":2,"title":"PROJECT DEFENSE","textShapes":14}
+{"kind":"shape","id":"sh/xobm58z2","slide":2,"bbox":[0,0,24,720]}
+{"kind":"textbox","id":"sh/qxs72x4n","slide":2,"text":"PROJECT DEFENSE","textPreview":"PROJECT DEFENSE","textChars":15,"textLines":1,"bbox":[72,44,360,28]}
+{"kind":"textbox","id":"sh/fil0rqd4","slide":2,"text":"项目定位：车端安全与云端协同","textPreview":"项目定位：车端安全与云端协同","textChars":14,"textLines":1,"bbox":[72,82,760,62]}
+{"kind":"textbox","id":"sh/4fu18jqh","slide":2,"text":"AegisDrive 以车端 Gateway 为安全核心，Cloud API 负责链读写、OTA 分发与证据访问协调，Signal Hub 提供软件定义输入源。","textPreview":"AegisDrive 以车端 Gateway 为安全核心，Cloud API 负责链读写、OTA 分发与证据访问协调，Signal Hub 提供软件定义输入源。","textChars":80,"textLines":1,"bbox":[72,162,790,72]}
+{"kind":"shape","id":"sh/x0nuxc3y","slide":2,"bbox":[96,306,220,154]}
+{"kind":"shape","id":"sh/m94fu18j","slide":2,"bbox":[96,306,10,154]}
+{"kind":"textbox","id":"sh/fu18jqh0","slide":2,"text":"车端 Gateway","textPreview":"车端 Gateway","textChars":10,"textLines":1,"bbox":[124,326,176,28]}
+{"kind":"textbox","id":"sh/4r65wjud","slide":2,"text":"承担安全决策边界，避免云端替代关键判断。","textPreview":"承担安全决策边界，避免云端替代关键判断。","textChars":20,"textLines":1,"bbox":[124,364,176,78]}
+{"kind":"shape","id":"sh/xc3ylc7u","slide":2,"bbox":[388,306,220,154]}
+{"kind":"shape","id":"sh/9cvixcze","slide":2,"bbox":[388,306,10,154]}
+{"kind":"textbox","id":"sh/gr2p8nqx","slide":2,"text":"Signal Hub","textPreview":"Signal Hub","textChars":10,"textLines":1,"bbox":[416,326,176,28]}
+{"kind":"textbox","id":"sh/r65wjudg","slide":2,"text":"提供可控输入源，用于验证与联调。","textPreview":"提供可控输入源，用于验证与联调。","textChars":16,"textLines":1,"bbox":[416,364,176,78]}
+{"kind":"shape","id":"sh/ylc7u54z","slide":2,"bbox":[680,306,220,154]}
+{"kind":"shape","id":"sh/5o7qpg3e","slide":2,"bbox":[680,306,10,154]}
+{"kind":"textbox","id":"sh/g3ex0nux","slide":2,"text":"Cloud API","textPreview":"Cloud API","textChars":9,"textLines":1,"bbox":[708,326,176,28]}
+{"kind":"textbox","id":"sh/nih4byhg","slide":2,"text":"协调链、证据、OTA 等跨域能力。","textPreview":"协调链、证据、OTA 等跨域能力。","textChars":17,"textLines":1,"bbox":[708,364,176,78]}
+{"kind":"shape","id":"sh/yxobm58z","slide":2,"bbox":[972,306,220,154]}
+{"kind":"shape","id":"sh/9s36hcrm","slide":2,"bbox":[972,306,10,154]}
+{"kind":"textbox","id":"sh/g7adsji5","slide":2,"text":"证据与链","textPreview":"证据与链","textChars":4,"textLines":1,"bbox":[1000,326,176,28]}
+{"kind":"textbox","id":"sh/gbq1oryt","slide":2,"text":"沉淀事件、批量锚定与恢复线索。","textPreview":"沉淀事件、批量锚定与恢复线索。","textChars":15,"textLines":1,"bbox":[1000,364,176,78]}
+{"kind":"shape","id":"sh/5wjudg7a","slide":2,"bbox":[186,512,820,3]}
+{"kind":"shape","id":"sh/y90je9cv","slide":2,"bbox":[204,500,14,14]}
+{"kind":"shape","id":"sh/nuxc3ylc","slide":2,"bbox":[496,500,14,14]}
+{"kind":"shape","id":"sh/gn29gr2p","slide":2,"bbox":[788,500,14,14]}
+{"kind":"shape","id":"sh/58z25kb6","slide":2,"bbox":[1080,500,14,14]}
+{"kind":"textbox","id":"sh/yhgn29gr","slide":2,"text":"定位关键词：边界清晰、证据可追踪、部署可验证","textPreview":"定位关键词：边界清晰、证据可追踪、部署可验证","textChars":22,"textLines":1,"bbox":[320,552,640,34]}
+{"kind":"textbox","id":"sh/n29gr2p8","slide":2,"text":"AegisDrive 项目开发答辩","textPreview":"AegisDrive 项目开发答辩","textChars":17,"textLines":1,"bbox":[72,676,260,22]}
+{"kind":"textbox","id":"sh/czed8v6p","slide":2,"text":"02","textPreview":"02","textChars":2,"textLines":1,"bbox":[1160,674,48,24]}
+{"kind":"notes","id":"nt/bmc4en","slide":2,"text":""}
+{"kind":"slide","id":"sl/ojftmy","slide":3,"title":"PROJECT DEFENSE","textShapes":15}
+{"kind":"shape","id":"sh/54zidony","slide":3,"bbox":[0,0,24,720]}
+{"kind":"textbox","id":"sh/udg7adsj","slide":3,"text":"PROJECT DEFENSE","textPreview":"PROJECT DEFENSE","textChars":15,"textLines":1,"bbox":[72,44,360,28]}
+{"kind":"textbox","id":"sh/nyd0z610","slide":3,"text":"开发路线：从需求拆解到质量门禁","textPreview":"开发路线：从需求拆解到质量门禁","textChars":15,"textLines":1,"bbox":[72,82,760,62]}
+{"kind":"shape","id":"sh/cvixczed","slide":3,"bbox":[76,238,204,86]}
+{"kind":"shape","id":"sh/5gbq1ory","slide":3,"bbox":[76,238,48,86]}
+{"kind":"textbox","id":"sh/upwb2hwf","slide":3,"text":"01","textPreview":"01","textChars":2,"textLines":1,"bbox":[87,263,28,28]}
+{"kind":"textbox","id":"sh/nap4r65w","slide":3,"text":"需求拆解\n明确车端、云端、链端职责","textPreview":"需求拆解 | 明确车端、云端、链端职责","textChars":17,"textLines":2,"bbox":[140,256,126,48]}
+{"kind":"shape","id":"sh/c7u54zid","slide":3,"bbox":[310,238,204,86]}
+{"kind":"shape","id":"sh/1orytsvu","slide":3,"bbox":[310,238,48,86]}
+{"kind":"textbox","id":"sh/l0rqd4vm","slide":3,"text":"02","textPreview":"02","textChars":2,"textLines":1,"bbox":[321,263,28,28]}
+{"kind":"textbox","id":"sh/wfyxobm5","slide":3,"text":"架构设计\n确定模块边界与数据流","textPreview":"架构设计 | 确定模块边界与数据流","textChars":15,"textLines":2,"bbox":[374,256,126,48]}
+{"kind":"shape","id":"sh/7u54zido","slide":3,"bbox":[544,238,204,86]}
+{"kind":"shape","id":"sh/ed8bat47","slide":3,"bbox":[544,238,48,86]}
+{"kind":"textbox","id":"sh/lc7u54zi","slide":3,"text":"03","textPreview":"03","textChars":2,"textLines":1,"bbox":[555,263,28,28]}
+{"kind":"textbox","id":"sh/wra5gbq1","slide":3,"text":"模块实现\n分层实现 Gateway、API、证据、OTA","textPreview":"模块实现 | 分层实现 Gateway、API、证据、OTA","textChars":28,"textLines":2,"bbox":[608,256,126,48]}
+{"kind":"shape","id":"sh/36hcrmhk","slide":3,"bbox":[778,238,204,86]}
+{"kind":"shape","id":"sh/eloj2t83","slide":3,"bbox":[778,238,48,86]}
+{"kind":"textbox","id":"sh/pg3ex0nu","slide":3,"text":"04","textPreview":"04","textChars":2,"textLines":1,"bbox":[789,263,28,28]}
+{"kind":"textbox","id":"sh/wval87ed","slide":3,"text":"集成联调\n用脚本和容器统一环境","textPreview":"集成联调 | 用脚本和容器统一环境","textChars":15,"textLines":2,"bbox":[842,256,126,48]}
+{"kind":"shape","id":"sh/w3m94fu1","slide":3,"bbox":[1012,238,204,86]}
+{"kind":"shape","id":"sh/loj2t83i","slide":3,"bbox":[1012,238,48,86]}
+{"kind":"textbox","id":"sh/ex0nuxc3","slide":3,"text":"05","textPreview":"05","textChars":2,"textLines":1,"bbox":[1023,263,28,28]}
+{"kind":"textbox","id":"sh/3itgfmlk","slide":3,"text":"验证打包\n测试台、构建、Compose、交付包","textPreview":"验证打包 | 测试台、构建、Compose、交付包","textChars":23,"textLines":2,"bbox":[1076,256,126,48]}
+{"kind":"shape","id":"sh/wb2hwfyx","slide":3,"bbox":[282,276,28,4]}
+{"kind":"shape","id":"sh/lwval87e","slide":3,"bbox":[516,276,28,4]}
+{"kind":"shape","id":"sh/e9cvixcz","slide":3,"bbox":[750,276,28,4]}
+{"kind":"shape","id":"sh/3q5o7qpg","slide":3,"bbox":[984,276,28,4]}
+{"kind":"textbox","id":"sh/sneloj2t","slide":3,"text":"开发重点不是只把功能写出来，而是让每一步都能被复现、被验证、被说明。","textPreview":"开发重点不是只把功能写出来，而是让每一步都能被复现、被验证、被说明。","textChars":34,"textLines":1,"bbox":[166,462,948,64]}
+{"kind":"textbox","id":"sh/l87ed8ba","slide":3,"text":"AegisDrive 项目开发答辩","textPreview":"AegisDrive 项目开发答辩","textChars":17,"textLines":1,"bbox":[72,676,260,22]}
+{"kind":"textbox","id":"sh/b6xkf6dc","slide":3,"text":"03","textPreview":"03","textChars":2,"textLines":1,"bbox":[1160,674,48,24]}
+{"kind":"notes","id":"nt/ojftmy","slide":3,"text":""}
+{"kind":"slide","id":"sl/nx5s10","slide":4,"title":"PROJECT DEFENSE","textShapes":13}
+{"kind":"shape","id":"sh/f6dcbulw","slide":4,"bbox":[0,0,24,720]}
+{"kind":"textbox","id":"sh/4r65wjud","slide":4,"text":"PROJECT DEFENSE","textPreview":"PROJECT DEFENSE","textChars":15,"textLines":1,"bbox":[72,44,360,28]}
+{"kind":"textbox","id":"sh/xc3ylc7u","slide":4,"text":"系统拆分：围绕数据、证据与控制流组织","textPreview":"系统拆分：围绕数据、证据与控制流组织","textChars":18,"textLines":1,"bbox":[72,82,760,62]}
+{"kind":"shape","id":"sh/mtwra5gb","slide":4,"bbox":[88,174,1104,380]}
+{"kind":"shape","id":"sh/fepkzupw","slide":4,"bbox":[136,230,156,82]}
+{"kind":"textbox","id":"sh/4zidonyd","slide":4,"text":"Signal Hub","textPreview":"Signal Hub","textChars":10,"textLines":1,"bbox":[148,255,132,30]}
+{"kind":"shape","id":"sh/xkf6dcbu","slide":4,"bbox":[344,230,156,82]}
+{"kind":"textbox","id":"sh/qxs72x4n","slide":4,"text":"Gateway C++","textPreview":"Gateway C++","textChars":11,"textLines":1,"bbox":[356,255,132,30]}
+{"kind":"shape","id":"sh/fil0rqd4","slide":4,"bbox":[552,230,156,82]}
+{"kind":"textbox","id":"sh/fepkzupw","slide":4,"text":"Cloud API","textPreview":"Cloud API","textChars":9,"textLines":1,"bbox":[564,255,132,30]}
+{"kind":"shape","id":"sh/mtwra5gb","slide":4,"bbox":[760,230,156,82]}
+{"kind":"textbox","id":"sh/xkf6dcbu","slide":4,"text":"Evidence Center","textPreview":"Evidence Center","textChars":15,"textLines":1,"bbox":[772,255,132,30]}
+{"kind":"shape","id":"sh/4zidonyd","slide":4,"bbox":[968,230,156,82]}
+{"kind":"textbox","id":"sh/f6dcbulw","slide":4,"text":"Besu Chain","textPreview":"Besu Chain","textChars":10,"textLines":1,"bbox":[980,255,132,30]}
+{"kind":"shape","id":"sh/mlkjm1cf","slide":4,"bbox":[344,408,156,82]}
+{"kind":"textbox","id":"sh/xc3ylc7u","slide":4,"text":"Console Web","textPreview":"Console Web","textChars":11,"textLines":1,"bbox":[356,433,132,30]}
+{"kind":"shape","id":"sh/4r65wjud","slide":4,"bbox":[552,408,156,82]}
+{"kind":"textbox","id":"sh/fu18jqh0","slide":4,"text":"Testbench","textPreview":"Testbench","textChars":9,"textLines":1,"bbox":[564,433,132,30]}
+{"kind":"shape","id":"sh/m94fu18j","slide":4,"bbox":[760,408,156,82]}
+{"kind":"textbox","id":"sh/y90je9cv","slide":4,"text":"OTA / Key / V2X","textPreview":"OTA / Key / V2X","textChars":15,"textLines":1,"bbox":[772,433,132,30]}
+{"kind":"shape","id":"sh/nuxc3ylc","slide":4,"bbox":[292,270,52,3]}
+{"kind":"shape","id":"sh/gbq1oryt","slide":4,"bbox":[500,270,52,3]}
+{"kind":"shape","id":"sh/5wjudg7a","slide":4,"bbox":[708,270,52,3]}
+{"kind":"shape","id":"sh/yhgn29gr","slide":4,"bbox":[916,270,52,3]}
+{"kind":"shape","id":"sh/n29gr2p8","slide":4,"bbox":[630,355,0,3]}
+{"kind":"shape","id":"sh/gn29gr2p","slide":4,"bbox":[708,450,52,3]}
+{"kind":"textbox","id":"sh/58z25kb6","slide":4,"text":"模块拆分让职责可定位，也让后续测试、部署和问题排查有了清晰入口。","textPreview":"模块拆分让职责可定位，也让后续测试、部署和问题排查有了清晰入口。","textChars":32,"textLines":1,"bbox":[158,592,960,32]}
+{"kind":"textbox","id":"sh/ytsvu9kn","slide":4,"text":"AegisDrive 项目开发答辩","textPreview":"AegisDrive 项目开发答辩","textChars":17,"textLines":1,"bbox":[72,676,260,22]}
+{"kind":"textbox","id":"sh/neloj2t8","slide":4,"text":"04","textPreview":"04","textChars":2,"textLines":1,"bbox":[1160,674,48,24]}
+{"kind":"notes","id":"nt/nx5s10","slide":4,"text":""}
+{"kind":"slide","id":"sl/4zntap","slide":5,"title":"PROJECT DEFENSE","textShapes":14}
+{"kind":"shape","id":"sh/9w3m94fu","slide":5,"bbox":[0,0,24,720]}
+{"kind":"textbox","id":"sh/25kb6xkf","slide":5,"text":"PROJECT DEFENSE","textPreview":"PROJECT DEFENSE","textChars":15,"textLines":1,"bbox":[72,44,360,28]}
+{"kind":"textbox","id":"sh/rqd4vmtw","slide":5,"text":"主要开发工作：把原型推进到工程化项目","textPreview":"主要开发工作：把原型推进到工程化项目","textChars":18,"textLines":1,"bbox":[72,82,760,62]}
+{"kind":"shape","id":"sh/kzupwb2h","slide":5,"bbox":[74,174,350,142]}
+{"kind":"shape","id":"sh/9knih4by","slide":5,"bbox":[74,174,10,142]}
+{"kind":"textbox","id":"sh/2t83itgf","slide":5,"text":"仓库与工程组织","textPreview":"仓库与工程组织","textChars":7,"textLines":1,"bbox":[102,194,306,28]}
+{"kind":"textbox","id":"sh/re1w7mp0","slide":5,"text":"使用 monorepo 管理控制台与合约；保留 packages、apps、infra、scripts 等清晰目录。","textPreview":"使用 monorepo 管理控制台与合约；保留 packages、apps、infra、scripts 等清晰目录。","textChars":58,"textLines":1,"bbox":[102,232,306,66]}
+{"kind":"shape","id":"sh/gvy90je9","slide":5,"bbox":[466,174,350,142]}
+{"kind":"shape","id":"sh/9gr2p8nq","slide":5,"bbox":[466,174,10,142]}
+{"kind":"textbox","id":"sh/dg7adsji","slide":5,"text":"核心模块实现","textPreview":"核心模块实现","textChars":6,"textLines":1,"bbox":[494,194,306,28]}
+{"kind":"textbox","id":"sh/ovahoza1","slide":5,"text":"链客户端、合约地址、证据中心、离线队列、批量锚定、OTA 发布与验证辅助能力。","textPreview":"链客户端、合约地址、证据中心、离线队列、批量锚定、OTA 发布与验证辅助能力。","textChars":39,"textLines":1,"bbox":[494,232,306,66]}
+{"kind":"shape","id":"sh/vahoza1g","slide":5,"bbox":[858,174,350,142]}
+{"kind":"shape","id":"sh/6tovahoz","slide":5,"bbox":[858,174,10,142]}
+{"kind":"textbox","id":"sh/d8v6psfi","slide":5,"text":"前端控制台","textPreview":"前端控制台","textChars":5,"textLines":1,"bbox":[886,194,306,28]}
+{"kind":"textbox","id":"sh/onyd0z61","slide":5,"text":"Next.js App Router、TypeScript、登录、主页面、OTA、区块链、测试台等页面路由。","textPreview":"Next.js App Router、TypeScript、登录、主页面、OTA、区块链、测试台等页面路由。","textChars":54,"textLines":1,"bbox":[886,232,306,66]}
+{"kind":"shape","id":"sh/z25kb6xk","slide":5,"bbox":[270,376,350,142]}
+{"kind":"shape","id":"sh/6hcrmhk3","slide":5,"bbox":[270,376,10,142]}
+{"kind":"textbox","id":"sh/d4vmtwra","slide":5,"text":"部署与脚本","textPreview":"部署与脚本","textChars":5,"textLines":1,"bbox":[298,396,306,28]}
+{"kind":"textbox","id":"sh/oj2t83it","slide":5,"text":"Docker Compose、平台初始化、清理、检查、打包、验收脚本，降低环境差异。","textPreview":"Docker Compose、平台初始化、清理、检查、打包、验收脚本，降低环境差异。","textChars":42,"textLines":1,"bbox":[298,434,306,66]}
+{"kind":"shape","id":"sh/gvy90je9","slide":5,"bbox":[660,376,350,142]}
+{"kind":"shape","id":"sh/9gr2p8nq","slide":5,"bbox":[660,376,10,142]}
+{"kind":"textbox","id":"sh/2p8nqxs7","slide":5,"text":"测试台与报告","textPreview":"测试台与报告","textChars":6,"textLines":1,"bbox":[688,396,306,28]}
+{"kind":"textbox","id":"sh/ra5gbq1o","slide":5,"text":"通过测试运行记录呈现开发状态，减少答辩时只靠口头描述的问题。","textPreview":"通过测试运行记录呈现开发状态，减少答辩时只靠口头描述的问题。","textChars":30,"textLines":1,"bbox":[688,434,306,66]}
+{"kind":"textbox","id":"sh/kjm1cfa9","slide":5,"text":"AegisDrive 项目开发答辩","textPreview":"AegisDrive 项目开发答辩","textChars":17,"textLines":1,"bbox":[72,676,260,22]}
+{"kind":"textbox","id":"sh/94fu18jq","slide":5,"text":"05","textPreview":"05","textChars":2,"textLines":1,"bbox":[1160,674,48,24]}
+{"kind":"notes","id":"nt/4zntap","slide":5,"text":""}
+{"kind":"slide","id":"sl/sne64f","slide":6,"title":"PROJECT DEFENSE","textShapes":17}
+{"kind":"shape","id":"sh/25kb6xkf","slide":6,"bbox":[0,0,24,720]}
+{"kind":"textbox","id":"sh/9w3m94fu","slide":6,"text":"PROJECT DEFENSE","textPreview":"PROJECT DEFENSE","textChars":15,"textLines":1,"bbox":[72,44,360,28]}
+{"kind":"textbox","id":"sh/kb6xkf6d","slide":6,"text":"关键难点：边界、状态与联调成本","textPreview":"关键难点：边界、状态与联调成本","textChars":15,"textLines":1,"bbox":[72,82,760,62]}
+{"kind":"shape","id":"sh/re1w7mp0","slide":6,"bbox":[86,176,42,42]}
+{"kind":"textbox","id":"sh/2t83itgf","slide":6,"text":"1","textPreview":"1","textChars":1,"textLines":1,"bbox":[86,183,42,28]}
+{"kind":"textbox","id":"sh/9knih4by","slide":6,"text":"职责边界","textPreview":"职责边界","textChars":4,"textLines":1,"bbox":[154,166,220,32]}
+{"kind":"textbox","id":"sh/kzupwb2h","slide":6,"text":"Cloud API 只协调，不替代 Gateway 做最终安全决策。","textPreview":"Cloud API 只协调，不替代 Gateway 做最终安全决策。","textChars":34,"textLines":1,"bbox":[154,202,860,40]}
+{"kind":"shape","id":"sh/ra5gbq1o","slide":6,"bbox":[86,280,42,42]}
+{"kind":"textbox","id":"sh/2p8nqxs7","slide":6,"text":"2","textPreview":"2","textChars":1,"textLines":1,"bbox":[86,287,42,28]}
+{"kind":"textbox","id":"sh/gvy90je9","slide":6,"text":"证据一致性","textPreview":"证据一致性","textChars":5,"textLines":1,"bbox":[154,270,220,32]}
+{"kind":"textbox","id":"sh/9gr2p8nq","slide":6,"text":"用事件、队列、批量锚定和恢复状态描述可追溯过程。","textPreview":"用事件、队列、批量锚定和恢复状态描述可追溯过程。","textChars":24,"textLines":1,"bbox":[154,306,860,40]}
+{"kind":"shape","id":"sh/2p8nqxs7","slide":6,"bbox":[86,384,42,42]}
+{"kind":"textbox","id":"sh/ra5gbq1o","slide":6,"text":"3","textPreview":"3","textChars":1,"textLines":1,"bbox":[86,391,42,28]}
+{"kind":"textbox","id":"sh/kjm1cfa9","slide":6,"text":"环境复杂","textPreview":"环境复杂","textChars":4,"textLines":1,"bbox":[154,374,220,32]}
+{"kind":"textbox","id":"sh/94fu18jq","slide":6,"text":"用脚本与 Compose 把启动、检查、清理、打包标准化。","textPreview":"用脚本与 Compose 把启动、检查、清理、打包标准化。","textChars":29,"textLines":1,"bbox":[154,410,860,40]}
+{"kind":"shape","id":"sh/2hwfyxob","slide":6,"bbox":[86,488,42,42]}
+{"kind":"textbox","id":"sh/r2p8nqxs","slide":6,"text":"4","textPreview":"4","textChars":1,"textLines":1,"bbox":[86,495,42,28]}
+{"kind":"textbox","id":"sh/kb6xkf6d","slide":6,"text":"成熟度表达","textPreview":"成熟度表达","textChars":5,"textLines":1,"bbox":[154,478,220,32]}
+{"kind":"textbox","id":"sh/9w3m94fu","slide":6,"text":"明确 Besu dev-clique 与 QBFT、硬件信任根等规划边界。","textPreview":"明确 Besu dev-clique 与 QBFT、硬件信任根等规划边界。","textChars":37,"textLines":1,"bbox":[154,514,860,40]}
+{"kind":"shape","id":"sh/dg7adsji","slide":6,"bbox":[1046,180,92,348]}
+{"kind":"textbox","id":"sh/ovahoza1","slide":6,"text":"解决思路\n先定边界\n再做联调\n最后固化验证","textPreview":"解决思路 | 先定边界 | 再做联调 | 最后固化验证","textChars":21,"textLines":4,"bbox":[1060,232,64,220]}
+{"kind":"textbox","id":"sh/vahoza1g","slide":6,"text":"AegisDrive 项目开发答辩","textPreview":"AegisDrive 项目开发答辩","textChars":17,"textLines":1,"bbox":[72,676,260,22]}
+{"kind":"textbox","id":"sh/6tovahoz","slide":6,"text":"06","textPreview":"06","textChars":2,"textLines":1,"bbox":[1160,674,48,24]}
+{"kind":"notes","id":"nt/sne64f","slide":6,"text":""}
+{"kind":"slide","id":"sl/f4sn9b","slide":7,"title":"PROJECT DEFENSE","textShapes":19}
+{"kind":"shape","id":"sh/i5sneloj","slide":7,"bbox":[0,0,24,720]}
+{"kind":"textbox","id":"sh/pwb2hwfy","slide":7,"text":"PROJECT DEFENSE","textPreview":"PROJECT DEFENSE","textChars":15,"textLines":1,"bbox":[72,44,360,28]}
+{"kind":"textbox","id":"sh/0bi9s36h","slide":7,"text":"测试验证：用质量门禁约束交付","textPreview":"测试验证：用质量门禁约束交付","textChars":14,"textLines":1,"bbox":[72,82,760,62]}
+{"kind":"shape","id":"sh/7y1kre1w","slide":7,"bbox":[88,178,238,72]}
+{"kind":"shape","id":"sh/ed8v6psf","slide":7,"bbox":[106,201,26,26]}
+{"kind":"textbox","id":"sh/p4r65wju","slide":7,"text":"✓","textPreview":"✓","textChars":1,"textLines":1,"bbox":[106,200,26,24]}
+{"kind":"textbox","id":"sh/wjudg7ad","slide":7,"text":"Python compileall","textPreview":"Python compileall","textChars":17,"textLines":1,"bbox":[146,200,160,28]}
+{"kind":"shape","id":"sh/72x4nap4","slide":7,"bbox":[368,178,238,72]}
+{"kind":"shape","id":"sh/ih4byhgn","slide":7,"bbox":[386,201,26,26]}
+{"kind":"textbox","id":"sh/032lszqt","slide":7,"text":"✓","textPreview":"✓","textChars":1,"textLines":1,"bbox":[386,200,26,24]}
+{"kind":"textbox","id":"sh/tovahoza","slide":7,"text":"C++ Gateway build","textPreview":"C++ Gateway build","textChars":17,"textLines":1,"bbox":[426,200,160,28]}
+{"kind":"shape","id":"sh/ixczed8v","slide":7,"bbox":[648,178,238,72]}
+{"kind":"shape","id":"sh/bi9s36hc","slide":7,"bbox":[666,201,26,26]}
+{"kind":"textbox","id":"sh/0fepkzup","slide":7,"text":"✓","textPreview":"✓","textChars":1,"textLines":1,"bbox":[666,200,26,24]}
+{"kind":"textbox","id":"sh/p0bi9s36","slide":7,"text":"Gateway HTTP contract","textPreview":"Gateway HTTP contract","textChars":21,"textLines":1,"bbox":[706,200,160,28]}
+{"kind":"shape","id":"sh/i9s36hcr","slide":7,"bbox":[928,178,238,72]}
+{"kind":"shape","id":"sh/bulwval8","slide":7,"bbox":[946,201,26,26]}
+{"kind":"textbox","id":"sh/0je9cvix","slide":7,"text":"✓","textPreview":"✓","textChars":1,"textLines":1,"bbox":[946,200,26,24]}
+{"kind":"textbox","id":"sh/t47y1kre","slide":7,"text":"Full acceptance suite","textPreview":"Full acceptance suite","textChars":21,"textLines":1,"bbox":[986,200,160,28]}
+{"kind":"shape","id":"sh/xobm58z2","slide":7,"bbox":[88,296,238,72]}
+{"kind":"shape","id":"sh/83itgfml","slide":7,"bbox":[106,319,26,26]}
+{"kind":"textbox","id":"sh/fil0rqd4","slide":7,"text":"✓","textPreview":"✓","textChars":1,"textLines":1,"bbox":[106,318,26,24]}
+{"kind":"textbox","id":"sh/qxs72x4n","slide":7,"text":"Console npm build","textPreview":"Console npm build","textChars":17,"textLines":1,"bbox":[146,318,160,28]}
+{"kind":"shape","id":"sh/x0nuxc3y","slide":7,"bbox":[368,296,238,72]}
+{"kind":"shape","id":"sh/4fu18jqh","slide":7,"bbox":[386,319,26,26]}
+{"kind":"textbox","id":"sh/fu18jqh0","slide":7,"text":"✓","textPreview":"✓","textChars":1,"textLines":1,"bbox":[386,318,26,24]}
+{"kind":"textbox","id":"sh/m94fu18j","slide":7,"text":"Docker Compose config","textPreview":"Docker Compose config","textChars":21,"textLines":1,"bbox":[426,318,160,28]}
+{"kind":"shape","id":"sh/xc3ylc7u","slide":7,"bbox":[648,296,238,72]}
+{"kind":"shape","id":"sh/4r65wjud","slide":7,"bbox":[666,319,26,26]}
+{"kind":"textbox","id":"sh/ih4byhgn","slide":7,"text":"✓","textPreview":"✓","textChars":1,"textLines":1,"bbox":[666,318,26,24]}
+{"kind":"textbox","id":"sh/72x4nap4","slide":7,"text":"Source-only packaging","textPreview":"Source-only packaging","textChars":21,"textLines":1,"bbox":[706,318,160,28]}
+{"kind":"shape","id":"sh/0nuxc3yl","slide":7,"bbox":[98,456,1084,92]}
+{"kind":"textbox","id":"sh/p8nqxs72","slide":7,"text":"平台控制台测试报告显示：Next.js App Router、TypeScript、登录/主页面/OTA/区块链/测试台路由、构建配置、API Base URL 配置、动态导入等检查均通过。","textPreview":"平台控制台测试报告显示：Next.js App Router、TypeScript、登录/主页面/OTA/区块链/测试台路由、构建配置、API Base URL 配置、动态导入等检查均通过。","textChars":95,"textLines":1,"bbox":[126,480,1030,44]}
+{"kind":"textbox","id":"sh/itgfmlkj","slide":7,"text":"AegisDrive 项目开发答辩","textPreview":"AegisDrive 项目开发答辩","textChars":17,"textLines":1,"bbox":[72,676,260,22]}
+{"kind":"textbox","id":"sh/7ed8bat4","slide":7,"text":"07","textPreview":"07","textChars":2,"textLines":1,"bbox":[1160,674,48,24]}
+{"kind":"notes","id":"nt/f4sn9b","slide":7,"text":""}
+{"kind":"slide","id":"sl/focvuo","slide":8,"title":"PROJECT DEFENSE","textShapes":15}
+{"kind":"shape","id":"sh/szqtcj6t","slide":8,"bbox":[0,0,24,720]}
+{"kind":"textbox","id":"sh/3ex0nuxc","slide":8,"text":"PROJECT DEFENSE","textPreview":"PROJECT DEFENSE","textChars":15,"textLines":1,"bbox":[72,44,360,28]}
+{"kind":"textbox","id":"sh/at47y1kr","slide":8,"text":"阶段成果：能展示，也能说明边界","textPreview":"阶段成果：能展示，也能说明边界","textChars":15,"textLines":1,"bbox":[72,82,760,62]}
+{"kind":"textbox","id":"sh/l87ed8ba","slide":8,"text":"已形成","textPreview":"已形成","textChars":3,"textLines":1,"bbox":[96,170,160,34]}
+{"kind":"shape","id":"sh/sneloj2t","slide":8,"bbox":[100,235,8,8]}
+{"kind":"textbox","id":"sh/32lszqtc","slide":8,"text":"车端、云端、链端、证据与控制台的项目结构","textPreview":"车端、云端、链端、证据与控制台的项目结构","textChars":20,"textLines":1,"bbox":[120,226,466,34]}
+{"kind":"shape","id":"sh/ahoza1gv","slide":8,"bbox":[100,287,8,8]}
+{"kind":"textbox","id":"sh/lwval87e","slide":8,"text":"证据队列、批量锚定、恢复辅助等可追踪机制","textPreview":"证据队列、批量锚定、恢复辅助等可追踪机制","textChars":20,"textLines":1,"bbox":[120,278,466,34]}
+{"kind":"shape","id":"sh/wb2hwfyx","slide":8,"bbox":[100,339,8,8]}
+{"kind":"textbox","id":"sh/2lszqtcj","slide":8,"text":"OTA 发布与验证辅助能力","textPreview":"OTA 发布与验证辅助能力","textChars":13,"textLines":1,"bbox":[120,330,466,34]}
+{"kind":"shape","id":"sh/v6psfil0","slide":8,"bbox":[100,391,8,8]}
+{"kind":"textbox","id":"sh/knih4byh","slide":8,"text":"Docker 与脚本化部署/检查/打包流程","textPreview":"Docker 与脚本化部署/检查/打包流程","textChars":21,"textLines":1,"bbox":[120,382,466,34]}
+{"kind":"textbox","id":"sh/d8bat47y","slide":8,"text":"仍需规划","textPreview":"仍需规划","textChars":4,"textLines":1,"bbox":[720,170,180,34]}
+{"kind":"shape","id":"sh/29gr2p8n","slide":8,"bbox":[724,235,8,8]}
+{"kind":"textbox","id":"sh/vu9knih4","slide":8,"text":"生产级 QBFT 部署与更完整的联盟治理","textPreview":"生产级 QBFT 部署与更完整的联盟治理","textChars":20,"textLines":1,"bbox":[744,226,400,34]}
+{"kind":"shape","id":"sh/kf6dcbul","slide":8,"bbox":[724,287,8,8]}
+{"kind":"textbox","id":"sh/d0z61032","slide":8,"text":"KUKSA、CAN DBC、SOME/IP 等硬件/车载适配","textPreview":"KUKSA、CAN DBC、SOME/IP 等硬件/车载适配","textChars":30,"textLines":1,"bbox":[744,278,400,34]}
+{"kind":"shape","id":"sh/2x4nap4r","slide":8,"bbox":[724,339,8,8]}
+{"kind":"textbox","id":"sh/vixczed8","slide":8,"text":"mTLS、生产 PKI 与硬件信任根","textPreview":"mTLS、生产 PKI 与硬件信任根","textChars":18,"textLines":1,"bbox":[744,330,400,34]}
+{"kind":"shape","id":"sh/neloj2t8","slide":8,"bbox":[724,391,8,8]}
+{"kind":"textbox","id":"sh/ytsvu9kn","slide":8,"text":"更真实的车辆场景与长期运行验证","textPreview":"更真实的车辆场景与长期运行验证","textChars":15,"textLines":1,"bbox":[744,382,400,34]}
+{"kind":"shape","id":"sh/5kb6xkf6","slide":8,"bbox":[640,190,2,270]}
+{"kind":"textbox","id":"sh/czed8v6p","slide":8,"text":"答辩时的重点：成果不夸大，边界讲清楚，下一步有方向。","textPreview":"答辩时的重点：成果不夸大，边界讲清楚，下一步有方向。","textChars":26,"textLines":1,"bbox":[208,548,864,38]}
+{"kind":"textbox","id":"sh/nqxs72x4","slide":8,"text":"AegisDrive 项目开发答辩","textPreview":"AegisDrive 项目开发答辩","textChars":17,"textLines":1,"bbox":[72,676,260,22]}
+{"kind":"textbox","id":"sh/u54zidon","slide":8,"text":"08","textPreview":"08","textChars":2,"textLines":1,"bbox":[1160,674,48,24]}
+{"kind":"notes","id":"nt/focvuo","slide":8,"text":""}
+{"kind":"slide","id":"sl/ftd6to","slide":9,"title":"开发感悟","textShapes":12}
+{"kind":"textbox","id":"sh/pg3ex0nu","slide":9,"text":"开发感悟","textPreview":"开发感悟","textChars":4,"textLines":1,"bbox":[72,80,420,64]}
+{"kind":"textbox","id":"sh/epkzupwb","slide":9,"text":"项目开发让我更深刻地理解：工程能力不只是写代码，更是把边界、验证、文档和交付过程组织起来。","textPreview":"项目开发让我更深刻地理解：工程能力不只是写代码，更是把边界、验证、文档和交付过程组织起来。","textChars":45,"textLines":1,"bbox":[74,156,770,66]}
+{"kind":"shape","id":"sh/7adsji5s","slide":9,"bbox":[92,326,238,138]}
+{"kind":"shape","id":"sh/w7mp0bi9","slide":9,"bbox":[92,326,10,138]}
+{"kind":"textbox","id":"sh/psfil0rq","slide":9,"text":"先设计边界","textPreview":"先设计边界","textChars":5,"textLines":1,"bbox":[120,346,194,28]}
+{"kind":"textbox","id":"sh/e1w7mp0b","slide":9,"text":"复杂系统要先把谁负责什么讲清楚。","textPreview":"复杂系统要先把谁负责什么讲清楚。","textChars":16,"textLines":1,"bbox":[120,384,194,62]}
+{"kind":"shape","id":"sh/7mp0bi9s","slide":9,"bbox":[384,326,238,138]}
+{"kind":"shape","id":"sh/wfyxobm5","slide":9,"bbox":[384,326,10,138]}
+{"kind":"textbox","id":"sh/l0rqd4vm","slide":9,"text":"让验证前置","textPreview":"让验证前置","textChars":5,"textLines":1,"bbox":[412,346,194,28]}
+{"kind":"textbox","id":"sh/hk3q5o7q","slide":9,"text":"每个模块都要能被测试，而不是最后才补证明。","textPreview":"每个模块都要能被测试，而不是最后才补证明。","textChars":21,"textLines":1,"bbox":[412,384,194,62]}
+{"kind":"shape","id":"sh/oza1gvy9","slide":9,"bbox":[676,326,238,138]}
+{"kind":"shape","id":"sh/zed8v6ps","slide":9,"bbox":[676,326,10,138]}
+{"kind":"textbox","id":"sh/6xkf6dcb","slide":9,"text":"重视自动化","textPreview":"重视自动化","textChars":5,"textLines":1,"bbox":[704,346,194,28]}
+{"kind":"textbox","id":"sh/hwfyxobm","slide":9,"text":"脚本、容器和质量门禁能节省大量重复沟通。","textPreview":"脚本、容器和质量门禁能节省大量重复沟通。","textChars":20,"textLines":1,"bbox":[704,384,194,62]}
+{"kind":"shape","id":"sh/obm58z25","slide":9,"bbox":[968,326,238,138]}
+{"kind":"shape","id":"sh/zqtcj6to","slide":9,"bbox":[968,326,10,138]}
+{"kind":"textbox","id":"sh/65wjudg7","slide":9,"text":"保持诚实","textPreview":"保持诚实","textChars":4,"textLines":1,"bbox":[996,346,194,28]}
+{"kind":"textbox","id":"sh/h0fepkzu","slide":9,"text":"如实表达完成度，比包装成全能系统更可靠。","textPreview":"如实表达完成度，比包装成全能系统更可靠。","textChars":20,"textLines":1,"bbox":[996,384,194,62]}
+{"kind":"textbox","id":"sh/sfil0rqd","slide":9,"text":"谢谢各位老师","textPreview":"谢谢各位老师","textChars":6,"textLines":1,"bbox":[422,566,440,48]}
+{"kind":"textbox","id":"sh/onyd0z61","slide":9,"text":"汇报人：库天杰","textPreview":"汇报人：库天杰","textChars":7,"textLines":1,"bbox":[520,628,240,28]}
+{"kind":"notes","id":"nt/ftd6to","slide":9,"text":""}

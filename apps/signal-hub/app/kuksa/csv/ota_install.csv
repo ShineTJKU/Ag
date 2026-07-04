@@ -1,0 +1,4 @@
+timestamp,path,type,value
+2026-06-14T00:10:00Z,Vehicle.AegisDrive.OTA.Status,string,installed
+2026-06-14T00:10:01Z,Vehicle.AegisDrive.OTA.TargetVersion,string,3.2.0
+2026-06-14T00:10:02Z,Vehicle.AegisDrive.OTA.ActiveSlot,string,B

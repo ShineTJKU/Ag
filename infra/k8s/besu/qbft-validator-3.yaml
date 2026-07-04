@@ -1,0 +1,57 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: besu-validator-3
+  namespace: aegisdrive
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: besu-validator-3
+  template:
+    metadata:
+      labels:
+        app: besu-validator-3
+    spec:
+      containers:
+        - name: besu-validator-3
+          image: hyperledger/besu:24.12.2
+          imagePullPolicy: IfNotPresent
+          args:
+            - "--network=dev"
+            - "--rpc-http-enabled=true"
+            - "--rpc-http-host=0.0.0.0"
+            - "--rpc-http-api=ETH,NET,WEB3,QBFT"
+          ports:
+            - containerPort: 8545
+          readinessProbe:
+            httpGet:
+              path: /liveness
+              port: 8545
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /liveness
+              port: 8545
+            initialDelaySeconds: 30
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: besu-validator-3
+  namespace: aegisdrive
+spec:
+  selector:
+    app: besu-validator-3
+  ports:
+    - port: 8545
+      targetPort: 8545

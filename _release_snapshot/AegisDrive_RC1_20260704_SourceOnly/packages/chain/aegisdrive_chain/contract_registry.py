@@ -1,0 +1,1 @@
+from .contract_addresses import load_contract_addresses

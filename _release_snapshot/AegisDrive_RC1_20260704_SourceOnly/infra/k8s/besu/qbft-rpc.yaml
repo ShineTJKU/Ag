@@ -1,0 +1,44 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: besu-rpc
+  namespace: aegisdrive
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: besu-rpc
+  template:
+    metadata:
+      labels:
+        app: besu-rpc
+    spec:
+      containers:
+        - name: besu-rpc
+          image: hyperledger/besu:24.12.2
+          imagePullPolicy: IfNotPresent
+          args:
+            - "--rpc-http-enabled=true"
+            - "--rpc-http-host=0.0.0.0"
+            - "--rpc-http-api=ETH,NET,WEB3,QBFT,ADMIN"
+          ports:
+            - containerPort: 8545
+          readinessProbe:
+            httpGet:
+              path: /liveness
+              port: 8545
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /liveness
+              port: 8545
+            initialDelaySeconds: 30
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi

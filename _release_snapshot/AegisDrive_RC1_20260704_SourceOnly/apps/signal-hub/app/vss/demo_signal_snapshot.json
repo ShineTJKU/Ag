@@ -1,0 +1,14 @@
+{
+  "signals": {
+    "Vehicle.Speed": {
+      "value": 42,
+      "timestamp": "2026-06-14T00:00:00Z",
+      "source": "demo"
+    },
+    "Vehicle.AegisDrive.OTA.Status": {
+      "value": "idle",
+      "timestamp": "2026-06-14T00:00:00Z",
+      "source": "demo"
+    }
+  }
+}

@@ -1,0 +1,4 @@
+
+> aegisdrive-3dfront@0.1.0 typecheck
+> vue-tsc --noEmit
+

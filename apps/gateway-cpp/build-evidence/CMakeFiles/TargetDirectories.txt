@@ -1,0 +1,10 @@
+C:/Users/29170/Desktop/AegisDrive/apps/gateway-cpp/build-evidence/CMakeFiles/aegisdrive_gateway.dir
+C:/Users/29170/Desktop/AegisDrive/apps/gateway-cpp/build-evidence/CMakeFiles/aegisdrive_gateway_v2x_policy_tests.dir
+C:/Users/29170/Desktop/AegisDrive/apps/gateway-cpp/build-evidence/CMakeFiles/aegisdrive_gateway_identity_tests.dir
+C:/Users/29170/Desktop/AegisDrive/apps/gateway-cpp/build-evidence/CMakeFiles/aegisdrive_gateway_digital_key_tests.dir
+C:/Users/29170/Desktop/AegisDrive/apps/gateway-cpp/build-evidence/CMakeFiles/aegisdrive_gateway_evidence_hash_tests.dir
+C:/Users/29170/Desktop/AegisDrive/apps/gateway-cpp/build-evidence/CMakeFiles/aegisdrive_gateway_evidence_policy_tests.dir
+C:/Users/29170/Desktop/AegisDrive/apps/gateway-cpp/build-evidence/CMakeFiles/aegisdrive_gateway_time_utils_tests.dir
+C:/Users/29170/Desktop/AegisDrive/apps/gateway-cpp/build-evidence/CMakeFiles/aegisdrive_gateway_message_envelope_tests.dir
+C:/Users/29170/Desktop/AegisDrive/apps/gateway-cpp/build-evidence/CMakeFiles/ALL_BUILD.dir
+C:/Users/29170/Desktop/AegisDrive/apps/gateway-cpp/build-evidence/CMakeFiles/ZERO_CHECK.dir

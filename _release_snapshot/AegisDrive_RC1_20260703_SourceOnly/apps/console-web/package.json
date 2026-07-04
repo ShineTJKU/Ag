@@ -1,0 +1,42 @@
+{
+  "name": "aegisdrive-3dfront",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vue-tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "lint": "eslint . --ext .vue,.js,.jsx,.cjs,.mjs,.ts,.tsx,.cts,.mts --fix",
+    "typecheck": "vue-tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "postinstall": "node ./scripts/patch-three-webgpu.mjs"
+  },
+  "dependencies": {
+    "@tresjs/core": "^4.3.0",
+    "@vueuse/core": "^11.0.0",
+    "axios": "^1.7.0",
+    "echarts": "^5.5.0",
+    "pinia": "^2.2.0",
+    "three": "^0.166.0",
+    "vue": "^3.5.0",
+    "vue-router": "^4.4.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.184.1",
+    "@typescript-eslint/eslint-plugin": "^8.0.0",
+    "@typescript-eslint/parser": "^8.0.0",
+    "@vitejs/plugin-vue": "^5.1.0",
+    "eslint": "^9.0.0",
+    "eslint-plugin-vue": "^9.27.0",
+    "prettier": "^3.3.0",
+    "sass": "1.77.0",
+    "typescript": "^5.5.0",
+    "unplugin-auto-import": "^0.18.0",
+    "unplugin-vue-components": "^0.27.0",
+    "vite": "^5.4.0",
+    "vitest": "^1.6.1",
+    "vue-tsc": "^2.0.0"
+  }
+}

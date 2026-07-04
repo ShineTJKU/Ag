@@ -1,0 +1,14 @@
+{
+  "profile": "platform-qbft",
+  "cloud_api_url": "http://127.0.0.1:8000",
+  "cloud_api_port": 8000,
+  "gateway_url": "http://127.0.0.1:8200",
+  "signal_hub_url": "http://127.0.0.1:8300",
+  "besu_rpc_url": "http://127.0.0.1:8545",
+  "console_url": "http://127.0.0.1:5173",
+  "runtime_dir": "runtime",
+  "reports_dir": "reports",
+  "chain_id": 20261209,
+  "anchor_provider": "auto",
+  "evidence_anchor_contract": ""
+}

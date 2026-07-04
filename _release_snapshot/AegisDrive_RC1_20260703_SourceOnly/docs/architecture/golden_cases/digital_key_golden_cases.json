@@ -1,0 +1,43 @@
+{
+  "$schema": "aegisdrive-digital-key-golden-cases-v1",
+  "description": "Golden Digital Key cases extracted from the Go digital-key-worker test suite. The Python packages/digital-key is deprecated/reference-only; these cases pin the expected behavior that the Go worker and C++ Gateway must reproduce. Source: apps/cloud-workers-go/internal/digitalkey/worker_test.go",
+  "protocol_version": "AEGIS-DIGITAL-KEY-V1",
+  "state_machine": {
+    "persisted_states": ["PENDING", "PROCESSING", "PROCESSED", "RETRYABLE_FAILED", "FAILED"],
+    "transient_states": ["CLAIMING"],
+    "transitions": [
+      {"from": "PENDING", "to": "CLAIMING", "trigger": "claimPending (FOR UPDATE SKIP LOCKED)", "persisted": false},
+      {"from": "RETRYABLE_FAILED", "to": "CLAIMING", "trigger": "claimPending (retry after next_retry_at)", "persisted": false},
+      {"from": "CLAIMING", "to": "PROCESSING", "trigger": "claimPending (in-tx transition)", "persisted": true},
+      {"from": "PROCESSING", "to": "PROCESSED", "trigger": "processTask (success)", "persisted": true},
+      {"from": "PROCESSING", "to": "RETRYABLE_FAILED", "trigger": "recordFailure (transient error)", "persisted": true},
+      {"from": "CLAIMING", "to": "RETRYABLE_FAILED", "trigger": "recordFailure (claim error)", "persisted": true},
+      {"from": "RETRYABLE_FAILED", "to": "FAILED", "trigger": "recordFailure (max retries exceeded)", "persisted": true},
+      {"from": "PROCESSING", "to": "PENDING", "trigger": "recoverStuck (abandoned > 5m)", "persisted": true}
+    ]
+  },
+  "retry_backoff_cases": [
+    {"retry_count": 1, "expected_duration_seconds": 60},
+    {"retry_count": 2, "expected_duration_seconds": 120},
+    {"retry_count": 3, "expected_duration_seconds": 240},
+    {"retry_count": 4, "expected_duration_seconds": 480},
+    {"retry_count": 5, "expected_duration_seconds": 960},
+    {"retry_count": 0, "expected_duration_seconds": 3600, "note": "below schedule -> fallback"},
+    {"retry_count": 6, "expected_duration_seconds": 3600, "note": "beyond schedule -> fallback"},
+    {"retry_count": 99, "expected_duration_seconds": 3600, "note": "well beyond schedule -> fallback"}
+  ],
+  "event_types": [
+    "DIGITAL_KEY_GRANTED",
+    "DIGITAL_KEY_BOUND",
+    "DIGITAL_KEY_ACCESS_ALLOWED",
+    "DIGITAL_KEY_ACCESS_DENIED",
+    "DIGITAL_KEY_EXPIRED",
+    "DIGITAL_KEY_REVOKED",
+    "DIGITAL_KEY_REPLAY_DETECTED",
+    "DIGITAL_KEY_EVIDENCE_CREATED"
+  ],
+  "error_codes": [
+    {"code": "DIGITAL_KEY_EXPIRED", "description": "Key has passed its expires_at timestamp"},
+    {"code": "DIGITAL_KEY_REVOKED", "description": "Key has been explicitly revoked"}
+  ]
+}

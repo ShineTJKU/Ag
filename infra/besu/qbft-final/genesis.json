@@ -1,0 +1,43 @@
+{
+  "config" : {
+    "chainId" : 20261209,
+    "qbft" : {
+      "blockperiodseconds" : 2,
+      "epochlength" : 30000
+    },
+    "berlinBlock" : 0,
+    "londonBlock" : 0
+  },
+  "gasLimit" : "0x1fffffffffffff",
+  "difficulty" : "0x1",
+  "alloc" : {
+    "627306090abaB3A6e1400e9345bC60c78a8BEf57" : {
+      "balance" : "0x3635C9ADC5DEA00000"
+    },
+    "f17f52151EbEF6C7334FAD080c5704D77216b732" : {
+      "balance" : "0x3635C9ADC5DEA00000"
+    },
+    "B415fAf4139fA65032DfF3482cfDA7cABc42e15F" : {
+      "balance" : "0x3635C9ADC5DEA00000"
+    },
+    "068b8248b6Fe684875730C0a7d7d5c61A469A98e" : {
+      "balance" : "0x3635C9ADC5DEA00000"
+    },
+    "Ba94B1A2e0BDa5029dC97e5635C40Cf6F75eFFC8" : {
+      "balance" : "0x3635C9ADC5DEA00000"
+    },
+    "254501A4C5D61c547Bc2E8EEe0d26DBe7C03074f" : {
+      "balance" : "0x3635C9ADC5DEA00000"
+    },
+    "9A35E3110cDD25776ADb0302047c5f7B22B586dA" : {
+      "balance" : "0x3635C9ADC5DEA00000"
+    },
+    "57724c2390eCE5D8691C2bCB4021f116fC3f1050" : {
+      "balance" : "0x3635C9ADC5DEA00000"
+    },
+    "7e42deE45FB72d16e27B8B2F1f18427E85417813" : {
+      "balance" : "0x3635C9ADC5DEA00000"
+    }
+  },
+  "extraData" : "0xf87aa00000000000000000000000000000000000000000000000000000000000000000f85494068b8248b6fe684875730c0a7d7d5c61a469a98e94ba94b1a2e0bda5029dc97e5635c40cf6f75effc894254501a4c5d61c547bc2e8eee0d26dbe7c03074f949a35e3110cdd25776adb0302047c5f7b22b586dac080c0"
+}
