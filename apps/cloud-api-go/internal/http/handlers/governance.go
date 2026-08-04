@@ -2,8 +2,6 @@ package handlers
 
 import (
 	"context"
-	"crypto/sha256"
-	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"log/slog"
@@ -12,23 +10,25 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
+	"aegisdrive/cloud-api-go/internal/http/middleware"
 	"aegisdrive/cloud-api-go/internal/http/response"
+	"aegisdrive/cloud-api-go/internal/infrastructure/crypto"
 )
 
 // AuditLogEntry represents an operator audit log entry from the database.
 type AuditLogEntry struct {
-	ID            int64      `json:"id"`
-	Action        string     `json:"action"`
-	Status        string     `json:"status"`
-	ActorID       *int64     `json:"actor_id,omitempty"`
-	ActorUsername string     `json:"actor_username"`
-	TargetType    string     `json:"target_type"`
-	TargetID      string     `json:"target_id"`
-	Reason        *string    `json:"reason,omitempty"`
-	RequestIP     *string    `json:"request_ip,omitempty"`
-	RequestMethod *string    `json:"request_method,omitempty"`
-	RequestPath   *string    `json:"request_path,omitempty"`
-	CreatedAt     time.Time  `json:"created_at"`
+	ID            int64     `json:"id"`
+	Action        string    `json:"action"`
+	Status        string    `json:"status"`
+	ActorID       *int64    `json:"actor_id,omitempty"`
+	ActorUsername string    `json:"actor_username"`
+	TargetType    string    `json:"target_type"`
+	TargetID      string    `json:"target_id"`
+	Reason        *string   `json:"reason,omitempty"`
+	RequestIP     *string   `json:"request_ip,omitempty"`
+	RequestMethod *string   `json:"request_method,omitempty"`
+	RequestPath   *string   `json:"request_path,omitempty"`
+	CreatedAt     time.Time `json:"created_at"`
 }
 
 // ListAuditLogs returns operator audit logs.
@@ -70,22 +70,47 @@ func (h *Handlers) ListAuditLogs(w http.ResponseWriter, r *http.Request) {
 // operator_audit_logs. This is the POST counterpart to ListAuditLogs (GET).
 // Gateway-side callers (e.g. OTA runtime post_audit) use this endpoint to
 // report governance-relevant events with GatewaySignature authentication.
+//
+// Actor attribution: the actor_username is taken from the verified JWT
+// claims (middleware.GetClaims) when present, and the payload.ActorID is
+// overridden accordingly. The client-supplied actor_id is NOT trusted as an
+// attribution source — a compromised client could otherwise forge audit
+// entries under another operator's identity.
 func (h *Handlers) CreateAuditLog(w http.ResponseWriter, r *http.Request) {
 	var payload struct {
-		ActorType   string `json:"actor_type"`
-		ActorID     string `json:"actor_id"`
-		Action      string `json:"action"`
-		TargetType  string `json:"target_type"`
-		TargetID    string `json:"target_id"`
-		Result      string `json:"result"`
-		Reason      string `json:"reason"`
+		ActorType  string `json:"actor_type"`
+		ActorID    string `json:"actor_id"`
+		Action     string `json:"action"`
+		TargetType string `json:"target_type"`
+		TargetID   string `json:"target_id"`
+		Result     string `json:"result"`
+		Reason     string `json:"reason"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&payload); err != nil {
 		response.Error(w, r, http.StatusBadRequest, "VALIDATION_ERROR", "invalid request body")
 		return
 	}
-	if payload.Action == "" || payload.ActorID == "" {
-		response.Error(w, r, http.StatusBadRequest, "VALIDATION_ERROR", "action and actor_id are required")
+	if payload.Action == "" {
+		response.Error(w, r, http.StatusBadRequest, "VALIDATION_ERROR", "action is required")
+		return
+	}
+
+	// Actor attribution from the verified JWT context. We do NOT trust the
+	// client-supplied payload.ActorID — it is overwritten with the JWT
+	// username so attribution reflects the authenticated caller.
+	claims := middleware.GetClaims(r.Context())
+	actorUsername := ""
+	if claims != nil {
+		actorUsername = claims.Username
+	}
+	if actorUsername == "" {
+		// Fall back to payload.ActorID only when no JWT context is present
+		// (e.g. gateway-signed requests without an operator JWT). The
+		// GatewaySignature middleware is the auth boundary in that path.
+		actorUsername = payload.ActorID
+	}
+	if actorUsername == "" {
+		response.Error(w, r, http.StatusBadRequest, "VALIDATION_ERROR", "actor_id is required (no authenticated identity)")
 		return
 	}
 
@@ -99,16 +124,17 @@ func (h *Handlers) CreateAuditLog(w http.ResponseWriter, r *http.Request) {
 		INSERT INTO operator_audit_logs
 			(action, status, actor_username, target_type, target_id, reason, request_ip, request_method, request_path, created_at)
 		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-	`, payload.Action, status, payload.ActorID, payload.TargetType, payload.TargetID, payload.Reason, r.RemoteAddr, r.Method, r.URL.Path, now)
+	`, payload.Action, status, actorUsername, payload.TargetType, payload.TargetID, payload.Reason, r.RemoteAddr, r.Method, r.URL.Path, now)
 	if err != nil {
 		response.Error(w, r, http.StatusInternalServerError, "INTERNAL_ERROR", "failed to write audit log: "+err.Error())
 		return
 	}
 
 	response.Success(w, r, map[string]interface{}{
-		"written": true,
-		"action":  payload.Action,
-		"status":  status,
+		"written":        true,
+		"action":         payload.Action,
+		"status":         status,
+		"actor_username": actorUsername,
 	})
 }
 
@@ -187,45 +213,61 @@ func (h *Handlers) RegisterEntity(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
-		pubKeyHash := sha256.Sum256([]byte(payload.PublicKey))
-		pubKeyHashHex := "0x" + hex.EncodeToString(pubKeyHash[:])
-
-		permissions := "ota,vehicle"
-		if payload.EntityType == "gateway" {
-			permissions = "ota,governance,anchor"
-		}
-
-		receipt, err := h.ChainRegistry.RegisterEntity(
-			r.Context(),
-			payload.EntityID,
-			payload.EntityType,
-			pubKeyHashHex,
-			payload.PublicKey,
-			permissions,
-			now.Unix(),
-			now.AddDate(1, 0, 0).Unix(),
-			50, // default trust score
-			1,  // initial key version
-		)
-		if err != nil {
-			slog.Warn("governance: on-chain registerEntity failed", "entity_id", payload.EntityID, "error", err)
-			onChainStatus = "failed"
-		} else if receipt.Status == "0x0" {
-			slog.Warn("governance: on-chain registerEntity reverted", "entity_id", payload.EntityID, "tx", receipt.Hash)
-			onChainStatus = "reverted"
+		// Normalize the public key so governance registration uses the same
+		// verifiable semantics as enrollment: fingerprint (64 lowercase hex,
+		// NO 0x prefix — the contract requires exactly 64 chars) as
+		// publicKeyHash and the canonical SPKI PEM as publicKeyPem.
+		var pubKeyHashHex, pubKeyPem string
+		if payload.PublicKey == "" {
+			onChainStatus = "skipped"
+			slog.Warn("governance: on-chain registration skipped (no public key)", "entity_id", payload.EntityID)
 		} else {
-			onChainStatus = "anchored"
-			txHash = receipt.Hash
-			slog.Info("governance: entity registered on-chain", "entity_id", payload.EntityID, "tx", txHash, "block", receipt.BlockNumber)
+			_, computedFP, pemSPKI, normErr := crypto.NormalizePublicKey(payload.PublicKey)
+			if normErr != nil {
+				slog.Warn("governance: on-chain registerEntity failed (public key invalid)", "entity_id", payload.EntityID, "error", normErr)
+				onChainStatus = "failed"
+			} else {
+				pubKeyHashHex = computedFP
+				pubKeyPem = pemSPKI
+
+				permissions := "ota,vehicle"
+				if payload.EntityType == "gateway" {
+					permissions = "ota,governance,anchor"
+				}
+
+				receipt, err := h.ChainRegistry.RegisterEntity(
+					r.Context(),
+					payload.EntityID,
+					payload.EntityType,
+					pubKeyHashHex,
+					pubKeyPem,
+					permissions,
+					now.Unix(),
+					now.AddDate(1, 0, 0).Unix(),
+					50, // default trust score
+					1,  // initial key version
+				)
+				if err != nil {
+					slog.Warn("governance: on-chain registerEntity failed", "entity_id", payload.EntityID, "error", err)
+					onChainStatus = "failed"
+				} else if receipt.Status == "0x0" {
+					slog.Warn("governance: on-chain registerEntity reverted", "entity_id", payload.EntityID, "tx", receipt.Hash)
+					onChainStatus = "reverted"
+				} else {
+					onChainStatus = "anchored"
+					txHash = receipt.Hash
+					slog.Info("governance: entity registered on-chain", "entity_id", payload.EntityID, "tx", txHash, "block", receipt.BlockNumber)
+				}
+			}
 		}
 	}
 
 	response.Success(w, r, map[string]interface{}{
-		"entity_type":      payload.EntityType,
-		"entity_id":        payload.EntityID,
-		"status":           "registered",
-		"on_chain_status":  onChainStatus,
-		"tx_hash":          txHash,
+		"entity_type":     payload.EntityType,
+		"entity_id":       payload.EntityID,
+		"status":          "registered",
+		"on_chain_status": onChainStatus,
+		"tx_hash":         txHash,
 	})
 }
 

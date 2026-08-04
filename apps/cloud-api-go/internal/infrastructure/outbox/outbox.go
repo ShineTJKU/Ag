@@ -5,6 +5,7 @@ import (
 	"crypto/sha256"
 	"database/sql"
 	"encoding/hex"
+	"errors"
 	"fmt"
 	"strings"
 	"sync"
@@ -12,6 +13,7 @@ import (
 	"time"
 
 	"aegisdrive/cloud-api-go/internal/infrastructure/besu"
+	"aegisdrive/cloud-api-go/internal/infrastructure/crypto"
 )
 
 // Status enums for outbox entries.
@@ -38,6 +40,7 @@ type Entry struct {
 	SubjectType string
 	SubjectID   string
 	PayloadHash string
+	PayloadJSON string
 	Status      string
 	TxHash      string
 	BlockNumber sql.NullInt64
@@ -59,14 +62,62 @@ func NewWriter(db *sql.DB) *Writer {
 }
 
 // Enqueue inserts a new outbox entry and returns its ID.
+// It is kept for callers that only carry a payload hash; new identity
+// registration callers SHOULD use EnqueueWithPayload so the chain worker can
+// resolve the real public key from the trusted identity record.
 func (w *Writer) Enqueue(ctx context.Context, subjectType, subjectID string, payloadHash string) (int64, error) {
+	return w.EnqueueWithPayload(ctx, subjectType, subjectID, payloadHash, "")
+}
+
+// EnqueueWithPayload inserts a new outbox entry with an optional structured
+// payload (JSON) carrying the stable identity reference. payloadJSON is stored
+// verbatim; the chain worker uses subject_id + payload_json to resolve the
+// trusted identity record. payloadHash remains the event digest for integrity
+// but is NEVER used as identity material.
+func (w *Writer) EnqueueWithPayload(ctx context.Context, subjectType, subjectID string, payloadHash string, payloadJSON string) (int64, error) {
 	w.mu.Lock()
 	defer w.mu.Unlock()
 
-	result, err := w.db.ExecContext(ctx, `
-		INSERT INTO governance_anchor_outbox (subject_type, subject_id, payload_hash, status, retry_count, created_at, updated_at)
-		VALUES (?, ?, ?, ?, 0, NOW(), NOW())
-	`, subjectType, subjectID, payloadHash, StatusPendingSubmit)
+	var result sql.Result
+	var err error
+	if payloadJSON != "" {
+		result, err = w.db.ExecContext(ctx, `
+			INSERT INTO governance_anchor_outbox (subject_type, subject_id, payload_hash, payload_json, status, retry_count, created_at, updated_at)
+			VALUES (?, ?, ?, CAST(? AS JSON), ?, 0, NOW(), NOW())
+		`, subjectType, subjectID, payloadHash, payloadJSON, StatusPendingSubmit)
+	} else {
+		result, err = w.db.ExecContext(ctx, `
+			INSERT INTO governance_anchor_outbox (subject_type, subject_id, payload_hash, status, retry_count, created_at, updated_at)
+			VALUES (?, ?, ?, ?, 0, NOW(), NOW())
+		`, subjectType, subjectID, payloadHash, StatusPendingSubmit)
+	}
+	if err != nil {
+		return 0, fmt.Errorf("outbox enqueue: %w", err)
+	}
+	id, _ := result.LastInsertId()
+	return id, nil
+}
+
+// EnqueueWithPayloadTx inserts a new outbox entry inside the caller's
+// transaction, so enrollment DB writes and the outbox row commit atomically.
+// payloadJSON is stored verbatim (see EnqueueWithPayload).
+func (w *Writer) EnqueueWithPayloadTx(ctx context.Context, tx *sql.Tx, subjectType, subjectID string, payloadHash string, payloadJSON string) (int64, error) {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+
+	var result sql.Result
+	var err error
+	if payloadJSON != "" {
+		result, err = tx.ExecContext(ctx, `
+			INSERT INTO governance_anchor_outbox (subject_type, subject_id, payload_hash, payload_json, status, retry_count, created_at, updated_at)
+			VALUES (?, ?, ?, CAST(? AS JSON), ?, 0, NOW(), NOW())
+		`, subjectType, subjectID, payloadHash, payloadJSON, StatusPendingSubmit)
+	} else {
+		result, err = tx.ExecContext(ctx, `
+			INSERT INTO governance_anchor_outbox (subject_type, subject_id, payload_hash, status, retry_count, created_at, updated_at)
+			VALUES (?, ?, ?, ?, 0, NOW(), NOW())
+		`, subjectType, subjectID, payloadHash, StatusPendingSubmit)
+	}
 	if err != nil {
 		return 0, fmt.Errorf("outbox enqueue: %w", err)
 	}
@@ -226,7 +277,7 @@ func (w *Worker) pollPending(ctx context.Context, status string, limit int) ([]E
 	defer tx.Rollback()
 
 	rows, err := tx.QueryContext(ctx, `
-		SELECT id, subject_type, subject_id, payload_hash, status, COALESCE(tx_hash, ''),
+		SELECT id, subject_type, subject_id, payload_hash, COALESCE(payload_json, ''), status, COALESCE(tx_hash, ''),
 		       block_number, retry_count, COALESCE(last_error, ''), created_at, updated_at
 		FROM governance_anchor_outbox
 		WHERE status = ?
@@ -243,7 +294,7 @@ func (w *Worker) pollPending(ctx context.Context, status string, limit int) ([]E
 	var ids []int64
 	for rows.Next() {
 		var e Entry
-		if err := rows.Scan(&e.ID, &e.SubjectType, &e.SubjectID, &e.PayloadHash,
+		if err := rows.Scan(&e.ID, &e.SubjectType, &e.SubjectID, &e.PayloadHash, &e.PayloadJSON,
 			&e.Status, &e.TxHash, &e.BlockNumber, &e.RetryCount,
 			&e.LastError, &e.CreatedAt, &e.UpdatedAt); err != nil {
 			rows.Close()
@@ -309,10 +360,24 @@ func (w *Worker) submitTx(ctx context.Context, e Entry) {
 
 	switch e.SubjectType {
 	case SubjectVehicleBinding, SubjectGatewayIdentity:
-		// Register entity on-chain. Contract requires non-empty publicKeyPem (max 2048 chars).
-		receipt, err = w.registry.RegisterEntity(ctx, e.SubjectID, "gateway",
-			e.PayloadHash, e.PayloadHash, "gateway:vehicle_binding",
-			time.Now().Unix(), time.Now().AddDate(5, 0, 0).Unix(), 80, 1)
+		// Resolve the REAL public key from the trusted identity record.
+		// The outbox event's PayloadHash is an integrity digest of identity
+		// metadata — it must NEVER be passed to the contract as the public
+		// key. See buildIdentityRegistration.
+		rec, loadErr := w.loadGatewayIdentity(ctx, e.SubjectID)
+		if loadErr != nil {
+			w.updateStatus(ctx, e.ID, StatusFailed, "identity lookup failed: "+loadErr.Error())
+			w.updateIdentityChainState(ctx, e.SubjectID, "PERMANENT_FAILED", "", "", "identity lookup failed: "+loadErr.Error())
+			return
+		}
+		entityID, entityType, pubKeyHash, pubKeyPem, permissions, buildErr := buildIdentityRegistration(e.SubjectID, rec)
+		if buildErr != nil {
+			w.updateStatus(ctx, e.ID, StatusFailed, "identity not verifiable: "+buildErr.Error())
+			w.updateIdentityChainState(ctx, e.SubjectID, "PERMANENT_FAILED", "", "", "identity not verifiable: "+buildErr.Error())
+			return
+		}
+		receipt, err = w.registry.RegisterEntity(ctx, entityID, entityType, pubKeyHash, pubKeyPem,
+			permissions, time.Now().Unix(), time.Now().AddDate(5, 0, 0).Unix(), 80, 1)
 	case SubjectAuthorization:
 		receipt, err = w.registry.GrantAccess(ctx, e.SubjectID, e.PayloadHash, e.SubjectID, 0)
 	case SubjectRevocation:
@@ -324,11 +389,17 @@ func (w *Worker) submitTx(ctx context.Context, e Entry) {
 
 	if err != nil {
 		w.updateStatus(ctx, e.ID, StatusRetryPending, "tx submit error: "+err.Error())
+		if e.SubjectType == SubjectVehicleBinding || e.SubjectType == SubjectGatewayIdentity {
+			w.updateIdentityChainState(ctx, e.SubjectID, "RETRYABLE_FAILED", "", "", "tx submit error: "+err.Error())
+		}
 		return
 	}
 
 	if receipt == nil {
 		w.updateStatus(ctx, e.ID, StatusRetryPending, "tx receipt nil")
+		if e.SubjectType == SubjectVehicleBinding || e.SubjectType == SubjectGatewayIdentity {
+			w.updateIdentityChainState(ctx, e.SubjectID, "RETRYABLE_FAILED", "", "", "tx receipt nil")
+		}
 		return
 	}
 
@@ -337,6 +408,112 @@ func (w *Worker) submitTx(ctx context.Context, e Entry) {
 	w.db.ExecContext(ctx, `
 		UPDATE governance_anchor_outbox SET status = ?, tx_hash = ?, worker_id = '', updated_at = NOW() WHERE id = ?
 	`, StatusTxSubmitted, receipt.Hash, e.ID)
+	if e.SubjectType == SubjectVehicleBinding || e.SubjectType == SubjectGatewayIdentity {
+		// Transaction submitted with a real hash: record TX_SUBMITTED on the
+		// identity. ACTIVE is only reached after a successful receipt.
+		w.updateIdentityChainState(ctx, e.SubjectID, "TX_SUBMITTED", receipt.Hash, "", "tx submitted")
+	}
+}
+
+// gatewayIdentityRecord is the trusted identity state the outbox worker reads
+// from gateway_identities before registering the identity on chain.
+type gatewayIdentityRecord struct {
+	PublicKeyPem       string
+	Fingerprint        string
+	KeyStatus          string
+	Status             string
+	BindingStatus      string
+	RevokedAt          sql.NullTime
+	ChainRegStatus     string
+}
+
+// loadGatewayIdentity reads the trusted gateway identity record for a subject.
+func (w *Worker) loadGatewayIdentity(ctx context.Context, gatewayID string) (gatewayIdentityRecord, error) {
+	var rec gatewayIdentityRecord
+	err := w.db.QueryRowContext(ctx, `
+		SELECT COALESCE(public_key_pem, ''), COALESCE(fingerprint, ''),
+		       COALESCE(key_status, ''), COALESCE(status, ''), COALESCE(binding_status, ''),
+		       revoked_at, COALESCE(chain_registration_status, 'PENDING_CHAIN_REGISTRATION')
+		FROM gateway_identities WHERE gateway_id = ?
+	`, gatewayID).Scan(&rec.PublicKeyPem, &rec.Fingerprint, &rec.KeyStatus, &rec.Status,
+		&rec.BindingStatus, &rec.RevokedAt, &rec.ChainRegStatus)
+	return rec, err
+}
+
+// buildIdentityRegistration constructs EntityIdentityRegistry.registerEntity
+// arguments from the trusted identity record. It FAILS CLOSED when:
+//
+//   - the identity record is missing/revoked;
+//   - the stored public key is not a real parseable key (FINGERPRINT_ONLY,
+//     bare fingerprint hash, empty);
+//   - the server-recomputed fingerprint does not match the stored fingerprint.
+//
+// publicKeyHash is the server-computed fingerprint (64 lowercase hex, no 0x
+// prefix — the contract requires exactly 64 chars); publicKeyPem is the
+// canonical SPKI PEM of the real public key. The outbox event PayloadHash is
+// NEVER used as identity material.
+func buildIdentityRegistration(subjectID string, rec gatewayIdentityRecord) (entityID, entityType, pubKeyHash, pubKeyPem, permissions string, err error) {
+	if rec.KeyStatus == "REVOKED" || rec.RevokedAt.Valid {
+		return "", "", "", "", "", errors.New("identity key is revoked")
+	}
+	if !crypto.IsVerifiablePublicKey(rec.PublicKeyPem) {
+		return "", "", "", "", "", fmt.Errorf("stored public key is not a real parseable key (len=%d)", len(rec.PublicKeyPem))
+	}
+	_, computedFP, pemSPKI, err := crypto.NormalizePublicKey(rec.PublicKeyPem)
+	if err != nil {
+		return "", "", "", "", "", fmt.Errorf("stored public key invalid: %w", err)
+	}
+	if rec.Fingerprint != "" && !crypto.FingerprintMatches(rec.Fingerprint, computedFP) {
+		return "", "", "", "", "", errors.New("stored fingerprint does not match recomputed fingerprint of stored public key")
+	}
+	return subjectID, "gateway", computedFP, pemSPKI, "gateway:vehicle_binding", nil
+}
+
+// updateIdentityChainState writes the on-chain registration lifecycle state
+// back to gateway_identities. ACTIVE is only ever written by
+// writebackBusinessState after a successful receipt.
+func (w *Worker) updateIdentityChainState(ctx context.Context, gatewayID, chainStatus, txHash, blockNumber, lastError string) {
+	if gatewayID == "" {
+		return
+	}
+	w.db.ExecContext(ctx, `
+		UPDATE gateway_identities
+		SET chain_registration_status = ?,
+		    chain_tx_hash = COALESCE(NULLIF(?, ''), chain_tx_hash),
+		    chain_block_number = COALESCE(?, chain_block_number),
+		    chain_registered_at = CASE WHEN ? = 'ACTIVE' THEN NOW() ELSE chain_registered_at END,
+		    chain_last_error = CASE WHEN ? != '' THEN ? ELSE chain_last_error END,
+		    updated_at = NOW()
+		WHERE gateway_id = ?
+	`, chainStatus, txHash, nullableBlock(blockNumber), chainStatus, lastError, lastError, gatewayID)
+}
+
+// chainStatusForOutboxStatus maps an outbox lifecycle status to the
+// gateway_identities.chain_registration_status semantics.
+func chainStatusForOutboxStatus(outboxStatus string) string {
+	switch outboxStatus {
+	case StatusAnchored:
+		return "ACTIVE"
+	case StatusTxSubmitted, StatusPendingReceipt:
+		return "TX_SUBMITTED"
+	case StatusRetryPending:
+		return "RETRYABLE_FAILED"
+	case StatusFailed:
+		return "PERMANENT_FAILED"
+	default:
+		return outboxStatus
+	}
+}
+
+func nullableBlock(blockNumber string) interface{} {
+	if blockNumber == "" {
+		return nil
+	}
+	var n int64
+	if _, err := fmt.Sscanf(strings.TrimPrefix(blockNumber, "0x"), "%x", &n); err == nil && n > 0 {
+		return n
+	}
+	return nil
 }
 
 func (w *Worker) pollReceipt(ctx context.Context, e Entry) {
@@ -407,10 +584,21 @@ func (w *Worker) writebackBusinessState(ctx context.Context, e Entry, newStatus 
 			w.db.ExecContext(ctx, `
 				UPDATE gateways SET status = 'ACTIVE' WHERE gateway_id = ? AND status != 'ACTIVE'
 			`, e.SubjectID)
+			// A real successful receipt is the ONLY path that promotes the
+			// identity to ACTIVE. The up50 lifecycle columns are updated
+			// together so auth decisions and chain state never diverge.
 			w.db.ExecContext(ctx, `
-				UPDATE gateway_identities SET key_status = 'ACTIVE', updated_at = NOW()
-				WHERE gateway_id = ? AND key_status != 'ACTIVE'
-			`, e.SubjectID)
+				UPDATE gateway_identities
+				SET key_status = 'ACTIVE', status = 'ACTIVE', binding_status = 'ACTIVE',
+				    trust_status = 'VERIFIED',
+				    chain_registration_status = 'ACTIVE',
+				    chain_tx_hash = COALESCE(NULLIF(?, ''), chain_tx_hash),
+				    chain_block_number = COALESCE(?, chain_block_number),
+				    chain_registered_at = NOW(),
+				    chain_last_error = NULL,
+				    updated_at = NOW()
+				WHERE gateway_id = ?
+			`, txHash, blockNum, e.SubjectID)
 			w.db.ExecContext(ctx, `
 				UPDATE vehicles v
 				JOIN vehicle_gateway_bindings b ON b.vehicle_id = v.vehicle_id
@@ -418,12 +606,20 @@ func (w *Worker) writebackBusinessState(ctx context.Context, e Entry, newStatus 
 				WHERE b.gateway_id = ? AND v.status != 'ACTIVE' AND b.status = 'ACTIVE'
 			`, e.SubjectID)
 		} else {
+			// Failure / retry: propagate the failure to the identity lifecycle
+			// columns so they never stay at the up50 default ACTIVE.
+			chainStatus := chainStatusForOutboxStatus(newStatus)
 			w.db.ExecContext(ctx, `
 				UPDATE vehicle_gateway_bindings SET status = ? WHERE gateway_id = ?
 			`, newStatus, e.SubjectID)
 			w.db.ExecContext(ctx, `
-				UPDATE gateway_identities SET key_status = ? WHERE gateway_id = ?
-			`, newStatus, e.SubjectID)
+				UPDATE gateway_identities
+				SET key_status = ?, status = ?, binding_status = ?,
+				    chain_registration_status = ?,
+				    chain_last_error = CASE WHEN ? != '' THEN ? ELSE chain_last_error END,
+				    updated_at = NOW()
+				WHERE gateway_id = ?
+			`, newStatus, newStatus, newStatus, chainStatus, newStatus, newStatus, e.SubjectID)
 		}
 
 	case SubjectAuthorization:

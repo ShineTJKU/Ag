@@ -16,6 +16,7 @@ import (
 
 	"aegisdrive/cloud-api-go/internal/domain/gateway"
 	"aegisdrive/cloud-api-go/internal/domain/vehicle"
+	"aegisdrive/cloud-api-go/internal/http/middleware"
 	"aegisdrive/cloud-api-go/internal/http/response"
 	"aegisdrive/cloud-api-go/internal/infrastructure/crypto"
 	"aegisdrive/cloud-api-go/internal/infrastructure/outbox"
@@ -278,14 +279,14 @@ func (h *Handlers) ListGatewayBindings(w http.ResponseWriter, r *http.Request) {
 
 // EnrollGatewayPayload is the request body for POST /api/v1/gateways/enroll.
 type EnrollGatewayPayload struct {
-	EnrollmentToken              string `json:"enrollment_token"`
-	GatewayID                    string `json:"gateway_id"`
-	PublicKeyFingerprint         string `json:"public_key_fingerprint"`
-	PublicKey                    string `json:"public_key,omitempty"`
-	PublicKeyPEM                 string `json:"public_key_pem,omitempty"`
-	Nonce                        string `json:"nonce,omitempty"`
-	ProofOfPossessionSignature   string `json:"proof_of_possession_signature,omitempty"`
-	SoftwareVersion              string `json:"software_version"`
+	EnrollmentToken            string `json:"enrollment_token"`
+	GatewayID                  string `json:"gateway_id"`
+	PublicKeyFingerprint       string `json:"public_key_fingerprint"`
+	PublicKey                  string `json:"public_key,omitempty"`
+	PublicKeyPEM               string `json:"public_key_pem,omitempty"`
+	Nonce                      string `json:"nonce,omitempty"`
+	ProofOfPossessionSignature string `json:"proof_of_possession_signature,omitempty"`
+	SoftwareVersion            string `json:"software_version"`
 }
 
 // enrollProofOfPossessionFailed records a security audit entry for a failed
@@ -329,8 +330,31 @@ func (h *Handlers) EnrollGateway(w http.ResponseWriter, r *http.Request) {
 	identityAlgorithm := "ECDH_P256"
 	proofVerified := false
 	if identityPublicKey == "" {
-		identityPublicKey = payload.PublicKeyFingerprint
-		identityAlgorithm = "FINGERPRINT_ONLY"
+		// Fail closed: enrollment REQUIRES a real public key. The legacy
+		// FINGERPRINT_ONLY fallback (storing a hash as the identity) made the
+		// on-chain identity unverifiable and is no longer accepted.
+		response.Error(w, r, http.StatusBadRequest, "PUBLIC_KEY_REQUIRED",
+			"public_key or public_key_pem is required for enrollment")
+		return
+	}
+
+	// Server-side public key normalization: parse the key, recompute the
+	// fingerprint for its format, and reject any mismatch with the declared
+	// fingerprint. The declared fingerprint is never trusted blindly.
+	{
+		_, computedFingerprint, _, normalizeErr := crypto.NormalizePublicKey(identityPublicKey)
+		if normalizeErr != nil {
+			response.Error(w, r, http.StatusBadRequest, "PUBLIC_KEY_INVALID",
+				"public key is not a valid ECDSA P-256 key: "+normalizeErr.Error())
+			return
+		}
+		if !crypto.FingerprintMatches(payload.PublicKeyFingerprint, computedFingerprint) {
+			enrollProofOfPossessionFailed(r.Context(), h.DB, r, payload.GatewayID,
+				"declared public_key_fingerprint does not match recomputed fingerprint")
+			response.Error(w, r, http.StatusUnprocessableEntity, "FINGERPRINT_MISMATCH",
+				"public_key_fingerprint does not match the supplied public key")
+			return
+		}
 	}
 
 	now := time.Now()
@@ -475,42 +499,43 @@ func (h *Handlers) EnrollGateway(w http.ResponseWriter, r *http.Request) {
 	var bindTxHash *string
 	var bindBlockNumber *int64
 
+	var outboxID int64
 	if h.ChainRegistry == nil {
 		bindingStatus = "CHAIN_UNAVAILABLE"
 	} else {
-		// Verify contracts are deployed before attempting enrollment.
-		verifyCtx, verifyCancel := context.WithTimeout(r.Context(), 5*time.Second)
-		contractResults := h.ChainRegistry.VerifyContracts(verifyCtx)
-		verifyCancel()
-
-		allMissing := len(contractResults) > 0
-		anyDeployed := false
-		for _, ok := range contractResults {
-			if ok {
-				anyDeployed = true
-			}
-		}
-		if allMissing && !anyDeployed {
+		// Async chain registration via the outbox worker. The worker re-checks
+		// contract availability and FAILS CLOSED when the chain is unusable.
+		// A fabricated tx hash is NEVER generated: ACTIVE is only reached after
+		// a real eth_sendRawTransaction + successful receipt (writeback path).
+		//
+		// The outbox payload carries a stable identity reference so the worker
+		// resolves the real public key from gateway_identities instead of
+		// reusing the event payload hash as identity material.
+		payloadHash := outbox.HashPayload(payload.GatewayID, "gateway", payload.PublicKeyFingerprint, "gateway:vehicle_binding")
+		payloadJSON, _ := json.Marshal(map[string]interface{}{
+			"entity_id":              payload.GatewayID,
+			"entity_type":            "gateway",
+			"key_id":                 payload.PublicKeyFingerprint,
+			"public_key_fingerprint": payload.PublicKeyFingerprint,
+			"public_key_algorithm":   identityAlgorithm,
+			"identity_record_id":     0, // backfilled from the tx after INSERT
+			"requested_at":           now.UTC().Format(time.RFC3339),
+		})
+		// Enqueue inside the enrollment transaction so a DB failure rolls back
+		// the outbox row too (atomicity).
+		var enqueueErr error
+		outboxID, enqueueErr = outbox.NewWriter(h.DB).EnqueueWithPayloadTx(r.Context(), tx, outbox.SubjectGatewayIdentity, payload.GatewayID, payloadHash, string(payloadJSON))
+		if enqueueErr != nil {
+			// Non-fatal: enrollment continues, outbox retry will pick it up.
 			bindingStatus = "PENDING_RECEIPT"
 		} else {
-			// Enqueue to outbox for async chain submission.
-			payloadHash := outbox.HashPayload(payload.GatewayID, "gateway", payload.PublicKeyFingerprint, "gateway:vehicle_binding")
-			_, err := outbox.NewWriter(h.DB).Enqueue(r.Context(), outbox.SubjectGatewayIdentity, payload.GatewayID, payloadHash)
-			if err != nil {
-				// Non-fatal: enrollment continues, outbox retry will pick it up.
-				bindingStatus = "PENDING_RECEIPT"
-			} else {
-				bindingStatus = "PENDING_RECEIPT"
-			}
+			bindingStatus = "PENDING_RECEIPT"
 		}
 	}
 
-	// ACTIVE is only set when both tx_hash and block_number are confirmed
-	// (synchronous chain submission path). The async outbox path leaves the
-	// binding in PENDING_RECEIPT until the anchor worker writes back receipt.
-	if bindTxHash != nil && *bindTxHash != "" && bindBlockNumber != nil && *bindBlockNumber > 0 {
-		bindingStatus = "ACTIVE"
-	}
+	// ACTIVE is ONLY reached through the outbox writeback path after a real
+	// chain receipt. Enrollment itself never sets ACTIVE and never fabricates
+	// a tx hash.
 
 	if _, err := tx.ExecContext(r.Context(), `
 		UPDATE gateway_enrollment_tokens
@@ -532,12 +557,33 @@ func (h *Handlers) EnrollGateway(w http.ResponseWriter, r *http.Request) {
 		response.Error(w, r, http.StatusConflict, "GATEWAY_ID_CONFLICT", "failed to create gateway: "+err.Error())
 		return
 	}
-	if _, err := tx.ExecContext(r.Context(), `
-		INSERT INTO gateway_identities (gateway_id, public_key_pem, public_key_fingerprint, key_algorithm, key_status, created_at, updated_at)
-		VALUES (?, ?, ?, ?, ?, ?, ?)
-	`, payload.GatewayID, identityPublicKey, payload.PublicKeyFingerprint, identityAlgorithm, bindingStatus, now, now); err != nil {
+	// chainRegistrationStatus reflects whether chain registration is possible.
+	chainRegistrationStatus := "PENDING_CHAIN_REGISTRATION"
+	if bindingStatus == "CHAIN_UNAVAILABLE" {
+		chainRegistrationStatus = "CHAIN_UNAVAILABLE"
+	}
+	// Explicitly set the up50 lifecycle columns — never rely on their ACTIVE
+	// defaults: the identity must not look ACTIVE before the chain confirms.
+	identityRes, err := tx.ExecContext(r.Context(), `
+		INSERT INTO gateway_identities
+			(gateway_id, public_key_pem, public_key_fingerprint, key_algorithm, key_status,
+			 status, binding_status, trust_status, fingerprint, chain_registration_status,
+			 created_at, updated_at)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+	`, payload.GatewayID, identityPublicKey, payload.PublicKeyFingerprint, identityAlgorithm,
+		bindingStatus, bindingStatus, bindingStatus, trustStatus, payload.PublicKeyFingerprint,
+		chainRegistrationStatus, now, now)
+	if err != nil {
 		response.Error(w, r, http.StatusInternalServerError, "INTERNAL_ERROR", "failed to create gateway identity")
 		return
+	}
+	if identityRecordID, idErr := identityRes.LastInsertId(); idErr == nil && identityRecordID > 0 && outboxID > 0 {
+		// Backfill the stable identity record reference into the outbox payload.
+		_, _ = tx.ExecContext(r.Context(), `
+			UPDATE governance_anchor_outbox
+			SET payload_json = JSON_SET(payload_json, '$.identity_record_id', ?)
+			WHERE id = ?
+		`, identityRecordID, outboxID)
 	}
 	if _, err := tx.ExecContext(r.Context(), `
 		INSERT INTO vehicle_gateway_bindings
@@ -551,7 +597,15 @@ func (h *Handlers) EnrollGateway(w http.ResponseWriter, r *http.Request) {
 		response.Error(w, r, http.StatusInternalServerError, "INTERNAL_ERROR", "failed to update vehicle binding")
 		return
 	}
-	if _, err := tx.ExecContext(r.Context(), `UPDATE gateways SET status = 'BOUND', trust_status = 'VERIFIED', online_status = 'ONLINE', last_seen_at = ? WHERE gateway_id = ?`, now, payload.GatewayID); err != nil {
+	// Only promote the gateway to BOUND/ONLINE when the binding is ACTIVE
+	// (real chain receipt). Otherwise keep the enrollment status.
+	gwStatus := bindingStatus
+	gwOnline := "OFFLINE"
+	if bindingStatus == "ACTIVE" {
+		gwStatus = "BOUND"
+		gwOnline = "ONLINE"
+	}
+	if _, err := tx.ExecContext(r.Context(), `UPDATE gateways SET status = ?, trust_status = ?, online_status = ?, last_seen_at = ? WHERE gateway_id = ?`, gwStatus, trustStatus, gwOnline, now, payload.GatewayID); err != nil {
 		response.Error(w, r, http.StatusInternalServerError, "INTERNAL_ERROR", "failed to update gateway status")
 		return
 	}
@@ -579,6 +633,7 @@ func (h *Handlers) EnrollGateway(w http.ResponseWriter, r *http.Request) {
 // GatewayHeartbeatPayload is the request body for POST /api/v1/gateways/heartbeat.
 type GatewayHeartbeatPayload struct {
 	GatewayID            string `json:"gateway_id"`
+	VehicleID            string `json:"vehicle_id,omitempty"`
 	RuntimeInstanceID    string `json:"runtime_instance_id,omitempty"`
 	PublicKey            string `json:"public_key,omitempty"`
 	PublicKeyFingerprint string `json:"public_key_fingerprint,omitempty"`
@@ -589,6 +644,27 @@ func (h *Handlers) GatewayHeartbeat(w http.ResponseWriter, r *http.Request) {
 	var payload GatewayHeartbeatPayload
 	if err := json.NewDecoder(r.Body).Decode(&payload); err != nil {
 		response.Error(w, r, http.StatusBadRequest, "VALIDATION_ERROR", "invalid request body")
+		return
+	}
+
+	// Authentication: heartbeat MUST come from a verified gateway identity,
+	// and the payload gateway_id MUST match the authenticated identity. The
+	// heartbeat endpoint is NOT a key-rotation surface — public key updates
+	// must go through the dedicated enrollment/key-rotation flow.
+	verified, ok := middleware.VerifiedGatewayFromContext(r.Context())
+	if !ok {
+		response.Error(w, r, http.StatusUnauthorized, "UNAUTHORIZED", "gateway signature required")
+		return
+	}
+	if payload.GatewayID != verified.GatewayID {
+		response.Error(w, r, http.StatusForbidden, "GATEWAY_ID_MISMATCH", "payload gateway_id does not match authenticated gateway identity")
+		return
+	}
+	// Vehicle ID check: if the heartbeat carries a vehicle_id, it MUST match
+	// the authenticated gateway identity's vehicle_id. This blocks a gateway
+	// from heartbeating under a different vehicle context.
+	if payload.VehicleID != "" && payload.VehicleID != verified.VehicleID {
+		response.Error(w, r, http.StatusForbidden, "VEHICLE_ID_MISMATCH", "payload vehicle_id does not match authenticated gateway identity")
 		return
 	}
 
@@ -612,18 +688,6 @@ func (h *Handlers) GatewayHeartbeat(w http.ResponseWriter, r *http.Request) {
 		`, now, payload.GatewayID)
 		if err != nil {
 			response.Error(w, r, http.StatusInternalServerError, "INTERNAL_ERROR", "failed to update heartbeat")
-			return
-		}
-	}
-	if payload.PublicKey != "" && payload.PublicKeyFingerprint != "" {
-		_, err := h.DB.ExecContext(r.Context(), `
-			UPDATE gateway_identities
-			SET public_key_pem = ?, key_algorithm = 'ECDH_P256', updated_at = NOW()
-			WHERE gateway_id = ?
-			  AND (public_key_pem = ? OR key_algorithm = 'FINGERPRINT_ONLY' OR COALESCE(public_key_pem, '') = '')
-		`, payload.PublicKey, payload.GatewayID, payload.PublicKeyFingerprint)
-		if err != nil {
-			response.Error(w, r, http.StatusInternalServerError, "INTERNAL_ERROR", "failed to update gateway identity public key")
 			return
 		}
 	}

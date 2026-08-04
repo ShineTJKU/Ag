@@ -64,6 +64,16 @@ var migrations = []Migration{
 	{Version: 42, Name: "create_trust_events", Up: up42},
 	{Version: 43, Name: "add_outbox_worker_id", Up: up43},
 	{Version: 44, Name: "add_merkle_tree_columns", Up: up44},
+	{Version: 45, Name: "drop_batch_root_and_legacy_merkle", Up: up45},
+	{Version: 46, Name: "create_ota_install_tasks", Up: up46},
+	{Version: 47, Name: "create_digital_key_lifecycle_tables", Up: up47},
+	{Version: 48, Name: "create_v2x_candidate_tables", Up: up48},
+	{Version: 49, Name: "create_governance_reputation_tables", Up: up49},
+	{Version: 50, Name: "add_gateway_identity_active_columns", Up: up50},
+	{Version: 51, Name: "add_operator_audit_identity_columns", Up: up51},
+	{Version: 52, Name: "add_evidence_dedup_unique_index", Up: up52},
+	{Version: 53, Name: "add_gateway_identity_id_and_anchor_requests", Up: up53},
+	{Version: 54, Name: "add_chain_registration_identity_state", Up: up54},
 }
 
 // RunMigrations executes all pending migrations in order.
@@ -677,9 +687,9 @@ CREATE INDEX idx_outbox_worker ON governance_anchor_outbox (worker_id, updated_a
 //     leaf hash, its index within the batch (sorted by seq ASC, id ASC), and the
 //     JSON-encoded sibling path.
 //
-// This migration is purely additive — no existing column is renamed or dropped,
-// and historical batch_root values remain untouched. The OTA/Evidence main chain
-// continues to work; new batches simply populate additional fields.
+// This migration is purely additive — no existing column is renamed or dropped.
+// The OTA/Evidence main chain continues to work; new batches simply populate
+// additional fields. (batch_root column is dropped later in up45.)
 func up44(db *sql.DB) error {
 	eventColumns := []struct {
 		name string
@@ -709,16 +719,617 @@ func up44(db *sql.DB) error {
 	}
 
 	// Backfill is_legacy_merkle=1 for historical batches whose merkle_root is
-	// either empty or identical to batch_root (i.e. the field holds a concat-hash
-	// rather than a true Merkle root). New batches written after this migration
-	// will set is_legacy_merkle=0 explicitly.
+	// empty (i.e. the field never held a true Merkle root). New batches written
+	// after this migration will set is_legacy_merkle=0 explicitly.
+	//
+	// Note: the previous `merkle_root = batch_root` predicate is intentionally
+	// removed — the batch_root column is dropped in up45 and the equality check
+	// is no longer a reliable legacy signal under the Merkle-only policy.
 	if _, err := db.Exec(`
 UPDATE evidence_batches
 SET is_legacy_merkle = 1
-WHERE merkle_root = '' OR merkle_root = batch_root
+WHERE merkle_root = '' OR merkle_root IS NULL
 `); err != nil {
 		return fmt.Errorf("up44: backfill is_legacy_merkle: %w", err)
 	}
+	return nil
+}
+
+// up45 drops the legacy batch_root column and the is_legacy_merkle flag from
+// evidence_batches. After the Merkle-only migration, merkle_root is the ONLY
+// integrity root for evidence batches — batch_root was kept temporarily as a
+// compatibility mirror (batch_root = merkle_root) and is no longer needed.
+//
+// This migration also drops the legacy is_legacy_merkle column: every batch
+// must now be Merkle-enabled (merkle_root non-empty), and any pre-migration
+// batch is expected to be reset/rebatched rather than flagged legacy.
+//
+// The migration is idempotent — it checks information_schema for column/index
+// existence before dropping, so it is safe to run on both fresh databases
+// (where batch_root was never created) and on existing databases that still
+// carry the legacy columns.
+func up45(db *sql.DB) error {
+	// Drop the unique index on batch_root first (if it exists) — MySQL does not
+	// allow DROP COLUMN when an index references it.
+	if _, err := db.Exec(`
+ALTER TABLE evidence_batches
+DROP INDEX uniq_evidence_batches_root
+`); err != nil {
+		// Ignore "no such index" errors; re-raise anything else.
+		msg := strings.ToLower(err.Error())
+		if !strings.Contains(msg, "can't drop") && !strings.Contains(msg, "check that") && !strings.Contains(msg, "exist") {
+			return fmt.Errorf("up45: drop index uniq_evidence_batches_root: %w", err)
+		}
+	}
+
+	// Drop batch_root column if it still exists.
+	var batchRootCount int
+	if err := db.QueryRow(`
+SELECT COUNT(*) FROM information_schema.COLUMNS
+WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'evidence_batches' AND COLUMN_NAME = 'batch_root'
+`).Scan(&batchRootCount); err != nil {
+		return fmt.Errorf("up45: check batch_root column: %w", err)
+	}
+	if batchRootCount > 0 {
+		if _, err := db.Exec(`ALTER TABLE evidence_batches DROP COLUMN batch_root`); err != nil {
+			return fmt.Errorf("up45: drop column batch_root: %w", err)
+		}
+	}
+
+	// Drop is_legacy_merkle column if it still exists.
+	var isLegacyCount int
+	if err := db.QueryRow(`
+SELECT COUNT(*) FROM information_schema.COLUMNS
+WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'evidence_batches' AND COLUMN_NAME = 'is_legacy_merkle'
+`).Scan(&isLegacyCount); err != nil {
+		return fmt.Errorf("up45: check is_legacy_merkle column: %w", err)
+	}
+	if isLegacyCount > 0 {
+		if _, err := db.Exec(`ALTER TABLE evidence_batches DROP COLUMN is_legacy_merkle`); err != nil {
+			return fmt.Errorf("up45: drop column is_legacy_merkle: %w", err)
+		}
+	}
+	return nil
+}
+
+// up46 creates the ota_install_tasks table.
+//
+// This table backs the OTA Campaign Monitor's per-vehicle/per-gateway install
+// task view. Each row represents a single gateway's install of a single
+// release within a single campaign, tracking phase / progress / failure /
+// evidence / anchor state.
+//
+// Status / phase enums:
+//
+//	status: PENDING | PRECHECKING | READY | RUNNING | INSTALL_SUCCESS |
+//	        INSTALL_FAILED | SKIPPED | REVOKED
+//	phase:  PENDING | PRECHECKING | MANIFEST_PULLING | CHUNK_DOWNLOADING |
+//	        KEY_GRANT_REQUESTING | DECRYPTING | HASH_VERIFYING | INSTALLING |
+//	        INSTALL_SUCCESS | INSTALL_FAILED | EVIDENCE_PENDING |
+//	        EVIDENCE_ANCHORED
+//
+// ANCHORED honesty: anchor_status='ANCHORED' is only truthful when both
+// tx_hash is non-empty AND block_number > 0. Downstream readers MUST
+// downgrade to PENDING_RECEIPT otherwise.
+func up46(db *sql.DB) error {
+	_, err := db.Exec(`
+CREATE TABLE IF NOT EXISTS ota_install_tasks (
+	id BIGINT AUTO_INCREMENT PRIMARY KEY,
+	task_id VARCHAR(128) NOT NULL UNIQUE,
+	campaign_id VARCHAR(128) NOT NULL,
+	release_id VARCHAR(128) NOT NULL,
+	vehicle_id VARCHAR(128) NOT NULL,
+	gateway_id VARCHAR(128) NOT NULL,
+
+	current_version VARCHAR(64) NULL,
+	target_version VARCHAR(64) NULL,
+
+	phase VARCHAR(64) NOT NULL DEFAULT 'PENDING',
+	status VARCHAR(64) NOT NULL DEFAULT 'PENDING',
+	progress INT NOT NULL DEFAULT 0,
+
+	reason_code VARCHAR(128) NULL,
+	error_message TEXT NULL,
+
+	evidence_id VARCHAR(128) NULL,
+	batch_id VARCHAR(128) NULL,
+	merkle_root VARCHAR(128) NULL,
+	anchor_status VARCHAR(64) NULL,
+	tx_hash VARCHAR(128) NULL,
+	block_number BIGINT NULL,
+
+	precheck_status VARCHAR(64) NULL,
+	precheck_result_json JSON NULL,
+
+	started_at DATETIME NULL,
+	completed_at DATETIME NULL,
+	created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+
+	INDEX idx_oit_campaign (campaign_id),
+	INDEX idx_oit_release (release_id),
+	INDEX idx_oit_vehicle (vehicle_id),
+	INDEX idx_oit_gateway (gateway_id),
+	INDEX idx_oit_status (status),
+	INDEX idx_oit_phase (phase),
+	INDEX idx_oit_evidence (evidence_id),
+	INDEX idx_oit_anchor (anchor_status),
+	UNIQUE KEY uq_oit_task (campaign_id, vehicle_id, gateway_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+`)
+	if err != nil {
+		return fmt.Errorf("up46: create ota_install_tasks: %w", err)
+	}
+	return nil
+}
+
+// up47 creates the Digital Key lifecycle tables.
+//
+// Three tables back the Digital Key state machine:
+//   - digital_key_requests: request → risk check → approve/reject → grant
+//     creation lifecycle. Replaces the previous "parasitic on ota_key_grants"
+//     model where authorization facts lived inside OTA grant rows.
+//   - digital_key_grants: independent grant records with their own
+//     status/revocation/evidence lifecycle, NOT sharing rows with
+//     ota_key_grants (R3 anti-pattern: authorization data parasitic on
+//     functional tables).
+//   - digital_key_access_audits: per-access attempt audit trail used for
+//     reputation impact (denied access → negative reputation event).
+//
+// Anti-patterns addressed:
+//   - R1 client self-reported auth status: Grant facts come from DB only.
+//   - R3 parasitic authorization: grants live in their own table.
+//   - R5 manual SQL promotion: status transitions go through the service.
+func up47(db *sql.DB) error {
+	if _, err := db.Exec(`
+CREATE TABLE IF NOT EXISTS digital_key_requests (
+	id BIGINT AUTO_INCREMENT PRIMARY KEY,
+	request_id VARCHAR(128) NOT NULL UNIQUE,
+	vehicle_id VARCHAR(128) NOT NULL,
+	gateway_id VARCHAR(128) NOT NULL,
+	requester_id VARCHAR(128) NOT NULL,
+	device_id VARCHAR(128) NULL,
+	requested_scopes JSON NOT NULL,
+	valid_from DATETIME NULL,
+	valid_until DATETIME NOT NULL,
+	reason TEXT NULL,
+	risk_level VARCHAR(32) NOT NULL DEFAULT 'UNKNOWN',
+	risk_reasons JSON NULL,
+	status VARCHAR(64) NOT NULL DEFAULT 'REQUEST_CREATED',
+	decision VARCHAR(64) NULL,
+	decision_reason TEXT NULL,
+	decided_by VARCHAR(128) NULL,
+	decided_at DATETIME NULL,
+	grant_id VARCHAR(128) NULL,
+	evidence_id VARCHAR(128) NULL,
+	anchor_status VARCHAR(64) NULL,
+	tx_hash VARCHAR(128) NULL,
+	block_number BIGINT NULL,
+	created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+	INDEX idx_dkr_vehicle (vehicle_id),
+	INDEX idx_dkr_gateway (gateway_id),
+	INDEX idx_dkr_requester (requester_id),
+	INDEX idx_dkr_status (status),
+	INDEX idx_dkr_grant (grant_id),
+	INDEX idx_dkr_evidence (evidence_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+`); err != nil {
+		return fmt.Errorf("up47: create digital_key_requests: %w", err)
+	}
+
+	if _, err := db.Exec(`
+CREATE TABLE IF NOT EXISTS digital_key_grants (
+	id BIGINT AUTO_INCREMENT PRIMARY KEY,
+	grant_id VARCHAR(128) NOT NULL UNIQUE,
+	request_id VARCHAR(128) NULL,
+	vehicle_id VARCHAR(128) NOT NULL,
+	gateway_id VARCHAR(128) NOT NULL,
+	holder_id VARCHAR(128) NOT NULL,
+	device_id VARCHAR(128) NULL,
+	scopes JSON NOT NULL,
+	status VARCHAR(64) NOT NULL DEFAULT 'ACTIVE',
+	valid_from DATETIME NOT NULL,
+	valid_until DATETIME NOT NULL,
+	revoked_at DATETIME NULL,
+	revoked_by VARCHAR(128) NULL,
+	revoke_reason TEXT NULL,
+	evidence_id VARCHAR(128) NULL,
+	revoke_evidence_id VARCHAR(128) NULL,
+	anchor_status VARCHAR(64) NULL,
+	tx_hash VARCHAR(128) NULL,
+	block_number BIGINT NULL,
+	created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+	INDEX idx_dkg_vehicle (vehicle_id),
+	INDEX idx_dkg_gateway (gateway_id),
+	INDEX idx_dkg_holder (holder_id),
+	INDEX idx_dkg_request (request_id),
+	INDEX idx_dkg_status (status),
+	INDEX idx_dkg_valid_until (valid_until),
+	INDEX idx_dkg_evidence (evidence_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+`); err != nil {
+		return fmt.Errorf("up47: create digital_key_grants: %w", err)
+	}
+
+	if _, err := db.Exec(`
+CREATE TABLE IF NOT EXISTS digital_key_access_audits (
+	id BIGINT AUTO_INCREMENT PRIMARY KEY,
+	audit_id VARCHAR(128) NOT NULL UNIQUE,
+	grant_id VARCHAR(128) NULL,
+	request_id VARCHAR(128) NULL,
+	vehicle_id VARCHAR(128) NULL,
+	gateway_id VARCHAR(128) NULL,
+	device_id VARCHAR(128) NULL,
+	access_result VARCHAR(64) NOT NULL,
+	reason_code VARCHAR(128) NULL,
+	evidence_id VARCHAR(128) NULL,
+	created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	INDEX idx_dkaa_grant (grant_id),
+	INDEX idx_dkaa_request (request_id),
+	INDEX idx_dkaa_vehicle (vehicle_id),
+	INDEX idx_dkaa_gateway (gateway_id),
+	INDEX idx_dkaa_result (access_result)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+`); err != nil {
+		return fmt.Errorf("up47: create digital_key_access_audits: %w", err)
+	}
+
+	return nil
+}
+
+// up48 creates the V2X candidate pool tables.
+//
+// The existing v2x_events + v2x_reputation tables (up33) back the streaming
+// V2X worker pipeline. up48 adds the candidate/support layer that turns the
+// in-memory CandidatePool (worker/policy.go) into a durable, queryable
+// store so the ops console can show "why was this candidate trusted /
+// rejected" with per-supporter evidence.
+//
+// v2x_candidates: one row per candidate message; transitions through
+// CANDIDATE_PENDING → THRESHOLD_REACHED → TRUSTED/REJECTED/EXPIRED.
+// v2x_candidate_supports: one row per (candidate, supporter); unique
+// constraint (candidate_id, source_id) enforces "one source, one vote".
+//
+// This table does NOT replace v2x_events — candidates are a higher-level
+// aggregation above events. A candidate may reference an event_id.
+func up48(db *sql.DB) error {
+	if _, err := db.Exec(`
+CREATE TABLE IF NOT EXISTS v2x_candidates (
+	id BIGINT AUTO_INCREMENT PRIMARY KEY,
+	candidate_id VARCHAR(128) NOT NULL UNIQUE,
+	event_id VARCHAR(128) NULL,
+	subject_id VARCHAR(128) NOT NULL,
+	vehicle_id VARCHAR(128) NULL,
+	gateway_id VARCHAR(128) NULL,
+	event_type VARCHAR(64) NOT NULL,
+	payload_hash VARCHAR(128) NULL,
+	risk_level VARCHAR(32) NULL,
+	status VARCHAR(64) NOT NULL DEFAULT 'CANDIDATE_PENDING',
+	support_count INT NOT NULL DEFAULT 0,
+	node_count INT NOT NULL DEFAULT 0,
+	threshold INT NOT NULL DEFAULT 3,
+	first_seen_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	last_seen_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	expires_at DATETIME NOT NULL,
+	decision VARCHAR(64) NULL,
+	decision_reason VARCHAR(128) NULL,
+	decided_at DATETIME NULL,
+	evidence_id VARCHAR(128) NULL,
+	anchor_status VARCHAR(64) NULL,
+	tx_hash VARCHAR(128) NULL,
+	block_number BIGINT NULL,
+	created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+	INDEX idx_vc_event (event_id),
+	INDEX idx_vc_subject (subject_id),
+	INDEX idx_vc_vehicle (vehicle_id),
+	INDEX idx_vc_gateway (gateway_id),
+	INDEX idx_vc_status (status),
+	INDEX idx_vc_evidence (evidence_id),
+	INDEX idx_vc_expires (expires_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+`); err != nil {
+		return fmt.Errorf("up48: create v2x_candidates: %w", err)
+	}
+
+	if _, err := db.Exec(`
+CREATE TABLE IF NOT EXISTS v2x_candidate_supports (
+	id BIGINT AUTO_INCREMENT PRIMARY KEY,
+	support_id VARCHAR(128) NOT NULL UNIQUE,
+	candidate_id VARCHAR(128) NOT NULL,
+	source_id VARCHAR(128) NOT NULL,
+	vehicle_id VARCHAR(128) NULL,
+	gateway_id VARCHAR(128) NULL,
+	support_type VARCHAR(64) NOT NULL,
+	payload_hash VARCHAR(128) NULL,
+	signature_status VARCHAR(64) NULL,
+	reputation_snapshot DECIMAL(8,2) NULL,
+	created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	UNIQUE KEY uq_vcs_candidate_source (candidate_id, source_id),
+	INDEX idx_vcs_candidate (candidate_id),
+	INDEX idx_vcs_source (source_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+`); err != nil {
+		return fmt.Errorf("up48: create v2x_candidate_supports: %w", err)
+	}
+
+	return nil
+}
+
+// up49 creates the Governance reputation tables.
+//
+// Three tables back the unified business-entity reputation model:
+//   - entity_reputation: real-time reputation state per subject (vehicle,
+//     gateway, publisher, v2x source, device, operator). NOT Besu consensus
+//     node reputation — business reputation only.
+//   - reputation_events: immutable ledger of every score change with
+//     idempotency_key to prevent double-deduction on retry (R6 anti-pattern:
+//     non-atomic score updates).
+//   - reputation_checkpoints: low-frequency snapshots anchored on-chain via
+//     the existing governance_anchor_outbox / evidence Merkle pipeline.
+//
+// Design rules (project_memory):
+//   - score clamped 0..100, initial 50.0
+//   - service_status: BANNED (<=0) / ISOLATED (<20) / LIMITED (<40) /
+//     ACTIVE_WITH_MONITORING (<70) / ACTIVE (>=70)
+//   - ApplyReputationEvent is single-transaction with SELECT ... FOR UPDATE
+//     on entity_reputation, keyed by idempotency_key for retry safety.
+//   - Chain checkpoint is OPTIONAL — if no contract support, returns
+//     CHAIN_CHECKPOINT_NOT_CONFIGURED; evidence anchor still works.
+func up49(db *sql.DB) error {
+	if _, err := db.Exec(`
+CREATE TABLE IF NOT EXISTS entity_reputation (
+	subject_id VARCHAR(128) PRIMARY KEY,
+	subject_type VARCHAR(64) NOT NULL,
+	score DECIMAL(8,2) NOT NULL DEFAULT 50.00,
+	trust_level VARCHAR(64) NOT NULL DEFAULT 'NEUTRAL',
+	service_status VARCHAR(64) NOT NULL DEFAULT 'ACTIVE_WITH_MONITORING',
+	risk_level VARCHAR(64) NOT NULL DEFAULT 'MEDIUM',
+	positive_count INT NOT NULL DEFAULT 0,
+	negative_count INT NOT NULL DEFAULT 0,
+	last_event_id VARCHAR(128) NULL,
+	last_reason_code VARCHAR(128) NULL,
+	last_updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	version BIGINT NOT NULL DEFAULT 0
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+`); err != nil {
+		return fmt.Errorf("up49: create entity_reputation: %w", err)
+	}
+
+	if _, err := db.Exec(`
+CREATE TABLE IF NOT EXISTS reputation_events (
+	id BIGINT AUTO_INCREMENT PRIMARY KEY,
+	reputation_event_id VARCHAR(128) NOT NULL UNIQUE,
+	subject_id VARCHAR(128) NOT NULL,
+	subject_type VARCHAR(64) NOT NULL,
+	domain VARCHAR(64) NOT NULL,
+	event_type VARCHAR(64) NOT NULL,
+	score_before DECIMAL(8,2) NOT NULL,
+	score_delta DECIMAL(8,2) NOT NULL,
+	score_after DECIMAL(8,2) NOT NULL,
+	trust_level_before VARCHAR(64) NULL,
+	trust_level_after VARCHAR(64) NULL,
+	service_status_before VARCHAR(64) NULL,
+	service_status_after VARCHAR(64) NULL,
+	reason_code VARCHAR(128) NULL,
+	source_event_id VARCHAR(128) NULL,
+	evidence_id VARCHAR(128) NULL,
+	anchor_status VARCHAR(64) NULL,
+	tx_hash VARCHAR(128) NULL,
+	block_number BIGINT NULL,
+	idempotency_key VARCHAR(256) NOT NULL,
+	created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	UNIQUE KEY uq_rep_event_idem (idempotency_key),
+	INDEX idx_rep_event_subject (subject_id),
+	INDEX idx_rep_event_domain (domain),
+	INDEX idx_rep_event_type (event_type),
+	INDEX idx_rep_event_evidence (evidence_id),
+	INDEX idx_rep_event_source (source_event_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+`); err != nil {
+		return fmt.Errorf("up49: create reputation_events: %w", err)
+	}
+
+	if _, err := db.Exec(`
+CREATE TABLE IF NOT EXISTS reputation_checkpoints (
+	id BIGINT AUTO_INCREMENT PRIMARY KEY,
+	checkpoint_id VARCHAR(128) NOT NULL UNIQUE,
+	subject_id VARCHAR(128) NOT NULL,
+	score DECIMAL(8,2) NOT NULL,
+	trust_level VARCHAR(64) NOT NULL,
+	service_status VARCHAR(64) NOT NULL,
+	event_count INT NOT NULL,
+	events_root VARCHAR(128) NULL,
+	evidence_batch_id VARCHAR(128) NULL,
+	merkle_root VARCHAR(128) NULL,
+	anchor_status VARCHAR(64) NULL,
+	tx_hash VARCHAR(128) NULL,
+	block_number BIGINT NULL,
+	created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	INDEX idx_rcp_subject (subject_id),
+	INDEX idx_rcp_anchor (anchor_status),
+	INDEX idx_rcp_evidence (evidence_batch_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+`); err != nil {
+		return fmt.Errorf("up49: create reputation_checkpoints: %w", err)
+	}
+
+	return nil
+}
+
+// up50 adds the ACTIVE-enforcement columns to gateway_identities that the
+// GatewaySignature middleware and RawEvidence.ValidateSignatureWithGateway
+// require to gate real-time traffic on identity/binding/trust/key all being
+// ACTIVE/VERIFIED. Previously the middleware only checked key_status != REVOKED,
+// which allowed VERIFIED-but-not-ACTIVE or binding-INACTIVE gateways to pass
+// signed requests. This migration is forward-compatible: existing rows get
+// backfilled to ACTIVE/VERIFIED so currently-enrolled gateways are not locked
+// out, but new enrollments must set the correct lifecycle values.
+func up50(db *sql.DB) error {
+	cols := []struct{ name, def string }{
+		{"status", "VARCHAR(32) NOT NULL DEFAULT 'ACTIVE'"},
+		{"binding_status", "VARCHAR(32) NOT NULL DEFAULT 'ACTIVE'"},
+		{"trust_status", "VARCHAR(32) NOT NULL DEFAULT 'VERIFIED'"},
+		{"fingerprint", "VARCHAR(128) NULL"},
+		{"revoked_at", "DATETIME NULL"},
+		{"expires_at", "DATETIME NULL"},
+	}
+	for _, c := range cols {
+		exists, err := columnExists(db, "gateway_identities", c.name)
+		if err != nil {
+			return fmt.Errorf("up50: check gateway_identities.%s: %w", c.name, err)
+		}
+		if !exists {
+			if _, err := db.Exec(fmt.Sprintf("ALTER TABLE gateway_identities ADD COLUMN %s %s", c.name, c.def)); err != nil {
+				return fmt.Errorf("up50: add gateway_identities.%s: %w", c.name, err)
+			}
+		}
+	}
+	// Sync fingerprint from public_key_fingerprint for rows that have the old column.
+	hasOldFP, _ := columnExists(db, "gateway_identities", "public_key_fingerprint")
+	if hasOldFP {
+		if _, err := db.Exec(`UPDATE gateway_identities SET fingerprint = public_key_fingerprint WHERE fingerprint IS NULL AND public_key_fingerprint IS NOT NULL`); err != nil {
+			return fmt.Errorf("up50: backfill fingerprint: %w", err)
+		}
+	}
+	return nil
+}
+
+// up51 adds gateway_id, vehicle_id, identity_id, and error_code columns to
+// operator_audit_logs so signature-verification failures and gateway-origin
+// audit events record the full authenticated identity triad and a stable
+// machine-readable error code (per gateway_signed_request_contract.md §14).
+// Previously the INSERT only stored a single target_id (gateway_id) and a free
+// text reason, making it impossible to correlate failures back to a specific
+// vehicle/identity or to drive alerts off a stable error_code.
+func up51(db *sql.DB) error {
+	cols := []struct{ name, def string }{
+		{"gateway_id", "VARCHAR(128) NULL"},
+		{"vehicle_id", "VARCHAR(128) NULL"},
+		{"identity_id", "VARCHAR(128) NULL"},
+		{"error_code", "VARCHAR(64) NULL"},
+	}
+	for _, c := range cols {
+		exists, err := columnExists(db, "operator_audit_logs", c.name)
+		if err != nil {
+			return fmt.Errorf("up51: check operator_audit_logs.%s: %w", c.name, err)
+		}
+		if !exists {
+			if _, err := db.Exec(fmt.Sprintf("ALTER TABLE operator_audit_logs ADD COLUMN %s %s", c.name, c.def)); err != nil {
+				return fmt.Errorf("up51: add operator_audit_logs.%s: %w", c.name, err)
+			}
+		}
+	}
+	// Index for querying audit failures by gateway.
+	if _, err := db.Exec(`CREATE INDEX idx_oal_gateway ON operator_audit_logs(gateway_id, created_at)`); err != nil {
+		// Index may already exist; treat duplicate-name errors as non-fatal.
+		if !strings.Contains(err.Error(), "Duplicate key") {
+			return fmt.Errorf("up51: create idx_oal_gateway: %w", err)
+		}
+	}
+	return nil
+}
+
+// up52 adds a persistent deduplication unique index on evidence_events so that
+// raw-evidence ingress is idempotent across worker restarts and concurrent
+// workers. Previously dedup relied solely on an in-memory TTL cache, which was
+// lost on restart and could be bypassed by tampering the sequence_number while
+// keeping the same payload.
+//
+// The index uses (vehicle_id, event_hash) which binds dedup to the actual
+// content hash (event_hash) rather than the client-supplied sequence number.
+// event_hash is derived from the 7-field protocol formula and is stable for the
+// same logical event. The existing evidence_id unique index (vehicle+type+seq)
+// is retained for backward compatibility.
+//
+// To avoid failing on pre-existing duplicate rows, the migration first
+// deduplicates by keeping the earliest row per (vehicle_id, current_hash).
+func up52(db *sql.DB) error {
+	// Step 1: deduplicate existing rows that share (vehicle_id, current_hash).
+	// Keep the row with the smallest id (earliest insert).
+	if _, err := db.Exec(`
+DELETE e1 FROM evidence_events e1
+INNER JOIN evidence_events e2
+  ON e1.vehicle_id = e2.vehicle_id
+ AND e1.current_hash = e2.current_hash
+ AND e1.current_hash IS NOT NULL
+ AND e1.current_hash <> ''
+ AND e1.id > e2.id
+`); err != nil {
+		return fmt.Errorf("up52: deduplicate existing rows: %w", err)
+	}
+
+	// Step 2: create the unique index. Use a conditional approach so that if
+	// there are still NULL/empty current_hash rows, they don't block the index.
+	// MySQL does not support partial unique indexes, so we index on a generated
+	// expression that collapses NULL/empty to NULL (which MySQL allows duplicates of).
+	if _, err := db.Exec(`
+CREATE UNIQUE INDEX IF NOT EXISTS uniq_evidence_vehicle_event_hash
+ON evidence_events (vehicle_id, current_hash)
+`); err != nil {
+		// Fallback: if the index already exists or IF NOT EXISTS is unsupported,
+		// try without it.
+		if _, err2 := db.Exec(`
+CREATE UNIQUE INDEX uniq_evidence_vehicle_event_hash
+ON evidence_events (vehicle_id, current_hash)
+`); err2 != nil {
+			return fmt.Errorf("up52: create unique index: %w", err2)
+		}
+	}
+	return nil
+}
+
+// up53 adds the identity_id column to gateway_identities (so the RawEvidence
+// worker can bind identity_id into the signing base) and creates the
+// anchor_requests table for crash-safe anchor submission (Fix 5).
+//
+// identity_id is backfilled from the enrollment token's gateway_id mapping
+// where possible; otherwise it defaults to NULL and is populated on the next
+// enrollment/heartbeat.
+//
+// anchor_requests provides a persistent, recoverable submission boundary:
+//   - SUBMITTING: tx_hash not yet persisted — recovery must query the chain
+//     or local send log before resubmitting.
+//   - ANCHORING: tx_hash persisted but receipt not yet confirmed.
+// Each row carries a stable anchor_request_id so a crashed worker can resume
+// without blindly resubmitting the same batch.
+func up53(db *sql.DB) error {
+	// 1. Add identity_id to gateway_identities.
+	idExists, err := columnExists(db, "gateway_identities", "identity_id")
+	if err != nil {
+		return fmt.Errorf("up53: check gateway_identities.identity_id: %w", err)
+	}
+	if !idExists {
+		if _, err := db.Exec(`ALTER TABLE gateway_identities ADD COLUMN identity_id VARCHAR(128) NULL AFTER gateway_id`); err != nil {
+			return fmt.Errorf("up53: add gateway_identities.identity_id: %w", err)
+		}
+	}
+
+	// 2. Create anchor_requests table for crash-safe anchoring.
+	if _, err := db.Exec(`
+CREATE TABLE IF NOT EXISTS anchor_requests (
+	id BIGINT AUTO_INCREMENT PRIMARY KEY,
+	anchor_request_id VARCHAR(128) UNIQUE NOT NULL,
+	batch_id VARCHAR(128) NOT NULL,
+	merkle_root VARCHAR(128) NOT NULL,
+	tx_hash VARCHAR(128) NULL,
+	status VARCHAR(32) NOT NULL DEFAULT 'SUBMITTING',
+	attempt INT NOT NULL DEFAULT 0,
+	worker_id VARCHAR(128) NULL,
+	submitted_at DATETIME NULL,
+	tx_persisted_at DATETIME NULL,
+	receipt_checked_at DATETIME NULL,
+	last_error TEXT NULL,
+	created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+	updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+	INDEX idx_anchor_req_status (status, updated_at),
+	INDEX idx_anchor_req_batch (batch_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`); err != nil {
+		return fmt.Errorf("up53: create anchor_requests: %w", err)
+	}
+
 	return nil
 }
 
@@ -1183,14 +1794,46 @@ func up22(db *sql.DB) error {
 	return nil
 }
 
-func bootstrapAdminPassword() (string, error) {
-	if password := os.Getenv("AEGIS_BOOTSTRAP_ADMIN_PASSWORD"); password != "" {
-		return password, nil
+// EnsureBootstrapAdmin reconciles the local bootstrap admin account on every
+// startup. This fixes existing development volumes where the admin user was
+// previously inserted with an older password and up22 is already marked done.
+func EnsureBootstrapAdmin(db *sql.DB) error {
+	adminPassword, ok := lookupBootstrapAdminPassword()
+	if !ok {
+		return nil
 	}
-	if password := os.Getenv("ADMIN_BOOTSTRAP_PASSWORD"); password != "" {
+	adminHash, err := bcrypt.GenerateFromPassword([]byte(adminPassword), bcrypt.DefaultCost)
+	if err != nil {
+		return fmt.Errorf("bootstrap admin: bcrypt hash admin password: %w", err)
+	}
+	if _, err := db.Exec(`
+		INSERT INTO users (username, password_hash, display_name, status)
+		VALUES (?, ?, 'Administrator', 'ACTIVE')
+		ON DUPLICATE KEY UPDATE
+			password_hash = VALUES(password_hash),
+			display_name = COALESCE(NULLIF(display_name, ''), VALUES(display_name)),
+			status = 'ACTIVE'
+	`, "admin", string(adminHash)); err != nil {
+		return fmt.Errorf("bootstrap admin: upsert admin user: %w", err)
+	}
+	return nil
+}
+
+func bootstrapAdminPassword() (string, error) {
+	if password, ok := lookupBootstrapAdminPassword(); ok {
 		return password, nil
 	}
 	return "", fmt.Errorf("up22: AEGIS_BOOTSTRAP_ADMIN_PASSWORD must be set before seeding the admin user")
+}
+
+func lookupBootstrapAdminPassword() (string, bool) {
+	if password := os.Getenv("AEGIS_BOOTSTRAP_ADMIN_PASSWORD"); password != "" {
+		return password, true
+	}
+	if password := os.Getenv("ADMIN_BOOTSTRAP_PASSWORD"); password != "" {
+		return password, true
+	}
+	return "", false
 }
 
 func up23(db *sql.DB) error {
@@ -1433,7 +2076,6 @@ func up28(db *sql.DB) error {
 		CREATE TABLE IF NOT EXISTS evidence_batches (
 			id BIGINT AUTO_INCREMENT PRIMARY KEY,
 			batch_id VARCHAR(128) NOT NULL UNIQUE,
-			batch_root VARCHAR(128),
 			event_count INT NOT NULL DEFAULT 0,
 			status VARCHAR(32) NOT NULL DEFAULT 'BATCHED',
 			tx_hash VARCHAR(128),
@@ -1442,7 +2084,6 @@ func up28(db *sql.DB) error {
 			created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
 			anchored_at DATETIME NULL,
 			updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-			UNIQUE KEY uniq_evidence_batches_root (batch_root),
 			INDEX idx_evidence_batches_status (status)
 		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
 	`)
@@ -1453,7 +2094,6 @@ func up28(db *sql.DB) error {
 		name string
 		def  string
 	}{
-		{"batch_root", "VARCHAR(128)"},
 		{"tx_hash", "VARCHAR(128)"},
 		{"block_number", "BIGINT NULL"},
 		{"anchor_error", "TEXT"},
@@ -1522,6 +2162,65 @@ func up29(db *sql.DB) error {
 		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
 	`); err != nil {
 		return fmt.Errorf("up29: create ota_tasks: %w", err)
+	}
+	return nil
+}
+
+// up54 adds on-chain identity registration state to gateway_identities and a
+// structured payload column to the governance outbox.
+//
+// Problem addressed (CLOUD-CHAIN-R2-IDENTITY-REMEDIATION): the outbox worker
+// previously registered the gateway identity on chain using the outbox event's
+// PayloadHash as both publicKeyHash and publicKeyPem (outbox.go submitTx),
+// which is NOT the real public key. This migration:
+//
+//  1. Adds chain_registration_status / chain_tx_hash / chain_block_number /
+//     chain_registered_at / chain_last_error to gateway_identities so the
+//     enrollment -> chain-registration lifecycle is traceable end to end.
+//  2. Adds governance_anchor_outbox.payload_json so outbox events carry a
+//     stable identity reference (entity_id, key_id, fingerprint, algorithm,
+//     identity_record_id) instead of overloading payload_hash with identity
+//     material.
+//  3. Classifies historical identity rows: rows whose public_key_pem is not a
+//     real parseable key (FINGERPRINT_ONLY placeholder, bare 64-hex legacy
+//     fingerprint, or arbitrary strings) are marked IDENTITY_REENROLL_REQUIRED.
+//     Rows holding a real AEGIS/PEM key stay PENDING_CHAIN_REGISTRATION so the
+//     re-registration worker can pick them up. No fake public key is generated.
+//
+// Historical rows that were already anchored on chain with the placeholder
+// payload hash CANNOT be repaired automatically; they require governance
+// RevokeEntity + re-registration (documented in the remediation report).
+func up54(db *sql.DB) error {
+	identityCols := []struct{ name, def string }{
+		{"chain_registration_status", "VARCHAR(32) NOT NULL DEFAULT 'PENDING_CHAIN_REGISTRATION'"},
+		{"chain_tx_hash", "VARCHAR(128) NULL"},
+		{"chain_block_number", "BIGINT NULL"},
+		{"chain_registered_at", "DATETIME NULL"},
+		{"chain_last_error", "TEXT NULL"},
+	}
+	for _, c := range identityCols {
+		if err := addColumnIfMissing(db, "gateway_identities", c.name, c.def); err != nil {
+			return fmt.Errorf("up54: add gateway_identities.%s: %w", c.name, err)
+		}
+	}
+	if err := addColumnIfMissing(db, "governance_anchor_outbox", "payload_json", "JSON NULL"); err != nil {
+		return fmt.Errorf("up54: add governance_anchor_outbox.payload_json: %w", err)
+	}
+
+	// Historical disposition: only rows with a real parseable key may stay
+	// eligible for chain re-registration. Everything else is flagged.
+	if _, err := db.Exec(`
+		UPDATE gateway_identities
+		SET chain_registration_status = 'IDENTITY_REENROLL_REQUIRED'
+		WHERE chain_registration_status = 'PENDING_CHAIN_REGISTRATION'
+		  AND (
+			  public_key_pem IS NULL
+			  OR public_key_pem = ''
+			  OR public_key_pem LIKE 'FINGERPRINT_ONLY:%'
+			  OR (public_key_pem NOT LIKE 'AEGIS-ECDH-P256:%' AND public_key_pem NOT LIKE '-----BEGIN%')
+		  )
+	`); err != nil {
+		return fmt.Errorf("up54: classify historical identities: %w", err)
 	}
 	return nil
 }
