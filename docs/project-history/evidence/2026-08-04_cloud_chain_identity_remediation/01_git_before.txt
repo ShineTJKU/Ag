@@ -1,0 +1,29 @@
+﻿===GIT STATUS===
+ D .codebuddy/settings.local.json
+ M .gitignore
+ D .tmp_research_paper_writing_skills/.gitignore
+ D .tmp_research_paper_writing_skills/LICENSE
+ D .tmp_research_paper_writing_skills/README.md
+ D .tmp_research_paper_writing_skills/README_zh.md
+ D .tmp_research_paper_writing_skills/research-paper-writing/SKILL.md
+ D .tmp_research_paper_writing_skills/research-paper-writing/agents/openai.yaml
+ D .tmp_research_paper_writing_skills/research-paper-writing/references/abstract.md
+ D .tmp_research_paper_writing_skills/research-paper-writing/references/conclusion.md
+ D .tmp_research_paper_writing_skills/research-paper-writing/references/does-my-writing-flow-source.md
+ D .tmp_research_paper_writing_skills/research-paper-writing/references/examples/abstract-examples.md
+ D .tmp_research_paper_writing_skills/research-paper-writing/references/examples/abstract/template-a.md
+ D .tmp_research_paper_writing_skills/research-paper-writing/references/examples/abstract/template-b.md
+ D .tmp_research_paper_writing_skills/research-paper-writing/references/examples/abstract/template-c.md
+ D .tmp_research_paper_writing_skills/research-paper-writing/references/examples/index.md
+ D .tmp_research_paper_writing_skills/research-paper-writing/references/examples/introduction-examples.md
+ D .tmp_research_paper_writing_skills/research-paper-writing/references/examples/introduction/novel-task-challenge-decomposition.md
+ D .tmp_research_paper_writing_skills/research-paper-writing/references/examples/introduction/pipeline-not-recommended-abstract-only.md
+ D .tmp_research_paper_writing_skills/research-paper-writing/references/examples/introduction/pipeline-version-1-one-contribution-multi-advantages.md
+===BRANCH===
+main
+===HEAD===
+0347eb8e199bd0f5982e623887997f1cf07795d8
+===LOG===
+0347eb8 Initial upload of AegisDrive project
+===STATUS LINE COUNT===
+9586

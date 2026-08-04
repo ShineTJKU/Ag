@@ -1,0 +1,32 @@
+﻿=== DANGEROUS PATTERN SCAN (post-fix) ===
+=== PayloadHash as public key (must be empty) ===
+--- end (empty = clean) ---
+=== fake/local tx markers in production ===
+--- end (empty = clean) ---
+=== RegisterEntity call sites ===
+=== ACTIVE assignments in production (enrollment/outbox/governance) ===
+vehicle.go:596: if _, err := tx.ExecContext(r.Context(), `UPDATE vehicles SET gateway_id = ?, status = 'ACTIVE' WHERE vehicle_id = ?`, payload.GatewayID, vehicleID); err != nil {
+vehicle.go:787: WHERE status = 'active'
+vehicle.go:854: //   - non-ACTIVE lifecycle states (status = 'ACTIVE')
+vehicle.go:864: AND status = 'ACTIVE'
+outbox.go:24: StatusAnchored      = "ANCHORED"
+outbox.go:484: chain_registered_at = CASE WHEN ? = 'ACTIVE' THEN NOW() ELSE chain_registered_at END,
+outbox.go:495: case StatusAnchored:
+outbox.go:559: `, StatusAnchored, blockNum, e.ID)
+outbox.go:562: w.writebackBusinessState(ctx, e, StatusAnchored, receipt)
+outbox.go:577: if newStatus == StatusAnchored {
+outbox.go:580: SET status = 'ACTIVE', bind_tx_hash = COALESCE(NULLIF(?, ''), bind_tx_hash),
+outbox.go:582: WHERE gateway_id = ? AND status != 'ACTIVE'
+outbox.go:585: UPDATE gateways SET status = 'ACTIVE' WHERE gateway_id = ? AND status != 'ACTIVE'
+outbox.go:592: SET key_status = 'ACTIVE', status = 'ACTIVE', binding_status = 'ACTIVE',
+outbox.go:594: chain_registration_status = 'ACTIVE',
+outbox.go:605: SET v.status = 'ACTIVE'
+outbox.go:606: WHERE b.gateway_id = ? AND v.status != 'ACTIVE' AND b.status = 'ACTIVE'
+outbox.go:626: if newStatus == StatusAnchored {
+outbox.go:629: SET status = 'ACTIVE', updated_at = NOW()
+outbox.go:630: WHERE key_grant_id = ? AND status != 'ACTIVE'
+outbox.go:639: if newStatus == StatusAnchored {
+outbox.go:648: WHERE gateway_id = ? AND status = 'ACTIVE'
+governance.go:435: WHERE key_grant_id = ? AND status = 'active'
+=== '0x' + hex prefix in governance (must be gone) ===
+--- end ---

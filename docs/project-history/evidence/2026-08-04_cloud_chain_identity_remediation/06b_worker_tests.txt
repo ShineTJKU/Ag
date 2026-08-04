@@ -1,0 +1,24 @@
+﻿?   	aegisdrive/cloud-workers-go/cmd/anchor-worker	[no test files]
+?   	aegisdrive/cloud-workers-go/cmd/command-worker	[no test files]
+?   	aegisdrive/cloud-workers-go/cmd/deploy_all	[no test files]
+?   	aegisdrive/cloud-workers-go/cmd/deploy_anchor_registry	[no test files]
+?   	aegisdrive/cloud-workers-go/cmd/digital-key-worker	[no test files]
+?   	aegisdrive/cloud-workers-go/cmd/evidence-ingest-worker	[no test files]
+?   	aegisdrive/cloud-workers-go/cmd/evidence-worker	[no test files]
+?   	aegisdrive/cloud-workers-go/cmd/ota-worker	[no test files]
+?   	aegisdrive/cloud-workers-go/cmd/telemetry-worker	[no test files]
+?   	aegisdrive/cloud-workers-go/cmd/v2x-worker	[no test files]
+?   	aegisdrive/cloud-workers-go/cmd/verify-onchain-merkle	[no test files]
+ok  	aegisdrive/cloud-workers-go/internal/anchor	1.070s
+ok  	aegisdrive/cloud-workers-go/internal/bus	0.982s
+ok  	aegisdrive/cloud-workers-go/internal/chain	1.878s
+ok  	aegisdrive/cloud-workers-go/internal/command	0.941s
+?   	aegisdrive/cloud-workers-go/internal/config	[no test files]
+ok  	aegisdrive/cloud-workers-go/internal/digitalkey	0.944s
+ok  	aegisdrive/cloud-workers-go/internal/evidence	1.241s
+ok  	aegisdrive/cloud-workers-go/internal/ota	1.057s
+ok  	aegisdrive/cloud-workers-go/internal/protocol	1.135s
+ok  	aegisdrive/cloud-workers-go/internal/retention	1.311s
+ok  	aegisdrive/cloud-workers-go/internal/statemachine	0.855s
+ok  	aegisdrive/cloud-workers-go/internal/telemetry	1.072s
+ok  	aegisdrive/cloud-workers-go/internal/v2x	2.565s

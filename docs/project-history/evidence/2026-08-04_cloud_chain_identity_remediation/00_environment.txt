@@ -1,0 +1,26 @@
+# 00_environment.txt — 2026-08-04 Cloud-Chain Identity Remediation
+
+TASK: CLOUD-CHAIN-R2-IDENTITY-REMEDIATION (P1, IMPLEMENT_AND_VERIFY)
+WORKSPACE: C:\Users\29170\Desktop\AegisDrive
+
+## Toolchain
+- go version go1.24.13 windows/amd64
+- cmake 4.3.3
+- python 3.14.0 (pymysql available)
+- docker CLI 29.5.3 (daemon NOT running)
+
+## Live environment status (probed this session)
+- MySQL: 127.0.0.1:3306 LISTENING (native mysqld, PID 7580) — credentials unknown, NOT probed further (read-only policy)
+- Besu RPC 127.0.0.1:8545: UNREACHABLE (chain not running)
+- MinIO 9000/9001: NOT listening
+- Docker daemon: NOT running
+- cloud-api (8000/8001), gateway, vehicle-simulator: NOT listening
+
+## Contracts deployment record (from repo, not live)
+contracts/contract_addresses.besu.json: chainId 20261209, deployed 2026-07-05,
+EntityIdentityRegistry=0x23C294A664E79e9024A5a89D7282757225d4D221,
+GatewayEvidenceAnchorRegistry=0x7Bc7615F3C97d2456ea6191ec23CE30D44325d61, etc.
+
+## Scope guard
+- NO modification to: central statemachine, Merkle aggregation, OTA task system, frontend.
+- NO push. NO fabricated Besu/MySQL/MinIO results.

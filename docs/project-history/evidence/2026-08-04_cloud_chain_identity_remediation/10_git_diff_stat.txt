@@ -1,0 +1,37 @@
+﻿commit a4c6686eb8ef65eb3b03cad6236e32570d472853
+Author: ShineTJKU <2917078161@qq.com>
+Date:   Tue Aug 4 11:42:51 2026 +0800
+
+    fix(identity): register verifiable enrollment keys on chain
+    
+    CLOUD-CHAIN-R2-IDENTITY-REMEDIATION (P1):
+    - enrollment: real P-256 public key required, server-side normalization,
+      declared-fingerprint verification, explicit up50 lifecycle columns,
+      outbox enqueue inside the enrollment transaction; fake tx_hash branch removed
+    - outbox worker: resolves the real public key from gateway_identities via
+      buildIdentityRegistration (revoked/placeholder/mismatch fail-closed),
+      on-chain ACTIVE only after a successful receipt writeback
+    - governance registration: normalized fingerprint (64 hex, no 0x prefix) +
+      canonical SPKI PEM; skipped when no public key supplied
+    - migration up54: chain_registration_status/tx/block/registered_at/last_error
+      on gateway_identities, payload_json on governance_anchor_outbox, historical
+      unverifiable identities flagged IDENTITY_REENROLL_REQUIRED
+    - tests: crypto normalization, outbox identity registration, migration and
+      enrollment/governance source guards
+    
+    NOTE: repo HEAD baseline (0347eb8) is a partial snapshot; the four touched
+    files also carry pre-existing uncommitted worktree state (Aug-02 batch
+    remediation: up44/up22/up28 migration rework, heartbeat payload fields,
+    audit-log handler changes). Those baseline changes are included with this
+    commit so the committed tree compiles as the working tree does.
+
+ .../internal/http/handlers/governance.go           | 164 +++--
+ .../cloud-api-go/internal/http/handlers/vehicle.go | 174 +++--
+ .../http/handlers/vehicle_identity_test.go         | 102 +++
+ .../internal/infrastructure/crypto/public_key.go   | 114 ++++
+ .../infrastructure/crypto/public_key_test.go       | 269 ++++++++
+ .../infrastructure/migrations/migrations.go        | 725 ++++++++++++++++++++-
+ .../migrations/migrations_identity_test.go         |  69 ++
+ .../internal/infrastructure/outbox/outbox.go       | 226 ++++++-
+ .../infrastructure/outbox/outbox_identity_test.go  | 189 ++++++
+ 9 files changed, 1888 insertions(+), 144 deletions(-)

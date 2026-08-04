@@ -1,0 +1,9 @@
+﻿apps/cloud-api-go/internal/http/handlers/governance.go
+apps/cloud-api-go/internal/http/handlers/vehicle.go
+apps/cloud-api-go/internal/http/handlers/vehicle_identity_test.go
+apps/cloud-api-go/internal/infrastructure/crypto/public_key.go
+apps/cloud-api-go/internal/infrastructure/crypto/public_key_test.go
+apps/cloud-api-go/internal/infrastructure/migrations/migrations.go
+apps/cloud-api-go/internal/infrastructure/migrations/migrations_identity_test.go
+apps/cloud-api-go/internal/infrastructure/outbox/outbox.go
+apps/cloud-api-go/internal/infrastructure/outbox/outbox_identity_test.go

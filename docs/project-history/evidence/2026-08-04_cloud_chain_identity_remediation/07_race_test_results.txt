@@ -1,0 +1,4 @@
+﻿=== RACE TESTS (post-fix) ===
+ok  	aegisdrive/cloud-api-go/internal/infrastructure/outbox	2.247s
+ok  	aegisdrive/cloud-api-go/internal/infrastructure/crypto	2.000s
+ok  	aegisdrive/cloud-api-go/internal/http/handlers	3.282s

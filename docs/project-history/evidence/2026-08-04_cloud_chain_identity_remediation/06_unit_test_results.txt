@@ -1,0 +1,11 @@
+﻿=== UNIT TEST RESULTS (post-fix) ===
+--- go test ./... (cloud-api-go) ---
+?   	aegisdrive/cloud-api-go/internal/infrastructure/mysql	[no test files]
+ok  	aegisdrive/cloud-api-go/internal/infrastructure/outbox	1.316s
+ok  	aegisdrive/cloud-api-go/internal/protocol	1.180s
+--- go test ./... (cloud-workers-go) ---
+ok  	aegisdrive/cloud-workers-go/internal/statemachine	0.855s
+ok  	aegisdrive/cloud-workers-go/internal/telemetry	1.072s
+ok  	aegisdrive/cloud-workers-go/internal/v2x	2.565s
+--- targeted identity tests ---
+ok  	aegisdrive/cloud-workers-go/internal/evidence	1.109s

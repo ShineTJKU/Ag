@@ -1,0 +1,37 @@
+﻿?   	aegisdrive/cloud-api-go/cmd/cloud-api	[no test files]
+?   	aegisdrive/cloud-api-go/cmd/enroll-tool	[no test files]
+?   	aegisdrive/cloud-api-go/cmd/evidence-submit-tool	[no test files]
+?   	aegisdrive/cloud-api-go/cmd/key-grant-tool	[no test files]
+?   	aegisdrive/cloud-api-go/cmd/ota-verify-tool	[no test files]
+ok  	aegisdrive/cloud-api-go/internal/application/auditunifiedsvc	1.044s
+ok  	aegisdrive/cloud-api-go/internal/application/audstatussvc	0.994s
+?   	aegisdrive/cloud-api-go/internal/application/authsvc	[no test files]
+ok  	aegisdrive/cloud-api-go/internal/application/digitalkeyopssvc	0.985s
+ok  	aegisdrive/cloud-api-go/internal/application/evidencesvc	1.236s
+?   	aegisdrive/cloud-api-go/internal/application/healthmatrixsvc	[no test files]
+ok  	aegisdrive/cloud-api-go/internal/application/keygrantsvc	1.165s
+ok  	aegisdrive/cloud-api-go/internal/application/opssvc	1.136s
+ok  	aegisdrive/cloud-api-go/internal/application/otainstalltaskssvc	1.134s
+?   	aegisdrive/cloud-api-go/internal/application/otaprechecksvc	[no test files]
+?   	aegisdrive/cloud-api-go/internal/application/otasvc	[no test files]
+ok  	aegisdrive/cloud-api-go/internal/application/reputationsvc	0.969s
+ok  	aegisdrive/cloud-api-go/internal/application/v2xopssvc	0.974s
+?   	aegisdrive/cloud-api-go/internal/config	[no test files]
+?   	aegisdrive/cloud-api-go/internal/domain/audit	[no test files]
+?   	aegisdrive/cloud-api-go/internal/domain/auth	[no test files]
+?   	aegisdrive/cloud-api-go/internal/domain/chain	[no test files]
+ok  	aegisdrive/cloud-api-go/internal/domain/evidence	0.933s
+?   	aegisdrive/cloud-api-go/internal/domain/gateway	[no test files]
+?   	aegisdrive/cloud-api-go/internal/domain/ota	[no test files]
+?   	aegisdrive/cloud-api-go/internal/domain/vehicle	[no test files]
+?   	aegisdrive/cloud-api-go/internal/http	[no test files]
+ok  	aegisdrive/cloud-api-go/internal/http/handlers	2.452s
+?   	aegisdrive/cloud-api-go/internal/http/middleware	[no test files]
+ok  	aegisdrive/cloud-api-go/internal/http/response	1.317s
+?   	aegisdrive/cloud-api-go/internal/infrastructure/besu	[no test files]
+ok  	aegisdrive/cloud-api-go/internal/infrastructure/crypto	1.201s
+ok  	aegisdrive/cloud-api-go/internal/infrastructure/migrations	0.913s
+?   	aegisdrive/cloud-api-go/internal/infrastructure/minio	[no test files]
+?   	aegisdrive/cloud-api-go/internal/infrastructure/mysql	[no test files]
+ok  	aegisdrive/cloud-api-go/internal/infrastructure/outbox	1.316s
+ok  	aegisdrive/cloud-api-go/internal/protocol	1.180s
