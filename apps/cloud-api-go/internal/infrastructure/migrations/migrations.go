@@ -74,6 +74,7 @@ var migrations = []Migration{
 	{Version: 52, Name: "add_evidence_dedup_unique_index", Up: up52},
 	{Version: 53, Name: "add_gateway_identity_id_and_anchor_requests", Up: up53},
 	{Version: 54, Name: "add_chain_registration_identity_state", Up: up54},
+	{Version: 55, Name: "create_governance_schema_registry", Up: up55},
 }
 
 // RunMigrations executes all pending migrations in order.
@@ -131,6 +132,7 @@ func up30(db *sql.DB) error {
 		block_number BIGINT NULL,
 		retry_count INT NOT NULL DEFAULT 0,
 		last_error TEXT,
+	status                VARCHAR(16)  NOT NULL DEFAULT 'ACTIVE',
 		created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
 		updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
 		INDEX idx_outbox_status (status),
@@ -2221,6 +2223,31 @@ func up54(db *sql.DB) error {
 		  )
 	`); err != nil {
 		return fmt.Errorf("up54: classify historical identities: %w", err)
+	}
+	return nil
+}
+
+// up55 creates the governance schema registry table used by WP1 (canonical
+// SchemaRegistry persistence). It records the frozen AEGIS-DETERMINISTIC-CBOR-V1
+// schema identities so on-chain/off-chain callers share one source of truth.
+// Migration numbering: WP1 uses 55 (up56-59 reserved for later WP; up60-62
+// governance-reserved; do not occupy).
+func up55(db *sql.DB) error {
+	// governance_schema_registry persists the frozen schema identities
+	// (05 schema-registry.yaml) as a queryable single source of truth.
+	if _, err := db.Exec(`
+CREATE TABLE IF NOT EXISTS governance_schema_registry (
+	object_type              VARCHAR(96)  NOT NULL PRIMARY KEY,
+	schema_version           INT UNSIGNED NOT NULL,
+	schema_id                CHAR(64)     NOT NULL,
+	canonical_encoding_profile VARCHAR(48) NOT NULL,
+	compatibility             VARCHAR(48)  NOT NULL,
+	status                    VARCHAR(16)  NOT NULL DEFAULT 'ACTIVE',
+	created_at                DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	updated_at                DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+	UNIQUE KEY uq_sr_svid (object_type, schema_version)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`); err != nil {
+		return fmt.Errorf("up55: create governance_schema_registry: %w", err)
 	}
 	return nil
 }
