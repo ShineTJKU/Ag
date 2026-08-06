@@ -75,6 +75,7 @@ var migrations = []Migration{
 	{Version: 53, Name: "add_gateway_identity_id_and_anchor_requests", Up: up53},
 	{Version: 54, Name: "add_chain_registration_identity_state", Up: up54},
 	{Version: 55, Name: "create_governance_schema_registry", Up: up55},
+	{Version: 56, Name: "create_identity_lifecycle_tables", Up: up56},
 }
 
 // RunMigrations executes all pending migrations in order.
@@ -2248,6 +2249,87 @@ CREATE TABLE IF NOT EXISTS governance_schema_registry (
 	UNIQUE KEY uq_sr_svid (object_type, schema_version)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`); err != nil {
 		return fmt.Errorf("up55: create governance_schema_registry: %w", err)
+	}
+	return nil
+}
+
+// up56 creates the WP2 identity lifecycle persistence tables. It mirrors the
+// off-chain lifecycle state machines (organization onboarding, device
+// provisioning, vehicle commissioning, binding, ownership transfer and the
+// auditable key-destruction receipt) so that lifecycle state survives restarts
+// and every transition leaves an auditable row. Migration numbering: WP2 uses
+// 56 (up57-59 reserved for later WP; up60-62 governance-reserved; do not
+// occupy).
+func up56(db *sql.DB) error {
+	stmts := []string{
+		`CREATE TABLE IF NOT EXISTS lifecycle_organization (
+	org_id        VARCHAR(64)  NOT NULL PRIMARY KEY,
+	name          VARCHAR(128) NOT NULL,
+	status        VARCHAR(24)  NOT NULL,
+	approver_id   VARCHAR(64)  NOT NULL DEFAULT '',
+	created_at    DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	activated_at  DATETIME     NULL,
+	retired_at    DATETIME     NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+		`CREATE TABLE IF NOT EXISTS lifecycle_device (
+	device_id           VARCHAR(64)  NOT NULL PRIMARY KEY,
+	hardware_id         VARCHAR(128) NOT NULL,
+	owner_org_id        VARCHAR(64)  NOT NULL,
+	status              VARCHAR(24)  NOT NULL,
+	control_key_fp      CHAR(64)     NOT NULL,
+	provisioning_role   VARCHAR(24)  NOT NULL,
+	provisioned_at      DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	expires_at          DATETIME     NULL,
+	commissioned_at     DATETIME     NULL,
+	retired_at          DATETIME     NULL,
+	UNIQUE KEY uq_lifecycle_hw (hardware_id, status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+		`CREATE TABLE IF NOT EXISTS lifecycle_vehicle (
+	vehicle_id     VARCHAR(64) NOT NULL PRIMARY KEY,
+	vin            VARCHAR(32) NOT NULL,
+	device_id      VARCHAR(64) NOT NULL,
+	owner_org_id   VARCHAR(64) NOT NULL,
+	decommissioned TINYINT     NOT NULL DEFAULT 0,
+	committed_at   DATETIME    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	retired_at     DATETIME    NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+		`CREATE TABLE IF NOT EXISTS lifecycle_binding (
+	binding_id    VARCHAR(64) NOT NULL PRIMARY KEY,
+	device_id     VARCHAR(64) NOT NULL,
+	vehicle_id    VARCHAR(64) NOT NULL,
+	status        VARCHAR(16) NOT NULL,
+	replaced_by   VARCHAR(64) NOT NULL DEFAULT '',
+	created_at    DATETIME    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	replaced_at   DATETIME    NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+		`CREATE TABLE IF NOT EXISTS lifecycle_ownership_transfer (
+	transfer_id         VARCHAR(64)  NOT NULL PRIMARY KEY,
+	vehicle_id          VARCHAR(64)  NOT NULL,
+	old_owner_id        VARCHAR(64)  NOT NULL,
+	new_owner_id        VARCHAR(64)  NOT NULL,
+	operator_id         VARCHAR(64)  NOT NULL,
+	closed_authorizations TEXT       NOT NULL,
+	old_control_key     CHAR(64)     NOT NULL,
+	new_control_key     CHAR(64)     NOT NULL,
+	lease_boundary      DATETIME     NULL,
+	transferred_at      DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+		`CREATE TABLE IF NOT EXISTS lifecycle_key_destruction_receipt (
+	receipt_id     VARCHAR(64)  NOT NULL PRIMARY KEY,
+	subject_id     VARCHAR(64)  NOT NULL,
+	subject_kind   VARCHAR(24)  NOT NULL,
+	operator_id    VARCHAR(64)  NOT NULL,
+	destroyed_keys TEXT         NOT NULL,
+	scope          VARCHAR(255) NOT NULL DEFAULT '',
+	destroyed_at   DATETIME     NOT NULL,
+	receipt_hash   CHAR(66)     NOT NULL,
+	UNIQUE KEY uq_lifecycle_kdr_hash (receipt_hash)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+	}
+	for _, s := range stmts {
+		if _, err := db.Exec(s); err != nil {
+			return fmt.Errorf("up56: apply lifecycle DDL: %w", err)
+		}
 	}
 	return nil
 }

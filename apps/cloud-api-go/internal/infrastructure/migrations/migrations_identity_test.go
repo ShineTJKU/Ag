@@ -67,3 +67,49 @@ func TestUp54ClassifiesHistoricalIdentities(t *testing.T) {
 		t.Fatal("up54 must NOT fabricate public keys")
 	}
 }
+
+// TestUp56Registered verifies the WP2 identity lifecycle migration is registered
+// after up55 and that reserved slots (>,56 and up60-62) are not occupied.
+func TestUp56Registered(t *testing.T) {
+	if !strings.Contains(migrationsSource, `{Version: 56, Name: "create_identity_lifecycle_tables", Up: up56},`) {
+		t.Fatal("up56 must be registered in the migration list")
+	}
+	if !strings.Contains(migrationsSource, `{Version: 55, Name: "create_governance_schema_registry", Up: up55},`) {
+		t.Fatal("up55 must precede up56")
+	}
+	// reserved slots 57.. and 60-62 must not be defined
+	for _, reserved := range []string{
+		`{Version: 57,`, `{Version: 58,`, `{Version: 59,`,
+		`{Version: 60,`, `{Version: 61,`, `{Version: 62,`, `{Version: 63,`,
+	} {
+		if strings.Contains(migrationsSource, reserved) {
+			t.Fatalf("reserved migration slot must not be occupied: %s", reserved)
+		}
+	}
+}
+
+// TestUp56CreatesLifecycleTables verifies the WP2 lifecycle DDL declares the
+// identity lifecycle tables (org, device, vehicle, binding, ownership transfer,
+// key destruction receipt).
+func TestUp56CreatesLifecycleTables(t *testing.T) {
+	idx := strings.Index(migrationsSource, "func up56(db *sql.DB) error")
+	if idx < 0 {
+		t.Fatal("up56 function not found")
+	}
+	body := migrationsSource[idx:]
+	for _, tbl := range []string{
+		"lifecycle_organization",
+		"lifecycle_device",
+		"lifecycle_vehicle",
+		"lifecycle_binding",
+		"lifecycle_ownership_transfer",
+		"lifecycle_key_destruction_receipt",
+	} {
+		if !strings.Contains(body, tbl) {
+			t.Fatalf("up56 must create table %s", tbl)
+		}
+	}
+	if !strings.Contains(body, "uq_lifecycle_kdr_hash") {
+		t.Fatal("up56 receipt table must dedupe on receipt_hash")
+	}
+}
