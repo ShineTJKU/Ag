@@ -77,6 +77,7 @@ var migrations = []Migration{
 	{Version: 55, Name: "create_governance_schema_registry", Up: up55},
 	{Version: 56, Name: "create_identity_lifecycle_tables", Up: up56},
 	{Version: 57, Name: "create_trust_governance_tables", Up: up57},
+	{Version: 58, Name: "create_workload_api_security_tables", Up: up58},
 }
 
 // RunMigrations executes all pending migrations in order.
@@ -1297,6 +1298,7 @@ ON evidence_events (vehicle_id, current_hash)
 //   - SUBMITTING: tx_hash not yet persisted — recovery must query the chain
 //     or local send log before resubmitting.
 //   - ANCHORING: tx_hash persisted but receipt not yet confirmed.
+//
 // Each row carries a stable anchor_request_id so a crashed worker can resume
 // without blindly resubmitting the same batch.
 func up53(db *sql.DB) error {
@@ -2401,6 +2403,110 @@ func up57(db *sql.DB) error {
 	for _, s := range stmts {
 		if _, err := db.Exec(s); err != nil {
 			return fmt.Errorf("up57: apply trust governance DDL: %w", err)
+		}
+	}
+	return nil
+}
+
+// up58 creates the WP4 service identity + API security persistence tables. It
+// mirrors the packages/workloadbinding engine's contract: workload identities
+// (org -> service binding -> workload instance), the per-instance capability
+// (epoch-gated, scope-limited, operation-budgeted), the caller anti-replay /
+// anti-rollback state (nonce used + monotonic sequence), management-plane admin
+// actions (MFA + dual approval trail) and the redacted audit event log.
+// Migration numbering: WP4 uses 58 (up59 reserved for later WP; up60-62
+// governance-reserved; do not occupy).
+func up58(db *sql.DB) error {
+	stmts := []string{
+		`CREATE TABLE IF NOT EXISTS workload_organization (
+	organization_id      VARCHAR(66)  NOT NULL PRIMARY KEY,
+	name                VARCHAR(200) NOT NULL,
+	status              VARCHAR(16)  NOT NULL,
+	identity_epoch      BIGINT UNSIGNED NOT NULL DEFAULT 0,
+	created_at          DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+		`CREATE TABLE IF NOT EXISTS workload_service_binding (
+	service_binding_id          VARCHAR(66) NOT NULL PRIMARY KEY,
+	organization_id             VARCHAR(66) NOT NULL,
+	service_name                VARCHAR(120) NOT NULL,
+	status                      VARCHAR(16)  NOT NULL,
+	verification_key_fingerprint VARCHAR(128) NOT NULL DEFAULT '',
+	binding_epoch               BIGINT UNSIGNED NOT NULL DEFAULT 0,
+	created_at                  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	KEY idx_wsb_organization (organization_id),
+	UNIQUE KEY uq_wsb_org_name (organization_id, service_name)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+		`CREATE TABLE IF NOT EXISTS workload_instance (
+	workload_instance_id VARCHAR(66) NOT NULL PRIMARY KEY,
+	service_binding_id   VARCHAR(66) NOT NULL,
+	instance_name        VARCHAR(120) NOT NULL,
+	client_subject_dn    VARCHAR(512) NOT NULL DEFAULT '',
+	status               VARCHAR(16)  NOT NULL,
+	created_at           DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	KEY idx_wi_binding (service_binding_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+		`CREATE TABLE IF NOT EXISTS workload_capability (
+	capability_id         VARCHAR(66) NOT NULL PRIMARY KEY,
+	workload_instance_id  VARCHAR(66) NOT NULL,
+	binding_id            VARCHAR(66) NOT NULL,
+	capability_type       VARCHAR(48) NOT NULL,
+	epoch                 BIGINT UNSIGNED NOT NULL DEFAULT 0,
+	action_scope_bitmap   BIGINT UNSIGNED NOT NULL DEFAULT 0,
+	vehicle_scope_root    VARCHAR(66) NOT NULL DEFAULT '',
+	ecu_scope_root        VARCHAR(66) NOT NULL DEFAULT '',
+	object_scope_root     VARCHAR(66) NOT NULL DEFAULT '',
+	maximum_operations    INT UNSIGNED NOT NULL DEFAULT 0,
+	used_operations       INT UNSIGNED NOT NULL DEFAULT 0,
+	required_trust_tier   TINYINT UNSIGNED NOT NULL DEFAULT 0,
+	valid_until           BIGINT NOT NULL DEFAULT 0,
+	status                VARCHAR(16) NOT NULL,
+	created_at            DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	KEY idx_wcap_binding_epoch (binding_id, epoch),
+	UNIQUE KEY uq_wcap_id (workload_instance_id, capability_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+		`CREATE TABLE IF NOT EXISTS workload_caller_state (
+	binding_id      VARCHAR(66) NOT NULL PRIMARY KEY,
+	last_sequence   BIGINT UNSIGNED NOT NULL DEFAULT 0,
+	last_timestamp  BIGINT NOT NULL DEFAULT 0,
+	seen_nonces     MEDIUMTEXT NULL,
+	updated_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+		`CREATE TABLE IF NOT EXISTS workload_nonce_record (
+	binding_id  VARCHAR(66) NOT NULL,
+	nonce_hash  VARCHAR(66) NOT NULL,
+	used_at     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	PRIMARY KEY (binding_id, nonce_hash)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+		`CREATE TABLE IF NOT EXISTS workload_admin_action (
+	action_id      VARCHAR(66) NOT NULL PRIMARY KEY,
+	action_type    VARCHAR(64) NOT NULL,
+	operator_id    VARCHAR(66) NOT NULL,
+	organization_id VARCHAR(66) NOT NULL DEFAULT '',
+	mfa_passed     TINYINT NOT NULL DEFAULT 0,
+	status         VARCHAR(16) NOT NULL,
+	created_at     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	approved_at    DATETIME NULL,
+	approval_receipt VARCHAR(66) NOT NULL DEFAULT ''
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+		`CREATE TABLE IF NOT EXISTS workload_audit_event (
+	event_id        VARCHAR(66) NOT NULL PRIMARY KEY,
+	action          VARCHAR(120) NOT NULL,
+	status          VARCHAR(16) NOT NULL,
+	error_kind      VARCHAR(64) NOT NULL DEFAULT '',
+	request_id      VARCHAR(66) NOT NULL DEFAULT '',
+	operation_id    VARCHAR(66) NOT NULL DEFAULT '',
+	caller_binding_id VARCHAR(66) NOT NULL DEFAULT '',
+	organization_id VARCHAR(66) NOT NULL DEFAULT '',
+	requester_ip    VARCHAR(64) NOT NULL DEFAULT '',
+	redacted_payload MEDIUMTEXT NULL,
+	created_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	KEY idx_waudit_action (action),
+	KEY idx_waudit_kind (error_kind)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+	}
+	for _, s := range stmts {
+		if _, err := db.Exec(s); err != nil {
+			return fmt.Errorf("up58: apply workload API security DDL: %w", err)
 		}
 	}
 	return nil

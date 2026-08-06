@@ -77,9 +77,9 @@ func TestUp56Registered(t *testing.T) {
 	if !strings.Contains(migrationsSource, `{Version: 55, Name: "create_governance_schema_registry", Up: up55},`) {
 		t.Fatal("up55 must precede up56")
 	}
-	// reserved slots 58.. and up60-62 must not be defined (57 is WP3 trust)
+	// reserved slots 59.. and up60-62 must not be defined (57 is WP3 trust, 58 WP4 API security)
 	for _, reserved := range []string{
-		`{Version: 58,`, `{Version: 59,`,
+		`{Version: 59,`,
 		`{Version: 60,`, `{Version: 61,`, `{Version: 62,`, `{Version: 63,`,
 	} {
 		if strings.Contains(migrationsSource, reserved) {
@@ -123,9 +123,9 @@ func TestUp57Registered(t *testing.T) {
 	if !strings.Contains(migrationsSource, `{Version: 56, Name: "create_identity_lifecycle_tables", Up: up56},`) {
 		t.Fatal("up56 must precede up57")
 	}
-	// reserved slots 58.. and 60-62 must not be defined
+	// reserved slots 59.. and 60-62 must not be defined (58 is WP4 API security)
 	for _, reserved := range []string{
-		`{Version: 58,`, `{Version: 59,`,
+		`{Version: 59,`,
 		`{Version: 60,`, `{Version: 61,`, `{Version: 62,`, `{Version: 63,`,
 	} {
 		if strings.Contains(migrationsSource, reserved) {
@@ -161,5 +161,62 @@ func TestUp57CreatesTrustTables(t *testing.T) {
 	}
 	if !strings.Contains(body, "uq_trust_decision_snapshot_hash") {
 		t.Fatal("up57 decision snapshot table must dedupe on snapshot_hash")
+	}
+}
+
+// TestUp58Registered verifies the WP4 service identity/API security migration is
+// registered after up57 and that reserved slots (>,58 and up60-62) are not occupied.
+func TestUp58Registered(t *testing.T) {
+	if !strings.Contains(migrationsSource, `{Version: 58, Name: "create_workload_api_security_tables", Up: up58},`) {
+		t.Fatal("up58 must be registered in the migration list")
+	}
+	if !strings.Contains(migrationsSource, `{Version: 57, Name: "create_trust_governance_tables", Up: up57},`) {
+		t.Fatal("up57 must precede up58")
+	}
+	// reserved slots 59.. and 60-62 must not be defined
+	for _, reserved := range []string{
+		`{Version: 59,`,
+		`{Version: 60,`, `{Version: 61,`, `{Version: 62,`, `{Version: 63,`,
+	} {
+		if strings.Contains(migrationsSource, reserved) {
+			t.Fatalf("reserved migration slot must not be occupied: %s", reserved)
+		}
+	}
+}
+
+// TestUp58CreatesWorkloadApiSecurityTables verifies the WP4 DDL declares the
+// workload identity, capability, anti-replay, admin-action and audit tables and
+// the idempotency / unique constraints.
+func TestUp58CreatesWorkloadApiSecurityTables(t *testing.T) {
+	idx := strings.Index(migrationsSource, "func up58(db *sql.DB) error")
+	if idx < 0 {
+		t.Fatal("up58 function not found")
+	}
+	body := migrationsSource[idx:]
+	if next := strings.Index(body[1:], "\nfunc "); next >= 0 {
+		body = body[:next+1]
+	}
+	for _, tbl := range []string{
+		"workload_organization",
+		"workload_service_binding",
+		"workload_instance",
+		"workload_capability",
+		"workload_caller_state",
+		"workload_nonce_record",
+		"workload_admin_action",
+		"workload_audit_event",
+	} {
+		if !strings.Contains(body, tbl) {
+			t.Fatalf("up58 must create table %s", tbl)
+		}
+	}
+	if !strings.Contains(body, "uq_wsb_org_name") {
+		t.Fatal("up58 service binding must dedupe on (org, service name)")
+	}
+	if !strings.Contains(body, "PRIMARY KEY (binding_id, nonce_hash)") {
+		t.Fatal("up58 nonce record must dedupe on (binding_id, nonce_hash)")
+	}
+	if !strings.Contains(body, "redacted_payload") {
+		t.Fatal("up58 audit event must carry a redacted payload column")
 	}
 }
