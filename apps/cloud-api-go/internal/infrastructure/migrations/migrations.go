@@ -2600,7 +2600,7 @@ func up59(db *sql.DB) error {
 	return nil
 }
 
-// up63 creates the WP6 OTA governance + multi-ECU upgrade persistence tables. It
+// up64 creates the WP6 OTA governance + multi-ECU upgrade persistence tables. It
 // mirrors the packages/otaupgrade engine's contract (04 §WP6 / 00 baseline §18
 // and §78): the Release/Campaign/Permit OTA trust view, the UpgradePermit bound
 // to a governing TrustDecisionSnapshot (KeyGrant is NOT an independent
@@ -2610,8 +2610,7 @@ func up59(db *sql.DB) error {
 // health gate.
 //
 // Migration numbering: WP6 uses 64. up59 is claimed by WP5 (digital key) in the
-// working tree; up60-62 are governance-reserved (do not occupy); up63 is the WP5 boundary guard; up64+ for WP6/WP7
-// for later WP (WP7+).
+// working tree; up60-62 are governance-reserved (do not occupy).
 func up64(db *sql.DB) error {
 	stmts := []string{
 		`CREATE TABLE IF NOT EXISTS ota_release_trust_view (
