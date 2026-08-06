@@ -1,0 +1,12 @@
+cd C:\Users\29170\Desktop\AegisDrive\packages\identityfoundation
+go build ./...
+go vet ./...
+go test -v ./...
+
+cd C:\Users\29170\Desktop\AegisDrive\apps\cloud-api-go
+go build ./internal/infrastructure/migrations/
+go vet ./internal/infrastructure/migrations/
+go test ./internal/infrastructure/migrations/ -run TestUp68 -v
+$env:AEGIS_BOOTSTRAP_ADMIN_PASSWORD="bootstrap_admin_test_pw_2026"
+$env:AEGIS_TEST_MYSQL_DSN="aegis_rm2_test:rm2_test_pw_2026@tcp(127.0.0.1:33308)/aegisdrive_rm2_test?parseTime=true&multiStatements=true"
+go test -tags=integration -run TestUp68RealDB -v ./internal/infrastructure/migrations/

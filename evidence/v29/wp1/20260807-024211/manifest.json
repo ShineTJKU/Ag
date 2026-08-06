@@ -1,0 +1,63 @@
+﻿{
+    "entries":  [
+                    {
+                        "path":  "artifacts/final-report.md",
+                        "sha256":  "d2c293bcc6ed604bc6a221a238fb8f1cb1528babbb46a2c4268a970093da54b7",
+                        "bytes":  7343
+                    },
+                    {
+                        "path":  "checksums.sha256",
+                        "sha256":  "35ff1af08f0bc18efc85ccc0be7df44790d6dbd2260f31f6c8c602b228a18242",
+                        "bytes":  648
+                    },
+                    {
+                        "path":  "commands/test-commands.txt",
+                        "sha256":  "5a72297f0d0d62f33bb27288798ccad733148b6795625e234077d2d670ff4720",
+                        "bytes":  613
+                    },
+                    {
+                        "path":  "environment.json",
+                        "sha256":  "3fd8f0971bc332a912217d275fde58a4734a41cb2e4b74fab17787860ebb27a5",
+                        "bytes":  363
+                    },
+                    {
+                        "path":  "final-report.md",
+                        "sha256":  "d2c293bcc6ed604bc6a221a238fb8f1cb1528babbb46a2c4268a970093da54b7",
+                        "bytes":  7343
+                    },
+                    {
+                        "path":  "manifest.json",
+                        "sha256":  "7a2ecffc269cf8666f638f6e912cfc2ca6129913f20555dda19cad3b399b937c",
+                        "bytes":  2017
+                    },
+                    {
+                        "path":  "source.json",
+                        "sha256":  "ff670df5b428ab06fe50e14975236e166ab2801f20ac6dac05322b00c4432be8",
+                        "bytes":  427
+                    },
+                    {
+                        "path":  "stderr/empty.txt",
+                        "sha256":  "f473bd8e89a569e084ca66c2e79fb6af9c405f307f860562f56f51538080a8b7",
+                        "bytes":  44
+                    },
+                    {
+                        "path":  "stdout/identityfoundation_test.txt",
+                        "sha256":  "c0c119ce03c351d65e97dfdcee807b2dbf5a293da20371a1d9ca7201d296b184",
+                        "bytes":  1526
+                    },
+                    {
+                        "path":  "stdout/migrations_up68_integration.txt",
+                        "sha256":  "89c4b202a7d69cbe2144667a2ffff091e91bfb2068cc70078c881ed545c98737",
+                        "bytes":  19370
+                    },
+                    {
+                        "path":  "stdout/migrations_up68_unit.txt",
+                        "sha256":  "aacb0d749267a7da79d8e2c6f4e6f1eab49183aabea3949630cb7bd8c34bc941",
+                        "bytes":  642
+                    }
+                ],
+    "timestamp":  "20260807-024211",
+    "task":  "t_e88940c6 WP1 公共身份底座",
+    "result":  "PASS",
+    "role":  "backend-dev"
+}

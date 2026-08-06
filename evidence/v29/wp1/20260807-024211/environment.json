@@ -1,0 +1,10 @@
+﻿{
+    "rm2_mysql":  "aegisdrive-rm2-mysql (127.0.0.1:33308) aegisdrive_rm2_test",
+    "head":  "b780f26d6bafcf9413e968ae1021d8c60418d52a",
+    "date_utc":  "2026-08-06T18:42:29Z",
+    "host":  "SETARIA",
+    "branch":  "main",
+    "ps_version":  "5.1.26100.8875",
+    "role":  "backend-dev",
+    "go_version":  "go version go1.24.13 windows/amd64"
+}
