@@ -107,11 +107,15 @@ def task_state(path, kind):
         check(final in (None, "NOT_STARTED", "READY_FOR_COMMIT"),
               f"task {path}: in active/ with final_status={final!r}")
     else:  # completed
-        check(final in ("ACCEPTED", "REJECTED", "SKIPPED"),
+        check(final in ("READY_FOR_COMMIT", "ACCEPTED", "REJECTED", "SKIPPED"),
               f"task {path}: in completed/ but final_status={final!r}")
         if final == "ACCEPTED":
             check(bool(table.get("commit")) and integ == "APPLIED",
                   f"task {path}: ACCEPTED but integration not APPLIED / no commit")
+        if final == "READY_FOR_COMMIT":
+            check(bool(table.get("commit")) and integ == "COMMITTED",
+                  f"task {path}: READY_FOR_COMMIT but integration not COMMITTED / "
+                  f"no commit")
 
 for p, kind in (("tasks/authorized", "authorized"),
                 ("tasks/active", "active"),

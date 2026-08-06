@@ -82,9 +82,12 @@ for path, fn in tasks:
             problems.append(f"{path}: final ACCEPTED but integration_status "
                             f"!= APPLIED ({table.get('integration_status')})")
     if final == "READY_FOR_COMMIT":
-        if table.get("integration_status") not in ("NOT_COMMITTED", "PENDING_COMMIT"):
+        if table.get("integration_status") not in ("NOT_COMMITTED", "PENDING_COMMIT",
+                                                   "COMMITTED"):
             problems.append(f"{path}: READY_FOR_COMMIT but integration_status "
                             f"{table.get('integration_status')}")
+        if table.get("integration_status") == "COMMITTED" and not table.get("commit"):
+            problems.append(f"{path}: integration COMMITTED but commit empty")
 
 if problems:
     for p in problems:

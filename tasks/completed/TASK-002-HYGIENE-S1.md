@@ -7,15 +7,16 @@
 | decision_status | RATIFIED |
 | implementation_status | COMPLETED |
 | validation_status | VALIDATED |
-| integration_status | NOT_COMMITTED |
-| acceptance_status | NOT_REVIEWED（待独立审计） |
+| integration_status | COMMITTED |
+| acceptance_status | NOT_REVIEWED |
+| commit | 80765a9 |
 | final_status | READY_FOR_COMMIT |
 | cr | CR-003 |
 | 能力切片 | governance（仓库卫生） |
 | base_commit | d732fd7 |
 | max_remediation_rounds | 2 |
 
-> 执行记录（2026-08-06）：只读分类完成，处置矩阵与快照在
+> 集成记录（2026-08-06）：分类产物已提交（80765a9），独立审计待排期。执行记录：只读分类完成，处置矩阵与快照在
 > `evidence/current/TASK-002-HYGIENE-S1/20260806T223000Z/`（14 删除组 +
 > 9 修改组 + 11 新增组，100% 覆盖，无 unknown-origin）。后续任务
 > TASK-004/005/006/012 已生成。未执行任何 git 索引/内容操作。

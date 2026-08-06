@@ -7,15 +7,16 @@
 | decision_status | RATIFIED |
 | implementation_status | COMPLETED |
 | validation_status | VALIDATED |
-| integration_status | NOT_COMMITTED |
-| acceptance_status | NOT_REVIEWED（待独立审计） |
+| integration_status | COMMITTED |
+| acceptance_status | NOT_REVIEWED |
+| commit | 2d54878 |
 | final_status | READY_FOR_COMMIT |
 | cr | NONE（验收门禁定义不变，仅执行） |
 | 能力切片 | verification（governance-validators） |
 | base_commit | d732fd7 |
 | max_remediation_rounds | 2 |
 
-> 执行记录（2026-08-06）：tools/governance/ 六脚本实现并验证。正面用例
+> 集成记录（2026-08-06）：门禁已提交（2d54878），独立审计待排期。执行记录：tools/governance/ 六脚本实现并验证。正面用例
 > 5/5 PASS（exit 0）；负面用例三个（active 任务 ACCEPTED、manifest 哈希
 > 不匹配+PASS 无输出、能力状态矛盾）均 FAIL（exit 1），无 ERROR/BLOCKED。
 > 证据在 `evidence/current/TASK-003-GATES-S1/20260806T231500Z/`。
