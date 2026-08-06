@@ -1,0 +1,25 @@
+{
+  "record_type": "integration_record",
+  "task": "TASK-001-GOVFRAMEWORK",
+  "cr": "CR-002",
+  "governance_commit": "b2a4513ed1bfff2c50d8333eccd07262c184f8d5",
+  "base_commit": "d732fd7",
+  "integration_at": "2026-08-06T22:15:00+08:00",
+  "audit": {
+    "id": "CR-002-POST-INTEGRATION-AUDIT",
+    "auditor": "独立审计 Agent（只读，未修改任何文件）",
+    "result": "PASS",
+    "checks": [
+      "single parent: PASS",
+      "parent == d732fd7: PASS",
+      "path scope within CR-002 allowed list: PASS (41 paths)",
+      "no business code staged: PASS",
+      "evidence candidate_commit == null (no fabricated hash): PASS",
+      "manifest.sha256 hashes match (3 files): PASS",
+      "commit stat 41 files / 2684 insertions / 0 deletions: PASS",
+      "working tree untouched by commit: PASS"
+    ],
+    "notes": "观察项（非失败）：pre-commit metadata.json 的 changed_paths 为 33 项（提交实际 41 路径）并含占位条目 'removed: .tmp_gapmat/'；证据元数据规范化列为后续任务。"
+  },
+  "pre_commit_scope_manifest": "evidence/current/CR-002/20260806T221500Z/commit-scope-manifest.txt"
+}

@@ -7,20 +7,19 @@
 | decision_status | RATIFIED |
 | implementation_status | COMPLETED |
 | validation_status | VALIDATED |
-| integration_status | NOT_COMMITTED |
-| acceptance_status | NOT_REVIEWED（待提交后独立审计） |
-| final_status | READY_FOR_COMMIT |
-| commit | null |
+| integration_status | APPLIED |
+| acceptance_status | AUDIT_PASSED |
+| final_status | ACCEPTED |
+| commit | b2a4513ed1bfff2c50d8333eccd07262c184f8d5 |
 | cr | CR-002 |
 | 能力切片 | governance（元能力） |
 | base_commit | d732fd7 |
 | max_remediation_rounds | 2 |
 
-> 状态说明：执行与预验收已完成（本文件列出的验收命令全部 PASS，证据在
-> `evidence/current/TASK-001-GOVFRAMEWORK/`）。尚未生成治理集成提交，故
-> `integration_status = NOT_COMMITTED`、`final_status = READY_FOR_COMMIT`。
-> 集成提交生成并经 CR-002-POST-INTEGRATION-AUDIT 复核后，本任务移入
-> `tasks/completed/`，状态更新为 ACCEPTED 并记录 commit 哈希。
+> 终态说明：治理集成提交 `b2a4513` 已生成；CR-002-POST-INTEGRATION-AUDIT
+> （AUD-20260806-002）8/8 PASS。实际提交哈希记录于
+> `evidence/current/TASK-001-GOVFRAMEWORK/20260806T220016Z/integration_record.json`，
+> 未伪造/改写提交前证据。本任务 ACCEPTED。
 
 ## 基础提交
 

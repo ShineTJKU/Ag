@@ -7,16 +7,18 @@
 | decision_status | RATIFIED |
 | implementation_status | COMPLETED |
 | validation_status | VALIDATED（TASK-001 验收 PASS） |
-| integration_status | PENDING_COMMIT |
-| overall_status | READY_FOR_INTEGRATION |
-| integration_commit | null（集成提交生成后填写） |
+| integration_status | APPLIED |
+| overall_status | APPLIED |
+| integration_commit | b2a4513ed1bfff2c50d8333eccd07262c184f8d5 |
 | 提交人 | 治理整理（2026-08-06） |
 | 授权日期 | 2026-08-06 |
 | 关联能力 | governance（元能力） |
 
-> 状态说明：决策已批准、实现已完成、预验收已 PASS，但治理集成提交尚未生成，
-> 故不得标记为 APPLIED。提交并经 CR-002-POST-INTEGRATION-AUDIT 复核后，
-> `overall_status = APPLIED` 并记录 `integration_commit`。
+> 状态说明：治理集成提交 `b2a4513` 已于 2026-08-06 生成并通过
+> CR-002-POST-INTEGRATION-AUDIT（AUD-20260806-002，8/8 PASS），故
+> `overall_status = APPLIED`。实际哈希由独立证据提交记录
+> （`evidence/current/TASK-001-GOVFRAMEWORK/20260806T220016Z/integration_record.json`），
+> 未反向修改提交前证据。
 
 ## 1. 变更原因
 
@@ -108,4 +110,5 @@ evidence/archive/**（历史证据不可改写）
 ## 13. 授权状态
 
 decision_status = RATIFIED — 2026-08-06，收敛 Agent（人工确认）
-integration_status = PENDING_COMMIT — 集成提交边界见 `evidence/current/CR-002/`
+integration_status = APPLIED — 提交 b2a4513 + 审计 PASS（2026-08-06）
+提交边界清单：`evidence/current/CR-002/20260806T221500Z/commit-scope-manifest.txt`

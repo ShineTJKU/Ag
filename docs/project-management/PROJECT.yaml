@@ -20,6 +20,7 @@ gates:
   G0_governance_baseline:
     objective: 治理框架建立并被约束力执行
     status: IN_PROGRESS
+    note: "CR-002 APPLIED（b2a4513 + 审计 PASS 2026-08-06）；tools/governance/ 验证器未完成（TASK-003）"
     entry:
       - CR-002 RATIFIED
       - baseline 索引存在

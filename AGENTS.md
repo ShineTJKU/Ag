@@ -88,9 +88,10 @@
 - 治理框架 v1.1（CR-002）：五维状态分离 + 权威源优先级已生效
 - 能力树：27 个切片，全部 **CLAIMED_IMPLEMENTED**（文件存在+报告推断），
   **0 个 VALIDATED / ACCEPTED**（提升需要读代码+dated 证据，按波次推进）
-- CR-002：RATIFIED / 实现完成 / 验收 PASS / integration PENDING_COMMIT
-  （治理集成提交待生成，提交后置 APPLIED）
-- TASK-001：READY_FOR_COMMIT（证据在 `evidence/current/TASK-001-GOVFRAMEWORK/`）
+- CR-002：RATIFIED / 实现完成 / 验收 PASS / **APPLIED**（提交 b2a4513，
+  审计 AUD-20260806-002 8/8 PASS）
+- TASK-001：**ACCEPTED**（final_status=ACCEPTED, commit=b2a4513，
+  证据在 `evidence/current/TASK-001-GOVFRAMEWORK/`）
 - 仓库卫生 G1 门禁未过：工作树有大量未审阅删除/修改（TASK-002，只分类）
-- 门禁证据 EVIDENCE_INDEX 全部 UNKNOWN（TASK-003）
+- 门禁证据 EVIDENCE_INDEX 全部 UNKNOWN（TASK-003 自动验证器待实现）
 - 工作树当前有大量未提交变更——**不要在未确认基线时提交大杂烩**

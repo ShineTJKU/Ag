@@ -9,6 +9,7 @@ Last updated: 2026-08-06
 | ID | 主题 | 日期 | 结论 | 文件 |
 |----|------|------|------|------|
 | AUD-20260806-001 | 治理框架差距审计（现状 vs 六层体系） | 2026-08-06 | GAP 存在，见报告 | `docs/audit/2026-08-06_governance_framework_audit.md` |
+| AUD-20260806-002 | CR-002 提交后只读审计（POST-INTEGRATION） | 2026-08-06 | PASS（8/8） | `docs/audit/2026-08-06_CR-002-post-integration-audit.md` |
 
 ## 审计规范
 
