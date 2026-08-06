@@ -78,6 +78,8 @@ var migrations = []Migration{
 	{Version: 56, Name: "create_identity_lifecycle_tables", Up: up56},
 	{Version: 57, Name: "create_trust_governance_tables", Up: up57},
 	{Version: 58, Name: "create_workload_api_security_tables", Up: up58},
+	{Version: 59, Name: "create_digital_key_governance_tables", Up: up59},
+	{Version: 64, Name: "create_ota_governance_tables", Up: up64},
 }
 
 // RunMigrations executes all pending migrations in order.
@@ -2507,6 +2509,225 @@ func up58(db *sql.DB) error {
 	for _, s := range stmts {
 		if _, err := db.Exec(s); err != nil {
 			return fmt.Errorf("up58: apply workload API security DDL: %w", err)
+		}
+	}
+	return nil
+}
+
+// up59 creates the WP5 digital-key governance tables. It mirrors the
+// packages/digitalkey engine contract: digital key grants (ownership-derived
+// persistent access), leases (temporary, REFERENCING a TrustDecisionSnapshot),
+// use-slots (dual-ended consumption: phone-first + vehicle-claim with
+// double-spend prevention), and dual receipts (a slot only SETTLES once both a
+// START_RECEIPT and an END_RECEIPT are present — single-ended receipts never
+// settle). Migration numbering: WP5 uses 59 (up60-62 governance-reserved; do
+// not occupy).
+func up59(db *sql.DB) error {
+	stmts := []string{
+		`CREATE TABLE IF NOT EXISTS digital_key_grant (
+	grant_id            VARCHAR(66)  NOT NULL PRIMARY KEY,
+	vehicle_id          VARCHAR(66)  NOT NULL,
+	owner_id            VARCHAR(66)  NOT NULL,
+	grantee_device_id   VARCHAR(66)  NOT NULL,
+	profile             VARCHAR(24)  NOT NULL,
+	allowed_action_bitmap VARCHAR(255) NOT NULL DEFAULT '',
+	valid_from          DATETIME     NOT NULL,
+	valid_until         DATETIME     NULL,
+	status              VARCHAR(16)  NOT NULL,
+	created_at          DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	KEY idx_dkg_vehicle (vehicle_id),
+	KEY idx_dkg_device (grantee_device_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+
+		`CREATE TABLE IF NOT EXISTS digital_key_lease (
+	lease_id                 VARCHAR(66)  NOT NULL PRIMARY KEY,
+	grant_id                 VARCHAR(66)  NOT NULL,
+	checkpoint_id            VARCHAR(66)  NOT NULL DEFAULT '',
+	device_binding_id        VARCHAR(66)  NOT NULL,
+	vehicle_id               VARCHAR(66)  NOT NULL,
+	gateway_binding_id       VARCHAR(66)  NOT NULL DEFAULT '',
+	profile                  VARCHAR(24)  NOT NULL,
+	allowed_action_bitmap    VARCHAR(255) NOT NULL DEFAULT '',
+	slot_start               INT UNSIGNED NOT NULL DEFAULT 0,
+	slot_end                 INT UNSIGNED NOT NULL DEFAULT 0,
+	valid_from               BIGINT UNSIGNED NOT NULL DEFAULT 0,
+	valid_until              BIGINT UNSIGNED NOT NULL DEFAULT 0,
+	settlement_deadline      BIGINT UNSIGNED NOT NULL DEFAULT 0,
+	trust_decision_snapshot_id VARCHAR(66) NOT NULL,
+	decision_decision        VARCHAR(32)  NOT NULL,
+	status                   VARCHAR(16)  NOT NULL,
+	created_at               DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	KEY idx_dkl_vehicle (vehicle_id),
+	KEY idx_dkl_device (device_binding_id),
+	KEY idx_dkl_grant (grant_id),
+	KEY idx_dkl_decision (trust_decision_snapshot_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+
+		`CREATE TABLE IF NOT EXISTS digital_key_use_slot (
+	slot_id       VARCHAR(66) NOT NULL PRIMARY KEY,
+	lease_id      VARCHAR(66) NOT NULL,
+	vehicle_id    VARCHAR(66) NOT NULL,
+	device_id     VARCHAR(66) NOT NULL,
+	start_at      BIGINT UNSIGNED NOT NULL DEFAULT 0,
+	end_at        BIGINT UNSIGNED NOT NULL DEFAULT 0,
+	status        VARCHAR(16) NOT NULL,
+	phone_issued  TINYINT NOT NULL DEFAULT 0,
+	vehicle_seen  TINYINT NOT NULL DEFAULT 0,
+	start_receipt VARCHAR(66) NOT NULL DEFAULT '',
+	end_receipt   VARCHAR(66) NOT NULL DEFAULT '',
+	created_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	KEY idx_dks_lease (lease_id),
+	KEY idx_dks_vehicle (vehicle_id),
+	UNIQUE KEY uq_dks_one_active (lease_id, vehicle_id, device_id, status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+
+		`CREATE TABLE IF NOT EXISTS digital_key_receipt (
+	receipt_id    VARCHAR(66) NOT NULL PRIMARY KEY,
+	slot_id       VARCHAR(66) NOT NULL,
+	kind          VARCHAR(24) NOT NULL,
+	device_id     VARCHAR(66) NOT NULL,
+	submitted_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	receipt_hash  VARCHAR(66) NOT NULL,
+	UNIQUE KEY uq_dkr_slot_kind (slot_id, kind),
+	UNIQUE KEY uq_dkr_receipt_hash (receipt_hash)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+	}
+	for _, s := range stmts {
+		if _, err := db.Exec(s); err != nil {
+			return fmt.Errorf("up59: apply digital key governance DDL: %w", err)
+		}
+	}
+	return nil
+}
+
+// up63 creates the WP6 OTA governance + multi-ECU upgrade persistence tables. It
+// mirrors the packages/otaupgrade engine's contract (04 §WP6 / 00 baseline §18
+// and §78): the Release/Campaign/Permit OTA trust view, the UpgradePermit bound
+// to a governing TrustDecisionSnapshot (KeyGrant is NOT an independent
+// authorization), the KeyGrantCommitment (CEK wrap-material hash only, never the
+// CEK itself), the ECU update dependency graph + atomic update groups, the
+// per-vehicle upgrade transaction, the fleet rollout waves and the campaign
+// health gate.
+//
+// Migration numbering: WP6 uses 64. up59 is claimed by WP5 (digital key) in the
+// working tree; up60-62 are governance-reserved (do not occupy); up63 is the WP5 boundary guard; up64+ for WP6/WP7
+// for later WP (WP7+).
+func up64(db *sql.DB) error {
+	stmts := []string{
+		`CREATE TABLE IF NOT EXISTS ota_release_trust_view (
+	view_id            VARCHAR(66) NOT NULL PRIMARY KEY,
+	kind               VARCHAR(16)  NOT NULL,
+	object_id          VARCHAR(66) NOT NULL,
+	release_id         VARCHAR(66) NOT NULL,
+	campaign_id        VARCHAR(66) NOT NULL DEFAULT '',
+	trust_decision_id  VARCHAR(66) NOT NULL,
+	snapshot_hash      VARCHAR(66) NOT NULL,
+	view_root          VARCHAR(66) NOT NULL,
+	contextual_risk    TINYINT UNSIGNED NOT NULL DEFAULT 0,
+	created_at         DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	UNIQUE KEY uq_ota_tv_root (view_root)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+		`CREATE TABLE IF NOT EXISTS ota_campaign (
+	campaign_id        VARCHAR(66) NOT NULL PRIMARY KEY,
+	release_id         VARCHAR(66) NOT NULL,
+	oem_organization_id VARCHAR(66) NOT NULL,
+	status             VARCHAR(16)  NOT NULL,
+	risk_level         TINYINT UNSIGNED NOT NULL DEFAULT 0,
+	rollout_policy_hash VARCHAR(66) NOT NULL DEFAULT '',
+	valid_until        BIGINT NOT NULL DEFAULT 0,
+	created_at         DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	UNIQUE KEY uq_ota_campaign_release (release_id, campaign_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+		`CREATE TABLE IF NOT EXISTS ota_upgrade_permit (
+	permit_id                 VARCHAR(66) NOT NULL PRIMARY KEY,
+	transition_id             VARCHAR(66) NOT NULL,
+	release_id                VARCHAR(66) NOT NULL,
+	campaign_id               VARCHAR(66) NOT NULL,
+	vehicle_id                VARCHAR(66) NOT NULL,
+	gateway_binding_id        VARCHAR(66) NOT NULL,
+	manifest_hash             VARCHAR(66) NOT NULL,
+	release_crypto_commitment_hash VARCHAR(66) NOT NULL,
+	content_key_id_hash       VARCHAR(66) NOT NULL DEFAULT '',
+	trust_decision_snapshot_id VARCHAR(66) NOT NULL,
+	ota_trust_view_root       VARCHAR(66) NOT NULL,
+	gateway_execution_index   BIGINT UNSIGNED NOT NULL DEFAULT 0,
+	maximum_attempts          SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+	attempt_count             SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+	valid_until               BIGINT NOT NULL DEFAULT 0,
+	status                    VARCHAR(24)  NOT NULL,
+	created_at                DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	KEY idx_ota_permit_vehicle (vehicle_id),
+	UNIQUE KEY uq_ota_permit_transition (transition_id, permit_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+		`CREATE TABLE IF NOT EXISTS ota_key_grant_commitment (
+	key_grant_id         VARCHAR(66) NOT NULL PRIMARY KEY,
+	permit_id            VARCHAR(66) NOT NULL,
+	transition_id        VARCHAR(66) NOT NULL,
+	release_id           VARCHAR(66) NOT NULL,
+	campaign_id          VARCHAR(66) NOT NULL,
+	vehicle_id           VARCHAR(66) NOT NULL,
+	content_key_id_hash  VARCHAR(66) NOT NULL DEFAULT '',
+	wrapped_cek_hash     VARCHAR(66) NOT NULL,
+	wrap_context_hash    VARCHAR(66) NOT NULL,
+	status               VARCHAR(16)  NOT NULL,
+	commitment_hash      VARCHAR(66) NOT NULL,
+	created_at           DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	UNIQUE KEY uq_ota_kgc_permit (permit_id, key_grant_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+		`CREATE TABLE IF NOT EXISTS ota_ecu_dependency_graph (
+	graph_id             VARCHAR(66) NOT NULL PRIMARY KEY,
+	release_id           VARCHAR(66) NOT NULL,
+	vehicle_platform_id  VARCHAR(66) NOT NULL,
+	node_set_root        VARCHAR(66) NOT NULL,
+	dependency_edge_root VARCHAR(66) NOT NULL,
+	graph_version        INT UNSIGNED NOT NULL DEFAULT 0,
+	created_at           DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+		`CREATE TABLE IF NOT EXISTS ota_atomic_update_group (
+	atomic_group_id         VARCHAR(66) NOT NULL PRIMARY KEY,
+	ecu_set_root            VARCHAR(66) NOT NULL,
+	success_policy          VARCHAR(24)  NOT NULL,
+	partial_success_allowed TINYINT NOT NULL DEFAULT 0,
+	safety_critical         TINYINT NOT NULL DEFAULT 0,
+	rollback_policy_id      VARCHAR(66) NOT NULL DEFAULT '',
+	created_at              DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+		`CREATE TABLE IF NOT EXISTS ota_vehicle_upgrade_transaction (
+	transaction_id VARCHAR(66) NOT NULL PRIMARY KEY,
+	permit_id      VARCHAR(66) NOT NULL,
+	vehicle_id     VARCHAR(66) NOT NULL,
+	stage          VARCHAR(32)  NOT NULL,
+	failure_branch VARCHAR(40)  NOT NULL DEFAULT '',
+	committed      TINYINT NOT NULL DEFAULT 0,
+	created_at     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	KEY idx_ota_vtx_permit (permit_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+		`CREATE TABLE IF NOT EXISTS ota_fleet_rollout_wave (
+	wave_id                 VARCHAR(66) NOT NULL PRIMARY KEY,
+	campaign_id             VARCHAR(66) NOT NULL,
+	maximum_percentage      SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+	minimum_observation_window BIGINT NOT NULL DEFAULT 0,
+	success_threshold       INT UNSIGNED NOT NULL DEFAULT 0,
+	critical_failure_threshold INT UNSIGNED NOT NULL DEFAULT 0,
+	status                  VARCHAR(16)  NOT NULL,
+	created_at              DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	KEY idx_ota_wave_campaign (campaign_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+		`CREATE TABLE IF NOT EXISTS ota_campaign_health_gate (
+	gate_id       VARCHAR(66) NOT NULL PRIMARY KEY,
+	campaign_id   VARCHAR(66) NOT NULL,
+	wave_id       VARCHAR(66) NOT NULL DEFAULT '',
+	verdict       VARCHAR(16)  NOT NULL,
+	processed     INT UNSIGNED NOT NULL DEFAULT 0,
+	rollback_count INT UNSIGNED NOT NULL DEFAULT 0,
+	safety_alerts INT UNSIGNED NOT NULL DEFAULT 0,
+	created_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	KEY idx_ota_chg_campaign (campaign_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+	}
+	for _, s := range stmts {
+		if _, err := db.Exec(s); err != nil {
+			return fmt.Errorf("up64: apply OTA governance DDL: %w", err)
 		}
 	}
 	return nil

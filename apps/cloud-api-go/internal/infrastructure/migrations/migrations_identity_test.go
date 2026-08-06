@@ -79,7 +79,6 @@ func TestUp56Registered(t *testing.T) {
 	}
 	// reserved slots 59.. and up60-62 must not be defined (57 is WP3 trust, 58 WP4 API security)
 	for _, reserved := range []string{
-		`{Version: 59,`,
 		`{Version: 60,`, `{Version: 61,`, `{Version: 62,`, `{Version: 63,`,
 	} {
 		if strings.Contains(migrationsSource, reserved) {
@@ -125,7 +124,6 @@ func TestUp57Registered(t *testing.T) {
 	}
 	// reserved slots 59.. and 60-62 must not be defined (58 is WP4 API security)
 	for _, reserved := range []string{
-		`{Version: 59,`,
 		`{Version: 60,`, `{Version: 61,`, `{Version: 62,`, `{Version: 63,`,
 	} {
 		if strings.Contains(migrationsSource, reserved) {
@@ -175,7 +173,6 @@ func TestUp58Registered(t *testing.T) {
 	}
 	// reserved slots 59.. and 60-62 must not be defined
 	for _, reserved := range []string{
-		`{Version: 59,`,
 		`{Version: 60,`, `{Version: 61,`, `{Version: 62,`, `{Version: 63,`,
 	} {
 		if strings.Contains(migrationsSource, reserved) {
@@ -218,5 +215,120 @@ func TestUp58CreatesWorkloadApiSecurityTables(t *testing.T) {
 	}
 	if !strings.Contains(body, "redacted_payload") {
 		t.Fatal("up58 audit event must carry a redacted payload column")
+	}
+}
+
+// TestUp59Registered verifies the WP5 digital-key governance migration is
+// registered after up58 and that the governance-reserved slots 60-62 remain
+// unoccupied (up59 is the last WP number; up60-62 are reserved, do not occupy).
+func TestUp59Registered(t *testing.T) {
+	if !strings.Contains(migrationsSource, `{Version: 59, Name: "create_digital_key_governance_tables", Up: up59},`) {
+		t.Fatal("up59 must be registered in the migration list")
+	}
+	if !strings.Contains(migrationsSource, `{Version: 58, Name: "create_workload_api_security_tables", Up: up58},`) {
+		t.Fatal("up58 must precede up59")
+	}
+	// governance-reserved slots 60..63 must not be defined (up60-62 reserved)
+	for _, reserved := range []string{
+		`{Version: 60,`, `{Version: 61,`, `{Version: 62,`, `{Version: 63,`,
+	} {
+		if strings.Contains(migrationsSource, reserved) {
+			t.Fatalf("reserved migration slot must not be occupied: %s", reserved)
+		}
+	}
+}
+
+// TestUp59CreatesDigitalKeyGovernanceTables verifies the WP5 DDL declares the
+// digital key grant / lease (TrustDecision-referencing) / use-slot (dual-ended)
+// / receipt (dual-receipt) tables and the idempotency / unique constraints.
+func TestUp59CreatesDigitalKeyGovernanceTables(t *testing.T) {
+	idx := strings.Index(migrationsSource, "func up59(db *sql.DB) error")
+	if idx < 0 {
+		t.Fatal("up59 function not found")
+	}
+	body := migrationsSource[idx:]
+	if next := strings.Index(body[1:], "\nfunc "); next >= 0 {
+		body = body[:next+1]
+	}
+	for _, tbl := range []string{
+		"digital_key_grant",
+		"digital_key_lease",
+		"digital_key_use_slot",
+		"digital_key_receipt",
+	} {
+		if !strings.Contains(body, tbl) {
+			t.Fatalf("up59 must create table %s", tbl)
+		}
+	}
+	if !strings.Contains(body, "trust_decision_snapshot_id") {
+		t.Fatal("up59 lease table must reference a TrustDecision snapshot id")
+	}
+	if !strings.Contains(body, "uq_dkr_slot_kind") {
+		t.Fatal("up59 receipt table must enforce unique (slot_id, kind) — single-ended receipts must not duplicate")
+	}
+	if !strings.Contains(body, "uq_dks_one_active") {
+		t.Fatal("up59 use-slot table must constrain one active slot per lease/device/vehicle")
+	}
+}
+
+// TestUp64Registered verifies the WP6 OTA governance / multi-ECU migration is
+// registered after up59 and that the governance-reserved slots 60-62 and the
+// WP5 boundary guard 63 remain unoccupied. up64 is WP6; up65-67 reserved for
+// later WP (WP7+).
+func TestUp64Registered(t *testing.T) {
+	if !strings.Contains(migrationsSource, `{Version: 64, Name: "create_ota_governance_tables", Up: up64},`) {
+		t.Fatal("up64 must be registered in the migration list")
+	}
+	if !strings.Contains(migrationsSource, `{Version: 59, Name: "create_digital_key_governance_tables", Up: up59},`) {
+		t.Fatal("up59 must precede up64")
+	}
+	// governance-reserved slots 60-62 and the WP5 boundary guard 63 must not
+	// be redefined; 65+ remain for later WP.
+	for _, reserved := range []string{
+		`{Version: 60,`, `{Version: 61,`, `{Version: 62,`, `{Version: 63,`,
+		`{Version: 65,`, `{Version: 66,`, `{Version: 67,`,
+	} {
+		if strings.Contains(migrationsSource, reserved) {
+			t.Fatalf("reserved migration slot must not be occupied: %s", reserved)
+		}
+	}
+}
+
+// TestUp64CreatesOtaGovernanceTables verifies the WP6 DDL declares the OTA
+// governance / multi-ECU tables and the idempotency / unique constraints.
+func TestUp64CreatesOtaGovernanceTables(t *testing.T) {
+	idx := strings.Index(migrationsSource, "func up64(db *sql.DB) error")
+	if idx < 0 {
+		t.Fatal("up64 function not found")
+	}
+	body := migrationsSource[idx:]
+	if next := strings.Index(body[1:], "\nfunc "); next >= 0 {
+		body = body[:next+1]
+	}
+	for _, tbl := range []string{
+		"ota_release_trust_view",
+		"ota_campaign",
+		"ota_upgrade_permit",
+		"ota_key_grant_commitment",
+		"ota_ecu_dependency_graph",
+		"ota_atomic_update_group",
+		"ota_vehicle_upgrade_transaction",
+		"ota_fleet_rollout_wave",
+		"ota_campaign_health_gate",
+	} {
+		if !strings.Contains(body, tbl) {
+			t.Fatalf("up64 must create table %s", tbl)
+		}
+	}
+	// KeyGrant commitment must store only a wrapped-CEK hash (never the CEK),
+	// and the permit must bind a governing trust decision snapshot.
+	if !strings.Contains(body, "wrapped_cek_hash") {
+		t.Fatal("up64 key grant commitment must carry a wrapped_cek_hash (CEK不上链)")
+	}
+	if !strings.Contains(body, "trust_decision_snapshot_id") {
+		t.Fatal("up64 upgrade permit must bind a governing trust decision snapshot")
+	}
+	if !strings.Contains(body, "uq_ota_tv_root") {
+		t.Fatal("up64 trust view must dedupe on view_root")
 	}
 }
