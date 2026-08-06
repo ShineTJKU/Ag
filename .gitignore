@@ -1,20 +1,35 @@
 .env
 .venv/
+.venv*/
 venv/
 __pycache__/
+.pytest_cache/
+.mypy_cache/
 *.pyc
 *.pyo
 node_modules/
 dist/
 build/
 runtime/
+logs/
+.workspace/
+.workbuddy/
+artifacts/build/
+artifacts/dist/
+artifacts/runtime/
+artifacts/logs/
+artifacts/reports/test-runs/
+artifacts/reports/screenshots/root-archive/
 reports/test-runs/
 infra/besu/data/
 cloud-besu-data/
 *.log
+*.tmp
+*.bak
 *.key
 *.pem
 *.p12
+*.exe
 cloud-chain.local.env
 cloud-chain.server.env
 qbft-final.local.env
@@ -22,8 +37,12 @@ qbft-final.server.env
 
 # GitHub size limit (>100MB, cannot push without LFS)
 AegisDrive_source_snapshot_20260629_163223.zip
+backups/root-archive/AegisDrive_source_snapshot_20260629_163223.zip
+archive/backups/root-archive/AegisDrive_source_snapshot_20260629_163223.zip
 backups/besu_rpc_data_backup_20260703_202558.tar
+archive/backups/besu_rpc_data_backup_20260703_202558.tar
 outputs/city_from_ascii_fbx.obj
+artifacts/outputs/city_from_ascii_fbx.obj
 
 # Windows reserved device names (cannot be indexed by git)
 nul

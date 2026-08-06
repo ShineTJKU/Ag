@@ -1,0 +1,18 @@
+{
+  "task": "TASK-XXX",
+  "cr": "CR-XXX",
+  "base_commit": "<full sha>",
+  "candidate_commit": "<full sha|null>",
+  "result": "PASS|FAIL|ERROR|BLOCKED|SKIPPED|DISABLED",
+  "started_at": "2026-08-06T20:00:00+08:00",
+  "completed_at": "2026-08-06T20:42:00+08:00",
+  "changed_paths": [],
+  "failed_checks": [],
+  "environment": {
+    "os": "win32",
+    "shell": "powershell",
+    "python": "",
+    "node": "",
+    "go": ""
+  }
+}

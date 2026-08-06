@@ -1,0 +1,2 @@
+python -c "import yaml; [yaml.safe_load(open(f, encoding='utf-8')) for f in ['docs/project-management/PROJECT.yaml','docs/project-management/capabilities.yaml']]; print('YAML OK')"
+RESULT: PASS (output: YAML OK)

@@ -1,0 +1,68 @@
+CR-002 治理集成提交 — 精确提交范围清单
+生成时间: 2026-08-06T22:15:00+08:00
+生成方式: git diff --cached（暂存区 vs HEAD）
+
+base_commit:      d732fd7 (wp10, 2026-08-06)
+candidate_tree:   b058b3d6bdebca1eb0314c39d994b855279bedcb
+changed_path_count: 40
+
+added_paths (39):
+  AGENTS.md
+  INDEX.md
+  archive/backups/root-archive/up64ddl_extracted.sql
+  docs/PROJECT_STRUCTURE.md
+  docs/audit/2026-08-06_governance_framework_audit.md
+  docs/baseline/README.md
+  docs/governance/README.md
+  docs/governance/audits/README.md
+  docs/governance/change-requests/CR-001-evidence-merkle-migration.md
+  docs/governance/change-requests/CR-002-governance-framework.md
+  docs/governance/change-requests/README.md
+  docs/governance/decisions/README.md
+  docs/governance/policies/acceptance-evidence.md
+  docs/governance/policies/boundary-contract.md
+  docs/governance/policies/operating-policies.md
+  docs/governance/templates/CR-template.md
+  docs/project-management/BACKLOG.md
+  docs/project-management/DECISION_LOG.md
+  docs/project-management/EVIDENCE_INDEX.md
+  docs/project-management/PROJECT.yaml
+  docs/project-management/README.md
+  docs/project-management/RISK_REGISTER.md
+  docs/project-management/ROADMAP.md
+  docs/project-management/STATUS.md
+  docs/project-management/WEEKLY_REVIEW.md
+  docs/project-management/capabilities.yaml
+  evidence/README.md
+  evidence/archive/README.md
+  evidence/current/README.md
+  evidence/current/TASK-001-GOVFRAMEWORK/20260806T220016Z/manifest.sha256
+  evidence/current/TASK-001-GOVFRAMEWORK/20260806T220016Z/metadata.json
+  evidence/current/TASK-001-GOVFRAMEWORK/20260806T220016Z/structure-check.txt
+  evidence/current/TASK-001-GOVFRAMEWORK/20260806T220016Z/yaml-command.txt
+  evidence/templates/evidence-manifest.json
+  tasks/README.md
+  tasks/active/TASK-001-GOVFRAMEWORK.md
+  tasks/authorized/TASK-002-HYGIENE-S1.md
+  tasks/authorized/TASK-003-GATES-S1.md
+  tasks/templates/TASK-template.md
+
+modified_paths (1):
+  .gitignore（新增 .workbuddy/ 忽略）
+
+deleted_paths (0):
+renamed_paths (0):
+
+forbidden_paths (0):
+  （未暂存任何 src/、apps/、cockpit-runtime/、contracts/、infra/、configs/、
+    scripts/、packages/、tests/、database/deployment 业务路径）
+
+unrelated_paths (0):
+  （暂存区外的一切保持原状：数千个未审阅的 D/M/?? 路径未被触碰，留给 TASK-002）
+
+边界说明:
+  - 提交仅含治理框架文件、证据目录、明确归档移动（up64ddl_extracted.sql）
+    与必要 .gitignore 修改。
+  - 预验收证据 candidate_commit = null（不得伪造未来提交哈希）；
+    实际提交哈希由后续独立证据记录（integration_record）补充。
+  - INDEX.md / docs/PROJECT_STRUCTURE.md 为框架导航更新，属治理范围。

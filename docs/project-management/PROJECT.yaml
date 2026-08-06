@@ -1,0 +1,94 @@
+# AegisDrive 项目状态（机器可读）
+# 唯一权威状态文件。由证据驱动更新，禁止手工写 PASS。
+# 状态语义见 docs/governance/policies/operating-policies.md（五维分离）
+
+project:
+  name: AegisDrive
+  baseline: v1.0
+  baseline_doc: docs/baseline/README.md
+  active_branch: main
+  head_commit: d732fd7
+  head_commit_at: "2026-08-06"
+  governance_framework: v1.1
+  capabilities_file: docs/project-management/capabilities.yaml
+
+# 五维状态分离：CR / TASK / 能力各自使用
+# decision_status / implementation_status / validation_status /
+# integration_status / acceptance_status（禁止单一模糊 status）
+
+gates:
+  G0_governance_baseline:
+    objective: 治理框架建立并被约束力执行
+    status: IN_PROGRESS
+    entry:
+      - CR-002 RATIFIED
+      - baseline 索引存在
+    exit:
+      - CR-002 APPLIED（治理集成提交生成并通过审计）
+      - tools/governance/ 验证器 PASS（TASK-003）
+      - TASK-001 移入 completed 且 final_status=ACCEPTED
+    forbidden:
+      - 混入业务代码的治理提交
+  G1_workspace_convergence:
+    objective: 现状与工作树收敛为可信状态
+    status: NOT_STARTED
+    entry:
+      - G0 ACCEPTED
+    exit:
+      - 脏工作树全部分类（TASK-002，无 unknown-origin 组）
+      - 能力清单逐项核查（CLAIMED → VERIFIED 至少波次 1）
+      - 生成物全部隔离
+      - 可复现构建命令已确认
+    forbidden:
+      - 重大架构重设计
+      - 仅凭文档提升能力状态
+  G2_trust_chain_validation:
+    objective: 核心信任链（身份/密钥/链上状态）真实可运行
+    status: NOT_STARTED
+    entry:
+      - G1 ACCEPTED
+    exit:
+      - 波次 1 能力全部 VALIDATED（成功/失败路径均测）
+      - 链上回执验证（receipt/block/tx/chain_id/contract 匹配）
+      - 无中央 fallback 绕过
+      - 证据可独立重放
+  G3_business_closure:
+    objective: 业务闭环（OTA/DigitalKey/V2X）验证
+    status: NOT_STARTED
+    entry:
+      - G2 ACCEPTED
+    exit:
+      - 波次 2 能力全部 VALIDATED
+      - 业务工作流端到端测试通过
+  G4_system_release:
+    objective: 系统级场景与发布验收
+    status: NOT_STARTED
+    entry:
+      - G3 ACCEPTED
+    exit:
+      - 波次 3/4 能力按需 VALIDATED
+      - release gate 证据全部 dated（TASK-003 索引刷新）
+      - RC1 候选（含 manifest 与校验和）
+
+progress:
+  capabilities_total: 27
+  accepted: 0
+  validated: 0
+  implemented_verified: 0
+  claimed_implemented: 27
+  discovered: 0
+  note: "capabilities.yaml v1.1：全部为 CLAIMED_IMPLEMENTED（文件存在+报告推断）。按验收波次逐项提升。"
+
+roles:
+  planner: "规划 Agent：读基线、拆能力、生成任务包"
+  implementer: "实现 Agent：允许路径内实现+测试"
+  auditor: "审计 Agent：独立重放验收、检查边界"
+  converger: "收敛 Agent：根因分类、修复任务、状态更新"
+
+rules:
+  - "IMPLEMENTED_VERIFIED != VALIDATED != ACCEPTED"
+  - "状态由证据驱动，禁止手工 PASS"
+  - "验收结果集：PASS/FAIL/ERROR/BLOCKED/SKIPPED/DISABLED"
+  - "公共边界变化必须先 CR"
+  - "权威源优先级：基线 > CR/ADR > 政策 > 任务包 > 契约 > 测试证据 > README > Agent 报告"
+  - "max_remediation_rounds=2，超出暂停并出根因报告"

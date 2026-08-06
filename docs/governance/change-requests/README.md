@@ -1,0 +1,38 @@
+# Change Request 注册表
+
+Last updated: 2026-08-06
+
+所有影响公共边界的变更必须在此注册。编号规则：`CR-XXX`，按创建顺序递增。
+
+## CR 模板
+
+见 `docs/governance/templates/CR-template.md`。
+
+## 授权状态
+
+```text
+DRAFTED → SUBMITTED → AUTHORIZED → IMPLEMENTED → VERIFIED → CLOSED
+                                        └→ REJECTED
+                                        └→ WITHDRAWN
+```
+
+## 注册表
+
+| ID | 标题 | 影响域 | 授权状态 | 关联任务 | 证据 |
+|----|------|--------|----------|----------|------|
+| CR-001 | Evidence Merkle 全量迁移 | 证据格式 / 链上锚定 | CLOSED | — | `docs/reports/evidence_merkle_full_migration_report.md` |
+| CR-002 | 治理框架落地（基线/能力/任务/证据五层） | 仓库治理 / 文档结构 | AUTHORIZED | TASK-001 | `docs/audit/2026-08-06_governance_framework_audit.md` |
+| CR-003 | 根目录工作树分类（WS1 延续） | 仓库结构 / Git 状态 | SUBMITTED | TASK-002 | 待审计 |
+
+## 历史变更回溯登记（2026-08-06）
+
+以下变更发生在治理框架建立之前，已按报告追溯登记为事实记录（不重新审计，
+仅用于可追溯性）：
+
+| 变更 | 时间 | 事实来源 | 状态 |
+|------|------|----------|------|
+| Evidence Merkle 迁移（worker 链上锚定重构） | 2026-07~08 | evidence_merkle_full_migration_report.md | 追溯为 CR-001 |
+| 批量安全修复（2026-08-02） | 2026-08-02 | docs/audit/AegisDrive_Batch_Remediation_2026-08-02.md | 历史记录 |
+| 治理框架建立 | 2026-08-06 | 本次 | CR-002 |
+
+> 追溯登记不赋予历史提交新的合法状态；它们的工程事实以报告为准。

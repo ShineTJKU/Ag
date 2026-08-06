@@ -1,0 +1,310 @@
+# AegisDrive 能力树（Capability Tree）
+# 唯一权威能力状态文件。状态语义见 docs/governance/policies/operating-policies.md
+# 能力状态（禁止"文件存在＝功能实现"）：
+#   DISCOVERED / CLAIMED_IMPLEMENTED / IMPLEMENTED_VERIFIED / VALIDATED / ACCEPTED
+#   REJECTED / SUPERSEDED / BLOCKED
+# 升级路径：DISCOVERED → CLAIMED_IMPLEMENTED → IMPLEMENTED_VERIFIED → VALIDATED → ACCEPTED
+#
+# 诚实原则（2026-08-06 建立）：
+# - 本文件建立时没有逐个读取产品代码，因此全部叶子只能标记为
+#   CLAIMED_IMPLEMENTED（依据：文件存在 + 历史报告），不得标记为
+#   IMPLEMENTED_VERIFIED（需要读代码）或更高（需要测试/审计证据）。
+# - 每个叶子的 trace 字段用于能力验收（见验收波次），缺一项即不能进入 ACCEPTED。
+
+version: 1.1
+established_at: 2026-08-06
+policy: "状态只能由证据驱动提升；IMPLEMENTED_VERIFIED 需读代码；VALIDATED 需 dated 测试证据；ACCEPTED 需独立审计+受控提交"
+
+capabilities:
+
+  identity-authz:
+    name: 身份与授权
+    gateway-identity:
+      status: CLAIMED_IMPLEMENTED
+      acceptance_wave: 1
+      acceptance_decision: NOT_TAKEN
+      requirements: "docs/baseline/README.md §产品边界（身份/签名/授权）"
+      architecture: "docs/architecture/system_architecture.md"
+      implementation_paths: ["cockpit-runtime/gateway-cpp/src/gateway_identity_manager.cpp"]
+      test_cases: ["gateway-cpp identity 测试（路径待迁移后确认）"]
+      evidence_paths: []
+    digital-key:
+      status: CLAIMED_IMPLEMENTED
+      acceptance_wave: 1
+      acceptance_decision: NOT_TAKEN
+      requirements: "DigitalKey 签发/授权/撤销/审计（docs/design/）"
+      architecture: "docs/architecture/system_architecture.md"
+      implementation_paths: ["cockpit-runtime/gateway-cpp/src/digital_key_policy.cpp", "contracts/contracts/DigitalKeyRegistry.sol"]
+      test_cases: ["contracts/test/（DigitalKeyRegistry 用例）"]
+      evidence_paths: []
+
+  evidence-chain:
+    name: 证据链
+    evidence-policy:
+      status: CLAIMED_IMPLEMENTED
+      acceptance_wave: 3
+      acceptance_decision: NOT_TAKEN
+      requirements: "docs/protocols/evidence_integrity_contract.md"
+      architecture: "docs/architecture/system_architecture.md"
+      implementation_paths: ["cockpit-runtime/gateway-cpp/src/evidence_policy.cpp", "cockpit-runtime/gateway-cpp/src/evidence_event_factory.cpp"]
+      test_cases: ["gateway-cpp evidence_policy 测试"]
+      evidence_paths: []
+    merkle-anchor:
+      status: CLAIMED_IMPLEMENTED
+      acceptance_wave: 3
+      acceptance_decision: NOT_TAKEN
+      requirements: "证据 Merkle 迁移（CR-001）"
+      architecture: "docs/reports/evidence_merkle_full_migration_report.md"
+      implementation_paths: ["apps/cloud-workers-go/internal/evidence/"]
+      test_cases: ["cloud-workers-go evidence 测试"]
+      evidence_paths: ["docs/reports/evidence_merkle_full_migration_report.md（未独立重放）"]
+    onchain-anchor:
+      status: CLAIMED_IMPLEMENTED
+      acceptance_wave: 3
+      acceptance_decision: NOT_TAKEN
+      requirements: "链上锚点 GatewayEvidenceAnchorRegistry / EventAuditLog"
+      architecture: "contracts/contracts/；docs/protocols/evidence_integrity_contract.md"
+      implementation_paths: ["contracts/contracts/GatewayEvidenceAnchorRegistry.sol", "contracts/contracts/EventAuditLog.sol"]
+      test_cases: ["contracts/test/（锚定/审计用例）"]
+      evidence_paths: []
+
+  ota:
+    name: OTA
+    ota-policy:
+      status: CLAIMED_IMPLEMENTED
+      acceptance_wave: 2
+      acceptance_decision: NOT_TAKEN
+      requirements: "OTA 策略/门禁（docs/design/）"
+      architecture: "docs/architecture/system_architecture.md"
+      implementation_paths: ["cockpit-runtime/gateway-cpp/src/ota_policy.cpp", "contracts/contracts/OtaAccessGrantRegistry.sol"]
+      test_cases: ["gateway-cpp ota_policy 测试；contracts Ota 用例"]
+      evidence_paths: []
+    ota-install-flow:
+      status: CLAIMED_IMPLEMENTED
+      acceptance_wave: 2
+      acceptance_decision: NOT_TAKEN
+      requirements: "OTA 安装全流程（分块/验签/解密/安装证明）"
+      architecture: "docs/architecture/system_architecture.md"
+      implementation_paths: ["cockpit-runtime/gateway-cpp/src/ota_chunk_verifier.cpp", "cockpit-runtime/gateway-cpp/src/ota_install_attestor.cpp"]
+      test_cases: ["scripts/test_only/_p0_ota_docker_verify.py（回归）"]
+      evidence_paths: ["docs/reports/ota_real_flow_validation.md（未独立重放）"]
+
+  v2x:
+    name: V2X
+    v2x-policy:
+      status: CLAIMED_IMPLEMENTED
+      acceptance_wave: 2
+      acceptance_decision: NOT_TAKEN
+      requirements: "V2X 信任与事件证据策略"
+      architecture: "docs/architecture/system_architecture.md"
+      implementation_paths: ["cockpit-runtime/gateway-cpp/src/v2x_policy.cpp", "contracts/contracts/V2XTrustRegistry.sol"]
+      test_cases: ["gateway-cpp v2x_policy 测试"]
+      evidence_paths: []
+    v2x-trust-evidence:
+      status: CLAIMED_IMPLEMENTED
+      acceptance_wave: 2
+      acceptance_decision: NOT_TAKEN
+      requirements: "V2X 事件证据 / 候选声誉"
+      architecture: "contracts/contracts/V2XEventEvidenceRegistry.sol"
+      implementation_paths: ["contracts/contracts/V2XEventEvidenceRegistry.sol"]
+      test_cases: ["contracts V2X 用例（sybil/forge）"]
+      evidence_paths: ["docs/reports/（攻击验证报告，未独立重放）"]
+
+  gateway-runtime:
+    name: 网关运行时（C++）
+    message-envelope:
+      status: CLAIMED_IMPLEMENTED
+      acceptance_wave: 1
+      acceptance_decision: NOT_TAKEN
+      requirements: "消息信封与签名请求契约（docs/protocols/gateway_signed_request_contract.md）"
+      architecture: "docs/architecture/system_architecture.md"
+      implementation_paths: ["cockpit-runtime/gateway-cpp/src/message_envelope.cpp"]
+      test_cases: ["gateway-cpp message_envelope 测试"]
+      evidence_paths: []
+    protocol-contract:
+      status: CLAIMED_IMPLEMENTED
+      acceptance_wave: 1
+      acceptance_decision: NOT_TAKEN
+      requirements: "协议契约（docs/protocols/）"
+      architecture: "docs/protocols/"
+      implementation_paths: ["cockpit-runtime/gateway-cpp/src/protocol/protocol_contract.cpp"]
+      test_cases: ["gateway-cpp protocol_contract 测试"]
+      evidence_paths: []
+    api-server:
+      status: CLAIMED_IMPLEMENTED
+      acceptance_wave: 2
+      acceptance_decision: NOT_TAKEN
+      requirements: "网关 HTTP API（docs/API_REFERENCE.md）"
+      architecture: "docs/architecture/system_architecture.md"
+      implementation_paths: ["cockpit-runtime/gateway-cpp/src/api_server.cpp", "cockpit-runtime/gateway-cpp/src/gateway_http_server.cpp"]
+      test_cases: ["网关 HTTP 对接测试"]
+      evidence_paths: ["docs/reports/console_redesign_ops_acceptance_report.md（未独立重放）"]
+
+  vehicle-ingress:
+    name: 车辆接入
+    ingress-bus:
+      status: CLAIMED_IMPLEMENTED
+      acceptance_wave: 3
+      acceptance_decision: NOT_TAKEN
+      requirements: "车辆侧数据接入（ingress）"
+      architecture: "docs/architecture/system_architecture.md"
+      implementation_paths: ["apps/vehicle-ingress-go/internal/"]
+      test_cases: ["apps/vehicle-ingress-go（含 acceptance_iot_attack_test.go）"]
+      evidence_paths: []
+    signal-hub:
+      status: CLAIMED_IMPLEMENTED
+      acceptance_wave: 4
+      acceptance_decision: NOT_TAKEN
+      requirements: "信号汇聚（signal-hub）"
+      architecture: "docs/architecture/system_architecture.md"
+      implementation_paths: ["apps/signal-hub/"]
+      test_cases: ["apps/signal-hub 测试"]
+      evidence_paths: []
+    digital-twin:
+      status: CLAIMED_IMPLEMENTED
+      acceptance_wave: 4
+      acceptance_decision: NOT_TAKEN
+      requirements: "车辆数字孪生（digital-twin）"
+      architecture: "docs/architecture/system_architecture.md"
+      implementation_paths: ["apps/vehicle-digital-twin/"]
+      test_cases: ["apps/vehicle-digital-twin 测试"]
+      evidence_paths: []
+
+  cloud-platform:
+    name: 云平台
+    cloud-api:
+      status: CLAIMED_IMPLEMENTED
+      acceptance_wave: 2
+      acceptance_decision: NOT_TAKEN
+      requirements: "云控制面 API（docs/API_REFERENCE.md）"
+      architecture: "apps/cloud-api-go/"
+      implementation_paths: ["apps/cloud-api-go/internal/"]
+      test_cases: ["go test ./apps/cloud-api-go/..."]
+      evidence_paths: ["docs/reports/ops_backend_aggregation_report.md（未独立重放）"]
+    workers-core:
+      status: CLAIMED_IMPLEMENTED
+      acceptance_wave: 3
+      acceptance_decision: NOT_TAKEN
+      requirements: "evidence/anchor/audit/soc worker（wp9/wp10）"
+      architecture: "apps/cloud-workers-go/"
+      implementation_paths: ["apps/cloud-workers-go/internal/evidence/", "apps/cloud-workers-go/internal/audit/"]
+      test_cases: ["go test ./apps/cloud-workers-go/..."]
+      evidence_paths: []
+    workers-ota-dk-v2x:
+      status: CLAIMED_IMPLEMENTED
+      acceptance_wave: 2
+      acceptance_decision: NOT_TAKEN
+      requirements: "ota/digital-key/v2x worker"
+      architecture: "apps/cloud-workers-go/"
+      implementation_paths: ["apps/cloud-workers-go/cmd/{ota,digital-key,v2x}-worker"]
+      test_cases: ["go test ./apps/cloud-workers-go/..."]
+      evidence_paths: []
+
+  console:
+    name: 控制面
+    console-web:
+      status: CLAIMED_IMPLEMENTED
+      acceptance_wave: 4
+      acceptance_decision: NOT_TAKEN
+      requirements: "Web 控制台（console-web）"
+      architecture: "apps/console-web/"
+      implementation_paths: ["apps/console-web/src/"]
+      test_cases: ["npm run typecheck/build；组件/路由 spec"]
+      evidence_paths: ["docs/reports/frontend_business_workflow_refactor_report.md（未独立重放）"]
+    qt-cockpit:
+      status: CLAIMED_IMPLEMENTED
+      acceptance_wave: 4
+      acceptance_decision: NOT_TAKEN
+      requirements: "Qt 座舱 HMI"
+      architecture: "cockpit-runtime/qt-cockpit/（原 apps/qt-cockpit）"
+      implementation_paths: ["cockpit-runtime/qt-cockpit/"]
+      test_cases: ["Qt 构建与手工验收（截图）"]
+      evidence_paths: ["artifacts/ 截图（未独立重放）"]
+
+  blockchain-infra:
+    name: 区块链基础设施
+    contracts-core:
+      status: CLAIMED_IMPLEMENTED
+      acceptance_wave: 1
+      acceptance_decision: NOT_TAKEN
+      requirements: "链上注册表（身份/证据/审计/OTA/V2X）"
+      architecture: "contracts/contracts/"
+      implementation_paths: ["contracts/contracts/"]
+      test_cases: ["npm test（contracts/test/）"]
+      evidence_paths: []
+    contract-governance:
+      status: CLAIMED_IMPLEMENTED
+      acceptance_wave: 1
+      acceptance_decision: NOT_TAKEN
+      requirements: "合约治理（ContractUpgradeProposal / IdentityLifecycle / TrustGovernance / DigitalKeyGovernance）"
+      architecture: "contracts/contracts/"
+      implementation_paths: ["contracts/contracts/ContractUpgradeProposal.sol", "contracts/contracts/IdentityLifecycleRegistry.sol"]
+      test_cases: ["contracts 治理用例"]
+      evidence_paths: []
+    besu-qbft:
+      status: CLAIMED_IMPLEMENTED
+      acceptance_wave: 1
+      acceptance_decision: NOT_TAKEN
+      requirements: "Besu QBFT 链与节点身份"
+      architecture: "infra/besu/；docs/deployment/"
+      implementation_paths: ["infra/besu/", "infra/docker/docker-compose.qbft-final.yml"]
+      test_cases: ["链启动/部署验证脚本"]
+      evidence_paths: ["docs/deployment/（部署报告，未独立重放）"]
+
+  deployment:
+    name: 部署编排
+    docker-compose:
+      status: CLAIMED_IMPLEMENTED
+      acceptance_wave: 4
+      acceptance_decision: NOT_TAKEN
+      requirements: "Docker 编排（compose 全栈）"
+      architecture: "infra/docker/"
+      implementation_paths: ["infra/docker/"]
+      test_cases: ["docker compose config；启动验证"]
+      evidence_paths: []
+    k8s:
+      status: CLAIMED_IMPLEMENTED
+      acceptance_wave: 4
+      acceptance_decision: NOT_TAKEN
+      requirements: "K8s 编排"
+      architecture: "infra/k8s/"
+      implementation_paths: ["infra/k8s/"]
+      test_cases: []
+      evidence_paths: []
+
+  verification:
+    name: 验证体系
+    contract-tests:
+      status: CLAIMED_IMPLEMENTED
+      acceptance_wave: 3
+      acceptance_decision: NOT_TAKEN
+      requirements: "测试体系（docs/testing/test_plan.md）"
+      architecture: "docs/testing/"
+      implementation_paths: ["tests/", "contracts/test/"]
+      test_cases: ["python -m pytest tests packages apps -q；npm test"]
+      evidence_paths: []
+    compliance-tara:
+      status: CLAIMED_IMPLEMENTED
+      acceptance_wave: 4
+      acceptance_decision: NOT_TAKEN
+      requirements: "Resilience/TARA/Privacy/Compliance（wp10）"
+      architecture: "docs/architecture/；docs/audit/"
+      implementation_paths: ["apps/cloud-api-go/internal/（wp10 迁移域）"]
+      test_cases: ["wp10 相关测试"]
+      evidence_paths: ["docs/project-history/2026-08-04_ISE-R_feasibility_analysis.md（未独立重放）"]
+
+summary:
+  total: 27
+  accepted: 0
+  validated: 0
+  implemented_verified: 0
+  claimed_implemented: 27
+  discovered: 0
+  note: "建立日状态：全部为 CLAIMED_IMPLEMENTED（文件存在+历史报告推断，未读代码/未测试）。提升需按验收波次逐项补证据。"
+
+acceptance_waves:
+  wave_1_trust_foundation: ["gateway-identity", "message-envelope", "protocol-contract", "digital-key", "contracts-core", "contract-governance", "besu-qbft"]
+  wave_2_business_closure: ["ota-policy", "ota-install-flow", "v2x-policy", "v2x-trust-evidence", "api-server", "cloud-api", "workers-ota-dk-v2x"]
+  wave_3_evidence_audit: ["evidence-policy", "merkle-anchor", "onchain-anchor", "workers-core", "contract-tests", "ingress-bus", "compliance-tara"]
+  wave_4_security_governance: ["signal-hub", "digital-twin", "console-web", "qt-cockpit", "docker-compose", "k8s"]
+  note: "波次为首次优先级划分，可被收敛 Agent 在执行中调整。每波先选取 3~5 个能力完成完整验收，验证体系可用后再扩大。"
