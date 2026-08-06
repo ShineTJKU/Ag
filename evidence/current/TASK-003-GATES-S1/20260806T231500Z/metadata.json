@@ -1,0 +1,33 @@
+{
+  "task": "TASK-003-GATES-S1",
+  "cr": "NONE",
+  "base_commit": "d732fd7",
+  "candidate_commit": null,
+  "result": "PASS",
+  "started_at": "2026-08-06T23:10:00+08:00",
+  "completed_at": "2026-08-06T23:15:00+08:00",
+  "changed_paths": [
+    "tools/governance/gate_common.py",
+    "tools/governance/validate_project_state.py",
+    "tools/governance/validate_task_package.py",
+    "tools/governance/validate_change_scope.py",
+    "tools/governance/validate_evidence_manifest.py",
+    "tools/governance/validate_capability_trace.py",
+    "tools/governance/generate_governance_report.py",
+    "tools/governance/run_governance_gates.py"
+  ],
+  "failed_checks": [],
+  "environment": {
+    "os": "win32",
+    "python": "3.14.0",
+    "pyyaml": "available"
+  },
+  "validation": {
+    "gate_run": "PASS (5/5 validators, exit 0)",
+    "negative_task_package": "FAIL as expected (exit 1: ACCEPTED without APPLIED)",
+    "negative_project_state": "FAIL as expected (exit 1: active task ACCEPTED)",
+    "negative_evidence_manifest": "FAIL as expected (exit 1: hash mismatch + PASS without output)",
+    "report_generated": "governance-report.txt"
+  },
+  "notes": "fail-closed 语义验证：三个负面用例均返回 FAIL（exit 1），无 crash（无 ERROR），依赖齐全（无 BLOCKED）。"
+}

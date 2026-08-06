@@ -285,7 +285,7 @@ capabilities:
       evidence_paths: []
     compliance-tara:
       status: CLAIMED_IMPLEMENTED
-      acceptance_wave: 4
+      acceptance_wave: 3
       acceptance_decision: NOT_TAKEN
       requirements: "Resilience/TARA/Privacy/Compliance（wp10）"
       architecture: "docs/architecture/；docs/audit/"
