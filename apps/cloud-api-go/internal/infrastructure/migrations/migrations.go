@@ -82,6 +82,7 @@ var migrations = []Migration{
 	{Version: 64, Name: "create_ota_governance_tables", Up: up64},
 	{Version: 65, Name: "create_contract_migration_tables", Up: up65},
 	{Version: 66, Name: "create_evidence_observability_soc_tables", Up: up66},
+	{Version: 67, Name: "create_resilience_tara_privacy_tables", Up: up67},
 }
 
 // RunMigrations executes all pending migrations in order.
@@ -2917,3 +2918,126 @@ func up66(db *sql.DB) error {
 	}
 	return nil
 }
+func up67(db *sql.DB) error {
+	stmts := []string{`CREATE TABLE IF NOT EXISTS security_goals (
+	goal_id          VARCHAR(64)  NOT NULL PRIMARY KEY,
+	threat_id        VARCHAR(16)  NOT NULL,
+	asset_root       VARCHAR(128) NOT NULL,
+	security_property VARCHAR(32) NOT NULL,
+	mitigation_root  VARCHAR(128) NOT NULL,
+	verification_root VARCHAR(128) NOT NULL,
+	residual_risk    TINYINT UNSIGNED NOT NULL DEFAULT 0,
+	goal_status      VARCHAR(32)  NOT NULL DEFAULT 'PROPOSED',
+	created_at       DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	UNIQUE KEY uq_goal_threat (threat_id),
+	INDEX idx_goal_status (goal_status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+
+	`CREATE TABLE IF NOT EXISTS compliance_trace (
+	trace_id         VARCHAR(64)  NOT NULL PRIMARY KEY,
+	source_standard  VARCHAR(128) NOT NULL,
+	edition_version  VARCHAR(64)  NULL,
+	clause_id        VARCHAR(128) NOT NULL,
+	applicability    VARCHAR(32)  NOT NULL,
+	requirement_id   VARCHAR(64)  NOT NULL,
+	design_root      VARCHAR(128) NULL,
+	test_root        VARCHAR(128) NULL,
+	evidence_root    VARCHAR(128) NULL,
+	assessment_status VARCHAR(32) NOT NULL DEFAULT 'UNASSESSED',
+	created_at       DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	updated_at       DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+	UNIQUE KEY uq_trace (source_standard, clause_id),
+	INDEX idx_trace_status (assessment_status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+
+	`CREATE TABLE IF NOT EXISTS retention_policies (
+	policy_id      VARCHAR(64)  NOT NULL PRIMARY KEY,
+	data_category  VARCHAR(32)  NOT NULL UNIQUE,
+	retention_days INT UNSIGNED NOT NULL,
+	disposal       VARCHAR(32)  NOT NULL,
+	immutable_chain TINYINT(1) NOT NULL DEFAULT 0,
+	created_at     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+
+	`CREATE TABLE IF NOT EXISTS data_processing_records (
+	processing_id    VARCHAR(64)  NOT NULL PRIMARY KEY,
+	data_category    VARCHAR(32)  NOT NULL,
+	purpose_code     INT UNSIGNED NOT NULL,
+	legal_basis_root VARCHAR(128) NOT NULL,
+	controller_subject_id VARCHAR(64) NOT NULL,
+	processor_root   VARCHAR(128) NULL,
+	minimization_hash VARCHAR(128) NULL,
+	retention_policy_id VARCHAR(64) NOT NULL,
+	geo_root         VARCHAR(128) NULL,
+	access_policy_id VARCHAR(64)  NULL,
+	deletion_policy_id VARCHAR(64) NULL,
+	created_at       DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	INDEX idx_dpr_category (data_category)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+
+	`CREATE TABLE IF NOT EXISTS pseudonym_resolver_gov (
+	pseudonym_id   VARCHAR(64)  NOT NULL PRIMARY KEY,
+	required_approvals INT NOT NULL,
+	material_expiry_days INT NOT NULL DEFAULT 90,
+	status         VARCHAR(32)  NOT NULL DEFAULT 'ACTIVE'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+
+	`CREATE TABLE IF NOT EXISTS pseudonym_resolutions (
+	audit_id       VARCHAR(64)  NOT NULL PRIMARY KEY,
+	pseudonym_id   VARCHAR(64)  NOT NULL,
+	purpose_code   VARCHAR(64)  NOT NULL,
+	case_id        VARCHAR(64)  NOT NULL,
+	requestor_id   VARCHAR(64)  NOT NULL,
+	approver_domains VARCHAR(512) NOT NULL,
+	resolved_subject_hash VARCHAR(128) NOT NULL,
+	resolved_at    DATETIME NOT NULL,
+	INDEX idx_pr_pseudo (pseudonym_id),
+	INDEX idx_pr_case (case_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+
+	`CREATE TABLE IF NOT EXISTS dispute_appeal (
+	case_id        VARCHAR(64)  NOT NULL PRIMARY KEY,
+	subject_id     VARCHAR(64)  NOT NULL,
+	kind           VARCHAR(32)  NOT NULL,
+	refs           VARCHAR(512) NOT NULL,
+	reason         TEXT NULL,
+	status         VARCHAR(32)  NOT NULL DEFAULT 'SUBMITTED',
+	original_value_hash VARCHAR(128) NULL,
+	corrected_value_hash VARCHAR(128) NULL,
+	resolution_note TEXT NULL,
+	created_at     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	updated_at     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+	INDEX idx_da_subject (subject_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+
+	`CREATE TABLE IF NOT EXISTS dr_drill_runs (
+	run_id        BIGINT AUTO_INCREMENT PRIMARY KEY,
+	drill_kind    VARCHAR(64) NOT NULL,
+	status        VARCHAR(32) NOT NULL DEFAULT 'PENDING',
+	rpo_met       TINYINT(1) NULL,
+	rto_met       TINYINT(1) NULL,
+	started_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	finished_at   DATETIME NULL,
+	notes         TEXT NULL,
+	INDEX idx_drill_kind (drill_kind)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+
+	`CREATE TABLE IF NOT EXISTS breach_incidents (
+	incident_id   VARCHAR(64)  NOT NULL PRIMARY KEY,
+	detected_at   DATETIME NOT NULL,
+	current_phase VARCHAR(64)  NOT NULL,
+	status        VARCHAR(32)  NOT NULL DEFAULT 'OPEN',
+	phase_log     JSON NULL,
+	created_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	updated_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+	INDEX idx_bi_status (status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+	}
+	for _, s := range stmts {
+		if _, err := db.Exec(s); err != nil {
+			return fmt.Errorf("up67: apply WP10 resilience/privacy/compliance DDL: %w", err)
+		}
+	}
+	return nil
+}
+

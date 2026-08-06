@@ -447,3 +447,72 @@ func TestUp66CreatesEvidenceObservabilitySocTables(t *testing.T) {
 		t.Fatal("up66 anchor_reconcile_findings must dedupe findings per (kind,id,type)")
 	}
 }
+
+// TestUp67Registered verifies the WP10 Resilience / TARA / Privacy / Compliance
+// migration is registered in the ordered list after up66, and that the
+// governance-reserved slots 60-63 are still not occupied (WP10 occupies up67,
+// the next free slot after up59/up64/up65/up66).
+func TestUp67Registered(t *testing.T) {
+	if !strings.Contains(migrationsSource, `{Version: 67, Name: "create_resilience_tara_privacy_tables", Up: up67},`) {
+		t.Fatal("up67 must be registered in the migration list")
+	}
+	if !strings.Contains(migrationsSource, `{Version: 66, Name: "create_evidence_observability_soc_tables", Up: up66},`) {
+		t.Fatal("up66 must precede up67")
+	}
+	for _, v := range []string{
+		`{Version: 60,`, `{Version: 61,`, `{Version: 62,`, `{Version: 63,`,
+	} {
+		if strings.Contains(migrationsSource, v) {
+			t.Fatalf("governance-reserved migration slot %s must remain unoccupied", v)
+		}
+	}
+}
+
+// TestUp67CreatesResilienceTaraPrivacyTables verifies the WP10 DDL declares
+// the resilience / TARA / privacy / compliance tables and that the compliance
+// trace assessment always defaults to UNASSESSED (CR-AT-011: no fabricated
+// compliance claim).
+func TestUp67CreatesResilienceTaraPrivacyTables(t *testing.T) {
+	idx := strings.Index(migrationsSource, "func up67(db *sql.DB) error")
+	if idx < 0 {
+		t.Fatal("up67 function not found")
+	}
+	body := migrationsSource[idx:]
+	if next := strings.Index(body[1:], "\nfunc "); next >= 0 {
+		body = body[:next+1]
+	}
+	for _, tbl := range []string{
+		"security_goals",
+		"compliance_trace",
+		"retention_policies",
+		"data_processing_records",
+		"pseudonym_resolver_gov",
+		"pseudonym_resolutions",
+		"dispute_appeal",
+		"dr_drill_runs",
+		"breach_incidents",
+	} {
+		if !strings.Contains(body, tbl) {
+			t.Fatalf("up67 must create table %s", tbl)
+		}
+	}
+	// compliance_trace must default to UNASSESSED: no clause may silently claim
+	// compliance without a formal trace (法规保持 UNASSESSED).
+	if !strings.Contains(body, "DEFAULT 'UNASSESSED'") {
+		t.Fatal("up67 compliance_trace must default assessment_status to UNASSESSED")
+	}
+	// Security goals must enforce one goal per frozen threat (T-01..T-16).
+	if !strings.Contains(body, "uq_goal_threat") {
+		t.Fatal("up67 security_goals must enforce one SecurityGoal per threat (unique uq_goal_threat)")
+	}
+	// Dispute / correction must retain original + corrected hashes so the
+	// on-chain history is never silently deleted (纠错保留原事件).
+	if !strings.Contains(body, "original_value_hash") || !strings.Contains(body, "corrected_value_hash") {
+		t.Fatal("up67 dispute_appeal must carry original + corrected value hashes (reversal preserves history)")
+	}
+	// Every pseudonym resolution must produce a persistent audit row.
+	if !strings.Contains(body, "resolved_subject_hash") {
+		t.Fatal("up67 pseudonym_resolutions must store a persistent resolved-subject commitment")
+	}
+}
+
