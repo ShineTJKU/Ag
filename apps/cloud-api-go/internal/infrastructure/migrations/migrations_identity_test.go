@@ -271,10 +271,11 @@ func TestUp59CreatesDigitalKeyGovernanceTables(t *testing.T) {
 	}
 }
 
-// TestUp64Registered verifies the WP6 OTA governance / multi-ECU migration is
-// registered after up59 and that the governance-reserved slots 60-62 and the
-// WP5 boundary guard 63 remain unoccupied. up64 is WP6; up65-67 reserved for
-// later WP (WP7+).
+// TestUp64Registered verifies the WP6 OTA governance / multi-ECU migration
+// (up64) is registered after up59, and that the truly governance-reserved
+// slots 60-63 remain unoccupied. up65 (WP8 contract migration) and up66 (WP9
+// Evidence/Observability/SOC) are legitimate subsequent WP migrations and are
+// NOT reserved; they are verified by their own TestUp6xRegistered guards.
 func TestUp64Registered(t *testing.T) {
 	if !strings.Contains(migrationsSource, `{Version: 64, Name: "create_ota_governance_tables", Up: up64},`) {
 		t.Fatal("up64 must be registered in the migration list")
@@ -283,13 +284,13 @@ func TestUp64Registered(t *testing.T) {
 		t.Fatal("up59 must precede up64")
 	}
 	// governance-reserved slots 60-62 and the WP5 boundary guard 63 must not
-	// be redefined; 65+ remain for later WP.
+	// be redefined, ever. New WP migration numbers may only occupy the next
+	// free slot after the current chain (up59, up64, up65, up66).
 	for _, reserved := range []string{
 		`{Version: 60,`, `{Version: 61,`, `{Version: 62,`, `{Version: 63,`,
-		`{Version: 66,`, `{Version: 67,`,
 	} {
 		if strings.Contains(migrationsSource, reserved) {
-			t.Fatalf("reserved migration slot must not be occupied: %s", reserved)
+			t.Fatalf("governance-reserved migration slot must stay free, found %q", reserved)
 		}
 	}
 }
@@ -376,5 +377,73 @@ func TestUp65CreatesContractMigrationTables(t *testing.T) {
 	// above mirror roots so MySQL cannot override the chain.
 	if !strings.Contains(body, "source_of_truth") {
 		t.Fatal("up65 authority ledger must carry source_of_truth ranking")
+	}
+}
+
+// TestUp66Registered verifies the WP9 Evidence / Observability / SOC migration
+// is registered in the ordered migration list after up65, and that the
+// governance-reserved slots 60-62 are still not occupied (WP9 occupies up66,
+// the next free slot after up59/up64/up65).
+func TestUp66Registered(t *testing.T) {
+	if !strings.Contains(migrationsSource, `{Version: 66, Name: "create_evidence_observability_soc_tables", Up: up66},`) {
+		t.Fatal("up66 must be registered in the migration list")
+	}
+	if !strings.Contains(migrationsSource, `{Version: 65, Name: "create_contract_migration_tables", Up: up65},`) {
+		t.Fatal("up65 must precede up66")
+	}
+	// Governance-reserved slot discipline: up60, up61, up62, up63 must never be
+	// redefined, even after WP9.
+	for _, reserved := range []string{"Version: 60,", "Version: 61,", "Version: 62,", "Version: 63,"} {
+		if strings.Contains(migrationsSource, reserved) {
+			t.Fatalf("governance-reserved migration slot must stay free, found %q", reserved)
+		}
+	}
+}
+
+// TestUp66CreatesEvidenceObservabilitySocTables verifies the WP9 DDL declares
+// the Evidence outbox / Anchor reconciler / Metrics / Alerts / Incident /
+// AuditExportBundle tables and the invariants that make them independently
+// verifiable (06 V-EVIDENCE-OBSERVABILITY / WP9 acceptance).
+func TestUp66CreatesEvidenceObservabilitySocTables(t *testing.T) {
+	idx := strings.Index(migrationsSource, "func up66(db *sql.DB) error")
+	if idx < 0 {
+		t.Fatal("up66 function not found")
+	}
+	body := migrationsSource[idx:]
+	if next := strings.Index(body[1:], "\nfunc "); next >= 0 {
+		body = body[:next+1]
+	}
+	for _, tbl := range []string{
+		"evidence_outbox",
+		"anchor_reconcile_runs",
+		"anchor_reconcile_findings",
+		"incident_cases",
+		"alert_rules",
+		"alert_routes",
+		"alert_deliveries",
+		"audit_export_bundles",
+	} {
+		if !strings.Contains(body, tbl) {
+			t.Fatalf("up66 must create table %s", tbl)
+		}
+	}
+	// Evidence outbox must be crash-safe: intent persists in PENDING with a
+	// worker lock and attempt counter so a restarted consumer can take over.
+	if !strings.Contains(body, "worker_id") || !strings.Contains(body, "attempt") {
+		t.Fatal("up66 evidence_outbox must track worker_id + attempt for PENDING-across-restart recovery")
+	}
+	if !strings.Contains(body, "tx_hash") {
+		t.Fatal("up66 evidence_outbox must record tx_hash so a row is reconcile-able (tx_hash != ANCHORED discoverable)")
+	}
+	// alert_deliveries must carry updated_at so a route-send (TestRoute /
+	// Dispatch) can update the delivery timestamp (WP9 alert route testable;
+	// Error 1054 regression guard).
+	if !strings.Contains(body, "updated_at") {
+		t.Fatal("up66 alert_deliveries must include updated_at for routeable delivery updates")
+	}
+	// anchor reconcile finding must be unique per (object_kind, object_id,
+	// finding_type) so an operator sees one issue per object loss, not spam.
+	if !strings.Contains(body, "uq_arf_object_kind_type") {
+		t.Fatal("up66 anchor_reconcile_findings must dedupe findings per (kind,id,type)")
 	}
 }

@@ -81,6 +81,7 @@ var migrations = []Migration{
 	{Version: 59, Name: "create_digital_key_governance_tables", Up: up59},
 	{Version: 64, Name: "create_ota_governance_tables", Up: up64},
 	{Version: 65, Name: "create_contract_migration_tables", Up: up65},
+	{Version: 66, Name: "create_evidence_observability_soc_tables", Up: up66},
 }
 
 // RunMigrations executes all pending migrations in order.
@@ -2782,6 +2783,136 @@ func up65(db *sql.DB) error {
 	for _, s := range stmts {
 		if _, err := db.Exec(s); err != nil {
 			return fmt.Errorf("up65: apply WP8 contract-migration DDL: %w", err)
+		}
+	}
+	return nil
+}
+
+// up66 creates the WP9 Evidence / Observability / SOC persistence (04 §WP9 /
+// 06 V-* / kanban t_3aba016d). It introduces:
+//   - evidence_outbox                : durable evidence-anchor INTENT queue that
+//     survives worker restarts (PENDING persisting across crash). Separate from
+//     governance_anchor_outbox (governance subjects) so evidence anchoring has
+//     its own crash-safe supply.
+//   - anchor_reconcile_runs/findings : detect "object loss" — an evidence batch
+//     whose on-chain anchor is missing, or a tx_hash present without an ANCHORED
+//     status (tx_hash != ANCHORED must be visible to operators).
+//   - incident_cases                 : SOC incident record linked to evidence /
+//     alerts for investigation.
+//   - alert_rules / alert_routes / alert_deliveries : routeable alerting with a
+//     testable route (a delivery row proves the route fired end-to-end).
+//   - audit_export_bundles           : independently verifiable export bundle
+//     metadata (plaintext manifest + records stored; signature + checksums let a
+//     third party verify without the platform).
+// Migration numbering: up60-62 governance-reserved (do not occupy). This is 66,
+// the next free slot after 65 in the V2.4 remodel chain.
+func up66(db *sql.DB) error {
+	stmts := []string{
+		`CREATE TABLE IF NOT EXISTS evidence_outbox (
+	id             BIGINT AUTO_INCREMENT PRIMARY KEY,
+	intent_id      VARCHAR(128) NOT NULL UNIQUE,
+	subject_type   VARCHAR(32)  NOT NULL,
+	subject_id     VARCHAR(128) NOT NULL,
+	payload_hash   VARCHAR(128) NOT NULL,
+	status         VARCHAR(32)  NOT NULL DEFAULT 'PENDING',
+	tx_hash        VARCHAR(128) NULL,
+	block_number   BIGINT NULL,
+	worker_id      VARCHAR(128) NOT NULL DEFAULT '',
+	attempt        INT NOT NULL DEFAULT 0,
+	last_error     TEXT NULL,
+	created_at     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	updated_at     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+	UNIQUE KEY uq_eo_payload (subject_type, subject_id, payload_hash),
+	INDEX idx_eo_status (status, updated_at),
+	INDEX idx_eo_worker (worker_id, updated_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+
+		`CREATE TABLE IF NOT EXISTS anchor_reconcile_runs (
+	run_id     BIGINT AUTO_INCREMENT PRIMARY KEY,
+	total      INT NOT NULL DEFAULT 0,
+	found_issues INT NOT NULL DEFAULT 0,
+	started_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	finished_at DATETIME NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+
+		`CREATE TABLE IF NOT EXISTS anchor_reconcile_findings (
+	finding_id BIGINT AUTO_INCREMENT PRIMARY KEY,
+	run_id     BIGINT NOT NULL,
+	object_kind VARCHAR(32) NOT NULL,
+	object_id  VARCHAR(128) NOT NULL,
+	finding_type VARCHAR(32) NOT NULL,
+	message    TEXT NOT NULL,
+	created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	INDEX idx_arf_run (run_id),
+	UNIQUE KEY uq_arf_object_kind_type (object_kind, object_id, finding_type)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+
+		`CREATE TABLE IF NOT EXISTS incident_cases (
+	case_id     VARCHAR(64) NOT NULL PRIMARY KEY,
+	title       VARCHAR(255) NOT NULL,
+	severity    VARCHAR(16) NOT NULL,
+	status      VARCHAR(32) NOT NULL DEFAULT 'OPEN',
+	source_type VARCHAR(32) NOT NULL,
+	source_id   VARCHAR(128) NULL,
+	details     TEXT NULL,
+	assigned_to VARCHAR(128) NULL,
+	created_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	updated_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+	closed_at   DATETIME NULL,
+	INDEX idx_inc_status (status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+
+		`CREATE TABLE IF NOT EXISTS alert_rules (
+	rule_id     VARCHAR(64) NOT NULL PRIMARY KEY,
+	name        VARCHAR(255) NOT NULL,
+	condition_key VARCHAR(64) NOT NULL,
+	severity    VARCHAR(16) NOT NULL,
+	enabled     TINYINT(1) NOT NULL DEFAULT 1,
+	created_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	updated_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+
+		`CREATE TABLE IF NOT EXISTS alert_routes (
+	route_id    VARCHAR(64) NOT NULL PRIMARY KEY,
+	name        VARCHAR(255) NOT NULL,
+	kind        VARCHAR(32) NOT NULL,
+	target      VARCHAR(512) NOT NULL,
+	enabled     TINYINT(1) NOT NULL DEFAULT 1,
+	created_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	updated_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+
+		`CREATE TABLE IF NOT EXISTS alert_deliveries (
+	delivery_id BIGINT AUTO_INCREMENT PRIMARY KEY,
+	rule_id     VARCHAR(64) NOT NULL,
+	route_id    VARCHAR(64) NOT NULL,
+	event_type  VARCHAR(64) NOT NULL,
+	subject_id  VARCHAR(128) NULL,
+	message     TEXT NOT NULL,
+	status      VARCHAR(32) NOT NULL DEFAULT 'QUEUED',
+	sent_at     DATETIME NULL,
+	error       TEXT NULL,
+	updated_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+	created_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	INDEX idx_ad_status (status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+
+		`CREATE TABLE IF NOT EXISTS audit_export_bundles (
+	bundle_id   VARCHAR(64) NOT NULL PRIMARY KEY,
+	scope_type  VARCHAR(32) NOT NULL,
+	scope_from  DATETIME NULL,
+	scope_to    DATETIME NULL,
+	count       INT NOT NULL DEFAULT 0,
+	manifest_sha256 VARCHAR(64) NOT NULL,
+	signature   VARCHAR(256) NULL,
+	signer_key_id VARCHAR(128) NULL,
+	created_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	INDEX idx_aeb_scope (scope_type, scope_from)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+	}
+	for _, s := range stmts {
+		if _, err := db.Exec(s); err != nil {
+			return fmt.Errorf("up66: apply WP9 SOC/observability DDL: %w", err)
 		}
 	}
 	return nil
