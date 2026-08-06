@@ -76,6 +76,7 @@ var migrations = []Migration{
 	{Version: 54, Name: "add_chain_registration_identity_state", Up: up54},
 	{Version: 55, Name: "create_governance_schema_registry", Up: up55},
 	{Version: 56, Name: "create_identity_lifecycle_tables", Up: up56},
+	{Version: 57, Name: "create_trust_governance_tables", Up: up57},
 }
 
 // RunMigrations executes all pending migrations in order.
@@ -2329,6 +2330,77 @@ func up56(db *sql.DB) error {
 	for _, s := range stmts {
 		if _, err := db.Exec(s); err != nil {
 			return fmt.Errorf("up56: apply lifecycle DDL: %w", err)
+		}
+	}
+	return nil
+}
+
+// up57 creates the WP3 public-trust deterministic governance tables. It mirrors
+// the packages/trust engine's persistence contract (StateStore rows): the
+// per-subject TrustEvent log (idempotent dedup on TrustEventID, only FINALIZED
+// rows score), the subject Restriction lifecycle, the frozen
+// TrustDecisionSnapshot, and the auditable Remediation trail. Migration
+// numbering: WP3 uses 57 (up58-59 reserved for later WP; up60-62
+// governance-reserved; do not occupy).
+func up57(db *sql.DB) error {
+	stmts := []string{
+		`CREATE TABLE IF NOT EXISTS trust_event (
+	trust_event_id      VARCHAR(66)  NOT NULL PRIMARY KEY,
+	trust_subject_id    VARCHAR(66)  NOT NULL,
+	schema_version      INT UNSIGNED NOT NULL DEFAULT 1,
+	event_type          VARCHAR(64)  NOT NULL,
+	severity            VARCHAR(16)  NOT NULL,
+	status              VARCHAR(16)  NOT NULL,
+	evidence_root       VARCHAR(66)  NOT NULL,
+	domain_scope        VARCHAR(32)  NOT NULL DEFAULT '',
+	adverse             TINYINT      NOT NULL DEFAULT 0,
+	confidence          VARCHAR(16)  NOT NULL DEFAULT '',
+	occurred_at         BIGINT UNSIGNED NOT NULL DEFAULT 0,
+	seq                 BIGINT UNSIGNED NOT NULL DEFAULT 0,
+	source_operation_id VARCHAR(66)  NOT NULL DEFAULT '',
+	created_at          DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	UNIQUE KEY uq_trust_event_subject_id (trust_subject_id, trust_event_id),
+	KEY idx_trust_event_status (status),
+	KEY idx_trust_event_subject_seq (trust_subject_id, seq)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+		`CREATE TABLE IF NOT EXISTS trust_restriction (
+	subject_id             VARCHAR(66) NOT NULL PRIMARY KEY,
+	state                  VARCHAR(16) NOT NULL,
+	since_nanos            BIGINT      NOT NULL DEFAULT 0,
+	expires_nanos          BIGINT      NOT NULL DEFAULT 0,
+	last_remediation_nanos BIGINT      NOT NULL DEFAULT 0,
+	updated_at             DATETIME    NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+		`CREATE TABLE IF NOT EXISTS trust_decision_snapshot (
+	trust_decision_id    VARCHAR(66)  NOT NULL PRIMARY KEY,
+	operation_id         VARCHAR(66)  NOT NULL,
+	subject_id           VARCHAR(66)  NOT NULL,
+	decision             VARCHAR(32)  NOT NULL,
+	contextual_risk      INT UNSIGNED NOT NULL DEFAULT 0,
+	profile_root         VARCHAR(66)  NOT NULL,
+	restriction_root     VARCHAR(66)  NOT NULL DEFAULT '',
+	required_step_up     VARCHAR(66)  NOT NULL DEFAULT '',
+	valid_until          BIGINT UNSIGNED NOT NULL DEFAULT 0,
+	finalized_block      BIGINT UNSIGNED NOT NULL DEFAULT 0,
+	freeze_source_event  VARCHAR(66)  NOT NULL DEFAULT '',
+	snapshot_hash        VARCHAR(66)  NOT NULL,
+	created_at           DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	UNIQUE KEY uq_trust_decision_snapshot_hash (snapshot_hash)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+		`CREATE TABLE IF NOT EXISTS trust_remediation (
+	remediation_id VARCHAR(66) NOT NULL PRIMARY KEY,
+	subject_id     VARCHAR(66) NOT NULL,
+	kind           VARCHAR(64) NOT NULL,
+	evidence_root  VARCHAR(66) NOT NULL,
+	approved_by    VARCHAR(66) NOT NULL,
+	approved_nanos BIGINT      NOT NULL DEFAULT 0,
+	created_at     DATETIME    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	KEY idx_trust_remediation_subject (subject_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+	}
+	for _, s := range stmts {
+		if _, err := db.Exec(s); err != nil {
+			return fmt.Errorf("up57: apply trust governance DDL: %w", err)
 		}
 	}
 	return nil

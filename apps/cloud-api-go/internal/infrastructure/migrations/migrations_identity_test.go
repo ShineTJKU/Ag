@@ -77,9 +77,9 @@ func TestUp56Registered(t *testing.T) {
 	if !strings.Contains(migrationsSource, `{Version: 55, Name: "create_governance_schema_registry", Up: up55},`) {
 		t.Fatal("up55 must precede up56")
 	}
-	// reserved slots 57.. and 60-62 must not be defined
+	// reserved slots 58.. and up60-62 must not be defined (57 is WP3 trust)
 	for _, reserved := range []string{
-		`{Version: 57,`, `{Version: 58,`, `{Version: 59,`,
+		`{Version: 58,`, `{Version: 59,`,
 		`{Version: 60,`, `{Version: 61,`, `{Version: 62,`, `{Version: 63,`,
 	} {
 		if strings.Contains(migrationsSource, reserved) {
@@ -111,5 +111,55 @@ func TestUp56CreatesLifecycleTables(t *testing.T) {
 	}
 	if !strings.Contains(body, "uq_lifecycle_kdr_hash") {
 		t.Fatal("up56 receipt table must dedupe on receipt_hash")
+	}
+}
+
+// TestUp57Registered verifies the WP3 trust governance migration is registered
+// after up56 and that reserved slots (>,57 and up60-62) are not occupied.
+func TestUp57Registered(t *testing.T) {
+	if !strings.Contains(migrationsSource, `{Version: 57, Name: "create_trust_governance_tables", Up: up57},`) {
+		t.Fatal("up57 must be registered in the migration list")
+	}
+	if !strings.Contains(migrationsSource, `{Version: 56, Name: "create_identity_lifecycle_tables", Up: up56},`) {
+		t.Fatal("up56 must precede up57")
+	}
+	// reserved slots 58.. and 60-62 must not be defined
+	for _, reserved := range []string{
+		`{Version: 58,`, `{Version: 59,`,
+		`{Version: 60,`, `{Version: 61,`, `{Version: 62,`, `{Version: 63,`,
+	} {
+		if strings.Contains(migrationsSource, reserved) {
+			t.Fatalf("reserved migration slot must not be occupied: %s", reserved)
+		}
+	}
+}
+
+// TestUp57CreatesTrustTables verifies the WP3 trust governance DDL declares the
+// trust event / restriction / decision snapshot / remediation tables and the
+// idempotency constraints.
+func TestUp57CreatesTrustTables(t *testing.T) {
+	idx := strings.Index(migrationsSource, "func up57(db *sql.DB) error")
+	if idx < 0 {
+		t.Fatal("up57 function not found")
+	}
+	body := migrationsSource[idx:]
+	if next := strings.Index(body[1:], "\nfunc "); next >= 0 {
+		body = body[:next+1]
+	}
+	for _, tbl := range []string{
+		"trust_event",
+		"trust_restriction",
+		"trust_decision_snapshot",
+		"trust_remediation",
+	} {
+		if !strings.Contains(body, tbl) {
+			t.Fatalf("up57 must create table %s", tbl)
+		}
+	}
+	if !strings.Contains(body, "uq_trust_event_subject_id") {
+		t.Fatal("up57 trust_event table must dedupe on (subject, event id)")
+	}
+	if !strings.Contains(body, "uq_trust_decision_snapshot_hash") {
+		t.Fatal("up57 decision snapshot table must dedupe on snapshot_hash")
 	}
 }

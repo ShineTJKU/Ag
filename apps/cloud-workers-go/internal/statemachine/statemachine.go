@@ -13,14 +13,21 @@ package statemachine
 type Domain string
 
 const (
-	DomainV2XEvent         Domain = "V2X_EVENT"
-	DomainEvidenceEvent    Domain = "EVIDENCE_EVENT"
-	DomainEvidenceBatch    Domain = "EVIDENCE_BATCH"
-	DomainOTACampaign      Domain = "OTA_CAMPAIGN"
-	DomainOTAAccessGrant   Domain = "OTA_ACCESS_GRANT"
-	DomainDigitalKeyAuth   Domain = "DIGITAL_KEY_AUTH"
-	DomainCommandTask      Domain = "COMMAND_TASK"
-	DomainTelemetryRetion  Domain = "TELEMETRY_RETENTION"
+	DomainV2XEvent        Domain = "V2X_EVENT"
+	DomainEvidenceEvent   Domain = "EVIDENCE_EVENT"
+	DomainEvidenceBatch   Domain = "EVIDENCE_BATCH"
+	DomainOTACampaign     Domain = "OTA_CAMPAIGN"
+	DomainOTAAccessGrant  Domain = "OTA_ACCESS_GRANT"
+	DomainDigitalKeyAuth  Domain = "DIGITAL_KEY_AUTH"
+	DomainCommandTask     Domain = "COMMAND_TASK"
+	DomainTelemetryRetion Domain = "TELEMETRY_RETENTION"
+	// V2.4 trust domains (WP3 public trust deterministic governance). These
+	// encode the TrustEvent status lifecycle and the subject Restriction
+	// lifecycle so the centralized transition-authority (GAP-R2) has a real
+	// production consumer in the trust engine's persistence bridge rather than
+	// remaining dead code.
+	DomainTrustEvent       Domain = "TRUST_EVENT"
+	DomainTrustRestriction Domain = "TRUST_RESTRICTION"
 )
 
 // allowedTransitions is the canonical map of (domain, from-state) -> set of
@@ -32,11 +39,11 @@ const (
 // than silently corrupting state.
 var allowedTransitions = map[Domain]map[string]map[string]struct{}{
 	DomainV2XEvent: {
-		"CLAIMING":          {"PROCESSING": {}},
-		"PROCESSING":        {"PROCESSED": {}, "RETRYABLE_FAILED": {}, "FAILED": {}},
-		"RETRYABLE_FAILED":  {"PROCESSING": {}, "FAILED": {}},
-		"PROCESSED":         {}, // terminal
-		"FAILED":            {}, // terminal
+		"CLAIMING":         {"PROCESSING": {}},
+		"PROCESSING":       {"PROCESSED": {}, "RETRYABLE_FAILED": {}, "FAILED": {}},
+		"RETRYABLE_FAILED": {"PROCESSING": {}, "FAILED": {}},
+		"PROCESSED":        {}, // terminal
+		"FAILED":           {}, // terminal
 	},
 	DomainEvidenceEvent: {
 		"UPLOADED":         {"BATCHING": {}},
@@ -60,42 +67,63 @@ var allowedTransitions = map[Domain]map[string]map[string]struct{}{
 		"FAILED":           {}, // terminal
 	},
 	DomainOTACampaign: {
-		"DRAFT":         {"PUBLISHED": {}, "ARCHIVED": {}},
-		"PUBLISHED":     {"STARTED": {}, "ARCHIVED": {}},
-		"STARTED":       {"COMPLETED": {}, "STARTED_WITH_ERRORS": {}, "ABORTED": {}},
+		"DRAFT":               {"PUBLISHED": {}, "ARCHIVED": {}},
+		"PUBLISHED":           {"STARTED": {}, "ARCHIVED": {}},
+		"STARTED":             {"COMPLETED": {}, "STARTED_WITH_ERRORS": {}, "ABORTED": {}},
 		"STARTED_WITH_ERRORS": {"COMPLETED": {}, "ABORTED": {}},
-		"COMPLETED":     {}, // terminal
-		"ABORTED":       {}, // terminal
-		"ARCHIVED":      {}, // terminal
+		"COMPLETED":           {}, // terminal
+		"ABORTED":             {}, // terminal
+		"ARCHIVED":            {}, // terminal
 	},
 	DomainOTAAccessGrant: {
-		"ACTIVE":   {"USED": {}, "EXPIRED": {}, "REVOKED": {}, "FAILED": {}},
-		"USED":     {"EXPIRED": {}, "REVOKED": {}},
-		"EXPIRED":  {}, // terminal
-		"REVOKED":  {}, // terminal
-		"FAILED":   {}, // terminal
+		"ACTIVE":  {"USED": {}, "EXPIRED": {}, "REVOKED": {}, "FAILED": {}},
+		"USED":    {"EXPIRED": {}, "REVOKED": {}},
+		"EXPIRED": {}, // terminal
+		"REVOKED": {}, // terminal
+		"FAILED":  {}, // terminal
 	},
 	DomainDigitalKeyAuth: {
-		"PENDING":  {"ACTIVE": {}, "REVOKED": {}},
-		"ACTIVE":   {"SUSPENDED": {}, "EXPIRED": {}, "REVOKED": {}},
+		"PENDING":   {"ACTIVE": {}, "REVOKED": {}},
+		"ACTIVE":    {"SUSPENDED": {}, "EXPIRED": {}, "REVOKED": {}},
 		"SUSPENDED": {"ACTIVE": {}, "REVOKED": {}},
-		"EXPIRED":  {}, // terminal
-		"REVOKED":  {}, // terminal
+		"EXPIRED":   {}, // terminal
+		"REVOKED":   {}, // terminal
 	},
 	DomainCommandTask: {
-		"PENDING":         {"DELIVERING": {}, "FAILED": {}},
-		"DELIVERING":      {"DELIVERED": {}, "FAILED": {}, "TIMEOUT": {}},
-		"DELIVERED":       {"ACKED": {}, "TIMEOUT": {}},
-		"ACKED":           {}, // terminal success
-		"TIMEOUT":         {"RETRYABLE_FAILED": {}},
+		"PENDING":          {"DELIVERING": {}, "FAILED": {}},
+		"DELIVERING":       {"DELIVERED": {}, "FAILED": {}, "TIMEOUT": {}},
+		"DELIVERED":        {"ACKED": {}, "TIMEOUT": {}},
+		"ACKED":            {}, // terminal success
+		"TIMEOUT":          {"RETRYABLE_FAILED": {}},
 		"RETRYABLE_FAILED": {"DELIVERING": {}, "FAILED": {}},
-		"FAILED":          {}, // terminal
+		"FAILED":           {}, // terminal
 	},
 	DomainTelemetryRetion: {
 		"PENDING":    {"PROCESSING": {}},
 		"PROCESSING": {"COMPLETED": {}, "FAILED": {}},
 		"COMPLETED":  {}, // terminal
 		"FAILED":     {}, // terminal
+	},
+	// V2.4 TrustEvent status lifecycle (mirrors packages/trust event.go).
+	// Only FINALIZED events score; PROVISIONAL/VALIDATED accumulate but do not
+	// score; REJECTED is a dead drop; FINALIZED may be REVERSED for integrity
+	// damage but never re-finalized (V-TRUST Reversal / Crypto≠Event).
+	DomainTrustEvent: {
+		"PROVISIONAL": {"VALIDATED": {}, "REJECTED": {}},
+		"VALIDATED":   {"FINALIZED": {}, "REJECTED": {}},
+		"FINALIZED":   {"REVERSED": {}},
+		"REVERSED":    {}, // terminal
+		"REJECTED":    {}, // terminal
+	},
+	// V2.4 subject Restriction lifecycle (mirrors packages/trust recovery.go).
+	// REVOKED is terminal except a governance-approved remediation lowers it to
+	// PROBATION; PROBATION may exit to NONE only after the interval + a fresh
+	// remediation (Recovery 需 Remediation).
+	DomainTrustRestriction: {
+		"NONE":       {"RESTRICTED": {}, "PROBATION": {}, "REVOKED": {}},
+		"RESTRICTED": {"PROBATION": {}, "REVOKED": {}},
+		"PROBATION":  {"NONE": {}, "RESTRICTED": {}, "REVOKED": {}},
+		"REVOKED":    {"PROBATION": {}}, // governance remediation only
 	},
 }
 
