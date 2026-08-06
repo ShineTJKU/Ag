@@ -17,8 +17,8 @@ this backlog is the planning view over those packages.
 
 | ID | Title | Status | Owner | Evidence / Source | Exit Criteria |
 |----|-------|--------|-------|-------------------|---------------|
-| PM-001 | Classify the huge Git working-tree delta | IN_PROGRESS | TBD | `git status` shows thousands of deleted tracked files and many modified/untracked paths. | Inventory groups are marked keep/archive/ignore/restore; no unexplained mass deletion remains. Task: TASK-002-HYGIENE-S1. |
-| PM-002 | Refresh release-gate evidence | TODO | TBD | `docs/verification/release_gate_checklist.md` | Every mandatory command has a dated PASS/FAIL/BLOCKED record. Task: TASK-003-GATES-S1. |
+| PM-001 | Classify the huge Git working-tree delta | DONE | TBD | `git status` shows thousands of deleted tracked files and many modified/untracked paths. | Inventory groups are marked keep/archive/ignore/restore; no unexplained mass deletion remains. Task: TASK-002-HYGIENE-S1（分类完成，矩阵在 evidence/；处置执行转入 TASK-004/005/006/012）。 |
+| PM-002 | Refresh release-gate evidence | IN_PROGRESS | TBD | `docs/verification/release_gate_checklist.md` | Every mandatory command has a dated PASS/FAIL/BLOCKED record. Task: TASK-003-GATES-S1（治理门禁已建，release 门禁执行待排）。 |
 | PM-003 | Resolve release branch/tag path | TODO | TBD | Release checklist §5 says release tag is blocked by Git metadata/snapshot path. | Clean clone or controlled repo path exists; release branch/tag procedure is executable. |
 | PM-004 | Run capacity load tests | TODO | TBD | Release checklist says capacity is READY_FOR_LOADTEST, not PASS. | 100/500/1000 gateway results are archived and summarized. |
 | PM-005 | Keep AUD-09/10/11 reporting accurate | TODO | TBD | Release checklist §6 | Command worker items remain PLANNED in all release/status docs. |
