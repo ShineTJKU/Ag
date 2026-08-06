@@ -286,7 +286,7 @@ func TestUp64Registered(t *testing.T) {
 	// be redefined; 65+ remain for later WP.
 	for _, reserved := range []string{
 		`{Version: 60,`, `{Version: 61,`, `{Version: 62,`, `{Version: 63,`,
-		`{Version: 65,`, `{Version: 66,`, `{Version: 67,`,
+		`{Version: 66,`, `{Version: 67,`,
 	} {
 		if strings.Contains(migrationsSource, reserved) {
 			t.Fatalf("reserved migration slot must not be occupied: %s", reserved)
@@ -330,5 +330,51 @@ func TestUp64CreatesOtaGovernanceTables(t *testing.T) {
 	}
 	if !strings.Contains(body, "uq_ota_tv_root") {
 		t.Fatal("up64 trust view must dedupe on view_root")
+	}
+}
+
+// TestUp65Registered verifies the up65 WP8 contract-migration migration is
+// registered in the ordered migration list after up64, and that the
+// governance-reserved slots up60-62 are NOT occupied.
+func TestUp65Registered(t *testing.T) {
+	if !strings.Contains(migrationsSource, `{Version: 65, Name: "create_contract_migration_tables", Up: up65},`) {
+		t.Fatal("up65 must be registered in the migration list")
+	}
+	if !strings.Contains(migrationsSource, `{Version: 64, Name: "create_ota_governance_tables", Up: up64},`) {
+		t.Fatal("up64 must precede up65")
+	}
+	// Governance-reserved slot discipline: up60, up61, up62 must never be registered.
+	for _, reserved := range []string{"Version: 60,", "Version: 61,", "Version: 62,"} {
+		if strings.Contains(migrationsSource, reserved) {
+			t.Fatalf("governance-reserved migration slot must stay free, found %q", reserved)
+		}
+	}
+}
+
+// TestUp65CreatesContractMigrationTables verifies the WP8 DDL declares the
+// mirror / shadow / authority-ledger / projection tables (06 V-CONTRACT-MIGRATION).
+func TestUp65CreatesContractMigrationTables(t *testing.T) {
+	idx := strings.Index(migrationsSource, "func up65(db *sql.DB) error")
+	if idx < 0 {
+		t.Fatal("up65 function not found")
+	}
+	body := migrationsSource[idx:]
+	if next := strings.Index(body[1:], "\nfunc "); next >= 0 {
+		body = body[:next+1]
+	}
+	for _, tbl := range []string{
+		"contract_proposal_mirror",
+		"migration_shadow_view",
+		"migration_authority_ledger",
+		"projection_rebuild_state",
+	} {
+		if !strings.Contains(body, tbl) {
+			t.Fatalf("up65 must create table %s", tbl)
+		}
+	}
+	// Authority invariant lives in the ledger: chain roots must be rankable
+	// above mirror roots so MySQL cannot override the chain.
+	if !strings.Contains(body, "source_of_truth") {
+		t.Fatal("up65 authority ledger must carry source_of_truth ranking")
 	}
 }

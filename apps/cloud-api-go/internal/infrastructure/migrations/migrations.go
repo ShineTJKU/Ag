@@ -80,6 +80,7 @@ var migrations = []Migration{
 	{Version: 58, Name: "create_workload_api_security_tables", Up: up58},
 	{Version: 59, Name: "create_digital_key_governance_tables", Up: up59},
 	{Version: 64, Name: "create_ota_governance_tables", Up: up64},
+	{Version: 65, Name: "create_contract_migration_tables", Up: up65},
 }
 
 // RunMigrations executes all pending migrations in order.
@@ -137,7 +138,6 @@ func up30(db *sql.DB) error {
 		block_number BIGINT NULL,
 		retry_count INT NOT NULL DEFAULT 0,
 		last_error TEXT,
-	status                VARCHAR(16)  NOT NULL DEFAULT 'ACTIVE',
 		created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
 		updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
 		INDEX idx_outbox_status (status),
@@ -2727,6 +2727,61 @@ func up64(db *sql.DB) error {
 	for _, s := range stmts {
 		if _, err := db.Exec(s); err != nil {
 			return fmt.Errorf("up64: apply OTA governance DDL: %w", err)
+		}
+	}
+	return nil
+}
+func up65(db *sql.DB) error {
+	// WP8 contract/API/migration persistence (04 §WP8 / 06 V-CONTRACT-MIGRATION).
+	// These tables give the DB-side (off-chain) projection of a contract change:
+	//   - contract_proposal_mirror   : reads from the chain (ContractUpgradeProposal.sol)
+	//     mirror; consumed for projection rebuild / shadow read / audit.
+	//   - migration_shadow_view      : expand/contract shadow comparison holder;
+	//     "shadow read" compares expanded vs legacy renders before contract phase.
+	//   - migration_authority_ledger : the chain-authoritative state root ledger.
+	//     MySQL mirrors the chain root here; MirrorState refuses to diverge from a
+	//     CHAIN root, enforcing "MySQL cannot override the chain".
+	//   - projection_rebuild_state   : records projection rebuilds so a diverged
+	//     projection is discoverable and re-runnable.
+	// Migration numbering: up60-62 governance-reserved (do not occupy). This is 65.
+	stmts := []string{
+		`CREATE TABLE IF NOT EXISTS contract_proposal_mirror (
+	proposal_id      VARCHAR(66) NOT NULL PRIMARY KEY,
+	target_contract  VARCHAR(66) NOT NULL,
+	strategy         VARCHAR(32) NOT NULL,
+	storage_layout_hash VARCHAR(66) NOT NULL,
+	state_root       VARCHAR(66) NOT NULL,
+	status           VARCHAR(16)  NOT NULL,
+	planned_at       DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	executed_at      DATETIME     NULL,
+	UNIQUE KEY uq_cpm_proposal_root (proposal_id, state_root)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+		`CREATE TABLE IF NOT EXISTS migration_shadow_view (
+	shadow_id      VARCHAR(66) NOT NULL PRIMARY KEY,
+	object_id      VARCHAR(66) NOT NULL,
+	expanded_value VARCHAR(4096) NOT NULL,
+	legacy_value   VARCHAR(4096) NOT NULL,
+	expanded_layout_hash VARCHAR(66) NOT NULL,
+	shadow_matched TINYINT UNSIGNED NOT NULL DEFAULT 0,
+	checked_at     DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+		`CREATE TABLE IF NOT EXISTS migration_authority_ledger (
+	object_id     VARCHAR(66) NOT NULL PRIMARY KEY,
+	state_root    VARCHAR(66) NOT NULL,
+	source_of_truth VARCHAR(16) NOT NULL,
+	applied_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+		`CREATE TABLE IF NOT EXISTS projection_rebuild_state (
+	projection_id VARCHAR(66) NOT NULL PRIMARY KEY,
+	object_id     VARCHAR(66) NOT NULL,
+	rebuild_log   TEXT,
+	rebuilt_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	UNIQUE KEY uq_prs_object (object_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+	}
+	for _, s := range stmts {
+		if _, err := db.Exec(s); err != nil {
+			return fmt.Errorf("up65: apply WP8 contract-migration DDL: %w", err)
 		}
 	}
 	return nil
