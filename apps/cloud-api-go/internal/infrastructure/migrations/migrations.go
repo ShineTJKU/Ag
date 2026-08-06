@@ -83,6 +83,7 @@ var migrations = []Migration{
 	{Version: 65, Name: "create_contract_migration_tables", Up: up65},
 	{Version: 66, Name: "create_evidence_observability_soc_tables", Up: up66},
 	{Version: 67, Name: "create_resilience_tara_privacy_tables", Up: up67},
+	{Version: 68, Name: "create_identity_foundation_projection_tables", Up: up68},
 }
 
 // RunMigrations executes all pending migrations in order.
@@ -277,10 +278,10 @@ func up33(db *sql.DB) error {
 // up34 creates the digital_key_tasks table that backs the digital-key worker.
 //
 // The table is the polling queue for the Digital Key worker (P3). Each row
-// represents a unit of work — revoking an expired ota_key_grant, auditing an
+// represents a unit of work ? revoking an expired ota_key_grant, auditing an
 // abnormal access attempt, or applying a reputation penalty. The worker
 // claims rows atomically with FOR UPDATE SKIP LOCKED and drives them through
-// the PENDING → CLAIMING → PROCESSING → PROCESSED state machine (with
+// the PENDING ? CLAIMING ? PROCESSING ? PROCESSED state machine (with
 // RETRYABLE_FAILED / FAILED for error paths).
 func up34(db *sql.DB) error {
 	if _, err := db.Exec(`CREATE TABLE IF NOT EXISTS digital_key_tasks (
@@ -314,11 +315,11 @@ func up34(db *sql.DB) error {
 //
 // telemetry_summaries stores aggregated, low-frequency telemetry summaries
 // (one row per vehicle per period), anomalies, and risk events. Raw high-
-// frequency BSM / sensor readings are NOT stored individually — they are
+// frequency BSM / sensor readings are NOT stored individually ? they are
 // aggregated by the Telemetry worker into summary rows.
 //
 // cloud_commands is the polling queue for the Command worker. Each row
-// represents a cloud → vehicle command whose delivery/ack/timeout lifecycle is
+// represents a cloud ? vehicle command whose delivery/ack/timeout lifecycle is
 // driven by the worker with FOR UPDATE SKIP LOCKED claiming and exponential
 // backoff retries, mirroring the digital_key_tasks pattern.
 func up35(db *sql.DB) error {
@@ -410,14 +411,14 @@ func up36(db *sql.DB) error {
 // mirrors the Python reference model's identity gate and lets the worker
 // evaluate identity state from a single row read.
 func up37(db *sql.DB) error {
-	// v2x_events.reason_code — structured denial / penalty cause.
+	// v2x_events.reason_code ? structured denial / penalty cause.
 	if err := addColumnIfMissing(db, "v2x_events",
 		"reason_code",
 		"VARCHAR(64) DEFAULT NULL AFTER decision"); err != nil {
 		return fmt.Errorf("up37: add v2x_events.reason_code: %w", err)
 	}
 
-	// v2x_reputation.identity_status — identity lifecycle gate.
+	// v2x_reputation.identity_status ? identity lifecycle gate.
 	// Defaults to ACTIVE so existing rows are not retroactively blocked.
 	if err := addColumnIfMissing(db, "v2x_reputation",
 		"identity_status",
@@ -486,7 +487,7 @@ func up38(db *sql.DB) error {
 			ADD UNIQUE INDEX uq_ota_grant_scope (campaign_id, release_id, vehicle_id, gateway_id, scope)`); err != nil {
 			msg := err.Error()
 			// Duplicate key name on re-runs or if duplicate data prevents
-			// index creation. Log but do not fail — the index can be added
+			// index creation. Log but do not fail ? the index can be added
 			// manually after dedup.
 			if !strings.Contains(msg, "Duplicate key name") {
 				return fmt.Errorf("up38: add uq_ota_grant_scope: %w", err)
@@ -537,7 +538,7 @@ func up39(db *sql.DB) error {
 
 // up40 adds soft-delete revocation columns to vehicle_gateway_bindings so
 // that RevokeAuthorization can UPDATE (not hard DELETE) a binding row.
-// P0-6: RevokeAuthorization must not hard-DELETE bindings — it must set
+// P0-6: RevokeAuthorization must not hard-DELETE bindings ? it must set
 // status='REVOKED', revoked_at, revoked_reason, and audit_event_id so the
 // revocation is auditable and the row is preserved for forensic history.
 func up40(db *sql.DB) error {
@@ -569,7 +570,7 @@ func up40(db *sql.DB) error {
 //
 // The legacy ota_key_grants table is retained as LEGACY_COMPAT for read
 // fallback so existing rows keep working; new writes dual-write into the new
-// tables. This is the P1-1 compat stage — it does NOT break the running OTA
+// tables. This is the P1-1 compat stage ? it does NOT break the running OTA
 // chain. P1 requirement.
 func up41(db *sql.DB) error {
 	if _, err := db.Exec(`
@@ -671,7 +672,7 @@ func up43(db *sql.DB) error {
 	if _, err := db.Exec(`
 CREATE INDEX idx_outbox_worker ON governance_anchor_outbox (worker_id, updated_at)
 `); err != nil {
-		// Index may already exist from a prior partial run — not fatal.
+		// Index may already exist from a prior partial run ? not fatal.
 		// We check for the specific "Duplicate key name" error string.
 		if !strings.Contains(err.Error(), "Duplicate") {
 			return fmt.Errorf("up43: create idx_outbox_worker: %w", err)
@@ -696,7 +697,7 @@ CREATE INDEX idx_outbox_worker ON governance_anchor_outbox (worker_id, updated_a
 //     leaf hash, its index within the batch (sorted by seq ASC, id ASC), and the
 //     JSON-encoded sibling path.
 //
-// This migration is purely additive — no existing column is renamed or dropped.
+// This migration is purely additive ? no existing column is renamed or dropped.
 // The OTA/Evidence main chain continues to work; new batches simply populate
 // additional fields. (batch_root column is dropped later in up45.)
 func up44(db *sql.DB) error {
@@ -732,7 +733,7 @@ func up44(db *sql.DB) error {
 	// after this migration will set is_legacy_merkle=0 explicitly.
 	//
 	// Note: the previous `merkle_root = batch_root` predicate is intentionally
-	// removed — the batch_root column is dropped in up45 and the equality check
+	// removed ? the batch_root column is dropped in up45 and the equality check
 	// is no longer a reliable legacy signal under the Merkle-only policy.
 	if _, err := db.Exec(`
 UPDATE evidence_batches
@@ -746,19 +747,19 @@ WHERE merkle_root = '' OR merkle_root IS NULL
 
 // up45 drops the legacy batch_root column and the is_legacy_merkle flag from
 // evidence_batches. After the Merkle-only migration, merkle_root is the ONLY
-// integrity root for evidence batches — batch_root was kept temporarily as a
+// integrity root for evidence batches ? batch_root was kept temporarily as a
 // compatibility mirror (batch_root = merkle_root) and is no longer needed.
 //
 // This migration also drops the legacy is_legacy_merkle column: every batch
 // must now be Merkle-enabled (merkle_root non-empty), and any pre-migration
 // batch is expected to be reset/rebatched rather than flagged legacy.
 //
-// The migration is idempotent — it checks information_schema for column/index
+// The migration is idempotent ? it checks information_schema for column/index
 // existence before dropping, so it is safe to run on both fresh databases
 // (where batch_root was never created) and on existing databases that still
 // carry the legacy columns.
 func up45(db *sql.DB) error {
-	// Drop the unique index on batch_root first (if it exists) — MySQL does not
+	// Drop the unique index on batch_root first (if it exists) ? MySQL does not
 	// allow DROP COLUMN when an index references it.
 	if _, err := db.Exec(`
 ALTER TABLE evidence_batches
@@ -875,7 +876,7 @@ CREATE TABLE IF NOT EXISTS ota_install_tasks (
 // up47 creates the Digital Key lifecycle tables.
 //
 // Three tables back the Digital Key state machine:
-//   - digital_key_requests: request → risk check → approve/reject → grant
+//   - digital_key_requests: request ? risk check ? approve/reject ? grant
 //     creation lifecycle. Replaces the previous "parasitic on ota_key_grants"
 //     model where authorization facts lived inside OTA grant rows.
 //   - digital_key_grants: independent grant records with their own
@@ -883,7 +884,7 @@ CREATE TABLE IF NOT EXISTS ota_install_tasks (
 //     ota_key_grants (R3 anti-pattern: authorization data parasitic on
 //     functional tables).
 //   - digital_key_access_audits: per-access attempt audit trail used for
-//     reputation impact (denied access → negative reputation event).
+//     reputation impact (denied access ? negative reputation event).
 //
 // Anti-patterns addressed:
 //   - R1 client self-reported auth status: Grant facts come from DB only.
@@ -997,11 +998,11 @@ CREATE TABLE IF NOT EXISTS digital_key_access_audits (
 // rejected" with per-supporter evidence.
 //
 // v2x_candidates: one row per candidate message; transitions through
-// CANDIDATE_PENDING → THRESHOLD_REACHED → TRUSTED/REJECTED/EXPIRED.
+// CANDIDATE_PENDING ? THRESHOLD_REACHED ? TRUSTED/REJECTED/EXPIRED.
 // v2x_candidate_supports: one row per (candidate, supporter); unique
 // constraint (candidate_id, source_id) enforces "one source, one vote".
 //
-// This table does NOT replace v2x_events — candidates are a higher-level
+// This table does NOT replace v2x_events ? candidates are a higher-level
 // aggregation above events. A candidate may reference an event_id.
 func up48(db *sql.DB) error {
 	if _, err := db.Exec(`
@@ -1072,7 +1073,7 @@ CREATE TABLE IF NOT EXISTS v2x_candidate_supports (
 // Three tables back the unified business-entity reputation model:
 //   - entity_reputation: real-time reputation state per subject (vehicle,
 //     gateway, publisher, v2x source, device, operator). NOT Besu consensus
-//     node reputation — business reputation only.
+//     node reputation ? business reputation only.
 //   - reputation_events: immutable ledger of every score change with
 //     idempotency_key to prevent double-deduction on retry (R6 anti-pattern:
 //     non-atomic score updates).
@@ -1085,7 +1086,7 @@ CREATE TABLE IF NOT EXISTS v2x_candidate_supports (
 //     ACTIVE_WITH_MONITORING (<70) / ACTIVE (>=70)
 //   - ApplyReputationEvent is single-transaction with SELECT ... FOR UPDATE
 //     on entity_reputation, keyed by idempotency_key for retry safety.
-//   - Chain checkpoint is OPTIONAL — if no contract support, returns
+//   - Chain checkpoint is OPTIONAL ? if no contract support, returns
 //     CHAIN_CHECKPOINT_NOT_CONFIGURED; evidence anchor still works.
 func up49(db *sql.DB) error {
 	if _, err := db.Exec(`
@@ -1209,7 +1210,7 @@ func up50(db *sql.DB) error {
 // up51 adds gateway_id, vehicle_id, identity_id, and error_code columns to
 // operator_audit_logs so signature-verification failures and gateway-origin
 // audit events record the full authenticated identity triad and a stable
-// machine-readable error code (per gateway_signed_request_contract.md §14).
+// machine-readable error code (per gateway_signed_request_contract.md ?14).
 // Previously the INSERT only stored a single target_id (gateway_id) and a free
 // text reason, making it impossible to correlate failures back to a specific
 // vehicle/identity or to drive alerts off a stable error_code.
@@ -1299,7 +1300,7 @@ ON evidence_events (vehicle_id, current_hash)
 // enrollment/heartbeat.
 //
 // anchor_requests provides a persistent, recoverable submission boundary:
-//   - SUBMITTING: tx_hash not yet persisted — recovery must query the chain
+//   - SUBMITTING: tx_hash not yet persisted ? recovery must query the chain
 //     or local send log before resubmitting.
 //   - ANCHORING: tx_hash persisted but receipt not yet confirmed.
 //
@@ -1871,7 +1872,7 @@ func up23(db *sql.DB) error {
 			return fmt.Errorf("up23: add evidence_events.%s: %w", column.name, err)
 		}
 	}
-	// 确保 vehicle_id 列存在（迁移 14 可能未执行或被旧表替代）
+	// ?? vehicle_id ?????? 14 ????????????
 	if err := addColumnIfMissing(db, "evidence_events", "vehicle_id", "VARCHAR(128)"); err != nil {
 		return fmt.Errorf("up23: add evidence_events.vehicle_id: %w", err)
 	}
@@ -1957,7 +1958,7 @@ func up24(db *sql.DB) error {
 			return fmt.Errorf("up24: add evidence_events.%s: %w", column.name, err)
 		}
 	}
-	// 确保 vehicle_id 列存在（迁移 14 可能未执行或被旧表替代）
+	// ?? vehicle_id ?????? 14 ????????????
 	if err := addColumnIfMissing(db, "evidence_events", "vehicle_id", "VARCHAR(128)"); err != nil {
 		return fmt.Errorf("up24: add evidence_events.vehicle_id: %w", err)
 	}
@@ -2036,7 +2037,7 @@ func up26(db *sql.DB) error {
 		}
 	}
 
-	// Backfill: copy last_heartbeat_at → last_seen_at for existing rows
+	// Backfill: copy last_heartbeat_at ? last_seen_at for existing rows
 	if _, err := db.Exec(`
 		UPDATE gateways
 		SET
@@ -2521,7 +2522,7 @@ func up58(db *sql.DB) error {
 // persistent access), leases (temporary, REFERENCING a TrustDecisionSnapshot),
 // use-slots (dual-ended consumption: phone-first + vehicle-claim with
 // double-spend prevention), and dual receipts (a slot only SETTLES once both a
-// START_RECEIPT and an END_RECEIPT are present — single-ended receipts never
+// START_RECEIPT and an END_RECEIPT are present ? single-ended receipts never
 // settle). Migration numbering: WP5 uses 59 (up60-62 governance-reserved; do
 // not occupy).
 func up59(db *sql.DB) error {
@@ -2603,8 +2604,8 @@ func up59(db *sql.DB) error {
 }
 
 // up64 creates the WP6 OTA governance + multi-ECU upgrade persistence tables. It
-// mirrors the packages/otaupgrade engine's contract (04 §WP6 / 00 baseline §18
-// and §78): the Release/Campaign/Permit OTA trust view, the UpgradePermit bound
+// mirrors the packages/otaupgrade engine's contract (04 ?WP6 / 00 baseline ?18
+// and ?78): the Release/Campaign/Permit OTA trust view, the UpgradePermit bound
 // to a governing TrustDecisionSnapshot (KeyGrant is NOT an independent
 // authorization), the KeyGrantCommitment (CEK wrap-material hash only, never the
 // CEK itself), the ECU update dependency graph + atomic update groups, the
@@ -2734,7 +2735,7 @@ func up64(db *sql.DB) error {
 	return nil
 }
 func up65(db *sql.DB) error {
-	// WP8 contract/API/migration persistence (04 §WP8 / 06 V-CONTRACT-MIGRATION).
+	// WP8 contract/API/migration persistence (04 ?WP8 / 06 V-CONTRACT-MIGRATION).
 	// These tables give the DB-side (off-chain) projection of a contract change:
 	//   - contract_proposal_mirror   : reads from the chain (ContractUpgradeProposal.sol)
 	//     mirror; consumed for projection rebuild / shadow read / audit.
@@ -2789,13 +2790,13 @@ func up65(db *sql.DB) error {
 	return nil
 }
 
-// up66 creates the WP9 Evidence / Observability / SOC persistence (04 §WP9 /
+// up66 creates the WP9 Evidence / Observability / SOC persistence (04 ?WP9 /
 // 06 V-* / kanban t_3aba016d). It introduces:
 //   - evidence_outbox                : durable evidence-anchor INTENT queue that
 //     survives worker restarts (PENDING persisting across crash). Separate from
 //     governance_anchor_outbox (governance subjects) so evidence anchoring has
 //     its own crash-safe supply.
-//   - anchor_reconcile_runs/findings : detect "object loss" — an evidence batch
+//   - anchor_reconcile_runs/findings : detect "object loss" ? an evidence batch
 //     whose on-chain anchor is missing, or a tx_hash present without an ANCHORED
 //     status (tx_hash != ANCHORED must be visible to operators).
 //   - incident_cases                 : SOC incident record linked to evidence /
@@ -3041,3 +3042,168 @@ func up67(db *sql.DB) error {
 	return nil
 }
 
+
+// up68 creates the WP1 V2.9.1 public identity foundation projection tables.
+// Per 53.3, MySQL holds a chain-event-keyed query projection (not the
+// authority): the KERI node proves control, Besu finalizes
+// KeriKeyStateRef / GovernanceProjection / epoch references, and every row in
+// these tables is derived from a recorded FoundationChainEvent. Each table
+// carries chain_* provenance (block / tx / event) so an auditor can trace the
+// projection back to the finalized chain event (Slice A acceptance point 5:
+// MySQL state comes from chain events).
+func up68(db *sql.DB) error {
+	stmts := []string{
+		`CREATE TABLE IF NOT EXISTS foundation_chain_events (
+	event_id       VARCHAR(64)  NOT NULL PRIMARY KEY,
+	event_type     VARCHAR(32)  NOT NULL,
+	subject_id     VARCHAR(128) NOT NULL,
+	block_number   BIGINT       NOT NULL,
+	tx_hash        VARCHAR(128) NOT NULL,
+	event_ts       DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	INDEX idx_fce_subject (subject_id),
+	INDEX idx_fce_type (event_type)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+
+		`CREATE TABLE IF NOT EXISTS keri_key_state_refs (
+	aid                        VARCHAR(64)  NOT NULL PRIMARY KEY,
+	event_sequence_number      BIGINT       NOT NULL,
+	establishment_event_said   VARCHAR(128) NOT NULL,
+	current_key_set_digest     VARCHAR(64)  NOT NULL,
+	next_key_commitment_digest VARCHAR(64)  NOT NULL,
+	signing_threshold_digest   VARCHAR(64)  NOT NULL,
+	witness_set_digest         VARCHAR(64)  NOT NULL,
+	witness_threshold          SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+	delegator_aid              VARCHAR(64)  NULL,
+	delegator_seal_said        VARCHAR(128) NULL,
+	proof_bundle_hash          VARCHAR(64)  NOT NULL,
+	verifier_profile_id        VARCHAR(64)  NOT NULL,
+	state_ref_hash             VARCHAR(64)  NOT NULL,
+	status                     VARCHAR(32)  NOT NULL DEFAULT 'PROPOSED',
+	chain_block                BIGINT       NOT NULL,
+	chain_tx_hash              VARCHAR(128) NOT NULL,
+	finalized_at               DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	INDEX idx_kers_status (status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+
+		`CREATE TABLE IF NOT EXISTS governance_projections (
+	projection_id              VARCHAR(64)  NOT NULL PRIMARY KEY,
+	keri_state_ref_hash        VARCHAR(64)  NOT NULL,
+	control_continuity_ref     VARCHAR(128) NOT NULL,
+	qualification_root         VARCHAR(64)  NOT NULL,
+	relationship_root          VARCHAR(64)  NOT NULL,
+	policy_root                VARCHAR(64)  NOT NULL,
+	revocation_root            VARCHAR(64)  NOT NULL,
+	domain_authority_root      VARCHAR(64)  NOT NULL,
+	consortium_member_root     VARCHAR(64)  NOT NULL,
+	status                     VARCHAR(32)  NOT NULL DEFAULT 'PROPOSED',
+	established_block          BIGINT       NOT NULL,
+	chain_tx_hash              VARCHAR(128) NOT NULL,
+	INDEX idx_gp_status (status),
+	UNIQUE KEY uq_gp_keri_ref (keri_state_ref_hash)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+
+		`CREATE TABLE IF NOT EXISTS root_control_epochs (
+	subject_id          VARCHAR(64)  NOT NULL PRIMARY KEY,
+	root_aid            VARCHAR(64)  NOT NULL,
+	keri_state_ref_hash VARCHAR(64)  NOT NULL,
+	control_epoch       BIGINT       NOT NULL,
+	status              VARCHAR(32)  NOT NULL DEFAULT 'VERIFIED',
+	chain_tx_hash       VARCHAR(128) NOT NULL,
+	INDEX idx_rce_status (status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+
+		`CREATE TABLE IF NOT EXISTS domain_governance_epochs (
+	domain_id                 VARCHAR(32)  NOT NULL PRIMARY KEY,
+	domain_epoch              BIGINT       NOT NULL,
+	root_control_epoch        BIGINT       NOT NULL,
+	governance_projection_root VARCHAR(64) NOT NULL,
+	binding_epoch_root        VARCHAR(64)  NOT NULL,
+	capability_epoch_root     VARCHAR(64)  NOT NULL,
+	policy_epoch              BIGINT       NOT NULL,
+	restriction_root          VARCHAR(64)  NOT NULL,
+	status                    VARCHAR(32)  NOT NULL DEFAULT 'PROPOSED',
+	chain_tx_hash             VARCHAR(128) NOT NULL,
+	INDEX idx_dge_status (status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+
+		`CREATE TABLE IF NOT EXISTS domain_capability_epochs (
+	capability_epoch_id         VARCHAR(64)  NOT NULL PRIMARY KEY,
+	domain_id                   VARCHAR(32)  NOT NULL,
+	subject_id                  VARCHAR(64)  NOT NULL,
+	binding_id                  VARCHAR(64)  NOT NULL,
+	binding_epoch               BIGINT       NOT NULL,
+	domain_epoch                BIGINT       NOT NULL,
+	capability_type             VARCHAR(64)  NOT NULL,
+	organization_scope_root     VARCHAR(64)  NOT NULL,
+	vehicle_scope_root          VARCHAR(64)  NOT NULL,
+	ecu_scope_root              VARCHAR(64)  NOT NULL,
+	object_scope_root           VARCHAR(64)  NOT NULL,
+	action_scope_bitmap         BIGINT UNSIGNED NOT NULL DEFAULT 0,
+	maximum_operations          INT UNSIGNED NOT NULL DEFAULT 0,
+	minimum_trust_tier          SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+	minimum_legitimacy_state    VARCHAR(32)  NOT NULL,
+	governance_projection_root  VARCHAR(64)  NOT NULL,
+	qualification_root          VARCHAR(64)  NOT NULL,
+	restriction_root            VARCHAR(64)  NOT NULL,
+	policy_epoch                BIGINT       NOT NULL,
+	valid_from                  BIGINT       NOT NULL,
+	valid_until                 BIGINT       NOT NULL,
+	status                      VARCHAR(32)  NOT NULL DEFAULT 'PROPOSED',
+	chain_tx_hash               VARCHAR(128) NOT NULL,
+	INDEX idx_dce_status (status),
+	INDEX idx_dce_binding (binding_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+
+		`CREATE TABLE IF NOT EXISTS domain_use_key_epochs (
+	use_key_epoch_id       VARCHAR(64)  NOT NULL PRIMARY KEY,
+	domain_id              VARCHAR(32)  NOT NULL,
+	binding_id             VARCHAR(64)  NOT NULL,
+	capability_epoch_id    VARCHAR(64)  NOT NULL,
+	key_purpose            VARCHAR(32)  NOT NULL,
+	public_key_hash        VARCHAR(64)  NOT NULL,
+	algorithm_id           SMALLINT UNSIGNED NOT NULL,
+	next_epoch_commitment  VARCHAR(64)  NOT NULL,
+	valid_from             BIGINT       NOT NULL,
+	valid_until            BIGINT       NOT NULL,
+	status                 VARCHAR(32)  NOT NULL DEFAULT 'ACTIVE',
+	chain_tx_hash          VARCHAR(128) NOT NULL,
+	INDEX idx_duke_cap (capability_epoch_id),
+	INDEX idx_duke_purpose (key_purpose)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+
+		`CREATE TABLE IF NOT EXISTS effective_authority_snapshots (
+	authority_snapshot_id           VARCHAR(64)  NOT NULL PRIMARY KEY,
+	operation_id                    VARCHAR(64)  NOT NULL,
+	key_round_id                    VARCHAR(64)  NOT NULL,
+	keri_state_ref_hash             VARCHAR(64)  NOT NULL,
+	governance_projection_root      VARCHAR(64)  NOT NULL,
+	authority_derivation_ref_id     VARCHAR(64)  NOT NULL,
+	authority_derivation_path_root  VARCHAR(64)  NOT NULL,
+	qualification_root              VARCHAR(64)  NOT NULL,
+	binding_id                      VARCHAR(64)  NOT NULL,
+	binding_epoch                   BIGINT       NOT NULL,
+	capability_epoch_id             VARCHAR(64)  NOT NULL,
+	capability_domain               VARCHAR(32)  NOT NULL,
+	operation_state_id              VARCHAR(64)  NOT NULL,
+	operation_index                 BIGINT       NOT NULL,
+	policy_epoch                    BIGINT       NOT NULL,
+	restriction_root                VARCHAR(64)  NOT NULL,
+	revocation_sequence             BIGINT       NOT NULL,
+	authorization_context_hash      VARCHAR(64)  NOT NULL,
+	decision                        VARCHAR(32)  NOT NULL,
+	decision_reason_root            VARCHAR(64)  NOT NULL,
+	valid_until                     BIGINT       NOT NULL,
+	finalized_block                 BIGINT       NOT NULL,
+	snapshot_hash                   VARCHAR(64)  NOT NULL,
+	chain_tx_hash                   VARCHAR(128) NOT NULL,
+	INDEX idx_eas_op (operation_id),
+	UNIQUE KEY uq_eas_snapshot_hash (snapshot_hash)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+	}
+	for _, s := range stmts {
+		if _, err := db.Exec(s); err != nil {
+			return fmt.Errorf("up68: apply identity foundation projection DDL: %w", err)
+		}
+	}
+	return nil
+}

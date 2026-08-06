@@ -516,3 +516,67 @@ func TestUp67CreatesResilienceTaraPrivacyTables(t *testing.T) {
 	}
 }
 
+
+// TestUp68Registered verifies the WP1 public identity foundation migration
+// (up68) is registered after up67, and that the governance-reserved slots
+// 60-63 remain unoccupied.
+func TestUp68Registered(t *testing.T) {
+	if !strings.Contains(migrationsSource, `{Version: 68, Name: "create_identity_foundation_projection_tables", Up: up68},`) {
+		t.Fatal("up68 must be registered in the migration list")
+	}
+	if !strings.Contains(migrationsSource, `{Version: 67, Name: "create_resilience_tara_privacy_tables", Up: up67},`) {
+		t.Fatal("up67 must precede up68")
+	}
+	for _, v := range []string{
+		`{Version: 60,`, `{Version: 61,`, `{Version: 62,`, `{Version: 63,`,
+	} {
+		if strings.Contains(migrationsSource, v) {
+			t.Fatalf("governance-reserved migration slot %s must remain unoccupied", v)
+		}
+	}
+}
+
+// TestUp68CreatesIdentityFoundationProjectionTables verifies the WP1 DDL
+// declares the identity-foundation projection tables (53.3: MySQL is a
+// chain-event-keyed query projection) and that every object table carries
+// chain provenance so an auditor can trace the projection back to a finalized
+// chain event (Slice A acceptance point 5).
+func TestUp68CreatesIdentityFoundationProjectionTables(t *testing.T) {
+	idx := strings.Index(migrationsSource, "func up68(db *sql.DB) error")
+	if idx < 0 {
+		t.Fatal("up68 function not found")
+	}
+	body := migrationsSource[idx:]
+	if next := strings.Index(body[1:], "\nfunc "); next >= 0 {
+		body = body[:next+1]
+	}
+	for _, tbl := range []string{
+		"foundation_chain_events",
+		"keri_key_state_refs",
+		"governance_projections",
+		"root_control_epochs",
+		"domain_governance_epochs",
+		"domain_capability_epochs",
+		"domain_use_key_epochs",
+		"effective_authority_snapshots",
+	} {
+		if !strings.Contains(body, tbl) {
+			t.Fatalf("up68 must create table %s", tbl)
+		}
+	}
+	// Projection-from-chain-events: every object table must carry chain_tx_hash
+	// provenance (53.3; MySQL is a projection, not the authority).
+	for _, col := range []string{"chain_tx_hash", "foundation_chain_events"} {
+		if !strings.Contains(body, col) {
+			t.Fatalf("up68 must carry chain-event provenance (%s)", col)
+		}
+	}
+	// State-ref immutable: keri_key_state_refs must not allow duplicate AID.
+	if !strings.Contains(body, "aid                        VARCHAR(64)  NOT NULL PRIMARY KEY") {
+		t.Fatal("up68 keri_key_state_refs must be keyed by AID (single validated reference per subject)")
+	}
+	// AD-05: governance_projections must reference a unique, finalized keri ref.
+	if !strings.Contains(body, "uq_gp_keri_ref") {
+		t.Fatal("up68 governance_projections must enforce a unique keri_state_ref_hash (AD-05)")
+	}
+}
