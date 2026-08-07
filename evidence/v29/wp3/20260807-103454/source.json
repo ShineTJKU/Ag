@@ -1,0 +1,6 @@
+{
+  "authority_scope": ["V2.9.1 dev baseline (s62 Slice C)", "s10-16 digital key contract", "s63.2 acceptance matrix", "governance-preapprovals.md A1/A6", "v29 workbreakdown v0.2"],
+  "previous_gate_evidence": ["evidence/v29/gate-approval.md (G2 NOT_VERIFIED at 65b6bd2)", "evidence/v29/audit/audit-fix-wp2.md (G2 MAJOR-1 PASS closure)"],
+  "history_files": ["docs/project-history/2026-08-07_v29_workbreakdown_plan.md"],
+  "tasks": ["kanban t_36ff30fa (WP3)", "kanban t_9f0484c7 (G2)"]
+}

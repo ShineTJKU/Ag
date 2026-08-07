@@ -1,0 +1,11 @@
+{
+  "go_version": "go1.24.13",
+  "os_arch": "windows/amd64",
+  "module": "aegisdrive/digitalkeyv29",
+  "mysql_container": "aegisdrive-rm2-mysql",
+  "mysql_port": "127.0.0.1:33308",
+  "mysql_db": "aegisdrive_rm2_test",
+  "mysql_image": "mysql:8.4",
+  "timestamp": "2026-08-07T10:35+08:00",
+  "toolchain": "go (standard build/vet/test)"
+}

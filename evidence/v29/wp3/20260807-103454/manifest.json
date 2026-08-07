@@ -1,0 +1,23 @@
+{
+  "task": "t_36ff30fa",
+  "wp": "WP3 digital key minimal closed loop",
+  "base_commit": "5e99091",
+  "changed_paths": [
+    "packages/digitalkeyv29/go.mod",
+    "packages/digitalkeyv29/types.go",
+    "packages/digitalkeyv29/engine.go",
+    "packages/digitalkeyv29/contexthash.go",
+    "packages/digitalkeyv29/hash.go",
+    "packages/digitalkeyv29/memory.go",
+    "packages/digitalkeyv29/engine_test.go",
+    "apps/cloud-api-go/internal/infrastructure/migrations/up70_guard_test.go",
+    "apps/cloud-api-go/internal/infrastructure/migrations/up70_integration_test.go"
+  ],
+  "verification": {
+    "digitalkeyv29": "build/vet/test(7 PASS)/race PASS",
+    "up70_guard": "TestUp70Registered + TestUp70CreatesDigitalKeyV29Tables PASS",
+    "up70_realdb": "TestUp70RealDB PASS on fresh DB chain 1..72"
+  },
+  "blocker_note": "migrations.go shared-file multi-WP conflict; up70 not cleanly committable this card; see final-report s5",
+  "final_status": "PASS (package) / BLOCKED (migration commit coordination)"
+}
