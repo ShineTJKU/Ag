@@ -1,0 +1,9 @@
+{
+  "authority_docs": [
+    "C:\\Users\\29170\\Desktop\\AegisDrive\\evidence\\v29\\gate-approval.md  (G2 section, MAJOR-1)",
+    "C:\\Users\\29170\\Desktop\\AegisDrive\\evidence\\v29\\audit\\audit-report.md  (MAJOR-1 defect analysis)"
+  ],
+  "task_card": "kanban t_19fd9e77da418 FIX-WP2-01 (authorization for this implementation)",
+  "defect": "packages/legitimacy/snapshot.go tierAtLeast order reverse (RESTRICTED/HIGH_RISK ranked ABOVE NORMAL)",
+  "severity_ladder": "UNASSESSED -> NORMAL -> OBSERVED -> RESTRICTED -> HIGH_RISK -> FROZEN (damage increasing)"
+}

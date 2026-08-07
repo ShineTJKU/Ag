@@ -1,0 +1,20 @@
+# FIX-WP2-01 evidence manifest (20260807-095919)
+# Task: AegisTrust V2.9.1 FIX-WP2-01 -- fix legitimacy tierAtLeast ordering (G2 MAJOR-1)
+# Role: backend-dev (implementation) | baseline HEAD cd4f4a4 | branch main
+
+## Changed files (code, committed as fix(legitimacy)):
+- packages/legitimacy/snapshot.go            : tierAtLeast normalized trustworthiness rank (MAJOR-1)
+- packages/legitimacy/sliceb_scenario_test.go: correct HIGH_RISK result in EndToEndScenario to DecDeny (semantic-change disclosure)
+- packages/legitimacy/tier_gate_test.go       : NEW regression tests (HIGH_RISK/RESTRICTED/UNASSESSED->Deny, NORMAL/OBSERVED->Allow)
+
+## Verification (formal commands, captured in stdout/):
+- go build ./...      : EXITCODE=0
+- go vet ./...        : EXITCODE=0
+- go test -v -count=1 ./... : 22/22 PASS (16 baseline + 6 new tier-gate tests)
+
+## Evidence seven-piece set:
+- environment.json / source.json / manifest.json / checksums.sha256
+- commands/test-commands.txt
+- stdout/legitimacy_build.txt, legitimacy_vet.txt, legitimacy_tests.txt
+- stderr/empty.txt
+- final-report.md (+ artifacts/final-report.md copy)

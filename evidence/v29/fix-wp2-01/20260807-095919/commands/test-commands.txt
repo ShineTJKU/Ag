@@ -1,0 +1,9 @@
+# FIX-WP2-01 formal verification commands (evidence)
+# Task: AegisTrust V2.9.1 FIX-WP2-01 -- fix legitimacy tierAtLeast ordering (G2 MAJOR-1)
+# Baseline: branch main, HEAD cd4f4a4e5767e94fd81ad32761943b60167d7e99
+# Package is a standalone Go module (aegisdrive/legitimacy): no DB/chain dependency.
+cd packages\legitimacy
+go build ./...
+go vet ./...
+go test -v -count=1 ./...
+# Expected: build exit 0; vet exit 0; 22/22 tests PASS (16 baseline + 6 new tier-gate regression)

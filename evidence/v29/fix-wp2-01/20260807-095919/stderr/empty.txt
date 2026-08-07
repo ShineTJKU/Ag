@@ -1,0 +1,1 @@
+(no stderr: all formal commands produced no stderr output)

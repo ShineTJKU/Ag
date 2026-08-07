@@ -1,0 +1,9 @@
+{
+  "host": "Windows 11 (pwsh 7)",
+  "go": "go1.24.13 windows/amd64",
+  "go_gopath": "C:\\Users\\29170\\go",
+  "agent": "Hermes backend-dev",
+  "module": "aegisdrive/legitimacy (standalone pure-Go module; no DB/chain coupling)",
+  "mysql": "NOT_USED -- FIX-WP2-01 is package-level tierAtLeast fix; no migration/DB change",
+  "timestamp": "2026-08-07T09:59Z"
+}

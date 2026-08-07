@@ -1,0 +1,47 @@
+=== RUN   TestSliceB_ProfileOnlyUpdatedByFinalizedEvents
+--- PASS: TestSliceB_ProfileOnlyUpdatedByFinalizedEvents (0.00s)
+=== RUN   TestSliceB_NegativeEventTightensImmediately
+--- PASS: TestSliceB_NegativeEventTightensImmediately (0.00s)
+=== RUN   TestSliceB_HighReputationCannotOverrideRevoked
+--- PASS: TestSliceB_HighReputationCannotOverrideRevoked (0.00s)
+=== RUN   TestAcceptance3_UnassessedCannotObtainHighRisk
+--- PASS: TestAcceptance3_UnassessedCannotObtainHighRisk (0.00s)
+=== RUN   TestAcceptance5_ProfileNotSingleScore
+--- PASS: TestAcceptance5_ProfileNotSingleScore (0.00s)
+=== RUN   TestAcceptance8_ProvisionalOnlyTemporary
+--- PASS: TestAcceptance8_ProvisionalOnlyTemporary (0.00s)
+=== RUN   TestAcceptance9_ReversalAppendsNotDeletes
+--- PASS: TestAcceptance9_ReversalAppendsNotDeletes (0.00s)
+=== RUN   TestAcceptance12_DeterministicDecision
+--- PASS: TestAcceptance12_DeterministicDecision (0.00s)
+=== RUN   TestAcceptance13_NecessaryDimensionNotAveragedAway
+--- PASS: TestAcceptance13_NecessaryDimensionNotAveragedAway (0.00s)
+=== RUN   TestAcceptance17_SingleAdminCannotChangeScoreOrTier
+--- PASS: TestAcceptance17_SingleAdminCannotChangeScoreOrTier (0.00s)
+=== RUN   TestRecovery_RequiresRemediationAndProbation_EndsRestored
+--- PASS: TestRecovery_RequiresRemediationAndProbation_EndsRestored (0.00s)
+=== RUN   TestRecovery_AdminDirectRestoreForbidden
+--- PASS: TestRecovery_AdminDirectRestoreForbidden (0.00s)
+=== RUN   TestAcceptance22_RestrictionSetChangesAuthorization
+--- PASS: TestAcceptance22_RestrictionSetChangesAuthorization (0.00s)
+=== RUN   TestAcceptance28_ProfileVersionAppendOnly
+--- PASS: TestAcceptance28_ProfileVersionAppendOnly (0.00s)
+=== RUN   TestAcceptance30_FailClosedGovernance
+--- PASS: TestAcceptance30_FailClosedGovernance (0.00s)
+=== RUN   TestSliceB_EndToEndScenario
+--- PASS: TestSliceB_EndToEndScenario (0.00s)
+=== RUN   TestTierGate_HighRiskDeniedAtDefaultNormal
+--- PASS: TestTierGate_HighRiskDeniedAtDefaultNormal (0.00s)
+=== RUN   TestTierGate_RestrictedDeniedAtDefaultNormal
+--- PASS: TestTierGate_RestrictedDeniedAtDefaultNormal (0.00s)
+=== RUN   TestTierGate_UnassessedDeniedAtDefaultNormal
+--- PASS: TestTierGate_UnassessedDeniedAtDefaultNormal (0.00s)
+=== RUN   TestTierGate_NormalAllowedAtDefaultNormal
+--- PASS: TestTierGate_NormalAllowedAtDefaultNormal (0.00s)
+=== RUN   TestTierGate_ObservedAllowedAtDefaultNormal
+--- PASS: TestTierGate_ObservedAllowedAtDefaultNormal (0.00s)
+=== RUN   TestTierGate_ObservedPassesObservedRequirement
+--- PASS: TestTierGate_ObservedPassesObservedRequirement (0.00s)
+PASS
+ok  	aegisdrive/legitimacy	0.761s
+EXITCODE=0 
