@@ -90,6 +90,7 @@ var migrations = []Migration{
 	{Version: 71, Name: "create_ota_online_loop_tables", Up: up71},
 	{Version: 72, Name: "create_v2x_closed_loop_tables", Up: up72},
 	{Version: 73, Name: "create_digital_key_v29_state_check_constraints", Up: up73},
+	{Version: 74, Name: "create_evidence_settlement_common_tables", Up: up74},
 }
 
 // RunMigrations executes all pending migrations in order.
@@ -3885,3 +3886,163 @@ func up73(db *sql.DB) error {
 	}
 	return nil
 }
+
+// up74 creates the shared V2.9.1 Evidence / Merkle / AnchorReceipt / Settlement
+// common tables (WP6, "证据锚定结算公共化"). It is registered per
+// governance-preapprovals A1 (up74, deferred from up73 by the FIX-WP3-01 note).
+//
+// V2.9.1 appendix L.4 ("Evidence、审计与Settlement") distinguishes six tables
+// that are event-consumed query projections / orchestration state, never the
+// source of authority (the authority stays with Besu chain state, the local
+// execution and the complete evidence set). They are:
+//
+//	evidence_record                 public EvidenceRecord (§43) + local hash chain
+//	evidence_set                    business evidence leaf set (§43.2/§44) w/ EvidenceRoot
+//	evidence_anchor_receipt         AnchorReceipt (§45/§90.2) — NOT "tx_hash only"
+//	settlement_record               three settlement types (§46) with §90.3 state machine
+//	state_transition_requirement    Settlement feedback (§90.4)
+//	audit_reconstruction_bundle     AuditReconstructionBundle (§86.3)
+//
+// Fail-closed contract (SOP §8.5 / §63.5 #110-111): a row is ONLY "ANCHORED" when
+// receipt_success=1 AND block_number>0 AND finalized=1 AND on_chain_root=local_root.
+// tx_hash alone must never be treated as anchored — this is why the receipt table
+// stores the confirmation fields and not just the tx hash.
+func up74(db *sql.DB) error {
+	stmts := []string{
+		`CREATE TABLE IF NOT EXISTS evidence_record (
+			evidence_id          VARCHAR(64)  NOT NULL PRIMARY KEY,
+			operation_id         VARCHAR(64)  NOT NULL,
+			operation_type       VARCHAR(48)  NOT NULL,
+			evidence_type        VARCHAR(64)  NOT NULL,
+			actor_subject_id     VARCHAR(64)  NOT NULL,
+			actor_binding_id     VARCHAR(64)  NOT NULL,
+			capability_type      VARCHAR(48)  NOT NULL,
+			capability_epoch     BIGINT UNSIGNED NOT NULL DEFAULT 0,
+			operation_index      BIGINT UNSIGNED NOT NULL DEFAULT 0,
+			vehicle_id           VARCHAR(64)  NOT NULL,
+			gateway_binding_id   VARCHAR(64)  NOT NULL,
+			target_scope_hash    VARCHAR(64)  NOT NULL,
+			v2x_pseudonym_epoch_id VARCHAR(64) NOT NULL DEFAULT '',
+			v2x_message_id       VARCHAR(64)  NOT NULL DEFAULT '',
+			v2x_event_id         VARCHAR(64)  NOT NULL DEFAULT '',
+			payload_hash         VARCHAR(64)  NOT NULL,
+			previous_evidence_hash VARCHAR(64) NOT NULL DEFAULT '',
+			local_counter        BIGINT UNSIGNED NOT NULL DEFAULT 0,
+			secure_time          BIGINT UNSIGNED NOT NULL DEFAULT 0,
+			event_hash           VARCHAR(64)  NOT NULL,
+			signature            TEXT         NOT NULL,
+			created_at           BIGINT       NOT NULL,
+			chain_tx_hash        VARCHAR(128) NOT NULL DEFAULT '',
+			INDEX idx_er_operation (operation_id),
+			INDEX idx_er_prev (previous_evidence_hash),
+			INDEX idx_er_domain_scope (operation_type, vehicle_id)
+		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+		`CREATE TABLE IF NOT EXISTS evidence_set (
+			set_id               VARCHAR(64)  NOT NULL PRIMARY KEY,
+			domain               VARCHAR(48)  NOT NULL,
+			business_root        VARCHAR(64)  NOT NULL,
+			legacy_context_hash  VARCHAR(64)  NOT NULL DEFAULT '',
+			leaf_count           INT UNSIGNED NOT NULL DEFAULT 0,
+			root_version         INT UNSIGNED NOT NULL DEFAULT 1,
+			submitted_at         BIGINT       NOT NULL,
+			policy_version       INT UNSIGNED NOT NULL DEFAULT 1,
+			chain_tx_hash        VARCHAR(128) NOT NULL DEFAULT '',
+			UNIQUE KEY uq_evset_root (domain, business_root)
+		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+		`CREATE TABLE IF NOT EXISTS evidence_anchor_receipt (
+			anchor_id          VARCHAR(64)  NOT NULL PRIMARY KEY,
+			evidence_root      VARCHAR(64)  NOT NULL,
+			local_root         VARCHAR(64)  NOT NULL,
+			transaction_hash   VARCHAR(128) NOT NULL DEFAULT '',
+			receipt_success    TINYINT(1)   NOT NULL DEFAULT 0,
+			block_number       BIGINT UNSIGNED NOT NULL DEFAULT 0,
+			block_hash         VARCHAR(64)  NOT NULL DEFAULT '',
+			finalized          TINYINT(1)   NOT NULL DEFAULT 0,
+			on_chain_root      VARCHAR(64)  NOT NULL DEFAULT '',
+			root_equal         TINYINT(1)   NOT NULL DEFAULT 0,
+			status             VARCHAR(32)  NOT NULL,
+			submitted_at       BIGINT       NOT NULL,
+			policy_version     INT UNSIGNED NOT NULL DEFAULT 1,
+			chain_tx_hash      VARCHAR(128) NOT NULL DEFAULT '',
+			UNIQUE KEY uq_anchor_root (evidence_root)
+		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+		`CREATE TABLE IF NOT EXISTS settlement_record (
+			settlement_id        VARCHAR(64)  NOT NULL PRIMARY KEY,
+			settlement_type      VARCHAR(24)  NOT NULL,
+			operation_id         VARCHAR(64)  NOT NULL,
+			evidence_root        VARCHAR(64)  NOT NULL DEFAULT '',
+			evidence_set_id      VARCHAR(64)  NOT NULL DEFAULT '',
+			anchor_id            VARCHAR(64)  NOT NULL DEFAULT '',
+			state                VARCHAR(40)  NOT NULL,
+			result               VARCHAR(40)  NOT NULL DEFAULT '',
+			policy_version       INT UNSIGNED NOT NULL DEFAULT 1,
+			anchor_block_number  BIGINT UNSIGNED NOT NULL DEFAULT 0,
+			submitter_id         VARCHAR(64)  NOT NULL DEFAULT '',
+			conflict_ref         VARCHAR(64)  NOT NULL DEFAULT '',
+			created_at           BIGINT       NOT NULL,
+			finalized_at         BIGINT       NOT NULL DEFAULT 0,
+			chain_tx_hash        VARCHAR(128) NOT NULL DEFAULT '',
+			INDEX idx_settl_operation (operation_id)
+		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+		`CREATE TABLE IF NOT EXISTS state_transition_requirement (
+			requirement_id      VARCHAR(64)  NOT NULL PRIMARY KEY,
+			source_settlement_id VARCHAR(64) NOT NULL DEFAULT '',
+			affected_domain_id  VARCHAR(48)  NOT NULL,
+			affected_object_id  VARCHAR(64)  NOT NULL,
+			requirement_type    VARCHAR(48)  NOT NULL,
+			severity            INT UNSIGNED NOT NULL DEFAULT 0,
+			required_authority  VARCHAR(48)  NOT NULL,
+			evidence_root       VARCHAR(64)  NOT NULL DEFAULT '',
+			deadline            BIGINT       NOT NULL DEFAULT 0,
+			status              VARCHAR(24)  NOT NULL,
+			created_at          BIGINT       NOT NULL,
+			policy_version      INT UNSIGNED NOT NULL DEFAULT 1,
+			chain_tx_hash       VARCHAR(128) NOT NULL DEFAULT '',
+			INDEX idx_str_settlement (source_settlement_id)
+		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+		`CREATE TABLE IF NOT EXISTS audit_reconstruction_bundle (
+			bundle_id             VARCHAR(64)  NOT NULL PRIMARY KEY,
+			operation_id          VARCHAR(64)  NOT NULL,
+			operation_type        VARCHAR(48)  NOT NULL,
+			subject_id            VARCHAR(64)  NOT NULL,
+			vehicle_id            VARCHAR(64)  NOT NULL,
+			target_scope_hash     VARCHAR(64)  NOT NULL,
+			root_control_epoch    BIGINT UNSIGNED NOT NULL DEFAULT 0,
+			keri_state_ref_hash   VARCHAR(64)  NOT NULL DEFAULT '',
+			governance_projection_root VARCHAR(64) NOT NULL DEFAULT '',
+			binding_id            VARCHAR(64)  NOT NULL DEFAULT '',
+			binding_epoch         BIGINT UNSIGNED NOT NULL DEFAULT 0,
+			capability_epoch_id   VARCHAR(64)  NOT NULL DEFAULT '',
+			policy_epoch          BIGINT UNSIGNED NOT NULL DEFAULT 0,
+			restriction_root      VARCHAR(64)  NOT NULL DEFAULT '',
+			authorization_object_id VARCHAR(64) NOT NULL DEFAULT '',
+			authorization_payload_hash VARCHAR(64) NOT NULL DEFAULT '',
+			approval_root         VARCHAR(64)  NOT NULL DEFAULT '',
+			operation_state_id    VARCHAR(64)  NOT NULL DEFAULT '',
+			pre_state_hash        VARCHAR(64)  NOT NULL DEFAULT '',
+			execution_result      VARCHAR(32)  NOT NULL DEFAULT '',
+			post_state_hash       VARCHAR(64)  NOT NULL DEFAULT '',
+			evidence_set_root     VARCHAR(64)  NOT NULL DEFAULT '',
+			evidence_object_digest VARCHAR(64) NOT NULL DEFAULT '',
+			anchor_tx_hash        VARCHAR(128) NOT NULL DEFAULT '',
+			anchor_block_number   BIGINT UNSIGNED NOT NULL DEFAULT 0,
+			anchor_block_hash     VARCHAR(64)  NOT NULL DEFAULT '',
+			on_chain_root         VARCHAR(64)  NOT NULL DEFAULT '',
+			settlement_id         VARCHAR(64)  NOT NULL DEFAULT '',
+			settlement_result     VARCHAR(40)  NOT NULL DEFAULT '',
+			transition_requirement_root VARCHAR(64) NOT NULL DEFAULT '',
+			trust_event_root      VARCHAR(64)  NOT NULL DEFAULT '',
+			created_at            BIGINT       NOT NULL,
+			policy_version        INT UNSIGNED NOT NULL DEFAULT 1,
+			chain_tx_hash         VARCHAR(128) NOT NULL DEFAULT '',
+			INDEX idx_arb_operation (operation_id)
+		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+	}
+	for _, s := range stmts {
+		if _, err := db.Exec(s); err != nil {
+			return fmt.Errorf("up74: apply evidence/settlement common DDL: %w", err)
+		}
+	}
+	return nil
+}
+
