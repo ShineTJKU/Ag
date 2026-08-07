@@ -203,6 +203,10 @@ func (e *Engine) InstallLease(leaseID string, tv *TrustViewRef) error {
 	if l == nil {
 		return fmt.Errorf("dkv29: lease %q not found", leaseID)
 	}
+	// GAP-1: an expired lease cannot be finalized for offline use (fail-closed).
+	if e.leaseExpired(l) {
+		return fmt.Errorf("dkv29: lease %q expired (valid_until=%d slot_end=%d)", leaseID, l.ValidUntil, l.SlotEnd)
+	}
 	if l.Status != LeaseStatusProposed {
 		return fmt.Errorf("dkv29: lease %q not installable from %s", leaseID, l.Status)
 	}
@@ -230,6 +234,10 @@ func (e *Engine) AuthorizeLeaseFinal(leaseID string, tv *TrustViewRef) error {
 	if l.Status != LeaseStatusInstalled && l.Status != LeaseStatusActive {
 		return fmt.Errorf("dkv29: lease %q not finalizable from %s", leaseID, l.Status)
 	}
+	// GAP-1: an expired lease cannot be finalized for offline use (fail-closed).
+	if e.leaseExpired(l) {
+		return fmt.Errorf("dkv29: lease %q expired (valid_until=%d slot_end=%d)", leaseID, l.ValidUntil, l.SlotEnd)
+	}
 	l.Status = LeaseStatusActive
 	return e.reg.SaveLease(l)
 }
@@ -252,8 +260,18 @@ func (e *Engine) ReserveSlot(s *UseSlot) error {
 	if l == nil || l.Status != LeaseStatusActive {
 		return fmt.Errorf("dkv29: lease %q not active for slot", s.LeaseID)
 	}
+	// GAP-1: an expired lease cannot start an offline reservation (fail-closed).
+	if e.leaseExpired(l) {
+		return fmt.Errorf("dkv29: lease %q expired (valid_until=%d slot_end=%d now=%d)", s.LeaseID, l.ValidUntil, l.SlotEnd, e.nowEpochSec())
+	}
 	if !decisionAllowsByEnum(l.TrustDecision) {
 		return fmt.Errorf("dkv29: lease %q decision %s forbids offline START", s.LeaseID, l.TrustDecision)
+	}
+	// GAP-2: a slot must not carry an epoch older than its governing lease/grant
+	// (monotonic capability/slot epoch ladder). Old-epoch use is stale and refused.
+	g, _ := e.reg.GetGrant(s.GrantID)
+	if slotStaleEpoch(s, l, g) {
+		return fmt.Errorf("dkv29: STALE_CHECKPOINT_USE / stale slot epoch cap=%d slot=%d vs grant_epoch=%d lease_slot_epoch=%d", s.CapabilityEpoch, s.SlotEpoch, grantEpoch(g), l.SlotEpoch)
 	}
 	// Slot window inside the lease window.
 	if s.StartAt < uint64(l.SlotStart) || (l.SlotEnd != 0 && s.EndAt > uint64(l.SlotEnd)) {
@@ -322,6 +340,12 @@ func (e *Engine) PresentSlot(slotID string, phoneNonce, phoneEphemeral string) e
 	if s.PhoneState != PhoneReserved {
 		return fmt.Errorf("dkv29: slot %q phone state not RESERVED (current=%s)", slotID, s.PhoneState)
 	}
+	// GAP-3: a phone nonce is single-use; a replayed/subsequently-resubmitted
+	// nonce on this slot is refused (13.1 nonce monotonicity).
+	if nonceAlreadySeen(s.PhoneNoncesSeen, phoneNonce) {
+		return fmt.Errorf("dkv29: slot %q phone nonce replay refused", slotID)
+	}
+	s.PhoneNoncesSeen = appendSeen(s.PhoneNoncesSeen, phoneNonce)
 	s.PhoneNonce = phoneNonce
 	s.PhoneEphemeral = phoneEphemeral
 	s.PhoneCounter++
@@ -352,6 +376,12 @@ func (e *Engine) AcceptSlot(slotID, vehicleID string, vehicleNonce, vehicleEphem
 	if s.VehicleState != VehicleUnseen {
 		return fmt.Errorf("dkv29: slot %q already seen (state=%s)", slotID, s.VehicleState)
 	}
+	// GAP-3: a vehicle nonce is single-use; a replayed/resubmitted vehicle nonce
+	// on this slot is refused (13.2 nonce monotonicity).
+	if nonceAlreadySeen(s.VehicleNoncesSeen, vehicleNonce) {
+		return fmt.Errorf("dkv29: slot %q vehicle nonce replay refused", slotID)
+	}
+	s.VehicleNoncesSeen = appendSeen(s.VehicleNoncesSeen, vehicleNonce)
 	s.VehicleNonce = vehicleNonce
 	s.VehicleEphemeral = vehicleEphemeral
 	s.VehicleCounter++
@@ -482,6 +512,17 @@ func (e *Engine) Settle(slotID string) (*Settlement, error) {
 	if mr == nil || vr == nil {
 		st.FinalState = SettlementEvidenceIncomplete
 		st.Detail = "single-ended receipt cannot settle"
+		st.EvidenceRoot = st.computeEvidenceRoot()
+		st.SettledAt = e.now()
+		return st, e.reg.SaveSettlement(st)
+	}
+	// GAP-2: if the consumed slot carried an epoch older than the current
+	// lease/grant epoch, the settlement is a STALE_CHECKPOINT_USE (never valid).
+	lg, _ := e.reg.GetLease(s.LeaseID)
+	gg, _ := e.reg.GetGrant(s.GrantID)
+	if lg != nil && (slotStaleEpoch(s, lg, gg) || lg.Status == LeaseStatusRevoked || lg.Status == LeaseStatusExpired) {
+		st.FinalState = SettlementStaleCheckpoint
+		st.Detail = "stale checkpoint / revoked-or-expired lease use"
 		st.EvidenceRoot = st.computeEvidenceRoot()
 		st.SettledAt = e.now()
 		return st, e.reg.SaveSettlement(st)

@@ -2,6 +2,7 @@ package digitalkeyv29
 
 import (
 	"testing"
+	"time"
 
 	"aegisdrive/trust"
 )
@@ -24,7 +25,14 @@ func allocView(decision trust.Decision, restricted bool) *TrustViewRef {
 func newClosedLoopReg(t *testing.T) (*Engine, *memRegistry) {
 	t.Helper()
 	reg := NewMemRegistry()
-	return NewEngine(reg, nil), reg
+	return NewEngine(reg, fixedClock(1100)), reg
+}
+
+// fixedClock returns a clock pinned to a fixed domain-epoch second, keeping the
+// digital-key guard clock inside the fixture windows (leases are expressed as
+// small epoch-second values, so real world-clock would mark them all expired).
+func fixedClock(sec uint64) func() time.Time {
+	return func() time.Time { return time.Unix(int64(sec), 0) }
 }
 
 func makeUnlockGrant() *DigitalKeyGrant {

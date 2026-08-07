@@ -121,9 +121,11 @@ type UseSlot struct {
 	VehicleNonce                 string
 	PhoneEphemeral               string
 	VehicleEphemeral             string
-	ProximityResult              string // PASS | FAIL digest (14.4)
-	ProximityMode                string // proximity policy mode bound into context (14.4)
-	ProximitySessionHashOverride string // raw NFC/UWB session hash (final action ctx)
+	PhoneNoncesSeen              []string // nonce-history guard (13.1): phone nonce replay must be rejected
+	VehicleNoncesSeen            []string // nonce-history guard (13.2): vehicle nonce replay must be rejected
+	ProximityResult              string   // PASS | FAIL digest (14.4)
+	ProximityMode                string   // proximity policy mode bound into context (14.4)
+	ProximitySessionHashOverride string   // raw NFC/UWB session hash (final action ctx)
 
 	ContextHash string // DigitalKeyContextHash (14.2)
 
