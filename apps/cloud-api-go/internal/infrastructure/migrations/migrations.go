@@ -91,6 +91,7 @@ var migrations = []Migration{
 	{Version: 72, Name: "create_v2x_closed_loop_tables", Up: up72},
 	{Version: 73, Name: "create_digital_key_v29_state_check_constraints", Up: up73},
 	{Version: 74, Name: "create_evidence_settlement_common_tables", Up: up74},
+	{Version: 75, Name: "create_wp7_horizontal_governance_tables", Up: up75},
 }
 
 // RunMigrations executes all pending migrations in order.
@@ -4041,6 +4042,126 @@ func up74(db *sql.DB) error {
 	for _, s := range stmts {
 		if _, err := db.Exec(s); err != nil {
 			return fmt.Errorf("up74: apply evidence/settlement common DDL: %w", err)
+		}
+	}
+	return nil
+}
+
+
+// up75 creates the WP7 horizontal-governance projection tables (AegisTrust
+// V2.9.1 WP7, §68-72 + §69 + 附录 S + G4 GAP-1 provenance ledger). Registered
+// per governance-preapprovals A1 (WP7 deferred to up75 after WP6 took up74).
+// New objects persisted here (NOT duplicated from earlier migrations):
+//   - trust_evaluation_spec            §69.1 versioned evaluation spec
+//   - trust_profile_computation_receipt §69.6 recomputable-evidence receipt
+//   - settlement_provenance_verification G4 GAP-1 oracle ledger: each cross
+//     -platform SETTLED_TRUSTED decision records the VERIFIED provenance
+//   - contract_upgrade_proposal        §72.2/§72.3 upgrade-proposal lifecycle
+// Every table carries chain_tx_hash projection provenance (§53.3 convention) and
+// 附录 L base columns (id/version/created_at/effective_block/policy_version/
+// content_hash/status).
+func up75(db *sql.DB) error {
+	stmts := []string{
+		`CREATE TABLE IF NOT EXISTS trust_evaluation_spec (
+			algorithm_id         VARCHAR(64)  NOT NULL PRIMARY KEY,
+			schema_version       INT UNSIGNED NOT NULL DEFAULT 1,
+			evaluation_algorithm_id VARCHAR(64) NOT NULL,
+			canonical_input_schema_version INT UNSIGNED NOT NULL DEFAULT 1,
+			event_type_mapping_root   VARCHAR(64) NOT NULL DEFAULT '',
+			event_weight_table_root   VARCHAR(64) NOT NULL DEFAULT '',
+			dimension_mapping_root    VARCHAR(64) NOT NULL DEFAULT '',
+			confidence_update_rule_root VARCHAR(64) NOT NULL DEFAULT '',
+			time_decay_rule_root      VARCHAR(64) NOT NULL DEFAULT '',
+			dispute_hold_rule_root    VARCHAR(64) NOT NULL DEFAULT '',
+			tier_transition_rule_root VARCHAR(64) NOT NULL DEFAULT '',
+			propagation_rule_root     VARCHAR(64) NOT NULL DEFAULT '',
+			numeric_scale             INT UNSIGNED NOT NULL DEFAULT 1000,
+			rounding_mode             VARCHAR(16)  NOT NULL DEFAULT 'FLOOR',
+			minimum_value             BIGINT       NOT NULL DEFAULT 0,
+			maximum_value             BIGINT       NOT NULL DEFAULT 0,
+			maximum_positive_delta_per_window INT UNSIGNED NOT NULL DEFAULT 0,
+			maximum_negative_delta_per_event  INT UNSIGNED NOT NULL DEFAULT 0,
+			algorithm_version         INT UNSIGNED NOT NULL DEFAULT 1,
+			valid_from_block          BIGINT UNSIGNED NOT NULL DEFAULT 0,
+			policy_version            INT UNSIGNED NOT NULL DEFAULT 1,
+			content_hash              VARCHAR(64)  NOT NULL DEFAULT '',
+			status                    VARCHAR(24)  NOT NULL DEFAULT 'ACTIVE',
+			created_at                BIGINT       NOT NULL,
+			effective_block           BIGINT UNSIGNED NOT NULL DEFAULT 0,
+			chain_tx_hash             VARCHAR(128) NOT NULL DEFAULT '',
+			INDEX idx_eval_spec_alg   (evaluation_algorithm_id)
+		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+		`CREATE TABLE IF NOT EXISTS trust_profile_computation_receipt (
+			computation_receipt_id     VARCHAR(64) NOT NULL PRIMARY KEY,
+			subject_id                 VARCHAR(64) NOT NULL,
+			previous_profile_hash      VARCHAR(64) NOT NULL DEFAULT '',
+			input_event_root           VARCHAR(64) NOT NULL DEFAULT '',
+			evaluation_spec_hash       VARCHAR(64) NOT NULL DEFAULT '',
+			trust_policy_hash          VARCHAR(64) NOT NULL DEFAULT '',
+			output_profile_hash        VARCHAR(64) NOT NULL DEFAULT '',
+			reference_implementation_version VARCHAR(64) NOT NULL DEFAULT '',
+			computed_at_block          BIGINT UNSIGNED NOT NULL DEFAULT 0,
+			policy_version             INT UNSIGNED NOT NULL DEFAULT 1,
+			content_hash               VARCHAR(64) NOT NULL DEFAULT '',
+			status                     VARCHAR(24) NOT NULL DEFAULT 'ACTIVE',
+			created_at                 BIGINT      NOT NULL,
+			effective_block            BIGINT UNSIGNED NOT NULL DEFAULT 0,
+			chain_tx_hash              VARCHAR(128) NOT NULL DEFAULT '',
+			INDEX idx_pcr_subject         (subject_id)
+		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+		`CREATE TABLE IF NOT EXISTS settlement_provenance_verification (
+			verification_id      VARCHAR(64) NOT NULL PRIMARY KEY,
+			settlement_id        VARCHAR(64) NOT NULL,
+			anchor_id            VARCHAR(64) NOT NULL DEFAULT '',
+			operation_id         VARCHAR(64) NOT NULL DEFAULT '',
+			source_platform      VARCHAR(64) NOT NULL DEFAULT '',
+			settlement_platform  VARCHAR(64) NOT NULL DEFAULT '',
+			settlement_role_id   VARCHAR(64) NOT NULL DEFAULT '',
+			tx_hash              VARCHAR(128) NOT NULL DEFAULT '',
+			block_number         BIGINT UNSIGNED NOT NULL DEFAULT 0,
+			on_chain_root        VARCHAR(64) NOT NULL DEFAULT '',
+			local_root           VARCHAR(64) NOT NULL DEFAULT '',
+			root_match           TINYINT(1) NOT NULL DEFAULT 0,
+			platform_independent TINYINT(1) NOT NULL DEFAULT 0,
+			tx_found_on_chain    TINYINT(1) NOT NULL DEFAULT 0,
+			finalized            TINYINT(1) NOT NULL DEFAULT 0,
+			verified             TINYINT(1) NOT NULL DEFAULT 0,
+			denied_reason        VARCHAR(255) NOT NULL DEFAULT '',
+			verdict_at           BIGINT      NOT NULL DEFAULT 0,
+			policy_version       INT UNSIGNED NOT NULL DEFAULT 1,
+			content_hash         VARCHAR(64) NOT NULL DEFAULT '',
+			status               VARCHAR(24) NOT NULL DEFAULT 'ACTIVE',
+			created_at           BIGINT      NOT NULL,
+			effective_block      BIGINT UNSIGNED NOT NULL DEFAULT 0,
+			chain_tx_hash        VARCHAR(128) NOT NULL DEFAULT '',
+			INDEX idx_spv_settlement (settlement_id)
+		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+		`CREATE TABLE IF NOT EXISTS contract_upgrade_proposal (
+			proposal_id          VARCHAR(64) NOT NULL PRIMARY KEY,
+			contract_name_hash   VARCHAR(64) NOT NULL DEFAULT '',
+			current_version      INT UNSIGNED NOT NULL DEFAULT 0,
+			target_version       INT UNSIGNED NOT NULL DEFAULT 0,
+			implementation_code_hash VARCHAR(64) NOT NULL DEFAULT '',
+			storage_layout_hash      VARCHAR(64) NOT NULL DEFAULT '',
+			migration_plan_hash      VARCHAR(64) NOT NULL DEFAULT '',
+			rollback_plan_hash       VARCHAR(64) NOT NULL DEFAULT '',
+			security_review_root     VARCHAR(64) NOT NULL DEFAULT '',
+			test_evidence_root       VARCHAR(64) NOT NULL DEFAULT '',
+			activation_block         BIGINT UNSIGNED NOT NULL DEFAULT 0,
+			timelock_seconds         BIGINT UNSIGNED NOT NULL DEFAULT 0,
+			upgrade_category         VARCHAR(32) NOT NULL DEFAULT 'VERSIONED_REPLACEMENT',
+			policy_version       INT UNSIGNED NOT NULL DEFAULT 1,
+			content_hash         VARCHAR(64) NOT NULL DEFAULT '',
+			status               VARCHAR(24) NOT NULL DEFAULT 'PROPOSED',
+			created_at           BIGINT      NOT NULL,
+			effective_block      BIGINT UNSIGNED NOT NULL DEFAULT 0,
+			chain_tx_hash        VARCHAR(128) NOT NULL DEFAULT '',
+			INDEX idx_cup_contract (contract_name_hash)
+		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+	}
+	for _, s := range stmts {
+		if _, err := db.Exec(s); err != nil {
+			return fmt.Errorf("up75: apply WP7 horizontal-governance DDL: %w", err)
 		}
 	}
 	return nil
