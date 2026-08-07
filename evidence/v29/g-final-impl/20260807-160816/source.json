@@ -1,0 +1,19 @@
+{
+  "source": {
+    "primary": [
+      "evidence/v29/gate-approval.md (G5 §4/§5/§7: GAP-1 wiring 复核结论 NOT_VERIFIED)",
+      "evidence/v29/audit/audit-report-wp7.md (GAP-1 MAJOR 源头: SettleTrusted/VerifyAnchorProvenance apps/ 0 调用点)",
+      "evidence/v29/fix-wp6-01/20260807-144709/final-report.md (出处/独立平台强制先例)"
+    ],
+    "implementation": [
+      "packages/evidencev29/orchestration.go (ChainReader/VerifyAnchorProvenance/SettleTrusted)",
+      "packages/evidencev29/settlement.go + anchor_receipt.go (Settlement/AnchorReceipt/状态机)",
+      "apps/cloud-workers-go/internal/chain/client.go (real Besu ChainReader 原语 + GetBlockNumber 新增)"
+    ],
+    "reference": [
+      "AegisTrust V2.9.1 权威文档（§45/§46.4/§63.5/§67.3/§90.x）",
+      "infra/besu/genesis.json + docker-compose.yml (真实单节点 Besu Clique, chainId 20261209)",
+      "contracts/contracts/GatewayEvidenceAnchorRegistry.sol (registerBatch/getBatch ABI)"
+    ]
+  }
+}

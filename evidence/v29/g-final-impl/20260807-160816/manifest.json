@@ -1,0 +1,28 @@
+{
+  "task_id": "t_19fdb3f28f120",
+  "role": "chain-dev",
+  "date": "2026-08-07",
+  "purpose": "G4 GAP-1 production wiring: real chain.Client adapter + settlement orchestration call-sites",
+  "generated": "2026-08-07",
+  "files": [
+    {"path": "final-report.md", "role": "结论报告 (adapter 设计 + 接线回归 + 出口补证表)"},
+    {"path": "PLAN.md", "role": "实施方案"},
+    {"path": "environment.json", "role": "环境快照"},
+    {"path": "source.json", "role": "源指针"},
+    {"path": "commands/g-final-impl-test-commands.txt", "role": "正式命令"},
+    {"path": "stdout/realchain_wiring_tests.txt", "role": "真实链接线回归 stdout"},
+    {"path": "stdout/deposition_unit_tests.txt", "role": "fail-closed 单测 stdout"},
+    {"path": "stdout/cloudworkers_full_tests.txt", "role": "全模块回归 stdout"},
+    {"path": "stdout/cloudworkers_vet.txt", "role": "go vet stdout"},
+    {"path": "stdout/cloudworkers_build.txt", "role": "go build stdout"},
+    {"path": "stdout/evidencev29_gap1_orchestration_tests.txt", "role": "库层回归 stdout"},
+    {"path": "stderr/vet_stderr.txt", "role": "vet stderr (empty/success)"},
+    {"path": "stderr/build_stderr.txt", "role": "build stderr (empty/success)"},
+    {"path": "artifacts/chainreader.go", "role": "源码副本 (RealChainReader adapter)"},
+    {"path": "artifacts/settle.go", "role": "源码副本 (production call-sites)"},
+    {"path": "artifacts/settle_test.go", "role": "源码副本 (fail-closed unit tests)"},
+    {"path": "artifacts/chainreader_realchain_test.go", "role": "源码副本 (real-chain E2E test)"},
+    {"path": "artifacts/chain_client.go", "role": "源码副本 (chain.Client + GetBlockNumber)"},
+    {"path": "artifacts/go.mod", "role": "源码副本 (require+replace)"}
+  ]
+}

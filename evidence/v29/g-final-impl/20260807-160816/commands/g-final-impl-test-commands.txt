@@ -1,0 +1,29 @@
+# G-Final-impl (t_19fdb3f28f120) G4 GAP-1 production wiring — 正式命令
+# == 模块内 ==  apps/cloud-workers-go (cwd)
+
+# 1) 依赖接线：evidencev29 作为本地模块 require + replace，vendor 同步
+go mod tidy
+go mod vendor
+go build ./...
+
+# 2) fail-closed 单测套件（无 live 链 env => realchain 优雅 SKIP，其余全 denials PASS）
+go test -count=1 -v ./internal/deposition/...
+
+# 3) 真实链接线回归（live Besu + 自带真实锚定批次）
+#    env: AEGIS_BESU_RPC_URL / AEGIS_BESU_ANCHOR_SIGNER_KEY /
+#         AEGIS_GATEWAY_EVIDENCE_ANCHOR_REGISTRY
+go test -count=1 -v -run "TestRealChainWiring" ./internal/deposition/...
+
+# 4) 全模块回归（含 live 链时 realchain 自动跑；无 live 链时 SKIP）
+go test -count=1 ./...
+go vet ./...
+go build ./...
+
+# 5) 真实 Besu 单节点起链 + 合约部署（Genuine 部署证据）
+docker compose -f infra/besu/docker-compose.yml up -d
+go run ./cmd/deploy_anchor_registry -besu http://127.0.0.1:8545 -chain-id 20261209 \
+  -signer-key <FUNDED_DEV_KEY> \
+  -artifact ../../contracts/artifacts/contracts/GatewayEvidenceAnchorRegistry.sol/GatewayEvidenceAnchorRegistry.json
+
+# 6) evidencev29 库层回归（独立模块，证明库层未被改动）
+cd packages/evidencev29 ; go test -count=1 -v -run "TestSettleTrusted|TestVerifyAnchor" ./...

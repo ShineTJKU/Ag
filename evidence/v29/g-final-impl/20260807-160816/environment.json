@@ -1,0 +1,16 @@
+{
+  "environment": {
+    "task_id": "t_19fdb3f28f120",
+    "role": "chain-dev",
+    "date": "2026-08-07",
+    "branch": "main",
+    "head": "b85adaa",
+    "go_version": "go1.24.13 (windows/amd64)",
+    "docker_version": "29.5.3 (Docker Desktop)",
+    "besu_chain": "hyperledger/besu:24.5.2 single-node Clique, chainId 20261209, RPC http://127.0.0.1:8545",
+    "anchor_registry_contract": "0x8464135c8f25da09e49bc8782676a84730c318bc (genuinely deployed at block 23 on live chain)",
+    "anchor_writer_role_granted": "yes (block 24, hasRole confirmed true)",
+    "wiring_module": "apps/cloud-workers-go (module aegisdrive/cloud-workers-go)",
+    "wired_library": "packages/evidencev29 (module aegisdrive/evidencev29, via require + replace in go.mod, vendor synced)"
+  }
+}

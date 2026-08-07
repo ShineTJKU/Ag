@@ -121,6 +121,18 @@ func (c *Client) GetTransactionReceipt(ctx context.Context, txHash string) (*TxR
 	return receipt, nil
 }
 
+func (c *Client) GetBlockNumber(ctx context.Context) (uint64, error) {
+	result, err := c.call(ctx, "eth_blockNumber")
+	if err != nil {
+		return 0, err
+	}
+	var raw string
+	if err := json.Unmarshal(result, &raw); err != nil {
+		return 0, fmt.Errorf("unmarshal blockNumber: %w", err)
+	}
+	return strconv.ParseUint(trim0x(raw), 16, 64)
+}
+
 // callContractView performs a read-only eth_call against `to` with the given
 // ABI-encoded `dataHex` (including "0x" prefix). It uses the zero address as
 // `from` and targets the "latest" block. Returns the raw result hex string
