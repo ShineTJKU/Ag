@@ -1,0 +1,13 @@
+﻿[
+    { "path":  "environment.json", "sha256":  "5df9de853f28b26d9f4eb8e5992ab2fbd3cf32cf725d2cb4f726ab3dd9b92a00" },
+    { "path":  "final-report.md", "sha256":  "69a63c1f3a5868f353152fe52b6031d2b55e5401b76ece696648c6e86b18ba0d" },
+    { "path":  "source.json", "sha256":  "893a7471fb599b913d4a3c8e3fb3e931b3202d888aabb58c67ac2eb817dc158e" },
+    { "path":  "artifacts\\final-report.md", "sha256":  "69a63c1f3a5868f353152fe52b6031d2b55e5401b76ece696648c6e86b18ba0d" },
+    { "path":  "commands\\test-commands.txt", "sha256":  "53df551a8657e17d470551499c0bf28dad67d8736437d3699b28b519b9e7b2ba" },
+    { "path":  "stderr\\otaupgrade_build.txt", "sha256":  "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855" },
+    { "path":  "stderr\\otaupgrade_tests.txt", "sha256":  "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855" },
+    { "path":  "stderr\\up71_realdb.txt", "sha256":  "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855" },
+    { "path":  "stdout\\otaupgrade_build.txt", "sha256":  "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855" },
+    { "path":  "stdout\\otaupgrade_tests.txt", "sha256":  "5e48a72321d832c80955b1f3bb98fac267dd7cd90cab34f2372e1e76b51f5d4b" },
+    { "path":  "stdout\\up71_realdb.txt", "sha256":  "227dc7199ef25a65bfa34aecb1d2f152916fb4e8d8d3174c5ab5f88389bb8442" }
+]

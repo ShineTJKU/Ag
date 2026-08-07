@@ -1,0 +1,9 @@
+﻿{
+  "task": "t_68417802",
+  "role": "backend-dev",
+  "run": 23,
+  "card_title": "WP4 OTA在线闭环",
+  "scope": "Submit up71 to the shared migrations.go + fresh real-DB re-verification + seven-piece evidence (per supervisor UNBLOCK 2026-08-07 10:38).",
+  "authority": "A1 (up71=OTA closed loop) + A6 (parallel WP3/4/5 after G2 PASS) from evidence/v29/governance-preapprovals.md; team-lead unblock+redispatch (run #23); approval precedent FIX-WP2-01 + MAJOR-1 fixed (eef0266) + G2 gate PASS.",
+  "worktree": "C:\\Users\\29170\\Desktop\\AegisDrive (main branch, in-place remodel)"
+}

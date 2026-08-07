@@ -84,7 +84,11 @@ var migrations = []Migration{
 	{Version: 66, Name: "create_evidence_observability_soc_tables", Up: up66},
 	{Version: 67, Name: "create_resilience_tara_privacy_tables", Up: up67},
 	{Version: 68, Name: "create_identity_foundation_projection_tables", Up: up68},
-{Version: 69, Name: "create_legitimacy_governance_tables", Up: up69},
+	{Version: 69, Name: "create_legitimacy_governance_tables", Up: up69},
+	{Version: 70, Name: "create_digital_key_v29_closed_loop_tables", Up: up70},
+	// up70 reserved for WP3 (digital key closed loop, parallel card per A1).
+	{Version: 71, Name: "create_ota_online_loop_tables", Up: up71},
+	{Version: 72, Name: "create_v2x_closed_loop_tables", Up: up72},
 }
 
 // RunMigrations executes all pending migrations in order.
@@ -2807,6 +2811,7 @@ func up65(db *sql.DB) error {
 //   - audit_export_bundles           : independently verifiable export bundle
 //     metadata (plaintext manifest + records stored; signature + checksums let a
 //     third party verify without the platform).
+//
 // Migration numbering: up60-62 governance-reserved (do not occupy). This is 66,
 // the next free slot after 65 in the V2.4 remodel chain.
 func up66(db *sql.DB) error {
@@ -2935,7 +2940,7 @@ func up67(db *sql.DB) error {
 	INDEX idx_goal_status (goal_status)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
 
-	`CREATE TABLE IF NOT EXISTS compliance_trace (
+		`CREATE TABLE IF NOT EXISTS compliance_trace (
 	trace_id         VARCHAR(64)  NOT NULL PRIMARY KEY,
 	source_standard  VARCHAR(128) NOT NULL,
 	edition_version  VARCHAR(64)  NULL,
@@ -2952,7 +2957,7 @@ func up67(db *sql.DB) error {
 	INDEX idx_trace_status (assessment_status)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
 
-	`CREATE TABLE IF NOT EXISTS retention_policies (
+		`CREATE TABLE IF NOT EXISTS retention_policies (
 	policy_id      VARCHAR(64)  NOT NULL PRIMARY KEY,
 	data_category  VARCHAR(32)  NOT NULL UNIQUE,
 	retention_days INT UNSIGNED NOT NULL,
@@ -2961,7 +2966,7 @@ func up67(db *sql.DB) error {
 	created_at     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
 
-	`CREATE TABLE IF NOT EXISTS data_processing_records (
+		`CREATE TABLE IF NOT EXISTS data_processing_records (
 	processing_id    VARCHAR(64)  NOT NULL PRIMARY KEY,
 	data_category    VARCHAR(32)  NOT NULL,
 	purpose_code     INT UNSIGNED NOT NULL,
@@ -2977,14 +2982,14 @@ func up67(db *sql.DB) error {
 	INDEX idx_dpr_category (data_category)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
 
-	`CREATE TABLE IF NOT EXISTS pseudonym_resolver_gov (
+		`CREATE TABLE IF NOT EXISTS pseudonym_resolver_gov (
 	pseudonym_id   VARCHAR(64)  NOT NULL PRIMARY KEY,
 	required_approvals INT NOT NULL,
 	material_expiry_days INT NOT NULL DEFAULT 90,
 	status         VARCHAR(32)  NOT NULL DEFAULT 'ACTIVE'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
 
-	`CREATE TABLE IF NOT EXISTS pseudonym_resolutions (
+		`CREATE TABLE IF NOT EXISTS pseudonym_resolutions (
 	audit_id       VARCHAR(64)  NOT NULL PRIMARY KEY,
 	pseudonym_id   VARCHAR(64)  NOT NULL,
 	purpose_code   VARCHAR(64)  NOT NULL,
@@ -2997,7 +3002,7 @@ func up67(db *sql.DB) error {
 	INDEX idx_pr_case (case_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
 
-	`CREATE TABLE IF NOT EXISTS dispute_appeal (
+		`CREATE TABLE IF NOT EXISTS dispute_appeal (
 	case_id        VARCHAR(64)  NOT NULL PRIMARY KEY,
 	subject_id     VARCHAR(64)  NOT NULL,
 	kind           VARCHAR(32)  NOT NULL,
@@ -3012,7 +3017,7 @@ func up67(db *sql.DB) error {
 	INDEX idx_da_subject (subject_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
 
-	`CREATE TABLE IF NOT EXISTS dr_drill_runs (
+		`CREATE TABLE IF NOT EXISTS dr_drill_runs (
 	run_id        BIGINT AUTO_INCREMENT PRIMARY KEY,
 	drill_kind    VARCHAR(64) NOT NULL,
 	status        VARCHAR(32) NOT NULL DEFAULT 'PENDING',
@@ -3024,7 +3029,7 @@ func up67(db *sql.DB) error {
 	INDEX idx_drill_kind (drill_kind)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
 
-	`CREATE TABLE IF NOT EXISTS breach_incidents (
+		`CREATE TABLE IF NOT EXISTS breach_incidents (
 	incident_id   VARCHAR(64)  NOT NULL PRIMARY KEY,
 	detected_at   DATETIME NOT NULL,
 	current_phase VARCHAR(64)  NOT NULL,
@@ -3042,7 +3047,6 @@ func up67(db *sql.DB) error {
 	}
 	return nil
 }
-
 
 // up68 creates the WP1 V2.9.1 public identity foundation projection tables.
 // Per 53.3, MySQL holds a chain-event-keyed query projection (not the
@@ -3357,6 +3361,486 @@ func up69(db *sql.DB) error {
 	for _, s := range stmts {
 		if _, err := db.Exec(s); err != nil {
 			return fmt.Errorf("up69: apply legitimacy governance DDL: %w", err)
+		}
+	}
+	return nil
+}
+
+// up70 creates the WP3 V2.9.1 digital-key closed-loop projection tables
+// (§10.4 DigitalKeyGrant, §11.2 OfflineAccessLease, §13 UseSlot, §15 dual
+// receipts, §16 settlement). Per 53.3 MySQL is a chain-event-keyed query
+// projection: every object row carries a chain_tx_hash provenance so an
+// auditor can trace the projection back to a finalized chain event. The
+// global-unique use-slot key (13.3) is enforced with a unique index so a
+// duplicate (grant, capability_epoch, slot_epoch, slot_index) is impossible;
+// the phone/vehicle state machines are monotonic and cannot roll back.
+func up70(db *sql.DB) error {
+	stmts := []string{
+		`CREATE TABLE IF NOT EXISTS dkv29_grants (
+	grant_id                   VARCHAR(64)  NOT NULL PRIMARY KEY,
+	issuer_principal_id        VARCHAR(64)  NOT NULL,
+	grantee_principal_id       VARCHAR(64)  NOT NULL,
+	grantee_device_binding_id  VARCHAR(64)  NOT NULL,
+	vehicle_id                 VARCHAR(64)  NOT NULL,
+	gateway_binding_id         VARCHAR(64)  NOT NULL,
+	allowed_action_bitmap      VARCHAR(128) NOT NULL,
+	valid_from                 BIGINT       NOT NULL,
+	valid_until                BIGINT       NOT NULL,
+	maximum_total_uses         INT UNSIGNED NOT NULL DEFAULT 0,
+	maximum_offline_uses       INT UNSIGNED NOT NULL DEFAULT 0,
+	parent_grant_id            VARCHAR(64)  NULL,
+	delegation_depth           SMALLINT     NOT NULL DEFAULT 0,
+	grant_epoch                BIGINT       NOT NULL DEFAULT 0,
+	policy_version             INT UNSIGNED NOT NULL DEFAULT 1,
+	legitimacy_snapshot_root   VARCHAR(64)  NOT NULL DEFAULT '',
+	digital_key_trust_view_hash VARCHAR(64) NOT NULL DEFAULT '',
+	trust_decision_snapshot_id VARCHAR(64)  NULL,
+	status                     VARCHAR(24)  NOT NULL,
+	used_count                 INT UNSIGNED NOT NULL DEFAULT 0,
+	created_at                 DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	chain_tx_hash              VARCHAR(128) NOT NULL,
+	INDEX idx_dkg_device_vehicle (grantee_device_binding_id, vehicle_id),
+	INDEX idx_dkg_status (status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+
+		`CREATE TABLE IF NOT EXISTS dkv29_leases (
+	lease_id                  VARCHAR(64)  NOT NULL PRIMARY KEY,
+	grant_id                  VARCHAR(64)  NOT NULL,
+	checkpoint_id             VARCHAR(64)  NULL,
+	checkpoint_epoch          BIGINT       NOT NULL DEFAULT 0,
+	device_binding_id         VARCHAR(64)  NOT NULL,
+	vehicle_id                VARCHAR(64)  NOT NULL,
+	gateway_binding_id        VARCHAR(64)  NOT NULL,
+	allowed_action_bitmap     VARCHAR(128) NOT NULL,
+	slot_epoch                BIGINT       NOT NULL DEFAULT 0,
+	slot_start                INT UNSIGNED NOT NULL DEFAULT 0,
+	slot_end                  INT UNSIGNED NOT NULL DEFAULT 0,
+	max_unlock_uses           INT UNSIGNED NOT NULL DEFAULT 0,
+	max_start_uses            INT UNSIGNED NOT NULL DEFAULT 0,
+	max_trunk_uses            INT UNSIGNED NOT NULL DEFAULT 0,
+	valid_from                BIGINT       NOT NULL,
+	valid_until               BIGINT       NOT NULL,
+	settlement_deadline       BIGINT       NOT NULL DEFAULT 0,
+	trust_decision_snapshot_id VARCHAR(64) NULL,
+	trust_decision            VARCHAR(24)  NOT NULL DEFAULT '',
+	contextual_risk_level     TINYINT UNSIGNED NOT NULL DEFAULT 0,
+	status                    VARCHAR(24)  NOT NULL,
+	used_unlock               INT UNSIGNED NOT NULL DEFAULT 0,
+	used_start                INT UNSIGNED NOT NULL DEFAULT 0,
+	used_trunk                INT UNSIGNED NOT NULL DEFAULT 0,
+	created_at                DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	chain_tx_hash             VARCHAR(128) NOT NULL,
+	INDEX idx_dkl_grant (grant_id),
+	INDEX idx_dkl_status (status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+
+		`CREATE TABLE IF NOT EXISTS dkv29_use_slots (
+	slot_id        VARCHAR(64)  NOT NULL PRIMARY KEY,
+	lease_id       VARCHAR(64)  NOT NULL,
+	grant_id       VARCHAR(64)  NOT NULL,
+	capability_epoch BIGINT     NOT NULL,
+	slot_epoch     BIGINT       NOT NULL,
+	slot_index     INT UNSIGNED NOT NULL,
+	vehicle_id     VARCHAR(64)  NOT NULL,
+	gateway_binding_id VARCHAR(64) NOT NULL,
+	device_binding_id VARCHAR(64) NOT NULL,
+	session_id     VARCHAR(64)  NOT NULL,
+	start_at       BIGINT       NOT NULL,
+	end_at         BIGINT       NOT NULL,
+	phone_state    VARCHAR(24)  NOT NULL,
+	vehicle_state  VARCHAR(24)  NOT NULL,
+	phone_counter  BIGINT       NOT NULL DEFAULT 0,
+	vehicle_counter BIGINT      NOT NULL DEFAULT 0,
+	context_hash   VARCHAR(64)  NOT NULL DEFAULT '',
+	start_receipt_id VARCHAR(64) NULL,
+	end_receipt_id   VARCHAR(64) NULL,
+	created_at     DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	chain_tx_hash  VARCHAR(128) NOT NULL,
+	UNIQUE KEY uq_dks_global_key (grant_id, capability_epoch, slot_epoch, slot_index),
+	INDEX idx_dks_lease (lease_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+
+		`CREATE TABLE IF NOT EXISTS dkv29_mobile_receipts (
+	receipt_id               VARCHAR(64)  NOT NULL PRIMARY KEY,
+	session_id               VARCHAR(64)  NOT NULL,
+	grant_id                 VARCHAR(64)  NOT NULL,
+	lease_id                 VARCHAR(64)  NOT NULL,
+	slot_id                  VARCHAR(64)  NOT NULL,
+	device_binding_id        VARCHAR(64)  NOT NULL,
+	vehicle_id               VARCHAR(64)  NOT NULL,
+	requested_action         VARCHAR(24)  NOT NULL,
+	final_action_context_hash VARCHAR(64) NOT NULL,
+	proximity_session_hash   VARCHAR(64)  NOT NULL DEFAULT '',
+	phone_counter            BIGINT       NOT NULL,
+	result_seen              VARCHAR(16)  NOT NULL,
+	previous_event_hash      VARCHAR(64)  NOT NULL,
+	event_hash               VARCHAR(64)  NOT NULL,
+	signature                VARCHAR(256) NOT NULL DEFAULT '',
+	created_at               DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	chain_tx_hash            VARCHAR(128) NOT NULL,
+	UNIQUE KEY uq_dkmr_slot (slot_id),
+	INDEX idx_dkmr_session (session_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+
+		`CREATE TABLE IF NOT EXISTS dkv29_vehicle_receipts (
+	receipt_id               VARCHAR(64)  NOT NULL PRIMARY KEY,
+	session_id               VARCHAR(64)  NOT NULL,
+	grant_id                 VARCHAR(64)  NOT NULL,
+	lease_id                 VARCHAR(64)  NOT NULL,
+	slot_id                  VARCHAR(64)  NOT NULL,
+	device_binding_id        VARCHAR(64)  NOT NULL,
+	vehicle_id               VARCHAR(64)  NOT NULL,
+	gateway_binding_id       VARCHAR(64)  NOT NULL,
+	approved_action          VARCHAR(24)  NOT NULL,
+	actual_action            VARCHAR(24)  NOT NULL,
+	proximity_result         VARCHAR(8)   NOT NULL DEFAULT '',
+	proximity_session_hash   VARCHAR(64)  NOT NULL DEFAULT '',
+	state_before_hash        VARCHAR(64)  NOT NULL DEFAULT '',
+	state_after_hash         VARCHAR(64)  NOT NULL DEFAULT '',
+	execution_result         VARCHAR(16)  NOT NULL,
+	vehicle_counter          BIGINT       NOT NULL,
+	previous_event_hash      VARCHAR(64)  NOT NULL,
+	event_hash               VARCHAR(64)  NOT NULL,
+	signature                VARCHAR(256) NOT NULL DEFAULT '',
+	created_at               DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	chain_tx_hash            VARCHAR(128) NOT NULL,
+	UNIQUE KEY uq_dkvr_slot (slot_id),
+	INDEX idx_dkvr_session (session_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+
+		`CREATE TABLE IF NOT EXISTS dkv29_settlements (
+	settlement_id      VARCHAR(64)  NOT NULL PRIMARY KEY,
+	slot_id            VARCHAR(64)  NOT NULL,
+	lease_id           VARCHAR(64)  NOT NULL,
+	grant_id           VARCHAR(64)  NOT NULL,
+	mobile_receipt_id  VARCHAR(64)  NULL,
+	vehicle_receipt_id VARCHAR(64)  NULL,
+	mobile_event_hash  VARCHAR(64)  NOT NULL DEFAULT '',
+	vehicle_event_hash VARCHAR(64)  NOT NULL DEFAULT '',
+	evidence_root      VARCHAR(64)  NOT NULL,
+	final_state        VARCHAR(40)  NOT NULL,
+	detail             VARCHAR(256) NOT NULL DEFAULT '',
+	settled_at         DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	chain_tx_hash      VARCHAR(128) NOT NULL,
+	UNIQUE KEY uq_dksettl_slot (slot_id),
+	INDEX idx_dkset_final (final_state)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+	}
+	for _, s := range stmts {
+		if _, err := db.Exec(s); err != nil {
+			return fmt.Errorf("up70: apply digital-key V2.9.1 closed-loop DDL: %w", err)
+		}
+	}
+	return nil
+}
+
+func up71(db *sql.DB) error {
+	// WP4 (A6/A1) OTA online closed loop (V2.9.1 §62 Slice D) persistence.
+	// These tables model the Slice D *delta* over the V2.4 baseline already
+	// persisted by up64 (release trust view / campaign / permit / key grant
+	// commitment / dependency graph / atomic group / upgrade transaction /
+	// fleet wave / health gate). up71 adds the V2.9.1 online single-ECU
+	// closed-loop objects: GatewayAuthEpoch, GatewayKeyAgreementEpoch (with
+	// key/signature isolation and epoch non-reuse, 63.3 #59/#60/#67/#69/#70),
+	// non-reusable GatewayExecutionIndex/ECUAttestationIndex (63.3 #59/#60),
+	// the dual receipts whose linkage gates settlement (63.3 #63, 63.5 #113),
+	// and the UpgradeSettlement carrying the UpgradeEvidenceRoot + policy
+	// version + admin non-write final terminal state (46.4 / 63.5 #112-#114).
+	stmts := []string{
+		`CREATE TABLE IF NOT EXISTS ota_gateway_auth_epochs (
+		epoch_id             VARCHAR(66) NOT NULL PRIMARY KEY,
+		vehicle_id           VARCHAR(66) NOT NULL,
+		gateway_binding_id   VARCHAR(66) NOT NULL,
+		auth_epoch           BIGINT UNSIGNED NOT NULL,
+		signing_key_ref_hash VARCHAR(66) NOT NULL,
+		key_kind             VARCHAR(16)  NOT NULL DEFAULT 'SIGNING',
+		status               VARCHAR(24)  NOT NULL DEFAULT 'ACTIVE',
+		generated_at_block   BIGINT UNSIGNED NOT NULL DEFAULT 0,
+		chain_tx_hash        VARCHAR(128) NOT NULL,
+		UNIQUE KEY uq_ota_gae_epoch (vehicle_id, auth_epoch),
+		INDEX idx_ota_gae_gw (gateway_binding_id)
+	) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+
+		`CREATE TABLE IF NOT EXISTS ota_gateway_key_agreement_epochs (
+		epoch_id             VARCHAR(66) NOT NULL PRIMARY KEY,
+		vehicle_id           VARCHAR(66) NOT NULL,
+		gateway_binding_id   VARCHAR(66) NOT NULL,
+		key_agreement_epoch  BIGINT UNSIGNED NOT NULL,
+		ecdh_pub_ref_hash    VARCHAR(66) NOT NULL,
+		key_kind             VARCHAR(16)  NOT NULL DEFAULT 'KEY_AGREEMENT',
+		status               VARCHAR(24)  NOT NULL DEFAULT 'ACTIVE',
+		cek_wrap_count       INT UNSIGNED NOT NULL DEFAULT 0,
+		issued_at_block      BIGINT UNSIGNED NOT NULL DEFAULT 0,
+		chain_tx_hash        VARCHAR(128) NOT NULL,
+		UNIQUE KEY uq_ota_gkae_epoch (vehicle_id, key_agreement_epoch),
+		INDEX idx_ota_gkae_gw (gateway_binding_id)
+	) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+
+		`CREATE TABLE IF NOT EXISTS ota_execution_indices (
+		index_id     VARCHAR(66) NOT NULL PRIMARY KEY,
+		index_kind   VARCHAR(24)  NOT NULL,
+		vehicle_id   VARCHAR(66) NOT NULL,
+		permit_id    VARCHAR(66) NOT NULL,
+		ecu_id       VARCHAR(66) NOT NULL DEFAULT '',
+		index_value  BIGINT UNSIGNED NOT NULL,
+		status       VARCHAR(24)  NOT NULL DEFAULT 'ACTIVE',
+		permit_hash  VARCHAR(66) NOT NULL,
+		chain_tx_hash VARCHAR(128) NOT NULL,
+		UNIQUE KEY uq_ota_eidx (index_kind, vehicle_id, ecu_id, index_value),
+		INDEX idx_ota_eidx_permit (permit_id)
+	) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+
+		`CREATE TABLE IF NOT EXISTS ota_dual_receipts (
+		receipt_id       VARCHAR(66) NOT NULL PRIMARY KEY,
+		permit_id        VARCHAR(66) NOT NULL,
+		vehicle_id       VARCHAR(66) NOT NULL,
+		receiving_side   VARCHAR(16)  NOT NULL,
+		receipt_type     VARCHAR(32)  NOT NULL,
+		digest           VARCHAR(66) NOT NULL,
+		signature_ref_hash VARCHAR(66) NOT NULL,
+		receipt_block    BIGINT UNSIGNED NOT NULL DEFAULT 0,
+		chain_tx_hash    VARCHAR(128) NOT NULL,
+		UNIQUE KEY uq_ota_receipt_digest (receipt_id, digest),
+		INDEX idx_ota_receipt_permit (permit_id),
+		INDEX idx_ota_receipt_side (receiving_side)
+	) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+
+		`CREATE TABLE IF NOT EXISTS ota_settlements (
+		settlement_id            VARCHAR(66) NOT NULL PRIMARY KEY,
+		permit_id                VARCHAR(66) NOT NULL,
+		release_id               VARCHAR(66) NOT NULL,
+		campaign_id              VARCHAR(66) NOT NULL,
+		vehicle_id               VARCHAR(66) NOT NULL,
+		transition_id            VARCHAR(66) NOT NULL,
+		gateway_execution_index  BIGINT UNSIGNED NOT NULL DEFAULT 0,
+		ecu_attestation_index    BIGINT UNSIGNED NOT NULL DEFAULT 0,
+		package_sha256           VARCHAR(66) NOT NULL,
+		gateway_receipt_id       VARCHAR(66) NOT NULL,
+		ecu_receipt_id           VARCHAR(66) NOT NULL,
+		evidence_root            VARCHAR(66) NOT NULL,
+		policy_version           INT UNSIGNED NOT NULL DEFAULT 1,
+		status                   VARCHAR(32)  NOT NULL DEFAULT 'SETTLEMENT_PENDING',
+		chain_tx_hash            VARCHAR(128) NOT NULL DEFAULT '',
+		settled_at_block         BIGINT UNSIGNED NOT NULL DEFAULT 0,
+		created_at               DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+		UNIQUE KEY uq_ota_settle_permit (permit_id),
+		INDEX idx_ota_settle_evroot (evidence_root)
+	) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+	}
+	for _, s := range stmts {
+		if _, err := db.Exec(s); err != nil {
+			return fmt.Errorf("up71: apply OTA online closed-loop DDL: %w", err)
+		}
+	}
+	return nil
+}
+
+// up72 creates the WP5 V2X minimal trusted-message and event closed-loop
+// projection tables (62 Slice E + 26-42). Governed by governance-preapprovals.md
+// A1: up72 = V2X closed loop. The chain is the cross-party trust anchor; MySQL is
+// a query projection updated only by a chain-event consumer (53.3 + G1 GAP-3
+// obligation carried by WP5). Object tables carry chain_tx_hash provenance.
+func up72(db *sql.DB) error {
+	stmts := []string{
+		`CREATE TABLE IF NOT EXISTS v2x_chain_events (
+	event_id   VARCHAR(64)  NOT NULL PRIMARY KEY,
+	event_type VARCHAR(40)  NOT NULL,
+	subject_id VARCHAR(128) NOT NULL,
+	epoch_id   VARCHAR(64)  NULL,
+	block_number BIGINT     NOT NULL,
+	tx_hash    VARCHAR(128) NOT NULL,
+	event_ts   DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	INDEX idx_v2xce_subject (subject_id),
+	INDEX idx_v2xce_type (event_type)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+		`CREATE TABLE IF NOT EXISTS v2x_communication_bindings (
+	v2x_binding_id            VARCHAR(64)  NOT NULL PRIMARY KEY,
+	vehicle_id                VARCHAR(64)  NOT NULL,
+	gateway_binding_id        VARCHAR(64)  NOT NULL,
+	communication_stack_hash  VARCHAR(64)  NOT NULL,
+	radio_adapter_profile     VARCHAR(24)  NOT NULL,
+	authentication_pubkey_hash VARCHAR(64) NOT NULL,
+	authentication_key_epoch  BIGINT       NOT NULL DEFAULT 0,
+	evidence_pubkey_hash      VARCHAR(64)  NOT NULL,
+	evidence_key_epoch        BIGINT       NOT NULL DEFAULT 0,
+	hardware_attestation_hash VARCHAR(64)  NOT NULL,
+	software_measurement_hash VARCHAR(64)  NOT NULL,
+	binding_status            VARCHAR(24)  NOT NULL DEFAULT 'PROPOSED',
+	valid_from                BIGINT       NOT NULL,
+	valid_until               BIGINT       NOT NULL,
+	chain_tx_hash             VARCHAR(128) NOT NULL,
+	INDEX idx_v2xcb_vehicle (vehicle_id),
+	INDEX idx_v2xcb_status (binding_status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+		`CREATE TABLE IF NOT EXISTS v2x_communication_grants (
+	grant_id              VARCHAR(64)  NOT NULL PRIMARY KEY,
+	vehicle_id            VARCHAR(64)  NOT NULL,
+	gateway_binding_id    VARCHAR(64)  NOT NULL,
+	v2x_binding_id        VARCHAR(64)  NOT NULL,
+	allowed_profile_bitmap BIGINT UNSIGNED NOT NULL DEFAULT 0,
+	geographic_scope_root VARCHAR(64)  NOT NULL,
+	maximum_active_pseudonyms SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+	maximum_messages_per_epoch INT UNSIGNED NOT NULL DEFAULT 0,
+	minimum_trust_tier    TINYINT UNSIGNED NOT NULL DEFAULT 0,
+	policy_version        INT UNSIGNED NOT NULL DEFAULT 1,
+	legitimacy_snapshot_root VARCHAR(64) NOT NULL,
+	v2x_trust_view_hash   VARCHAR(64)  NOT NULL,
+	trust_decision_snapshot_id VARCHAR(64) NULL,
+	grant_status          VARCHAR(24)  NOT NULL DEFAULT 'PROPOSED',
+	valid_from            BIGINT       NOT NULL,
+	valid_until           BIGINT       NOT NULL,
+	chain_tx_hash         VARCHAR(128) NOT NULL,
+	INDEX idx_v2xcg_vehicle (vehicle_id),
+	INDEX idx_v2xcg_status (grant_status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+		`CREATE TABLE IF NOT EXISTS v2x_pseudonym_allocations (
+	allocation_id               VARCHAR(64)  NOT NULL PRIMARY KEY,
+	grant_id                    VARCHAR(64)  NOT NULL,
+	vehicle_identity_commitment VARCHAR(64)  NOT NULL,
+	v2x_binding_id              VARCHAR(64)  NOT NULL,
+	pseudonym_epoch_start       BIGINT       NOT NULL,
+	pseudonym_epoch_end         BIGINT       NOT NULL,
+	maximum_epochs              SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+	maximum_simultaneous_epochs SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+	pseudonym_root              VARCHAR(64)  NOT NULL,
+	allocation_resolution_commitment VARCHAR(64) NOT NULL,
+	geographic_scope_root       VARCHAR(64)  NOT NULL,
+	message_profile_bitmap      BIGINT UNSIGNED NOT NULL DEFAULT 0,
+	source_trust_profile_version BIGINT      NOT NULL,
+	allocation_status           VARCHAR(24)  NOT NULL DEFAULT 'ISSUED',
+	issued_at                   BIGINT       NOT NULL,
+	valid_until                 BIGINT       NOT NULL,
+	chain_tx_hash               VARCHAR(128) NOT NULL,
+	INDEX idx_v2xpa_grant (grant_id),
+	INDEX idx_v2xpa_status (allocation_status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+		`CREATE TABLE IF NOT EXISTS v2x_pseudonym_epochs (
+	pseudonym_epoch_id         VARCHAR(64)  NOT NULL PRIMARY KEY,
+	allocation_id              VARCHAR(64)  NOT NULL,
+	pseudonym_id               VARCHAR(64)  NOT NULL,
+	pseudonym_pubkey_hash      VARCHAR(64)  NOT NULL,
+	capability_epoch           BIGINT       NOT NULL DEFAULT 0,
+	message_index_start        INT UNSIGNED NOT NULL DEFAULT 0,
+	message_index_end          INT UNSIGNED NOT NULL DEFAULT 0,
+	allowed_profile_bitmap     BIGINT UNSIGNED NOT NULL DEFAULT 0,
+	geographic_scope_hash      VARCHAR(64)  NOT NULL,
+	valid_from                 BIGINT       NOT NULL,
+	valid_until                BIGINT       NOT NULL,
+	next_epoch_commitment      VARCHAR(64)  NOT NULL,
+	epoch_status               VARCHAR(24)  NOT NULL DEFAULT 'COMMITTED',
+	chain_tx_hash              VARCHAR(128) NOT NULL,
+	INDEX idx_v2xpe_alloc (allocation_id),
+	INDEX idx_v2xpe_status (epoch_status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+		`CREATE TABLE IF NOT EXISTS v2x_trust_checkpoints (
+	checkpoint_id            VARCHAR(64)  NOT NULL PRIMARY KEY,
+	finalized_block_number   BIGINT       NOT NULL,
+	finalized_block_hash     VARCHAR(64)  NOT NULL,
+	pseudonym_epoch_root     VARCHAR(64)  NOT NULL,
+	capability_root          VARCHAR(64)  NOT NULL,
+	revocation_root          VARCHAR(64)  NOT NULL,
+	legitimacy_profile_root  VARCHAR(64)  NOT NULL,
+	trust_profile_root       VARCHAR(64)  NOT NULL,
+	domain_trust_view_root   VARCHAR(64)  NOT NULL,
+	policy_root              VARCHAR(64)  NOT NULL,
+	revocation_sequence      BIGINT       NOT NULL DEFAULT 0,
+	issued_at                BIGINT       NOT NULL,
+	valid_until              BIGINT       NOT NULL,
+	previous_checkpoint_hash VARCHAR(64)  NOT NULL,
+	chain_tx_hash            VARCHAR(128) NOT NULL,
+	INDEX idx_v2xtc_block (finalized_block_number)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+		`CREATE TABLE IF NOT EXISTS v2x_observation_receipts (
+	observation_id                VARCHAR(64)  NOT NULL PRIMARY KEY,
+	event_id                      VARCHAR(64)  NOT NULL,
+	observer_type                 VARCHAR(24)  NOT NULL,
+	observer_pseudonym_id         VARCHAR(64)  NOT NULL,
+	observer_pseudonym_epoch_id   VARCHAR(64)  NOT NULL,
+	observation_result            VARCHAR(16)  NOT NULL,
+	confidence_bucket             TINYINT UNSIGNED NOT NULL DEFAULT 0,
+	source_independence_commitment VARCHAR(64) NOT NULL,
+	evidence_payload_hash         VARCHAR(64)  NOT NULL,
+	previous_evidence_hash        VARCHAR(64)  NOT NULL,
+	observation_time              BIGINT       NOT NULL,
+	chain_tx_hash                 VARCHAR(128) NOT NULL,
+	INDEX idx_v2xor_event (event_id),
+	INDEX idx_v2xor_observer (observer_pseudonym_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+		`CREATE TABLE IF NOT EXISTS v2x_event_claims (
+	event_id            VARCHAR(64)  NOT NULL PRIMARY KEY,
+	event_type          VARCHAR(40)  NOT NULL,
+	origin_message_id   VARCHAR(64)  NOT NULL,
+	origin_pseudonym_epoch_id VARCHAR(64) NOT NULL,
+	event_time_start    BIGINT       NOT NULL,
+	event_time_end      BIGINT       NOT NULL,
+	geographic_region_hash VARCHAR(64) NOT NULL,
+	event_payload_hash  VARCHAR(64)  NOT NULL,
+	claim_status        VARCHAR(24)  NOT NULL DEFAULT 'PROVISIONAL',
+	chain_tx_hash       VARCHAR(128) NOT NULL,
+	INDEX idx_v2xec_origin (origin_message_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+		`CREATE TABLE IF NOT EXISTS v2x_evidence_batches (
+	batch_id             VARCHAR(64)  NOT NULL PRIMARY KEY,
+	batch_type           VARCHAR(24)  NOT NULL,
+	producer_binding_id  VARCHAR(64)  NOT NULL,
+	checkpoint_id        VARCHAR(64)  NOT NULL,
+	first_local_counter  BIGINT       NOT NULL DEFAULT 0,
+	last_local_counter   BIGINT       NOT NULL DEFAULT 0,
+	record_count         INT UNSIGNED NOT NULL DEFAULT 0,
+	evidence_merkle_root VARCHAR(64)  NOT NULL,
+	message_chain_heads_root VARCHAR(64) NOT NULL,
+	pseudonym_epoch_set_root VARCHAR(64) NOT NULL,
+	object_store_digest  VARCHAR(64)  NOT NULL,
+	created_at           BIGINT       NOT NULL,
+	chain_tx_hash        VARCHAR(128) NOT NULL,
+	UNIQUE KEY uq_v2xeb_root (evidence_merkle_root)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+		`CREATE TABLE IF NOT EXISTS v2x_event_settlements (
+	settlement_bundle_id  VARCHAR(64)  NOT NULL PRIMARY KEY,
+	event_id              VARCHAR(64)  NOT NULL,
+	origin_message_hash   VARCHAR(64)  NOT NULL,
+	origin_pseudonym_epoch_id VARCHAR(64) NOT NULL,
+	observation_receipt_root  VARCHAR(64) NOT NULL,
+	deduplicated_observer_root VARCHAR(64) NOT NULL,
+	support_count_final   INT UNSIGNED NOT NULL DEFAULT 0,
+	contradiction_count_final INT UNSIGNED NOT NULL DEFAULT 0,
+	spatial_consistency_hash VARCHAR(64) NOT NULL,
+	temporal_consistency_hash VARCHAR(64) NOT NULL,
+	pseudonym_conflict_root VARCHAR(64) NOT NULL,
+	revocation_timeline_root VARCHAR(64) NOT NULL,
+	evidence_merkle_root   VARCHAR(64)  NOT NULL,
+	policy_version        INT UNSIGNED NOT NULL DEFAULT 1,
+	settlement_result     VARCHAR(48)  NOT NULL,
+	submitted_at          BIGINT       NOT NULL,
+	chain_tx_hash         VARCHAR(128) NOT NULL,
+	INDEX idx_v2xes_event (event_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+		`CREATE TABLE IF NOT EXISTS v2x_trust_views (
+	trust_subject_id         VARCHAR(64)  NOT NULL PRIMARY KEY,
+	source_profile_version   BIGINT       NOT NULL DEFAULT 0,
+	identity_integrity_view  INT UNSIGNED NOT NULL DEFAULT 0,
+	message_integrity_view   INT UNSIGNED NOT NULL DEFAULT 0,
+	event_accuracy_view      INT UNSIGNED NOT NULL DEFAULT 0,
+	observation_reliability_view INT UNSIGNED NOT NULL DEFAULT 0,
+	protocol_compliance_view INT UNSIGNED NOT NULL DEFAULT 0,
+	replay_count             INT UNSIGNED NOT NULL DEFAULT 0,
+	chain_fork_count         INT UNSIGNED NOT NULL DEFAULT 0,
+	false_event_count        INT UNSIGNED NOT NULL DEFAULT 0,
+	sybil_conflict_count     INT UNSIGNED NOT NULL DEFAULT 0,
+	effective_tier           VARCHAR(16)  NOT NULL DEFAULT 'UNASSESSED',
+	next_pseudonym_quota     INT UNSIGNED NOT NULL DEFAULT 0,
+	maximum_epoch_lifetime   BIGINT       NOT NULL DEFAULT 0,
+	allowed_profile_bitmap   BIGINT UNSIGNED NOT NULL DEFAULT 0,
+	enhanced_evidence_required TINYINT(1) NOT NULL DEFAULT 0,
+	source_trust_policy_version INT UNSIGNED NOT NULL DEFAULT 0,
+	view_hash                VARCHAR(64)  NOT NULL,
+	chain_tx_hash            VARCHAR(128) NOT NULL,
+	INDEX idx_v2xtv_tier (effective_tier)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+	}
+	for _, s := range stmts {
+		if _, err := db.Exec(s); err != nil {
+			return fmt.Errorf("up72: apply V2X closed-loop DDL: %w", err)
 		}
 	}
 	return nil

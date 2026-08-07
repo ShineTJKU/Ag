@@ -1,0 +1,17 @@
+﻿# WP4 OTA online closed loop - run #23 formal test commands (2026-08-07)
+# Purpose (supervisor UNBLOCK): land up71 into shared migrations.go + fresh real-DB re-verify + 7-piece evidence.
+
+## 1. packages/otaupgrade (deterministic Slice D off-chain authority, nested Go module)
+cd packages/otaupgrade
+go build ./...
+go vet ./...
+go test -count=1 -v ./...          # full suite incl. TestSliceD (7/7) + pre-existing
+
+## 2. up71 real-DB migration (apps/cloud-api-go, integration build tag, isolated RM2 MySQL)
+# NOTE: the shared migrations.go now carries the cumulative up70 (WP3) + up71 (WP4) + up72 (WP5)
+# DDL block (A6 parallel dispatch, A1 numbering). The full chain up1..up72 applies end-to-end.
+cd apps/cloud-api-go
+$env:AEGIS_TEST_MYSQL_DSN = "aegis_rm2_test:rm2_test_pw_2026@tcp(127.0.0.1:33308)/aegisdrive_rm2_test?parseTime=true&multiStatements=true"
+$env:AEGIS_BOOTSTRAP_ADMIN_PASSWORD = "rm2_test_admin_pw_2026"
+go build ./internal/infrastructure/migrations/
+go test -tags=integration -v -run TestUp71RealDB ./internal/infrastructure/migrations/
