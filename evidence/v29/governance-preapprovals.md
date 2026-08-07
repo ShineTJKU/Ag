@@ -34,3 +34,9 @@
 > audit_reconstruction_bundle」）。依据上一登记「证据/锚定/结算 up73 语义顺延到 up74 及之后
 > 按需分配」，up74 归 WP6 优先取用；原 A1 预分配的 WP7（横向工程）语义顺延到 up75 及之后
 > 按实际需要登记。
+
+> **A1 登记（WP7 @ 2026-08-07）**：up75 由 WP7（横向工程补全）取用为
+> `create_wp7_horizontal_governance_tables`（trust_evaluation_spec §69.1 / trust_profile_
+> computation_receipt §69.6 / settlement_provenance_verification(§90 G4 GAP-1 出处台账) /
+> contract_upgrade_proposal §72.2）。依据上一登记「WP7 横向工程语义顺延到 up75 及之后按
+> 实际需要登记」。
