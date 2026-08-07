@@ -28,7 +28,7 @@ func anchorFor(t *testing.T, s *Settlement, root string) {
 	if err := s.AnchorPending(); err != nil {
 		t.Fatalf("anchor pending: %v", err)
 	}
-	a := BuildLocalAnchorReceipt("0xanchor", root, root, "0xtx", true, true, 1234, root)
+	a := BuildLocalAnchorReceipt("0xanchor", root, root, "0xtx", "BESU_GATEWAY", true, true, 1234, root)
 	if err := s.ApplyAnchor(a); err != nil {
 		t.Fatalf("apply anchor: %v", err)
 	}
@@ -65,7 +65,7 @@ func TestSettlement_PartialAnchorCannotBeTrusted(t *testing.T) {
 		t.Fatal(err)
 	}
 	// tx hash present but transaction NOT finalized -> not ANCHORED.
-	partial := BuildLocalAnchorReceipt("0xa", "0xroot", "0xroot", "0xtx", true, false, 1234, "0xroot")
+	partial := BuildLocalAnchorReceipt("0xa", "0xroot", "0xroot", "0xtx", "BESU_GATEWAY", true, false, 1234, "0xroot")
 	if err := s.ApplyAnchor(partial); err == nil {
 		t.Fatal("a non-anchored receipt must be rejected by ApplyAnchor")
 	}
@@ -172,8 +172,114 @@ func TestSettlement_EvidenceSettlementRoleSeparation(t *testing.T) {
 	anchorFor(t, s, "0xroot")
 	// adversary tries to point the settlement at a different root after anchoring
 	s.EvidenceRoot = "0xforged"
-	a := BuildLocalAnchorReceipt("0xa2", "0xroot", "0xroot", "0xtx2", true, true, 1234, "0xroot")
+	a := BuildLocalAnchorReceipt("0xa2", "0xroot", "0xroot", "0xtx2", "BESU_GATEWAY", true, true, 1234, "0xroot")
 	if err := s.ApplyAnchor(a); err == nil {
 		t.Fatal("anchor with evidence_root differing from the current settlement root must be rejected (role separation)")
+	}
+}
+
+// === FIX-WP6-01 / G4 GAP-1: Settlement 出处/独立平台强制 ================
+//
+// The library previously did shape-only validation: BuildLocalAnchorReceipt +
+// ApplyAnchor let a same-platform caller fabricate a fully "valid" receipt
+// (passing receiptSuccess/finalized/onChainRoot) and reach
+// Finalize(SETTLED_TRUSTED). The settlement AuthDomain was declared but never
+// read. These tests lock the cross-platform independence invariant: an anchor
+// whose source equals the settlement auth domain (same-platform self-proof)
+// must be DENIED, and SETTLED_TRUSTED must be unreachable without an
+// independent anchor source.
+
+// Same-platform self-proof: anchor sourced by the SAME platform as the
+// settlement must be rejected by ApplyAnchor and cannot reach SETTLED_TRUSTED.
+func TestSettlement_SamePlatformSelfProofRejected(t *testing.T) {
+	s := newProposedSettlement(t, SettlementUpgrade) // AuthDomain = "SETTLEMENT"
+	// adversary is the settling platform itself: it self-authors the anchor
+	if err := s.CollectEvidence("0xroot", "0xset"); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.CompleteEvidence(); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.AnchorPending(); err != nil {
+		t.Fatal(err)
+	}
+	self := BuildLocalAnchorReceipt("0xself", "0xroot", "0xroot", "0xtx", "SETTLEMENT", true, true, 1234, "0xroot")
+	if err := s.ApplyAnchor(self); err == nil {
+		t.Fatal("same-platform self-authored anchor MUST be DENIED by ApplyAnchor (G4 GAP-1: 同平台自证=FAIL)")
+	}
+	if s.State == StateAnchored {
+		t.Fatal("a self-anchored settlement must NOT reach ANCHORED")
+	}
+	if err := s.Finalize(string(StateSettledTrusted), 1700000001); err == nil {
+		t.Fatal("same-platform self-proof must never finalize as SETTLED_TRUSTED (G4 GAP-1)")
+	}
+}
+
+// No-source anchor (missing provenance) is rejected even if every shape field
+// is set.
+func TestSettlement_MissingProvenanceRejected(t *testing.T) {
+	s := newProposedSettlement(t, SettlementDigitalKey)
+	if err := s.CollectEvidence("0xroot", "0xset"); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.CompleteEvidence(); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.AnchorPending(); err != nil {
+		t.Fatal(err)
+	}
+	noSrc := BuildLocalAnchorReceipt("0xnosrc", "0xroot", "0xroot", "0xtx", "", true, true, 1234, "0xroot")
+	if err := s.ApplyAnchor(noSrc); err == nil {
+		t.Fatal("an anchor with NO source (provenance) must be rejected (fail-closed, G4 GAP-1)")
+	}
+}
+
+// Fail-closed: if the settlement does not declare its auth domain, cross-
+// platform independence cannot be proven, so anchoring is refused.
+func TestSettlement_AuthDomainUnsetRejected(t *testing.T) {
+	s := newProposedSettlement(t, SettlementUpgrade)
+	s.AuthDomain = "" // cannot prove independence
+	if err := s.CollectEvidence("0xroot", "0xset"); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.CompleteEvidence(); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.AnchorPending(); err != nil {
+		t.Fatal(err)
+	}
+	a := BuildLocalAnchorReceipt("0xa", "0xroot", "0xroot", "0xtx", "BESU_GATEWAY", true, true, 1234, "0xroot")
+	if err := s.ApplyAnchor(a); err == nil {
+		t.Fatal("a settlement with empty auth_domain must be refused (cannot prove cross-platform independence, fail-closed)")
+	}
+}
+
+// Defense-in-depth: even if state is force-set to ANCHORED with a bad-
+// provenance anchor, Finalize(SETTLED_TRUSTED) must still refuse.
+func TestSettlement_FinalizeBlocksBadProvenance(t *testing.T) {
+	s := newProposedSettlement(t, SettlementV2XEvent)
+	s.AuthDomain = "SETTLEMENT"
+	s.Anchor = &AnchorReceipt{
+		AnchorID: "0xbad", EvidenceRoot: "0xroot", LocalRoot: "0xroot",
+		TransactionHash: "0xtx", ReceiptSuccess: true, BlockNumber: 1234,
+		Finalized: true, Source: "SETTLEMENT", // same domain -> bad provenance
+		OnChainRoot: "0xroot", RootEqual: true,
+	}
+	s.State = StateAnchored // force state (simulating admin bypass)
+	if err := s.Finalize(string(StateSettledTrusted), 1700000001); err == nil {
+		t.Fatal("Finalize must refuse SETTLED_TRUSTED when anchor provenance is not cross-platform (G4 GAP-1)")
+	}
+	// a genuinely independent source does allow the trusted result
+	s.Anchor = &AnchorReceipt{
+		AnchorID: "0xok", EvidenceRoot: "0xroot", LocalRoot: "0xroot",
+		TransactionHash: "0xtx2", ReceiptSuccess: true, BlockNumber: 1234,
+		Finalized: true, Source: "BESU_GATEWAY",
+		OnChainRoot: "0xroot", RootEqual: true,
+	}
+	if err := s.Finalize(string(StateSettledTrusted), 1700000001); err != nil {
+		t.Fatalf("a settlement anchored from an INDEPENDENT source must finalize trusted: %v", err)
+	}
+	if s.State != StateSettledTrusted {
+		t.Fatalf("expected SETTLED_TRUSTED with an independent anchor source, got %s", s.State)
 	}
 }

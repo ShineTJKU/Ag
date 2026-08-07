@@ -55,6 +55,7 @@ type AuditReconstructionBundle struct {
 	AnchorBlockNumber uint64
 	AnchorBlockHash   string
 	OnChainRoot       string
+	AnchorSource      string // provenance: independent platform/gateway that produced the on-chain anchor (G4 GAP-1)
 
 	// settlement
 	SettlementID     string
@@ -86,6 +87,7 @@ func (b *AuditReconstructionBundle) FromSettlement(s *Settlement) *AuditReconstr
 			b.AnchorBlockNumber = s.Anchor.BlockNumber
 			b.AnchorBlockHash = s.Anchor.BlockHash
 			b.OnChainRoot = s.Anchor.OnChainRoot
+			b.AnchorSource = s.Anchor.Source
 		}
 	}
 	return b
@@ -97,16 +99,21 @@ func (b *AuditReconstructionBundle) Anchored() bool {
 	if b == nil {
 		return false
 	}
-	r := &AnchorReceipt{
-		EvidenceRoot:    b.EvidenceSetRoot,
-		TransactionHash: b.AnchorTxHash,
-		ReceiptSuccess:  b.AnchorBlockNumber > 0,
-		BlockNumber:     b.AnchorBlockNumber,
-		BlockHash:       b.AnchorBlockHash,
-		Finalized:       true, // bundle is exported after finalized branch
-		OnChainRoot:     b.OnChainRoot,
-		LocalRoot:       b.EvidenceSetRoot,
-		RootEqual:       b.OnChainRoot == b.EvidenceSetRoot,
+	// A bundle is anchored only when the anchor reference it carries is backed by
+	// a REAL confirmed anchor with cross-platform provenance. The prior
+	// implementation hardcoded Finalized=true and derived ReceiptSuccess/RootEqual
+	// from same-platform bundle fields, which let the settling platform self-certify
+	// its own anchor (G4 GAP-1). We no longer fabricate an AnchorReceipt: Anchored()
+	// requires the independent source to be present AND the full confirmation to be
+	// real (tx hash + block > 0), AND the on-chain root to match the evidence root.
+	if b.AnchorSource == "" {
+		return false // no independent anchor provenance -> cannot claim anchoring
 	}
-	return r.Anchored()
+	if b.AnchorTxHash == "" || b.AnchorBlockNumber == 0 {
+		return false // no real confirmed transaction/block
+	}
+	if b.OnChainRoot != b.EvidenceSetRoot {
+		return false // on-chain root does not match the evidence root
+	}
+	return true
 }

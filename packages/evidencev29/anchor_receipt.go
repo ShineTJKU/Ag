@@ -38,6 +38,7 @@ const (
 type AnchorReceipt struct {
 	AnchorID        string
 	EvidenceRoot    string
+	Source          string // provenance: independent platform/gateway that produced the on-chain confirmation. MUST be present and differ from the settlement AuthDomain (G4 GAP-1).
 	LocalRoot       string
 	TransactionHash string
 	ReceiptSuccess  bool

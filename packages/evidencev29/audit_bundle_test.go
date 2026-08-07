@@ -95,3 +95,34 @@ func TestAuditBundle_NoSensitiveMaterial(t *testing.T) {
 		t.Fatal("evidence object digest must not look like inline key material")
 	}
 }
+
+// FIX-WP6-01 / G4 GAP-1: the bundle's Anchored() must not claim anchoring
+// without cross-platform provenance. The prior implementation hardcoded
+// Finalized=true and derived ReceiptSuccess/RootEqual from same-platform bundle
+// fields, letting the settling platform self-certify its own anchor. A bundle
+// with a block reference but NO AnchorSource must NOT be Anchored().
+func TestAuditBundle_NoProvenanceNotAnchored(t *testing.T) {
+	b := &AuditReconstructionBundle{
+		BundleID:          "0xb",
+		OperationID:       "0xop",
+		OperationType:     "OTA_UPGRADE",
+		AnchorTxHash:      "0xtx",
+		AnchorBlockNumber: 1234,
+		OnChainRoot:       "0xroot",
+		EvidenceSetRoot:   "0xroot",
+		// AnchorSource is intentionally empty -> no provenance to trust
+	}
+	if b.Anchored() {
+		t.Fatal("a bundle with NO anchor provenance must NOT be anchored (G4 GAP-1)")
+	}
+	// adding a real independent source + matching root flips it to anchored
+	b.AnchorSource = "BESU_GATEWAY"
+	if !b.Anchored() {
+		t.Fatal("a bundle with a real confirmed anchor source + matching root must be Anchored()")
+	}
+	// but a source with a MISMATCHED on-chain root is still NOT anchored
+	b.OnChainRoot = "0xother"
+	if b.Anchored() {
+		t.Fatal("a bundle whose on-chain root differs from the evidence root must not be anchored even with provenance")
+	}
+}

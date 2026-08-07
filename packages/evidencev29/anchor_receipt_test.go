@@ -82,15 +82,18 @@ func TestAnchorReceipt_StatusMapping(t *testing.T) {
 
 // §90.2 helper: BuildLocalAnchorReceipt must derive the correct status.
 func TestAnchorReceipt_BuildHelper(t *testing.T) {
-	ok := BuildLocalAnchorReceipt("a1", "0xroot", "0xroot", "0xtx", true, true, 100, "0xroot")
+	ok := BuildLocalAnchorReceipt("a1", "0xroot", "0xroot", "0xtx", "BESU_GATEWAY", true, true, 100, "0xroot")
 	if !ok.Anchored() || ok.Status != AnchorAnchored {
 		t.Fatalf("fully-confirmed local anchor must be ANCHORED, got %s", ok.Status)
 	}
-	noFinal := BuildLocalAnchorReceipt("a2", "0xroot", "0xroot", "0xtx", true, false, 100, "0xroot")
+	if ok.Source != "BESU_GATEWAY" {
+		t.Fatalf("BuildLocalAnchorReceipt must carry the anchor source (provenance), got %q", ok.Source)
+	}
+	noFinal := BuildLocalAnchorReceipt("a2", "0xroot", "0xroot", "0xtx", "BESU_GATEWAY", true, false, 100, "0xroot")
 	if noFinal.Anchored() || noFinal.Status == AnchorAnchored {
 		t.Fatalf("non-finalized local anchor must NOT be anchored, got %s", noFinal.Status)
 	}
-	txOnly := BuildLocalAnchorReceipt("a3", "0xroot", "0xroot", "0xtx", false, false, 0, "")
+	txOnly := BuildLocalAnchorReceipt("a3", "0xroot", "0xroot", "0xtx", "BESU_GATEWAY", false, false, 0, "")
 	if txOnly.Anchored() {
 		t.Fatal("tx-hash-only local anchor must never be anchored")
 	}
@@ -100,7 +103,7 @@ func TestAnchorReceipt_BuildHelper(t *testing.T) {
 // settlement. Proven in settlement_test.go via Finalize(); this test documents
 // the anchor-side guard.
 func TestAnchorReceipt_NoneverTrustedWithoutFullConfirm(t *testing.T) {
-	partial := BuildLocalAnchorReceipt("a", "0xroot", "0xroot", "0xtx", true, false, 100, "0xroot") // not finalized
+	partial := BuildLocalAnchorReceipt("a", "0xroot", "0xroot", "0xtx", "BESU_GATEWAY", true, false, 100, "0xroot") // not finalized
 	if partial.Anchored() {
 		t.Fatal("partial anchor must never be trusted")
 	}

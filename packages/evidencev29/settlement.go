@@ -66,9 +66,12 @@ type Settlement struct {
 	PolicyVersion uint64
 	ConflictRef   string // set when the unique-index conflict path is taken
 	SubmitterID   string
-	AuthDomain    string // who is settling (e.g. evidence-settlement service)
-	CreatedAt     uint64
-	FinalizedAt   uint64
+	AuthDomain    string // who is settling (e.g. evidence-settlement service).
+	// Enforced by ApplyAnchor/Finalize: the anchor Source MUST differ
+	// from this domain (cross-platform independence, G4 GAP-1) -
+	// same-platform self-anchoring is FORBIDDEN.
+	CreatedAt   uint64
+	FinalizedAt uint64
 	// finalDetermined marks StateSettledTrusted/StateSettledUntrusted/StateEffectUnknown
 	// etc. derived by Finalize(), never admin-assigned.
 }
@@ -130,6 +133,19 @@ func (s *Settlement) ApplyAnchor(a *AnchorReceipt) error {
 	if a.EvidenceRoot != s.EvidenceRoot {
 		return fmt.Errorf("settlement: anchor evidence_root mismatch vs settlement")
 	}
+	// Cross-platform provenance (G4 GAP-1): the anchor must come from a source
+	// INDEPENDENT of the settling domain, else the same platform could self-certify
+	// its own anchor and reach SETTLED_TRUSTED. Fail-closed: empty AuthDomain
+	// (cannot prove independence) and empty Source both reject.
+	if s.AuthDomain == "" {
+		return fmt.Errorf("settlement: auth_domain must be set to verify cross-platform anchor independence (G4 GAP-1, fail-closed)")
+	}
+	if a.Source == "" {
+		return fmt.Errorf("settlement: anchor source (provenance) required — an anchor with no independent source cannot be trusted (G4 GAP-1)")
+	}
+	if a.Source == s.AuthDomain {
+		return fmt.Errorf("settlement: anchor source %q equals settlement auth domain %q — same-platform self-anchoring is FORBIDDEN, DENIED (G4 GAP-1)", a.Source, s.AuthDomain)
+	}
 	s.Anchor = a
 	if a.Anchored() {
 		s.State = StateAnchored
@@ -156,6 +172,14 @@ func (s *Settlement) Finalize(result string, now uint64) error {
 	if s.Anchor == nil || !s.Anchor.Anchored() {
 		return fmt.Errorf("settlement: refuse to settle unanchored evidence (invariant §46.4 #1)")
 	}
+	// Cross-platform provenance guard (defense-in-depth, G4 GAP-1): SETTLED_TRUSTED
+	// claims the anchor as its trust basis, so it requires an anchor whose source is
+	// genuinely independent of the settlement domain. (s.Anchor is non-nil here after
+	// the Anchored() check above.) Non-trusted terminal results do not claim the anchor
+	// and need no such provenance.
+	if result == string(StateSettledTrusted) && (s.Anchor.Source == "" || s.AuthDomain == "" || s.Anchor.Source == s.AuthDomain) {
+		return fmt.Errorf("settlement: refuse SETTLED_TRUSTED without cross-platform anchor provenance (source=%q domain=%q) — same-platform self-proving is FORBIDDEN (G4 GAP-1)", s.Anchor.Source, s.AuthDomain)
+	}
 	switch result {
 	case string(StateSettledTrusted):
 		s.State = StateSettledTrusted
@@ -177,10 +201,11 @@ func (s *Settlement) Finalize(result string, now uint64) error {
 
 // BuildLocalAnchorReceipt constructs an anchor receipt candidate from raw
 // confirmations and returns its status — a convenience for the evidence service.
-func BuildLocalAnchorReceipt(anchorID, evidenceRoot, localRoot, txHash string, receiptSuccess, finalized bool, blockNumber uint64, onChainRoot string) *AnchorReceipt {
+func BuildLocalAnchorReceipt(anchorID, evidenceRoot, localRoot, txHash string, source string, receiptSuccess, finalized bool, blockNumber uint64, onChainRoot string) *AnchorReceipt {
 	r := &AnchorReceipt{
 		AnchorID:        anchorID,
 		EvidenceRoot:    evidenceRoot,
+		Source:          source, // provenance: independent anchor/gateway platform
 		LocalRoot:       localRoot,
 		TransactionHash: txHash,
 		ReceiptSuccess:  receiptSuccess,
