@@ -1,0 +1,90 @@
+{
+  "evidence_root": "evidence/v29/fix-wp6-01/20260807-144709",
+  "task": "FIX-WP6-01 结算出处强制",
+  "kanban_id": "t_19fdaf6e4951e",
+  "base_commit": "2b28709a4170502064413fe1f783027920c62035",
+  "generated": "2026-08-07",
+  "files": [
+    {
+      "path": "environment.json",
+      "sha256": "00903e7f308df6ef27aedd8a55cf1e2485ec400228b9502503a3c00cf831370e",
+      "role": "环境/基线/授权/基准测试记录"
+    },
+    {
+      "path": "source.json",
+      "sha256": "933c1483f06766940f2ef2f388dedca8a889c6d9a7e1ef8e20c183502da98d47",
+      "role": "变更源文件指针"
+    },
+    {
+      "path": "commands/test-commands.txt",
+      "sha256": "844885a1c4b409f39487ad83c56e2d587ccad1e1b604842f1ecf6f0962433b6c",
+      "role": "正式测试命令"
+    },
+    {
+      "path": "stdout/build.txt",
+      "sha256": "8f49efb7c615e1c7b13d6056f2374e060732c09ef552674e8b30ee89dd87a79c",
+      "role": "go build exit=0"
+    },
+    {
+      "path": "stdout/vet.txt",
+      "sha256": "cff0d9501a085d6ceb0b6493d42c7bd391697c8b6b0bd985138abe6f2f7e80c9",
+      "role": "go vet exit=0"
+    },
+    {
+      "path": "stdout/evidencev29-tests-v.txt",
+      "sha256": "eaedfdfff0781665d1706c37ae66aee5e659e7dd02fae3619a7b0d5fea8db40f",
+      "role": "go test -count=1 -v 全量输出 (31 PASS)"
+    },
+    {
+      "path": "stderr/build_exit_0.txt",
+      "sha256": "66884e1cf5345bb7edf8a74315b7b0f66d7a6b11d3d5cf67c0cde088af48b150",
+      "role": "build stderr (exit=0)"
+    },
+    {
+      "path": "stderr/vet_exit_0.txt",
+      "sha256": "ad68c7b615e665ad172595ac828b2113dc1f401b8c83dc91e4f21b29b8cb2bed",
+      "role": "vet stderr (exit=0)"
+    },
+    {
+      "path": "stderr/test_exit_0.txt",
+      "sha256": "1feba22f3fccda688eb32429ed111a9f5447892ddc6e19b933b104208e04673f",
+      "role": "test stderr/exit (exit=0)"
+    },
+    {
+      "path": "artifacts/settlement.go",
+      "sha256": "d0f2e3d24d612ef70f9ba1f4b33aa6e65e3768fde470465d92417d6116dc334f",
+      "role": "改动源码副本"
+    },
+    {
+      "path": "artifacts/anchor_receipt.go",
+      "sha256": "aeaac59d38cd4717af31c47d9149f2ee8d075e92c36578c5ca820477fb8fb464",
+      "role": "改动源码副本"
+    },
+    {
+      "path": "artifacts/audit_bundle.go",
+      "sha256": "41bdab7d217d506d2e09cdc8be7de60f2c365161ac74a8d6f893e6c796e87dae",
+      "role": "改动源码副本"
+    },
+    {
+      "path": "artifacts/settlement_test.go",
+      "sha256": "e5c8cf5e372a80cc8a63af7e38d54f7cd2d7d640ff5d4286c017ed50705390c2",
+      "role": "改动测试副本"
+    },
+    {
+      "path": "artifacts/anchor_receipt_test.go",
+      "sha256": "02965556fe7c163f2a13500ddfcb0399855153697c59f57cdb22a0c760f98243",
+      "role": "改动测试副本"
+    },
+    {
+      "path": "artifacts/audit_bundle_test.go",
+      "sha256": "9392aae67336442abbc48a00221da1713f6eec1972ef3a5878b02f370a43daa5",
+      "role": "改动测试副本"
+    },
+    {
+      "path": "final-report.md",
+      "sha256": "297777b94f57d48aeddc9d11b78f867e52377e014aeb39cd5486eb69174db7f6",
+      "role": "最终报告 (diff 摘要+回归输出+出处语义对照)"
+    }
+  ],
+  "count": 16
+}

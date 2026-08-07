@@ -1,0 +1,13 @@
+﻿{
+  "changed_sources": [
+    "packages/evidencev29/settlement.go",
+    "packages/evidencev29/anchor_receipt.go",
+    "packages/evidencev29/audit_bundle.go",
+    "packages/evidencev29/settlement_test.go",
+    "packages/evidencev29/anchor_receipt_test.go",
+    "packages/evidencev29/audit_bundle_test.go"
+  ],
+  "base_commit": "2b28709a4170502064413fe1f783027920c62035",
+  "module": "aegisdrive/evidencev29",
+  "go": "1.24.13"
+}

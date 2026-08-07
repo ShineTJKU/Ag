@@ -1,0 +1,1 @@
+﻿(no vet stderr — go vet ./... succeeded, exit=0)

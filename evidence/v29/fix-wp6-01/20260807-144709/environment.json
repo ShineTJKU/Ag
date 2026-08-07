@@ -1,0 +1,18 @@
+﻿{
+  "task": "FIX-WP6-01 结算出处强制 (Settlement provenance / cross-platform independence)",
+  "role": "chain-dev (implementation)",
+  "base_commit": "2b28709a4170502064413fe1f783027920c62035",
+  "branch": "main",
+  "workspace": "C:\\Users\\29170\\Desktop\\AegisDrive",
+  "script_scope": "packages/evidencev29 only",
+  "go_version": "1.24.13 windows/amd64",
+  "module": "aegisdrive/evidencev29 (go 1.24)",
+  "evidence_root": "evidence/v29/fix-wp6-01/20260807-144709",
+  "baseline": {
+    "go build ./...": "exit=0",
+    "go vet ./...": "exit=0",
+    "go test -count=1 ./...": "ok aegisdrive/evidencev29 0.915s (26 tests PASS)"
+  },
+  "audit_basis": "G4 gate-approval GAP-1 (MAJOR) + audit-report-wp6.md §3.3 / §6 GAP-1",
+  "notes": "Same-platform self-anchoring must FAIL; library enforces shape only today"
+}
