@@ -82,3 +82,12 @@
 
 - 未修改既有迁移链 1..69 语义（仅新增 up70）；未改动 V2.4 digitalkey 包；未碰公共接口/DB 权限。
 - HEAD 仍 5e99091；packages/digitalkeyv29 工作树待提交；证据七件套落盘 evidence\v29\wp3\20260807-103454\。
+
+
+## 8. 提交状态（并行共享工作区竞态，如实记录）
+
+本卡运行期间 WP3/WP4/WP5 三代理在同一工作树并发（git add/commit）。复核 HEAD=a045a6e：
+- 已提交（但被 WP5 的 9819aab「feat(v2x)」误并入）：packages/digitalkeyv29/* 、evidence/v29/wp3/20260807-103454/* —— 本卡产物在 HEAD 中可审计，但未落在独立 WP3 提交。
+- 未提交（工作树持有，需协调后提交）：apps/.../migrations/up70_guard_test.go 、up70_integration_test.go ，以及 migrations.go 中 up70 注册与函数体（up70 real-DB 已验证 PASS，见 §4）。
+- 未做任何破坏性 git 操作（无 reset/rebase/force）；不篡改并行代理在途工作。
+- 结论：包级交付=DONE（HEAD 可审计）；迁移提交=BLOCKED（共享文件竞态，需 team-lead 协调独立 WP3 提交后再 audit-WP3）。
