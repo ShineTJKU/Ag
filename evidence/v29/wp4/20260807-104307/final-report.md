@@ -61,3 +61,26 @@ WP4 本次重派目的全部达成。共享 migrations.go 以累积形式提交�
   **POSTCOMMIT PASS（22.14s，10:45）**，`71_create_ota_online_loop_tables` applied，EXIT=0。
   → stdout/up71_postcommit_realdb.txt（本次归档追加文件）
 - 该复验确认提交入库的共享文件状态可直接重跑通过，非缓存假绿。
+
+---
+
+## 7. 后置披露注解（FIX-WP4-01 post-commit annotation，2026-08-07）
+
+本报告为 audit-WP4 复核后追加的**补全披露**（不重写 §1-§6 历史结论，仅追加说明）。audit-WP4
+（evidence/v29/audit/audit-report-wp4.md，HEAD 9f654c0）判 WP4 存在 2 项 MAJOR：
+- GAP-1 (MAJOR)：本报告正文 §3 "三次身份复核（§20）"验收点当时仅完成 §20.1（permit 签发前复核），
+  §20.2（Gateway 接受 Permit 前复核 O13）与 §20.3（首个不可逆刷写前复核 O24）为 NOT_IMPLEMENTED，三复核 1/3。
+- GAP-2 (MAJOR)：本报告 §0/§5 "PASS" 表述未与该验收点对齐，诚实状态应为分项**PARTIAL**
+  （Slice D off-chain authority PASS + §20 三复核 1/3 + 云端编排 NOT_IMPLEMENTED）。
+
+FIX-WP4-01（kanban t_d1eb41706dc84）已补齐：
+- §20.2 实现（packages/otaupgrade/recheck.go VerifyAcceptPreconditions，O13 三元组复核：Permit final-state
+  re-read/过期/gateway binding 未替换未失活/冻结 identity 仍绑定，fail-closed）；
+- §20.3 实现（VerifyPreFirstIrreversibleStep，O24 七项检查组合 gate：permit 非撤销/未暂停/绑定未替换/包摘要
+  未变/前状态满足/CapabilityEpoch 允许，fail-closed）；
+- 17 项专项测试，全量 go test 51 PASS / 0 FAIL（evidence/v29/fix-wp4-01/20260807-115116/）。
+
+因此 §20 三次身份与状态复核现为 **3/3**，本报告 §3 该验收点据此对齐为满足；§0/§5 "PASS" 表述在
+"§20 三复核 3/3 + Slice D authority" 维度成立。云端编排（O16/O31/O32/O33）仍 NOT_IMPLEMENTED（后续切片，
+不属 WP4/FIX-WP4-01 范围）。补充说明：V2.9.1 主文档（§20/§21 O13/O24 原文）未在 main worktree 检出，
+实现以 audit-report-wp4 GAP-1 明示语义为准（audit 报告已锚定权威来源与代码行号）。

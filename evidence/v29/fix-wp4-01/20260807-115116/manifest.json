@@ -1,0 +1,19 @@
+﻿# FIX-WP4-01 evidence manifest (20260807-115116)
+# Task: AegisTrust V2.9.1 FIX-WP4-01 -- implement §20.2/§20.3 triple re-verification (GAP-1) + GAP-2 report alignment
+# Role: backend-dev (implementation) | baseline HEAD f6cd177 (packages/otaupgrade clean) | branch main
+
+## Changed files (code, committed as fix(ota)):
+- packages/otaupgrade/recheck.go      : NEW §20.2 VerifyAcceptPreconditions (O13 三元组复核) + §20.3 VerifyPreFirstIrreversibleStep (O24 七项检查组合 gate)
+- packages/otaupgrade/recheck_test.go : NEW §20.2/§20.3 tests (17: 7 accept-recheck + 9 pre-flash + 1 nil-input)
+
+## Verification (formal commands, captured in stdout/):
+- go build ./...      : EXITCODE=0 (stdout/otaupgrade_build.txt, self-proving echo ADDED per audit GAP-3)
+- go vet ./...        : EXITCODE=0 (stdout/otaupgrade_vet.txt)
+- go test -v -count=1 ./... : EXITCODE=0, 51 PASS / 0 FAIL (34 baseline + 17 new §20 tests; stdout/otaupgrade_tests.txt)
+
+## Evidence seven-piece set:
+- environment.json / source.json / manifest.json / checksums.sha256
+- commands/test-commands.txt
+- stdout/otaupgrade_build.txt, otaupgrade_vet.txt, otaupgrade_tests.txt
+- stderr/otaupgrade_*.txt
+- final-report.md (+ artifacts/final-report.md copy)

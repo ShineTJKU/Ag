@@ -1,0 +1,8 @@
+﻿{
+  "authority_docs": [
+    "evidence\\v29\\audit\\audit-report-wp4.md  (GAP-1 / GAP-2 MAJOR analysis, HEAD 9f654c0)",
+    "evidence\\v29\\supervisor\\supervisor-report-20260807-1144.md  (FIX-WP4-01 dispatch, run #27)"
+  ],
+  "task_card": "kanban t_d1eb41706dc84 FIX-WP4-01 三次复核补全 (assignee=backend-dev, this implementation)",
+  "deviation": "V2.9.1 主文档 (§20/§21 O13/O24) 未在 main worktree 检出；范围以 audit-report-wp4 GAP-1 明示的 §20.2/§20.3 七项检查 + 三元组复核语义为准（audit 报告自身已锚定权威来源与代码行号）"
+}

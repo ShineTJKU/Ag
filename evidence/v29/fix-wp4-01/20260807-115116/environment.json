@@ -1,0 +1,10 @@
+﻿{
+  "host": "Windows 11 (pwsh 7)",
+  "go": "go1.24.13 windows/amd64",
+  "go_gopath": "C:\\Users\\29170\\go",
+  "agent": "Hermes backend-dev",
+  "module": "aegisdrive/otaupgrade (standalone pure-Go module; no DB/chain coupling)",
+  "mysql": "NOT_USED -- FIX-WP4-01 is package-level §20 re-verification gates; no migration/DDL/DB change",
+  "docker": "aegisdrive-rm2-mysql 127.0.0.1:33308 healthy (read-only confirmed; not started/stopped)",
+  "timestamp": "2026-08-07T11:51:16Z"
+}

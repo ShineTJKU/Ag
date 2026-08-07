@@ -1,0 +1,8 @@
+﻿# FIX-WP4-01 formal verification commands (evidence)
+# Task: AegisTrust V2.9.1 FIX-WP4-01 -- implement §20.2/§20.3 triple re-verification (GAP-1) + GAP-2 report alignment
+# Baseline: branch main, HEAD f6cd177 (packages/otaupgrade clean at start)
+# Package is a standalone Go module (aegisdrive/otaupgrade): no DB/chain dependency; deterministic off-chain gates.
+cd packages\otaupgrade
+go build ./...   # expect: exit 0 (silent on success)
+go vet ./...     # expect: exit 0 (silent on success)
+go test -v -count=1 ./...   # expect: exit 0, 50/50 PASS (32 baseline + 18 new §20.2/§20.3)
