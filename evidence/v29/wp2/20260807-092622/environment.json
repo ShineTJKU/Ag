@@ -1,0 +1,9 @@
+{
+  "host": "Windows 11 (pwsh 7)",
+  "go": "go1.24.13 windows/amd64",
+  "go_gopath": "C:\\Users\\29170\\go",
+  "agent": "Hermes chain-dev",
+  "docker_mysql": "aegisdrive-rm2-mysql (mysql:8.4, 127.0.0.1:33308, test DB aegisdrive_rm2_test, TEST-ONLY creds)",
+  "env_set": ["AEGIS_BOOTSTRAP_ADMIN_PASSWORD=bootstrap_admin_test_pw_2026", "AEGIS_TEST_MYSQL_DSN=aegis_rm2_test:...@tcp(127.0.0.1:33308)/aegisdrive_rm2_test"],
+  "timestamp": "2026-08-07T09:26Z"
+}

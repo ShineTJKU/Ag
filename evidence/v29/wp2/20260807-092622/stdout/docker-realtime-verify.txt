@@ -1,0 +1,10 @@
+=== WP2 docker real-run self-test (quality gate B) ===
+Docker container: aegisdrive-rm2-mysql (mysql:8.4, 127.0.0.1:33308, aegisdrive_rm2_test)
+Command: real-DB migration run (TestUp69RealDB) + post-hoc table verification (commands\verify-up69-real-db.py)
+up69 tables present: True
+legitimacy_profiles.chain_tx_hash present: True
+unified_trust_profiles.chain_tx_hash present: True
+trust_decision_snapshots.chain_tx_hash present: True
+trust_recovery_cases.chain_tx_hash present: True
+schema_migrations version=69 recorded: (69,)
+docker_run_exit=0

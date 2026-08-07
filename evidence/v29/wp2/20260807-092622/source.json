@@ -1,0 +1,8 @@
+{
+  "authority_main_doc": "C:\\Users\\29170\\Desktop\\AegisTrust 连续控制、多域权能、可信操作结算与区块链审计三业务闭环开发基线.md",
+  "authority_main_doc_lines": 9991,
+  "authority_main_doc_bytes": 264599,
+  "spec_sections": ["62 Slice B", "9.4", "9.5", "9.7", "9.8", "9.10", "9.15", "69.2", "63.1"],
+  "governance": "evidence/v29/governance-preapprovals.md (A1: up69=信誉治理)",
+  "wp1_reference": "packages/identityfoundation + up68 (packages pattern)"
+}

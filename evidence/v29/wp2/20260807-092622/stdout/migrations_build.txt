@@ -1,0 +1,1 @@
+(go build ./internal/infrastructure/migrations/ exit=0; no output)\r\n

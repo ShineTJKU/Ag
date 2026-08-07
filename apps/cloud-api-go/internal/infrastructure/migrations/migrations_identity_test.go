@@ -28,7 +28,7 @@ func TestUp54AddsChainRegistrationColumns(t *testing.T) {
 		t.Fatal("up54 function not found")
 	}
 	body := migrationsSource[idx:]
-	if next := strings.Index(body[1:], "\nfunc "); next >= 0 {
+	if next := strings.Index(body[1:], "\nfunc "); next > 0 {
 		body = body[:next+1]
 	}
 	for _, col := range []string{
@@ -54,7 +54,7 @@ func TestUp54ClassifiesHistoricalIdentities(t *testing.T) {
 		t.Fatal("up54 function not found")
 	}
 	body := migrationsSource[idx:]
-	if next := strings.Index(body[1:], "\nfunc "); next >= 0 {
+	if next := strings.Index(body[1:], "\nfunc "); next > 0 {
 		body = body[:next+1]
 	}
 	if !strings.Contains(body, "IDENTITY_REENROLL_REQUIRED") {
@@ -141,7 +141,7 @@ func TestUp57CreatesTrustTables(t *testing.T) {
 		t.Fatal("up57 function not found")
 	}
 	body := migrationsSource[idx:]
-	if next := strings.Index(body[1:], "\nfunc "); next >= 0 {
+	if next := strings.Index(body[1:], "\nfunc "); next > 0 {
 		body = body[:next+1]
 	}
 	for _, tbl := range []string{
@@ -190,7 +190,7 @@ func TestUp58CreatesWorkloadApiSecurityTables(t *testing.T) {
 		t.Fatal("up58 function not found")
 	}
 	body := migrationsSource[idx:]
-	if next := strings.Index(body[1:], "\nfunc "); next >= 0 {
+	if next := strings.Index(body[1:], "\nfunc "); next > 0 {
 		body = body[:next+1]
 	}
 	for _, tbl := range []string{
@@ -247,7 +247,7 @@ func TestUp59CreatesDigitalKeyGovernanceTables(t *testing.T) {
 		t.Fatal("up59 function not found")
 	}
 	body := migrationsSource[idx:]
-	if next := strings.Index(body[1:], "\nfunc "); next >= 0 {
+	if next := strings.Index(body[1:], "\nfunc "); next > 0 {
 		body = body[:next+1]
 	}
 	for _, tbl := range []string{
@@ -303,7 +303,7 @@ func TestUp64CreatesOtaGovernanceTables(t *testing.T) {
 		t.Fatal("up64 function not found")
 	}
 	body := migrationsSource[idx:]
-	if next := strings.Index(body[1:], "\nfunc "); next >= 0 {
+	if next := strings.Index(body[1:], "\nfunc "); next > 0 {
 		body = body[:next+1]
 	}
 	for _, tbl := range []string{
@@ -360,7 +360,7 @@ func TestUp65CreatesContractMigrationTables(t *testing.T) {
 		t.Fatal("up65 function not found")
 	}
 	body := migrationsSource[idx:]
-	if next := strings.Index(body[1:], "\nfunc "); next >= 0 {
+	if next := strings.Index(body[1:], "\nfunc "); next > 0 {
 		body = body[:next+1]
 	}
 	for _, tbl := range []string{
@@ -410,7 +410,7 @@ func TestUp66CreatesEvidenceObservabilitySocTables(t *testing.T) {
 		t.Fatal("up66 function not found")
 	}
 	body := migrationsSource[idx:]
-	if next := strings.Index(body[1:], "\nfunc "); next >= 0 {
+	if next := strings.Index(body[1:], "\nfunc "); next > 0 {
 		body = body[:next+1]
 	}
 	for _, tbl := range []string{
@@ -478,7 +478,7 @@ func TestUp67CreatesResilienceTaraPrivacyTables(t *testing.T) {
 		t.Fatal("up67 function not found")
 	}
 	body := migrationsSource[idx:]
-	if next := strings.Index(body[1:], "\nfunc "); next >= 0 {
+	if next := strings.Index(body[1:], "\nfunc "); next > 0 {
 		body = body[:next+1]
 	}
 	for _, tbl := range []string{
@@ -547,7 +547,7 @@ func TestUp68CreatesIdentityFoundationProjectionTables(t *testing.T) {
 		t.Fatal("up68 function not found")
 	}
 	body := migrationsSource[idx:]
-	if next := strings.Index(body[1:], "\nfunc "); next >= 0 {
+	if next := strings.Index(body[1:], "\nfunc "); next > 0 {
 		body = body[:next+1]
 	}
 	for _, tbl := range []string{
@@ -578,5 +578,84 @@ func TestUp68CreatesIdentityFoundationProjectionTables(t *testing.T) {
 	// AD-05: governance_projections must reference a unique, finalized keri ref.
 	if !strings.Contains(body, "uq_gp_keri_ref") {
 		t.Fatal("up68 governance_projections must enforce a unique keri_state_ref_hash (AD-05)")
+	}
+}// TestUp69Registered verifies the WP2 public-legitimacy governance migration
+// (up69) is registered after up68, and that the governance-reserved slots
+// 60-63 remain unoccupied.
+func TestUp69Registered(t *testing.T) {
+	if !strings.Contains(migrationsSource, `{Version: 69, Name: "create_legitimacy_governance_tables", Up: up69},`) {
+		t.Fatal("up69 must be registered in the migration list")
+	}
+	if !strings.Contains(migrationsSource, `{Version: 68, Name: "create_identity_foundation_projection_tables", Up: up68},`) {
+		t.Fatal("up68 must precede up69")
+	}
+	for _, v := range []string{
+		`{Version: 60,`, `{Version: 61,`, `{Version: 62,`, `{Version: 63,`,
+	} {
+		if strings.Contains(migrationsSource, v) {
+			t.Fatalf("governance-reserved migration slot %s must remain unoccupied", v)
+		}
+	}
+}
+
+// TestUp69CreatesLegitimacyGovernanceTables verifies the WP2 DDL declares the
+// public-legitimacy governance projection tables (9.3-9.15 objects) and that
+// every object table carries chain-tx provenance so an auditor can trace the
+// MySQL projection back to a finalized chain event (53.3 / Slice B "MySQL state
+// from chain events"). Reputation must be a projection of finalized events, not
+// a writable single score, so we also guard that the profile table exposes the
+// eight independent integrity dimensions and the UNASSESSED defaults.
+func TestUp69CreatesLegitimacyGovernanceTables(t *testing.T) {
+	idx := strings.Index(migrationsSource, "func up69(db *sql.DB) error")
+	if idx < 0 {
+		t.Fatal("up69 function not found")
+	}
+	body := migrationsSource[idx:]
+	if next := strings.Index(body[1:], "\nfunc "); next > 0 {
+		body = body[:next+1]
+	}
+	for _, tbl := range []string{
+		"legitimacy_chain_events",
+		"legitimacy_subjects",
+		"legitimacy_profiles",
+		"unified_trust_profiles",
+		"trust_decision_snapshots",
+		"trust_restriction_sets",
+		"trust_recovery_cases",
+	} {
+		if !strings.Contains(body, tbl) {
+			t.Fatalf("up69 must create table %s", tbl)
+		}
+	}
+	// Projection-from-chain-events: every object table carries chain_tx_hash.
+	for _, col := range []string{"chain_tx_hash", "legitimacy_chain_events"} {
+		if !strings.Contains(body, col) {
+			t.Fatalf("up69 must carry chain-event provenance (%s)", col)
+		}
+	}
+	// A UnifiedTrustProfile is NOT a single score: 8 independent dimensions are
+	// declared, and the default is UNASSESSED (no fabricated reputation).
+	for _, dim := range []string{
+		"identity_control_integrity", "binding_security_integrity",
+		"key_management_integrity", "protocol_compliance",
+		"operation_reliability", "evidence_integrity",
+		"incident_response_reliability", "governance_compliance",
+	} {
+		if !strings.Contains(body, dim) {
+			t.Fatalf("up69 unified_trust_profiles must expose dimension %s (9.5)", dim)
+		}
+	}
+	if !strings.Contains(body, "DEFAULT 'UNASSESSED'") {
+		t.Fatal("up69 unified_trust_profiles must default confidence/tier to UNASSESSED (63.1 #3 / #17)")
+	}
+	// Decision snapshot must dedupe on snapshot_hash so the exact policy/risk/
+	// restriction combination that produced a decision is reproducible (#10/#11).
+	if !strings.Contains(body, "uq_tds_snapshot_hash") {
+		t.Fatal("up69 trust_decision_snapshots must dedupe on snapshot_hash (#10/#11)")
+	}
+	// Trust recovery is evidence-gated: remediation_evidence_root must be
+	// declared so recovery cannot occur without remediation evidence (#18).
+	if !strings.Contains(body, "remediation_evidence_root") {
+		t.Fatal("up69 trust_recovery_cases must carry remediation_evidence_root (#18)")
 	}
 }

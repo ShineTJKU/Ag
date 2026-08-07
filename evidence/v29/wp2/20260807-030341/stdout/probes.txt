@@ -1,0 +1,8 @@
+﻿DATE: 2026-08-07 03:06:38 +08:00  (revised 03:10)
+HEAD: c6b01d7f4505f8fb8e4c24296aa698197a249099
+BRANCH: main
+G1-GATE: done NOT_VERIFIED (ref evidence/v29/gate-approval.md G1 + audit/report + comment @ 02:57) -> does NOT unlock WP2
+PREAPPROVALS-FILE: MISSING (0 hits repo-wide for governance-preapprovals.md) = GAP-4 MAJOR
+UP69: ABSENT (highest registered Version=68) ; up69 needs governance A1 (registration missing)
+MASTER-DOC: EXISTS @ C:\Users\29170\Desktop\AegisTrust 连续控制、多域权能、可信操作结算与区块链审计三业务闭环开发基线.md (264599 bytes, 9991 lines)
+  - Slice B @ line 6468; §9 @ 1395; §69.2 @ 7163; §63.1 @ 6571 ; Slice B object list ~= task card body (verified canonical)

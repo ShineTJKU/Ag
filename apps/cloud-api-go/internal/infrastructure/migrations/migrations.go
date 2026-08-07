@@ -84,6 +84,7 @@ var migrations = []Migration{
 	{Version: 66, Name: "create_evidence_observability_soc_tables", Up: up66},
 	{Version: 67, Name: "create_resilience_tara_privacy_tables", Up: up67},
 	{Version: 68, Name: "create_identity_foundation_projection_tables", Up: up68},
+{Version: 69, Name: "create_legitimacy_governance_tables", Up: up69},
 }
 
 // RunMigrations executes all pending migrations in order.
@@ -3203,6 +3204,159 @@ func up68(db *sql.DB) error {
 	for _, s := range stmts {
 		if _, err := db.Exec(s); err != nil {
 			return fmt.Errorf("up68: apply identity foundation projection DDL: %w", err)
+		}
+	}
+	return nil
+}
+func up69(db *sql.DB) error {
+	stmts := []string{
+		`CREATE TABLE IF NOT EXISTS legitimacy_chain_events (
+	event_id       VARCHAR(64)  NOT NULL PRIMARY KEY,
+	event_type     VARCHAR(40)  NOT NULL,
+	subject_id     VARCHAR(128) NOT NULL,
+	trust_event_id VARCHAR(64)  NULL,
+	block_number   BIGINT       NOT NULL,
+	tx_hash        VARCHAR(128) NOT NULL,
+	event_ts       DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	INDEX idx_lce_subject (subject_id),
+	INDEX idx_lce_type (event_type)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+
+		`CREATE TABLE IF NOT EXISTS legitimacy_subjects (
+	subject_id         VARCHAR(64)  NOT NULL PRIMARY KEY,
+	subject_kind       VARCHAR(32)  NOT NULL,
+	parent_subject     VARCHAR(64)  NULL,
+	name_hash          VARCHAR(64)  NOT NULL,
+	member_org_hash    VARCHAR(64)  NOT NULL,
+	chain_tx_hash      VARCHAR(128) NOT NULL,
+	INDEX idx_ls_kind (subject_kind)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+
+		`CREATE TABLE IF NOT EXISTS legitimacy_profiles (
+	legitimacy_profile_id     VARCHAR(64)  NOT NULL PRIMARY KEY,
+	trust_subject_id          VARCHAR(64)  NOT NULL,
+	leg_status                VARCHAR(24)  NOT NULL,
+	eligibility_type_bitmap   BIGINT UNSIGNED NOT NULL DEFAULT 0,
+	org_membership_root       VARCHAR(64)  NOT NULL,
+	ownership_or_control_root VARCHAR(64)  NOT NULL,
+	role_authorization_root   VARCHAR(64)  NOT NULL,
+	license_or_qual_root      VARCHAR(64)  NOT NULL,
+	contract_or_campaign_root VARCHAR(64)  NOT NULL,
+	jurisdiction_scope_root   VARCHAR(64)  NOT NULL,
+	condition_root            VARCHAR(64)  NOT NULL,
+	restriction_root          VARCHAR(64)  NOT NULL,
+	authority_approval_root   VARCHAR(64)  NOT NULL,
+	evidence_root             VARCHAR(64)  NOT NULL,
+	valid_from                BIGINT       NOT NULL,
+	valid_until               BIGINT       NOT NULL,
+	effective_block           BIGINT       NOT NULL,
+	policy_version            INT UNSIGNED NOT NULL DEFAULT 1,
+	chain_tx_hash             VARCHAR(128) NOT NULL,
+	INDEX idx_lp_subject (trust_subject_id),
+	INDEX idx_lp_status (leg_status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+
+		`CREATE TABLE IF NOT EXISTS unified_trust_profiles (
+	trust_profile_id                VARCHAR(64)  NOT NULL PRIMARY KEY,
+	trust_subject_id                VARCHAR(64)  NOT NULL,
+	profile_version                 BIGINT       NOT NULL,
+	identity_control_integrity      INT UNSIGNED NOT NULL DEFAULT 0,
+	binding_security_integrity      INT UNSIGNED NOT NULL DEFAULT 0,
+	key_management_integrity        INT UNSIGNED NOT NULL DEFAULT 0,
+	protocol_compliance             INT UNSIGNED NOT NULL DEFAULT 0,
+	operation_reliability           INT UNSIGNED NOT NULL DEFAULT 0,
+	evidence_integrity              INT UNSIGNED NOT NULL DEFAULT 0,
+	incident_response_reliability   INT UNSIGNED NOT NULL DEFAULT 0,
+	governance_compliance           INT UNSIGNED NOT NULL DEFAULT 0,
+	digital_key_domain_root         VARCHAR(64)  NOT NULL,
+	ota_domain_root                 VARCHAR(64)  NOT NULL,
+	v2x_domain_root                 VARCHAR(64)  NOT NULL,
+	diagnostic_domain_root          VARCHAR(64)  NOT NULL,
+	confidence_level                VARCHAR(16)  NOT NULL DEFAULT 'UNASSESSED',
+	trust_tier                      VARCHAR(16)  NOT NULL DEFAULT 'UNASSESSED',
+	positive_finalized_event_count  BIGINT       NOT NULL DEFAULT 0,
+	negative_finalized_event_count  BIGINT       NOT NULL DEFAULT 0,
+	unresolved_dispute_count        INT UNSIGNED NOT NULL DEFAULT 0,
+	critical_incident_count         INT UNSIGNED NOT NULL DEFAULT 0,
+	active_restriction_root         VARCHAR(64)  NOT NULL,
+	recovery_case_id                VARCHAR(64)  NULL,
+	effective_block                 BIGINT       NOT NULL,
+	policy_version                  INT UNSIGNED NOT NULL DEFAULT 1,
+	profile_commitment              VARCHAR(64)  NOT NULL,
+	chain_tx_hash                   VARCHAR(128) NOT NULL,
+	INDEX idx_utp_subject (trust_subject_id),
+	INDEX idx_utp_tier (trust_tier)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+
+		`CREATE TABLE IF NOT EXISTS trust_decision_snapshots (
+	trust_decision_id         VARCHAR(64)  NOT NULL PRIMARY KEY,
+	operation_id              VARCHAR(64)  NOT NULL,
+	operation_type            VARCHAR(48)  NOT NULL,
+	actor_set_root            VARCHAR(64)  NOT NULL,
+	target_set_root           VARCHAR(64)  NOT NULL,
+	legitimacy_profile_root   VARCHAR(64)  NOT NULL,
+	trust_profile_version_root VARCHAR(64) NOT NULL,
+	domain_trust_view_root    VARCHAR(64)  NOT NULL,
+	trust_policy_id           VARCHAR(64)  NOT NULL,
+	trust_policy_version      INT UNSIGNED NOT NULL DEFAULT 0,
+	risk_policy_id            VARCHAR(64)  NOT NULL,
+	authorization_policy_version INT UNSIGNED NOT NULL DEFAULT 0,
+	contextual_risk_level     TINYINT UNSIGNED NOT NULL DEFAULT 0,
+	effective_trust_tier      VARCHAR(16)  NOT NULL,
+	restriction_root          VARCHAR(64)  NOT NULL,
+	required_step_up_root     VARCHAR(64)  NOT NULL,
+	decision                  VARCHAR(40)  NOT NULL,
+	decision_reason_root      VARCHAR(64)  NOT NULL,
+	valid_until               BIGINT       NOT NULL,
+	finalized_block           BIGINT       NOT NULL,
+	snapshot_hash             VARCHAR(64)  NOT NULL,
+	chain_tx_hash             VARCHAR(128) NOT NULL,
+	INDEX idx_tds_op (operation_id),
+	UNIQUE KEY uq_tds_snapshot_hash (snapshot_hash)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+
+		`CREATE TABLE IF NOT EXISTS trust_restriction_sets (
+	restriction_set_id           VARCHAR(64)  NOT NULL PRIMARY KEY,
+	trust_subject_id             VARCHAR(64)  NOT NULL,
+	deny_capability_bitmap       BIGINT UNSIGNED NOT NULL DEFAULT 0,
+	allowed_operation_bitmap     BIGINT UNSIGNED NOT NULL DEFAULT 0,
+	deny_all                     TINYINT(1)   NOT NULL DEFAULT 0,
+	maximum_validity_seconds     BIGINT       NOT NULL DEFAULT 0,
+	maximum_offline_quota        INT UNSIGNED NOT NULL DEFAULT 0,
+	maximum_message_rate         INT UNSIGNED NOT NULL DEFAULT 0,
+	maximum_rollout_percentage   SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+	require_online_check         TINYINT(1)   NOT NULL DEFAULT 0,
+	require_strong_proximity     TINYINT(1)   NOT NULL DEFAULT 0,
+	require_multi_domain_approval TINYINT(1)  NOT NULL DEFAULT 0,
+	require_manual_review        TINYINT(1)   NOT NULL DEFAULT 0,
+	require_enhanced_evidence    TINYINT(1)   NOT NULL DEFAULT 0,
+	valid_until                  BIGINT       NOT NULL,
+	reason_root                  VARCHAR(64)  NOT NULL,
+	policy_version               INT UNSIGNED NOT NULL DEFAULT 1,
+	chain_tx_hash                VARCHAR(128) NOT NULL,
+	INDEX idx_trs_subject (trust_subject_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+
+		`CREATE TABLE IF NOT EXISTS trust_recovery_cases (
+	recovery_case_id             VARCHAR(64)  NOT NULL PRIMARY KEY,
+	trust_subject_id             VARCHAR(64)  NOT NULL,
+	triggering_event_root        VARCHAR(64)  NOT NULL,
+	required_remediation_root    VARCHAR(64)  NOT NULL,
+	remediation_evidence_root    VARCHAR(64)  NOT NULL,
+	probation_restriction_root   VARCHAR(64)  NOT NULL,
+	opened_at                    BIGINT       NOT NULL,
+	probation_until              BIGINT       NOT NULL,
+	status                       VARCHAR(24)  NOT NULL DEFAULT 'OPEN',
+	reviewer_domain_root         VARCHAR(64)  NOT NULL,
+	decision_root                VARCHAR(64)  NOT NULL,
+	chain_tx_hash                VARCHAR(128) NOT NULL,
+	INDEX idx_trc_subject (trust_subject_id),
+	INDEX idx_trc_status (status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+	}
+	for _, s := range stmts {
+		if _, err := db.Exec(s); err != nil {
+			return fmt.Errorf("up69: apply legitimacy governance DDL: %w", err)
 		}
 	}
 	return nil

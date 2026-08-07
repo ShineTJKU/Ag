@@ -1,0 +1,20 @@
+# WP2 (t_0bf63c12) formal test commands (all exit=0)
+# --- packages/legitimacy (Slice B state-machine library) ---
+cd C:\Users\29170\Desktop\AegisDrive\packages\legitimacy
+go build ./...
+go vet ./...
+go test -v ./...
+
+# --- apps/cloud-api-go migrations (up69 static + real-DB) ---
+cd C:\Users\29170\Desktop\AegisDrive\apps\cloud-api-go
+go build ./internal/infrastructure/migrations/
+go vet ./internal/infrastructure/migrations/
+go test ./internal/infrastructure/migrations/ -run TestUp69 -v
+
+# real-DB migration (isolated MySQL container aegisdrive-rm2-mysql :33308)
+\=\"bootstrap_admin_test_pw_2026\"
+\=\"aegis_rm2_test:rm2_test_pw_2026@tcp(127.0.0.1:33308)/aegisdrive_rm2_test?parseTime=true&multiStatements=true\"
+go test -tags=integration -run TestUp69RealDB -v ./internal/infrastructure/migrations/
+
+# --- docker real-run post-hoc table verification (real MySQL) ---
+python evidence\v29\wp2\20260807-092622\commands\verify-up69-real-db.py

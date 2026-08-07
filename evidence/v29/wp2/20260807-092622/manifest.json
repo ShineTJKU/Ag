@@ -1,0 +1,17 @@
+{
+  "task": "t_0bf63c12",
+  "role": "chain-dev",
+  "branch": "main",
+  "status": "PASS",
+  "changed_paths": {
+    "packages/legitimacy": ["go.mod","types.go","profile.go","event.go","snapshot.go","restriction.go","recovery.go","evaluate.go","store.go","legitimacy_test.go","sliceb_scenario_test.go"],
+    "apps/cloud-api-go/internal/infrastructure/migrations": ["migrations.go","migrations_identity_test.go","up69_integration_test.go"]
+  },
+  "tests": {
+    "legitimacy_unit": "16/16 PASS",
+    "migrations_up69_unit": "2/2 PASS",
+    "migrations_up69_real_db": "PASS (20.15s)",
+    "docker_realtime_verify": "all tables present, chain_tx_hash present, schema_migrations v69 recorded"
+  },
+  "governance": "A1 up69 (pre-approved, governance-preapprovals.md registered)"
+}
