@@ -1,0 +1,6 @@
+{
+  "authority_doc": "C:\\Users\\29170\\Desktop\\AegisTrust 连续控制、多域权能、可信操作结算与区块链审计三业务闭环开发基线.md (9991 lines)",
+  "scope_sections": ["62 Slice D (L6503)", "21 O0-O35 main flow (L2785)", "46.2 UpgradeSettlement (L4896)", "63.3 OTA (L6625)", "63.5 evidence-settlement (L6688)"],
+  "governance_preapproval": "evidence/v29/governance-preapprovals.md A1(up71) + A6(tri-Parallel after G2)",
+  "gate_resolution": "evidence/v29/audit/audit-fix-wp2.md (G2 MAJOR-1 closed, release WP3/4/5)"
+}

@@ -1,0 +1,71 @@
+﻿test_exit=0
+=== RUN   TestOTAEvidenceRoot_NonEmptyAndDeterministic
+--- PASS: TestOTAEvidenceRoot_NonEmptyAndDeterministic (0.00s)
+=== RUN   TestOTAEvidenceRoot_EmptyIsDeterministicNonEmpty
+--- PASS: TestOTAEvidenceRoot_EmptyIsDeterministicNonEmpty (0.00s)
+=== RUN   TestOTAEvidenceRoot_NewEvidenceChangesRoot
+--- PASS: TestOTAEvidenceRoot_NewEvidenceChangesRoot (0.00s)
+=== RUN   TestVOTA_PermitTrustView_IssuedOnlyUnderGovernedDecision
+--- PASS: TestVOTA_PermitTrustView_IssuedOnlyUnderGovernedDecision (0.00s)
+=== RUN   TestVOTA_KeyGrantNotIndependentAuthorization
+--- PASS: TestVOTA_KeyGrantNotIndependentAuthorization (0.00s)
+=== RUN   TestVOTA_CEK_KeyGrantPreservesAesGcmCompat
+--- PASS: TestVOTA_CEK_KeyGrantPreservesAesGcmCompat (0.00s)
+=== RUN   TestVOTA_KeyGrantRejectedWithoutPermit
+--- PASS: TestVOTA_KeyGrantRejectedWithoutPermit (0.00s)
+=== RUN   TestVOTA_GCMTagMissingRejected
+--- PASS: TestVOTA_GCMTagMissingRejected (0.00s)
+=== RUN   TestVOTA_RevokedPermitCannotIssueGrant
+--- PASS: TestVOTA_RevokedPermitCannotIssueGrant (0.00s)
+=== RUN   TestVOTA_MultiEcu_DependencyGraph
+--- PASS: TestVOTA_MultiEcu_DependencyGraph (0.00s)
+=== RUN   TestVOTA_MultiEcu_CycleRejected
+--- PASS: TestVOTA_MultiEcu_CycleRejected (0.00s)
+=== RUN   TestVOTA_MultiEcu_DanglingPrerequisiteRejected
+--- PASS: TestVOTA_MultiEcu_DanglingPrerequisiteRejected (0.00s)
+=== RUN   TestVOTA_PartialSuccess_SafetyCriticalQuarantines
+--- PASS: TestVOTA_PartialSuccess_SafetyCriticalQuarantines (0.00s)
+=== RUN   TestVOTA_PartialSuccess_QuorumPolicy
+--- PASS: TestVOTA_PartialSuccess_QuorumPolicy (0.00s)
+=== RUN   TestVOTA_PartialSuccess_AllRequiredFails
+--- PASS: TestVOTA_PartialSuccess_AllRequiredFails (0.00s)
+=== RUN   TestVOTA_Rollback_PartialStateQuarantined
+--- PASS: TestVOTA_Rollback_PartialStateQuarantined (0.00s)
+=== RUN   TestVOTA_Rollback_GroupRollback
+--- PASS: TestVOTA_Rollback_GroupRollback (0.00s)
+=== RUN   TestVOTA_Success_CommitsVehicleState
+--- PASS: TestVOTA_Success_CommitsVehicleState (0.00s)
+=== RUN   TestVOTA_GatewaySelfUpdate_Recoverable
+--- PASS: TestVOTA_GatewaySelfUpdate_Recoverable (0.00s)
+=== RUN   TestVOTA_GatewaySelfUpdate_NoRecoveryChannelFails
+--- PASS: TestVOTA_GatewaySelfUpdate_NoRecoveryChannelFails (0.00s)
+=== RUN   TestVOTA_GatewaySelfUpdate_InGraph
+--- PASS: TestVOTA_GatewaySelfUpdate_InGraph (0.00s)
+=== RUN   TestVOTA_FleetWave_AutoPauseOnCriticalFailure
+--- PASS: TestVOTA_FleetWave_AutoPauseOnCriticalFailure (0.00s)
+=== RUN   TestVOTA_FleetWave_PassesWhenHealthy
+--- PASS: TestVOTA_FleetWave_PassesWhenHealthy (0.00s)
+=== RUN   TestVOTA_HealthGate_PauseOnHighRollback
+--- PASS: TestVOTA_HealthGate_PauseOnHighRollback (0.00s)
+=== RUN   TestVOTA_HealthGate_SafetyAlertFails
+--- PASS: TestVOTA_HealthGate_SafetyAlertFails (0.00s)
+=== RUN   TestVOTA_HealthGate_PassesWithinBounds
+--- PASS: TestVOTA_HealthGate_PassesWithinBounds (0.00s)
+=== RUN   TestVOTA_HealthGate_AutoPausesCampaign
+--- PASS: TestVOTA_HealthGate_AutoPausesCampaign (0.00s)
+=== RUN   TestSliceD_GatewayExecutionIndexNotReusable
+--- PASS: TestSliceD_GatewayExecutionIndexNotReusable (0.00s)
+=== RUN   TestSliceD_EcuAttestationIndexNotReusable
+--- PASS: TestSliceD_EcuAttestationIndexNotReusable (0.00s)
+=== RUN   TestSliceD_AuthEpochKeyIsolationAndUsableForSign
+--- PASS: TestSliceD_AuthEpochKeyIsolationAndUsableForSign (0.00s)
+=== RUN   TestSliceD_OldKeyAgreementEpochCannotWrapNewCek
+--- PASS: TestSliceD_OldKeyAgreementEpochCannotWrapNewCek (0.00s)
+=== RUN   TestSliceD_SettlementRequiresDualReceiptsAndAnchor
+--- PASS: TestSliceD_SettlementRequiresDualReceiptsAndAnchor (0.00s)
+=== RUN   TestSliceD_PostMeasurementMismatchDenies
+--- PASS: TestSliceD_PostMeasurementMismatchDenies (0.00s)
+=== RUN   TestSliceD_SettlementWithoutTrustEventSourceDenied
+--- PASS: TestSliceD_SettlementWithoutTrustEventSourceDenied (0.00s)
+PASS
+ok  	aegisdrive/otaupgrade	0.828s

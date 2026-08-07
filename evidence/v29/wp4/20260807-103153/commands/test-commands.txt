@@ -1,0 +1,16 @@
+# WP4 OTA online closed loop - formal test commands (run 2026-08-07)
+# Deterministic Slice D off-chain authority (packages/otaupgrade, nested Go module)
+cd packages\otaupgrade
+go build ./...
+go vet ./...
+go test -v -count=1 -run TestSliceD ./...
+go test -v -count=1 ./...
+
+# up71 real-DB migration (apps/cloud-api-go, integration build tag, isolated RM2 MySQL)
+# NOTE: re-run was blocked at evidence time by a concurrent WP5 sibling edit that left an
+# undefined up72 reference in the shared migrations.go (see final-report §BLOCKED-ON-SIBLING).
+# The earlier PASS (10:26, file consistent: only up69+up71) is archived in this bundle.
+cd apps\cloud-api-go
+$env:AEGIS_TEST_MYSQL_DSN = "aegis_rm2_test:rm2_test_pw_2026@tcp(127.0.0.1:33308)/aegisdrive_rm2_test?parseTime=true&multiStatements=true"
+$env:AEGIS_BOOTSTRAP_ADMIN_PASSWORD = "rm2_test_admin_pw_2026"
+go test -tags=integration -v -run TestUp71RealDB ./internal/infrastructure/migrations/

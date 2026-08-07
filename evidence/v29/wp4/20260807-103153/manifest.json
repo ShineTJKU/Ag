@@ -1,0 +1,46 @@
+﻿[
+    {
+        "path":  "artifacts\\final-report.md",
+        "sha256":  "ffc6f56cc1b55ac7957f4acc60dc2498cdc7c36efe23d34e654bdb2c4ab82128"
+    },
+    {
+        "path":  "commands\\test-commands.txt",
+        "sha256":  "f3a9be9d6e78eb920414624ce595bd277ce98f83fd17e139121bc5b64b8e170d"
+    },
+    {
+        "path":  "environment.json",
+        "sha256":  "9ca538e9b2c0b8369f63a7bc0bdf90599491e35cc6a157dbfae20f6fb7b6e3d9"
+    },
+    {
+        "path":  "final-report.md",
+        "sha256":  "ffc6f56cc1b55ac7957f4acc60dc2498cdc7c36efe23d34e654bdb2c4ab82128"
+    },
+    {
+        "path":  "source.json",
+        "sha256":  "cdb8f49de58080c3a390cb30ff056ab00e713b992933bab205f490f607df2054"
+    },
+    {
+        "path":  "stderr\\blank.txt",
+        "sha256":  "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+        "path":  "stdout\\otaupgrade_build.txt",
+        "sha256":  "5712cb5a11f32bc8de89e0d2019ea881d70fb1992b167fd37d59df67abad9503"
+    },
+    {
+        "path":  "stdout\\otaupgrade_tests.txt",
+        "sha256":  "0e899cf2e346a8c5dd5de8792105067d3c86b7c100758c9ce242a466f51492f5"
+    },
+    {
+        "path":  "stdout\\otaupgrade_vet.txt",
+        "sha256":  "b8da3e588afcb868c4b5ddbf3d57c4817066ac96c537b2dd1fd38d2ad57f6d75"
+    },
+    {
+        "path":  "stdout\\sliced_tests.txt",
+        "sha256":  "dc1337ea9eeab07a1e8b75822e24c1bcf8e3a35a918f2ff936867f5a114177be"
+    },
+    {
+        "path":  "stdout\\up71_integration.txt",
+        "sha256":  "a80fab44d720b7a46fbd69fb840e2eda3f36f63526aa2b1111f6a18d6e3ff2ea"
+    }
+]

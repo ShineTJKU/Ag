@@ -1,0 +1,16 @@
+=== RUN   TestSliceD_GatewayExecutionIndexNotReusable
+--- PASS: TestSliceD_GatewayExecutionIndexNotReusable (0.00s)
+=== RUN   TestSliceD_EcuAttestationIndexNotReusable
+--- PASS: TestSliceD_EcuAttestationIndexNotReusable (0.00s)
+=== RUN   TestSliceD_AuthEpochKeyIsolationAndUsableForSign
+--- PASS: TestSliceD_AuthEpochKeyIsolationAndUsableForSign (0.00s)
+=== RUN   TestSliceD_OldKeyAgreementEpochCannotWrapNewCek
+--- PASS: TestSliceD_OldKeyAgreementEpochCannotWrapNewCek (0.00s)
+=== RUN   TestSliceD_SettlementRequiresDualReceiptsAndAnchor
+--- PASS: TestSliceD_SettlementRequiresDualReceiptsAndAnchor (0.00s)
+=== RUN   TestSliceD_PostMeasurementMismatchDenies
+--- PASS: TestSliceD_PostMeasurementMismatchDenies (0.00s)
+=== RUN   TestSliceD_SettlementWithoutTrustEventSourceDenied
+--- PASS: TestSliceD_SettlementWithoutTrustEventSourceDenied (0.00s)
+PASS
+ok  	aegisdrive/otaupgrade	0.849s

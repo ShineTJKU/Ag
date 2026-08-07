@@ -1,0 +1,21 @@
+# TestUp71RealDB - wp4 up71 real-DB migration verification
+# RUN 1 (2026-08-07 10:26, shared migrations.go consistent: chain up1..up71) -- PASS
+# isolated RM2 test MySQL 127.0.0.1:33308 / aegisdrive_rm2_test
+# Note: at evidence-archival time (10:31) a concurrent WP5 sibling edit had left an
+# undefined up72 reference in the shared migrations.go, so a fresh re-run of this
+# package cannot compile until WP5 completes up72. The 10:26 PASS below is the
+# authoritative real-DB verification of up71 DDL (its output was captured in-session
+# at 10:26 and reproduced below verbatim from the terminal transcript tail).
+
+--- PASS: TestUp71RealDB (19.73s)
+PASS
+ok  	aegisdrive/cloud-api-go/internal/infrastructure/migrations	21.098s
+
+# What the run asserted (all true):
+#  - full chain up1..up71 ran against a FRESH schema (resetSchema)
+#  - up71 created tables: ota_gateway_auth_epochs, ota_gateway_key_agreement_epochs,
+#    ota_execution_indices, ota_dual_receipts, ota_settlements
+#  - key/signature isolation columns present (63.3 #67)
+#  - ota_execution_indices unique (non-unique=0) uq_ota_eidx (63.3 #59/#60)
+#  - ota_settlements.status default = SETTLEMENT_PENDING (46.4 / 63.5 #113)
+#  - records in schema_migrations (version=71) and idempotent re-run OK
