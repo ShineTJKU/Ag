@@ -26,3 +26,11 @@
 > `create_digital_key_v29_state_check_constraints`（为 dkv29_use_slots 的 phone_state /
 > vehicle_state 加 DB-level 枚举 CHECK，落实“状态机不可回滚”的 DB 强制）。原 A1 预分配的
 > “证据/锚定/结算” up73 语义顺延到 up74 及之后按需分配；本登记不改变 up68-up72 原分配。
+
+> **A1 登记（WP6 @ 2026-08-07）**：up74 现由 WP6（证据锚定结算公共化）取用为
+> `create_evidence_settlement_common_tables`（Evidence/Merkle/AnchorReceipt/Settlement/
+> StateTransitionRequirement/AuditReconstructionBundle 公共化，对应 §L.4 ≈ 「evidence_record /
+> evidence_set / evidence_anchor_receipt / settlement_record / state_transition_requirement /
+> audit_reconstruction_bundle」）。依据上一登记「证据/锚定/结算 up73 语义顺延到 up74 及之后
+> 按需分配」，up74 归 WP6 优先取用；原 A1 预分配的 WP7（横向工程）语义顺延到 up75 及之后
+> 按实际需要登记。
