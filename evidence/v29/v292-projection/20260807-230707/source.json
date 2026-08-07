@@ -1,0 +1,19 @@
+{
+  "changed_paths": [
+    "apps/cloud-workers-go/internal/chain/events.go",
+    "apps/cloud-workers-go/internal/chain/events_test.go",
+    "apps/cloud-workers-go/internal/projection/event.go",
+    "apps/cloud-workers-go/internal/projection/source.go",
+    "apps/cloud-workers-go/internal/projection/inbox.go",
+    "apps/cloud-workers-go/internal/projection/projector.go",
+    "apps/cloud-workers-go/internal/projection/domains.go",
+    "apps/cloud-workers-go/internal/projection/projection_unit_test.go",
+    "apps/cloud-workers-go/internal/projection/projection_integration_test.go",
+    "apps/cloud-api-go/internal/infrastructure/migrations/migrations.go (append up76)",
+    "apps/cloud-api-go/internal/infrastructure/migrations/up76_integration_test.go",
+    "evidence/v29/governance-preapprovals.md (A1: up76 registration)"
+  ],
+  "new_migration": {
+    "up76": "create_chain_event_inbox_and_cursor_tables"
+  }
+}

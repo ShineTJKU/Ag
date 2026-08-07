@@ -1,0 +1,45 @@
+{
+  "task": "t_19fdca148d725",
+  "wp": "WP-PROJECTION chain-event projection (G4-PROJECTION)",
+  "base_head": "c174e81",
+  "verdicts": {
+    "projection_realDB_integration": {
+      "run": 4,
+      "pass": 4,
+      "fail": 0
+    },
+    "projection_ingest_then_rebuild": "PASS (projected=9 inbox=9 fp=f68ecf...22b2c domainRows=9; DELETE->replay row/fingerprint equivalent; business query recovered)",
+    "projection_rejects_non_finalized": "PASS (fail-closed: non-finalized event refused, inbox empty)",
+    "projection_rejects_incomplete_idempotency_key": "PASS",
+    "projection_unknown_domain_rejected": "PASS",
+    "up76_realDB_migration": "PASS (full chain up1..up76 real DDL; 3 projection + 7 domain tables + unique idempotency index; idempotent)",
+    "chain_events_unit": {
+      "run": 5,
+      "pass": 5,
+      "fail": 0
+    },
+    "projection_unit": {
+      "run": 6,
+      "pass": 6,
+      "fail": 0
+    },
+    "go_build": "PASS (exit 0, workers + api)",
+    "go_vet": "PASS (exit 0, workers + api)"
+  },
+  "g4_projection_gate": {
+    "mysql_projector_runs": "PASS (TestProjection_IngestThenRebuild writes 9 event rows + derived state to real MySQL; cursor advanced)",
+    "replay_rebuilds_completely": "PASS (DELETE/EMPTY projection + replay + row/fingerprint equivalent)",
+    "business_query_recovers_after_delete": "PASS (ReadDerivedState returns KERI_VERIFIED / HIGH after delete+rebuild)"
+  },
+  "translation": {
+    "projection_chain": "REAL-DB-VERIFIED",
+    "four_inmemory_stores_wiring": "REAL-DB-VERIFIED (chain_projection_state)",
+    "eth_getLogs_finality_gate_live_besu": "UNIT-VERIFIED (no live Besu in env; not REAL-CHAIN)",
+    "migration_up76": "REAL-DB-VERIFIED (A1 registered)"
+  },
+  "uncovered_deferred": [
+    "live Besu eth_getLogs finality path (unit only; no real-chain in env)",
+    "digitalkey/ota/evidence/transition deep business read-model (event-log + shallow derived)",
+    "TransitionCoordinator (section 98) / settlement feedback (G6) -- out of scope"
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "go_version": "1.24.13",
+  "mysql": "aegisdrive-rm2-mysql (127.0.0.1:33308, aegisdrive_rm2_test, TEST-ONLY creds)",
+  "dsn_via": "AEGIS_TEST_MYSQL_DSN",
+  "besu_live": "down (not running in env; archived finalized-event source used for deterministic rebuild)"
+}

@@ -40,3 +40,12 @@
 > computation_receipt §69.6 / settlement_provenance_verification(§90 G4 GAP-1 出处台账) /
 > contract_upgrade_proposal §72.2）。依据上一登记「WP7 横向工程语义顺延到 up75 及之后按
 > 实际需要登记」。
+
+> **A1 登记（WP-PROJECTION @ 2026-08-07）**：up76 由 WP-PROJECTION（链事件投影，
+> G4-PROJECTION，解 GAP-B/DEG-2）取用为 `create_chain_event_inbox_and_cursor_tables`
+> —— 创建设计 §96.2 Projector 链的三种查询投影表：`chain_event_inbox`（幂等事件
+> 收件箱，唯一键 chain_id+contract_address+tx_hash+log_index+event_signature）、
+> `projection_cursor`（各域投影器消费位置）、`chain_projection_state`（替代内存
+> Store 的派生读模型）；并补建 dkv29/ota/evidence/transition 四个域的
+> `*_chain_events` 事件读模型（foundation/legitimacy/v2x 已有于 up68/up69/up72，
+> 幂等 no-op）。依据上一登记「up75 语义归 WP7」，up76 归本次 WP-PROJECTION 取用。

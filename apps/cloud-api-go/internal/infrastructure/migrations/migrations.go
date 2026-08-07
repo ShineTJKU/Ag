@@ -92,6 +92,7 @@ var migrations = []Migration{
 	{Version: 73, Name: "create_digital_key_v29_state_check_constraints", Up: up73},
 	{Version: 74, Name: "create_evidence_settlement_common_tables", Up: up74},
 	{Version: 75, Name: "create_wp7_horizontal_governance_tables", Up: up75},
+	{Version: 76, Name: "create_chain_event_inbox_and_cursor_tables", Up: up76},
 }
 
 // RunMigrations executes all pending migrations in order.
@@ -4167,3 +4168,139 @@ func up75(db *sql.DB) error {
 	return nil
 }
 
+
+// up76 creates the G4-PROJECTION idempotent event inbox and projection cursor /
+// derived-state tables (spec §96.2 Projector chain). These tables are the
+// query projection machinery: the inbox records each accepted finalized chain
+// event exactly once under the §96.2 idempotency key
+// (chain_id + contract_address + tx_hash + log_index + event_signature), so
+// replay/rebuild is safe; the cursor records the last finalized block each
+// projector consumed; chain_projection_state holds the per-subject derived
+// read-model rows that replace the previous in-memory domain stores. MySQL is
+// strictly a query projection — never the authority source.
+func up76(db *sql.DB) error {
+
+	// The seven domain event read-models. foundation_chain_events /
+	// legitimacy_chain_events / v2x_chain_events already exist from up68/up69/
+	// up72 (created with IF NOT EXISTS, so this is a safe no-op for them); the
+	// digitalkey / ota / evidence / transition event tables are introduced here
+	// so every projection plane has a chain-derived event read-model.
+	domainEventStmts := []string{
+		`CREATE TABLE IF NOT EXISTS foundation_chain_events (
+			event_id   VARCHAR(128) NOT NULL PRIMARY KEY,
+			event_type VARCHAR(64)  NOT NULL,
+			subject_id VARCHAR(128) NOT NULL,
+			block_number BIGINT UNSIGNED NOT NULL,
+			tx_hash    VARCHAR(128) NOT NULL,
+			event_ts   DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+			KEY idx_fce_subject (subject_id),
+			KEY idx_fce_type (event_type)
+		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+		`CREATE TABLE IF NOT EXISTS legitimacy_chain_events (
+			event_id   VARCHAR(128) NOT NULL PRIMARY KEY,
+			event_type VARCHAR(64)  NOT NULL,
+			subject_id VARCHAR(128) NOT NULL,
+			block_number BIGINT UNSIGNED NOT NULL,
+			tx_hash    VARCHAR(128) NOT NULL,
+			event_ts   DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+			KEY idx_lce_subject (subject_id)
+		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+		`CREATE TABLE IF NOT EXISTS dkv29_chain_events (
+			event_id   VARCHAR(128) NOT NULL PRIMARY KEY,
+			event_type VARCHAR(64)  NOT NULL,
+			subject_id VARCHAR(128) NOT NULL,
+			block_number BIGINT UNSIGNED NOT NULL,
+			tx_hash    VARCHAR(128) NOT NULL,
+			event_ts   DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+			KEY idx_dkce_subject (subject_id)
+		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+		`CREATE TABLE IF NOT EXISTS ota_chain_events (
+			event_id   VARCHAR(128) NOT NULL PRIMARY KEY,
+			event_type VARCHAR(64)  NOT NULL,
+			subject_id VARCHAR(128) NOT NULL,
+			block_number BIGINT UNSIGNED NOT NULL,
+			tx_hash    VARCHAR(128) NOT NULL,
+			event_ts   DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+			KEY idx_oce_subject (subject_id)
+		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+		`CREATE TABLE IF NOT EXISTS v2x_chain_events (
+			event_id   VARCHAR(128) NOT NULL PRIMARY KEY,
+			event_type VARCHAR(64)  NOT NULL,
+			subject_id VARCHAR(128) NOT NULL,
+			block_number BIGINT UNSIGNED NOT NULL,
+			tx_hash    VARCHAR(128) NOT NULL,
+			event_ts   DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+			KEY idx_v2xce_subject (subject_id)
+		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+		`CREATE TABLE IF NOT EXISTS evidence_chain_events (
+			event_id   VARCHAR(128) NOT NULL PRIMARY KEY,
+			event_type VARCHAR(64)  NOT NULL,
+			subject_id VARCHAR(128) NOT NULL,
+			block_number BIGINT UNSIGNED NOT NULL,
+			tx_hash    VARCHAR(128) NOT NULL,
+			event_ts   DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+			KEY idx_ece_subject (subject_id)
+		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+		`CREATE TABLE IF NOT EXISTS transition_chain_events (
+			event_id   VARCHAR(128) NOT NULL PRIMARY KEY,
+			event_type VARCHAR(64)  NOT NULL,
+			subject_id VARCHAR(128) NOT NULL,
+			block_number BIGINT UNSIGNED NOT NULL,
+			tx_hash    VARCHAR(128) NOT NULL,
+			event_ts   DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+			KEY idx_tce_subject (subject_id)
+		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+	}
+	for _, s := range domainEventStmts {
+		if _, err := db.Exec(s); err != nil {
+			return fmt.Errorf("up76: apply domain event read-model DDL: %w", err)
+		}
+	}
+
+	
+	stmtInbox := `CREATE TABLE IF NOT EXISTS chain_event_inbox (
+		chain_id         BIGINT UNSIGNED NOT NULL,
+		contract_address VARCHAR(64)  NOT NULL,
+		tx_hash          VARCHAR(128) NOT NULL,
+		log_index        BIGINT UNSIGNED NOT NULL,
+		event_signature  VARCHAR(128) NOT NULL,
+		idempotency_key  VARCHAR(512) NOT NULL,
+		domain           VARCHAR(32)  NOT NULL,
+		event_type       VARCHAR(64)  NOT NULL,
+		subject_id       VARCHAR(128) NOT NULL,
+		block_number     BIGINT UNSIGNED NOT NULL,
+		event_ts         DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+		payload          MEDIUMTEXT   NULL,
+		finalized        TINYINT(1)   NOT NULL DEFAULT 1,
+		accepted_at      DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+		PRIMARY KEY (idempotency_key),
+		UNIQUE KEY uq_cei_idemkey (chain_id, contract_address, tx_hash, log_index, event_signature),
+		KEY idx_cei_domain (domain),
+		KEY idx_cei_subject (subject_id)
+	) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`
+
+	stmtCursor := `CREATE TABLE IF NOT EXISTS projection_cursor (
+		projector_name        VARCHAR(64)  NOT NULL PRIMARY KEY,
+		last_finalized_block  BIGINT UNSIGNED NOT NULL DEFAULT 0,
+		chain_head            BIGINT UNSIGNED NOT NULL DEFAULT 0,
+		updated_at            DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP
+	) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`
+
+	stmtState := `CREATE TABLE IF NOT EXISTS chain_projection_state (
+		domain               VARCHAR(32)  NOT NULL,
+		subject_id           VARCHAR(128) NOT NULL,
+		derived_state_json   MEDIUMTEXT   NOT NULL,
+		updated_block        BIGINT UNSIGNED NOT NULL DEFAULT 0,
+		tx_hash              VARCHAR(128) NOT NULL,
+		updated_at           DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+		PRIMARY KEY (domain, subject_id),
+		KEY idx_cps_updated_block (updated_block)
+	) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`
+
+	for _, stmt := range []string{stmtInbox, stmtCursor, stmtState} {
+		if _, err := db.Exec(stmt); err != nil {
+			return fmt.Errorf("up76: apply G4-PROJECTION DDL: %w", err)
+		}
+	}
+	return nil
+}

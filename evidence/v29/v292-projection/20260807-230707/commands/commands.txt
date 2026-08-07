@@ -1,0 +1,20 @@
+﻿# WP-PROJECTION real commands (fresh verification; NOT hermes-verify-*)
+# environment: Go 1.24.13, aegisdrive-rm2-mysql (127.0.0.1:33308, aegisdrive_rm2_test)
+
+# 0) Module builds + vet
+cd apps/cloud-workers-go; go build ./...; go vet ./...
+cd apps/cloud-api-go;     go build ./...; go vet ./...
+
+# 1) Projection & chain unit tests (no DB)
+cd apps/cloud-workers-go
+go test ./internal/chain/ ./internal/projection/ -v
+
+# 2) G4-PROJECTION real-DB integration (ingest -> project -> rebuild)
+cd apps/cloud-workers-go
+$env:AEGIS_TEST_MYSQL_DSN="aegis_rm2_test:rm2_test_pw_2026@tcp(127.0.0.1:33308)/aegisdrive_rm2_test?parseTime=true&multiStatements=true"
+go test -tags=integration -run TestProjection ./internal/projection/ -v
+
+# 3) up76 real-DB migration verification (quality gate B: real DDL run)
+cd apps/cloud-api-go
+$env:AEGIS_TEST_MYSQL_DSN="aegis_rm2_test:rm2_test_pw_2026@tcp(127.0.0.1:33308)/aegisdrive_rm2_test?parseTime=true&multiStatements=true"
+go test -tags=integration -run TestUp76RealDB ./internal/infrastructure/migrations/ -v
