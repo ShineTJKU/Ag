@@ -1,0 +1,13 @@
+﻿changed paths (feat commit, not yet committed at evidence capture time):
+- apps/cloud-workers-go/internal/authorityruntime/ports.go     (new: 6 Port interfaces)
+- apps/cloud-workers-go/internal/authorityruntime/ota.go       (new: UpgradePort -> otaupgrade §20.2/§20.3)
+- apps/cloud-workers-go/internal/authorityruntime/v2x.go       (new: V2XPort canonical reputation)
+- apps/cloud-workers-go/internal/authorityruntime/trust.go     (new: TrustPort reputation bands)
+- apps/cloud-workers-go/internal/authorityruntime/adapters_test.go (new: 11 adapter tests)
+- apps/cloud-workers-go/internal/v2x/worker.go                 (de-dup: delegate to v2xAuthority)
+- apps/cloud-workers-go/internal/digitalkey/worker.go          (de-dup: reputationLevel -> dkAuthority)
+- apps/cloud-workers-go/internal/ota/worker.go                 (AuthorityRuntime UpgradePort wiring + RecheckOnAccept)
+- apps/cloud-workers-go/internal/ota/worker_test.go            (new: RecheckOnAccept wiring tests)
+- apps/cloud-workers-go/go.mod / go.sum / vendor/modules.txt   (require+replace aegisdrive/otaupgrade)
+
+deleted/untouched in this WP: none (existing semantics preserved via delegation)

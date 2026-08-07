@@ -1,0 +1,24 @@
+﻿=== RUN   TestUpgradeAdapter_VerifyAcceptPreconditions_Forwards_AllowsHealthyPermit
+--- PASS: TestUpgradeAdapter_VerifyAcceptPreconditions_Forwards_AllowsHealthyPermit (0.00s)
+=== RUN   TestUpgradeAdapter_VerifyAcceptPreconditions_DeniesReplacedBinding
+--- PASS: TestUpgradeAdapter_VerifyAcceptPreconditions_DeniesReplacedBinding (0.00s)
+=== RUN   TestUpgradeAdapter_VerifyAcceptPreconditions_FailClosed_NoPermit
+--- PASS: TestUpgradeAdapter_VerifyAcceptPreconditions_FailClosed_NoPermit (0.00s)
+=== RUN   TestUpgradeAdapter_VerifyAcceptPreconditions_FailClosed_NoClock
+--- PASS: TestUpgradeAdapter_VerifyAcceptPreconditions_FailClosed_NoClock (0.00s)
+=== RUN   TestUpgradeAdapter_VerifyPreFirstIrreversibleStep_AllowsAllSeven
+--- PASS: TestUpgradeAdapter_VerifyPreFirstIrreversibleStep_AllowsAllSeven (0.00s)
+=== RUN   TestUpgradeAdapter_VerifyPreFirstIrreversibleStep_DeniesPausedCampaign
+--- PASS: TestUpgradeAdapter_VerifyPreFirstIrreversibleStep_DeniesPausedCampaign (0.00s)
+=== RUN   TestUpgradeAdapter_VerifyPreFirstIrreversibleStep_FailClosed_NoPermit
+--- PASS: TestUpgradeAdapter_VerifyPreFirstIrreversibleStep_FailClosed_NoPermit (0.00s)
+=== RUN   TestV2XAdapter_ReputationBands_Canonical
+--- PASS: TestV2XAdapter_ReputationBands_Canonical (0.00s)
+=== RUN   TestV2XAdapter_ScoreDelta_Canonical
+--- PASS: TestV2XAdapter_ScoreDelta_Canonical (0.00s)
+=== RUN   TestV2XAdapter_DecisionForStatus_Canonical
+--- PASS: TestV2XAdapter_DecisionForStatus_Canonical (0.00s)
+=== RUN   TestTrustAdapter_Evaluate_CanonicalBands
+--- PASS: TestTrustAdapter_Evaluate_CanonicalBands (0.00s)
+PASS
+ok  	aegisdrive/cloud-workers-go/internal/authorityruntime	0.935s

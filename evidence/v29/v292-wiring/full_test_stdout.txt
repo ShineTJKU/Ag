@@ -1,0 +1,29 @@
+﻿?   	aegisdrive/cloud-workers-go/cmd/anchor-worker	[no test files]
+?   	aegisdrive/cloud-workers-go/cmd/command-worker	[no test files]
+?   	aegisdrive/cloud-workers-go/cmd/deploy_all	[no test files]
+?   	aegisdrive/cloud-workers-go/cmd/deploy_anchor_registry	[no test files]
+?   	aegisdrive/cloud-workers-go/cmd/digital-key-worker	[no test files]
+?   	aegisdrive/cloud-workers-go/cmd/evidence-ingest-worker	[no test files]
+?   	aegisdrive/cloud-workers-go/cmd/evidence-worker	[no test files]
+?   	aegisdrive/cloud-workers-go/cmd/ota-worker	[no test files]
+?   	aegisdrive/cloud-workers-go/cmd/telemetry-worker	[no test files]
+?   	aegisdrive/cloud-workers-go/cmd/v2x-worker	[no test files]
+?   	aegisdrive/cloud-workers-go/cmd/verify-onchain-merkle	[no test files]
+ok  	aegisdrive/cloud-workers-go/internal/anchor	(cached)
+ok  	aegisdrive/cloud-workers-go/internal/authorityruntime	(cached)
+ok  	aegisdrive/cloud-workers-go/internal/bus	(cached)
+ok  	aegisdrive/cloud-workers-go/internal/chain	(cached)
+ok  	aegisdrive/cloud-workers-go/internal/command	(cached)
+?   	aegisdrive/cloud-workers-go/internal/config	[no test files]
+ok  	aegisdrive/cloud-workers-go/internal/deposition	(cached)
+ok  	aegisdrive/cloud-workers-go/internal/digitalkey	(cached)
+ok  	aegisdrive/cloud-workers-go/internal/evidence	(cached)
+ok  	aegisdrive/cloud-workers-go/internal/ota	(cached)
+ok  	aegisdrive/cloud-workers-go/internal/protocol	(cached)
+ok  	aegisdrive/cloud-workers-go/internal/resilience	(cached)
+ok  	aegisdrive/cloud-workers-go/internal/retention	(cached)
+?   	aegisdrive/cloud-workers-go/internal/soc	[no test files]
+ok  	aegisdrive/cloud-workers-go/internal/statemachine	(cached)
+ok  	aegisdrive/cloud-workers-go/internal/telemetry	(cached)
+ok  	aegisdrive/cloud-workers-go/internal/trustevent	(cached)
+ok  	aegisdrive/cloud-workers-go/internal/v2x	(cached)

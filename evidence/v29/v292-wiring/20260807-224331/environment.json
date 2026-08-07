@@ -1,0 +1,13 @@
+﻿{
+  "workspace": "C:\\Users\\29170\\Desktop\\AegisDrive",
+  "branch": "main",
+  "base_head": "9369636c2196204d615b5856d7577c4a316f6478",
+  "task": "t_19fdca148d223",
+  "profile": "backend-dev",
+  "go_version": "go version go1.24.13 windows/amd64",
+  "module": "aegisdrive/cloud-workers-go",
+  "os": "windows",
+  "db": "NOT_USED (no real-DB migration in this WP; pure Go wiring + unit tests)",
+  "chain": "NOT_USED (no real chain in this WP)",
+  "timestamp": "2026-08-07T22:43:58Z"
+}

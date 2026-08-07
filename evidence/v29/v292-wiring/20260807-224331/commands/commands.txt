@@ -1,0 +1,23 @@
+﻿WP-WIRING AuthorityRuntime production wiring — verification commands
+workspace : C:\Users\29170\Desktop\AegisDrive  (branch=main)
+BASE_HEAD : 9369636c2196204d615b5856d7577c4a316f6478
+
+# module under change
+cd apps/cloud-workers-go
+
+# 1) full module build
+go build ./...            => exit 0
+
+# 2) vet
+go vet ./...              => exit 0
+
+# 3) full module unit + integration-free tests
+go test ./...             => all ok, exit 0
+
+# 4) focused verbose on changed packages
+go test ./internal/authorityruntime/ -count=1 -v   => 11 PASS
+go test ./internal/v2x/ ./internal/digitalkey/ ./internal/ota/ -count=1 -v
+   => golden/digitalkey/shadow + ota RecheckOnAccept wiring PASS
+
+# 5) gofmt (single source of formatting truth)
+gofmt -l <changed files>  => empty (clean)

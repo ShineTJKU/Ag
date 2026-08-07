@@ -1,0 +1,29 @@
+﻿{
+  "task": "t_19fdca148d223",
+  "wp": "WP-WIRING AuthorityRuntime production wiring",
+  "base_head": "9369636c2196204d615b5856d7577c4a316f6478",
+  "verdicts": {
+    "authorityruntime_tests": { "run": 11, "pass": 11, "fail": 0 },
+    "v2x golden shadow (TestGoldenScoreDeltas)": "PASS",
+    "digitalkey shadow (TestReputationLevel)": "PASS",
+    "ota RecheckOnAccept wiring tests": { "run": 3, "pass": 3, "fail": 0 },
+    "go build ./...": "PASS (exit 0)",
+    "go vet ./...": "PASS (exit 0)",
+    "go test ./... (module)": "ALL OK (exit 0)"
+  },
+  "g3_wiring_gate": {
+    "p0_package_production_call_point": "PASS (otaupgrade via authorityruntime UpgradeAdapter + OTA worker RecheckOnAccept; v2x/trust canonical adapters)",
+    "worker_no_longer_duplicates_semantics": "PASS (v2x computeScoreDelta/ServiceStatusForScore/LevelForScore/decisionForStatus/clampScore + digitalkey reputationLevel all delegate to authorityruntime)",
+    "shadow_compare_migration": "PASS (golden tests still green: worker behavior == authority adapter output)"
+  },
+  "state_semantics": {
+    "authorityruntime_wiring": "PRODUCTION-WIRED",
+    "ota_gate_wiring": "PRODUCTION-WIRED (RecheckOnAccept; permit re-read data resides at cloud-api authorize stage -> next WP)",
+    "digitalkey_and_v2x_de_dup": "PRODUCTION-WIRED"
+  },
+  "uncovered_deferred": [
+    "cloud-api authorize-stage §20 gate data wiring (WP-OTA-E2E)",
+    "TransitionCoordinator / settlement feedback (G6)",
+    "V2X simulated production wiring (P1-2)"
+  ]
+}
