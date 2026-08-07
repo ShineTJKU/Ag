@@ -32,6 +32,7 @@ import (
 
 	_ "github.com/go-sql-driver/mysql"
 
+	"aegisdrive/cloud-workers-go/internal/authorityruntime"
 	"aegisdrive/cloud-workers-go/internal/bus"
 	"aegisdrive/cloud-workers-go/internal/config"
 )
@@ -54,20 +55,25 @@ const (
 
 // Service status values.
 const (
-	StatusActive                 = "ACTIVE"
-	StatusActiveWithMonitoring   = "ACTIVE_WITH_MONITORING"
-	StatusLimited                = "LIMITED"
-	StatusIsolated               = "ISOLATED"
-	StatusBanned                 = "BANNED"
+	StatusActive               = "ACTIVE"
+	StatusActiveWithMonitoring = "ACTIVE_WITH_MONITORING"
+	StatusLimited              = "LIMITED"
+	StatusIsolated             = "ISOLATED"
+	StatusBanned               = "BANNED"
 )
+
+// v2xAuthority is the canonical V2X reputation evaluation port (AuthorityRuntime).
+// Worker evaluation functions delegate here instead of re-implementing the
+// score/delta bands (DEG-1 elimination). Stateless and safe for reuse.
+var v2xAuthority = authorityruntime.NewV2XAdapter()
 
 // V2X event row states.
 const (
-	StateClaiming         = "CLAIMING"
-	StateProcessing       = "PROCESSING"
-	StateProcessed        = "PROCESSED"
-	StateRetryableFailed  = "RETRYABLE_FAILED"
-	StateFailed           = "FAILED"
+	StateClaiming        = "CLAIMING"
+	StateProcessing      = "PROCESSING"
+	StateProcessed       = "PROCESSED"
+	StateRetryableFailed = "RETRYABLE_FAILED"
+	StateFailed          = "FAILED"
 )
 
 // TrustEvent represents a trust-state transition record.
@@ -96,20 +102,20 @@ func (t *TrustEvent) ToEvidencePayload() map[string]interface{} {
 		riskLevel = "HIGH"
 	}
 	return map[string]interface{}{
-		"event_type":             "V2X_TRUST_EVENT",
-		"entity_id":              t.EntityID,
-		"trust_event_id":         t.EventID,
-		"trust_event_type":       t.EventType,
-		"score_delta":            t.ScoreDelta,
-		"score_before":           t.ScoreBefore,
-		"score_after":            t.ScoreAfter,
-		"service_status_before":  t.ServiceStatusBefore,
-		"service_status_after":   t.ServiceStatusAfter,
-		"reason_code":            t.ReasonCode,
-		"reason":                 t.Reason,
-		"timestamp":              t.Timestamp,
-		"metadata":               t.Metadata,
-		"risk_level":             riskLevel,
+		"event_type":            "V2X_TRUST_EVENT",
+		"entity_id":             t.EntityID,
+		"trust_event_id":        t.EventID,
+		"trust_event_type":      t.EventType,
+		"score_delta":           t.ScoreDelta,
+		"score_before":          t.ScoreBefore,
+		"score_after":           t.ScoreAfter,
+		"service_status_before": t.ServiceStatusBefore,
+		"service_status_after":  t.ServiceStatusAfter,
+		"reason_code":           t.ReasonCode,
+		"reason":                t.Reason,
+		"timestamp":             t.Timestamp,
+		"metadata":              t.Metadata,
+		"risk_level":            riskLevel,
 	}
 }
 
@@ -594,14 +600,14 @@ WHERE event_id = ?
 
 // trustResult is the outcome of evaluateTrust.
 type trustResult struct {
-	ScoreBefore   float64
-	ScoreAfter    float64
-	StatusBefore  string
-	StatusAfter   string
-	Decision      string
-	ReasonCode    string
-	TrustEventID  string
-	TrustEvent    *TrustEvent
+	ScoreBefore  float64
+	ScoreAfter   float64
+	StatusBefore string
+	StatusAfter  string
+	Decision     string
+	ReasonCode   string
+	TrustEventID string
+	TrustEvent   *TrustEvent
 }
 
 // evaluateTrustInTx runs the trust pipeline inside the caller's transaction.
@@ -681,14 +687,14 @@ FROM v2x_reputation WHERE entity_id = ? FOR UPDATE
 		messageHash := computeMessageHash(event)
 		nowTs := float64(now.UnixNano()) / 1e9
 		pd := w.trustPolicy.Evaluate(
-			event.SourceID,  // sourceID (sender)
-			statusBefore,    // serviceStatus (pre-event)
-			scoreBefore,     // score (pre-event)
-			identityStatus,  // identityStatus
-			messageHash,     // messageHash (BFT dedup key)
-			event.SourceID,  // supporterID (self-vouch on single-event path)
-			scoreBefore,     // supporterScore
-			nowTs,           // now
+			event.SourceID, // sourceID (sender)
+			statusBefore,   // serviceStatus (pre-event)
+			scoreBefore,    // score (pre-event)
+			identityStatus, // identityStatus
+			messageHash,    // messageHash (BFT dedup key)
+			event.SourceID, // supporterID (self-vouch on single-event path)
+			scoreBefore,    // supporterScore
+			nowTs,          // now
 		)
 		decision = pd.Decision
 		policyReasonCode = pd.ReasonCode
@@ -914,103 +920,48 @@ func IsPositiveEvent(eventType string) bool {
 }
 
 // computeScoreDelta returns (delta, newConsecutiveRejected, reason) for an
-// event type, mirroring ReputationScore.report_event in Python.
-//
-//   - positive events: +0.5, reset consecutive rejected to 0
-//   - severe events:   -15.0, reset consecutive rejected to 0
-//   - v2x_rejected:    -2.0 base, plus -2.0 at 3 consecutive or -5.0 at 5
-//   - unknown/other:   -0.1, consecutive unchanged
+// event type. The evaluation semantics are owned by the AuthorityRuntime V2X
+// adapter (aegisdrive/cloud-workers-go/internal/authorityruntime), which is the
+// single source for the V2X reputation model (DEG-1 elimination: the worker no
+// longer re-implements the score/delta bands). This is a thin delegation shim
+// so existing call-sites and tests remain stable.
 func computeScoreDelta(eventType string, consecutiveRejected int) (float64, int, string) {
-	if IsPositiveEvent(eventType) {
-		return PositiveDelta, 0, fmt.Sprintf("positive event: %s", eventType)
-	}
-	if IsSevereEvent(eventType) {
-		// Use structured ReasonCode as the reason for severe events.
-		rc := severeEventReasonCode(eventType)
-		if rc == "" {
-			rc = ReasonDeceptionDetected
-		}
-		return SevereNegativeDelta, 0, rc
-	}
-	if eventType == "v2x_rejected" {
-		delta := LightNegativeDelta
-		newCount := consecutiveRejected + 1
-		reason := fmt.Sprintf("v2x rejected (consecutive: %d)", newCount)
-		if newCount >= ConsecutiveRejectedLimitedThreshold {
-			delta += -5.0
-			reason += fmt.Sprintf(", extra penalty %v for %d consecutive", -5.0, newCount)
-		} else if newCount >= ConsecutiveRejectedMonitoringThreshold {
-			delta += -2.0
-			reason += fmt.Sprintf(", extra penalty %v for %d consecutive", -2.0, newCount)
-		}
-		return delta, newCount, reason
-	}
-	// unknown_event or unrecognized
-	return UnknownDelta, consecutiveRejected, fmt.Sprintf("unknown event: %s", eventType)
+	return v2xAuthority.ScoreDelta(eventType, consecutiveRejected)
 }
 
-// clampScore bounds a score to [MinScore, MaxScore].
+// clampScore bounds a score to [MinScore, MaxScore] via the AuthorityRuntime
+// V2X adapter (DEG-1 elimination).
 func clampScore(score float64) float64 {
-	if score > MaxScore {
-		return MaxScore
-	}
-	if score < MinScore {
-		return MinScore
-	}
-	return score
+	return v2xAuthority.ClampScore(score)
 }
 
 // ServiceStatusForScore maps a reputation score to a service permission
-// status. Matches ReputationScore._status_for_score in Python:
+// status via the AuthorityRuntime V2X adapter (DEG-1 elimination):
 //
-//	score <= 0 → BANNED
-//	score < 20 → ISOLATED
-//	score < 40 → LIMITED
-//	score < 70 → ACTIVE_WITH_MONITORING
-//	score >= 70 → ACTIVE
+//	score <= 0 -> BANNED
+//	score < 20 -> ISOLATED
+//	score < 40 -> LIMITED
+//	score < 70 -> ACTIVE_WITH_MONITORING
+//	score >= 70 -> ACTIVE
 func ServiceStatusForScore(score float64) string {
-	if score <= 0 {
-		return StatusBanned
-	}
-	if score < 20 {
-		return StatusIsolated
-	}
-	if score < 40 {
-		return StatusLimited
-	}
-	if score < 70 {
-		return StatusActiveWithMonitoring
-	}
-	return StatusActive
+	return v2xAuthority.ServiceStatusForScore(score)
 }
 
-// LevelForScore maps a reputation score to a trust level (HIGH/MEDIUM/LOW).
+// LevelForScore maps a reputation score to a trust level (HIGH/MEDIUM/LOW) via
+// the AuthorityRuntime V2X adapter (DEG-1 elimination).
 func LevelForScore(score float64) string {
-	if score >= 70 {
-		return "HIGH"
-	}
-	if score >= 40 {
-		return "MEDIUM"
-	}
-	return "LOW"
+	return v2xAuthority.LevelForScore(score)
 }
 
-// decisionForStatus maps a service status to a V2X participation decision,
-// mirroring trust_policy.evaluate_event (without candidate-pool voting):
+// decisionForStatus maps a service status to a V2X participation decision via
+// the AuthorityRuntime V2X adapter (DEG-1 elimination):
 //
-//	BANNED / ISOLATED        → DENY
-//	LIMITED                  → CANDIDATE (observer only)
-//	ACTIVE_WITH_MONITORING   → CANDIDATE (reduced weight)
-//	ACTIVE                   → ALLOW
+//	BANNED / ISOLATED        -> DENY
+//	LIMITED                  -> CANDIDATE (observer only)
+//	ACTIVE_WITH_MONITORING   -> CANDIDATE (reduced weight)
+//	ACTIVE                   -> ALLOW
 func decisionForStatus(status string) string {
-	switch status {
-	case StatusBanned, StatusIsolated:
-		return "DENY"
-	case StatusLimited, StatusActiveWithMonitoring:
-		return "CANDIDATE"
-	default:
-		return "ALLOW"
-	}
+	return v2xAuthority.DecisionForStatus(status)
 }
 
 // normalizeEventType returns "unknown_event" for empty/unrecognized types,

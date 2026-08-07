@@ -3,12 +3,17 @@ package ota
 import (
 	"context"
 	"encoding/json"
+	"strings"
 	"testing"
 	"time"
 
 	"aegisdrive/cloud-workers-go/internal/bus"
 	"aegisdrive/cloud-workers-go/internal/config"
+	"aegisdrive/otaupgrade"
 )
+
+// hx2 builds a 0x-prefixed 64-hex index for gate inputs.
+func hx2(v int) string { return "0x" + strings.Repeat("ff", 32) }
 
 type fakeBus struct {
 	messages []bus.Message
@@ -82,5 +87,81 @@ func TestProcessMessageDeadLetterIsCallerConcern(t *testing.T) {
 	}
 	if len(store.results) != 0 {
 		t.Fatalf("expected no saved results, got %d", len(store.results))
+	}
+}
+
+// --- G3-WIRING / §100.1: OTA worker AuthorityRuntime UpgradePort wiring ---
+// Proves the worker exposes the §20.2 recheck via the AuthorityRuntime adapter
+// and is fail-closed when the worker has no authority inputs (never fabricates
+// an allow).
+
+func TestWorker_RecheckOnAccept_WiresAuthorityRuntime(t *testing.T) {
+	store := &memoryStore{}
+	w := NewWorker(config.Config{}, nil, store, nil)
+	// Default worker must be wired with the otaupgrade-backed adapter.
+	if w.upgrade == nil {
+		t.Fatal("expected default AuthorityRuntime UpgradePort on worker")
+	}
+	// Fail-closed: a nil recheck input returns an error, never an allow.
+	if _, err := w.RecheckOnAccept(context.Background(), nil); err == nil {
+		t.Fatal("expected error for nil recheck input (fail-closed)")
+	}
+}
+
+func TestWorker_RecheckOnAccept_AllowsHealthyPermit(t *testing.T) {
+	store := &memoryStore{}
+	w := NewWorker(config.Config{}, nil, store, nil)
+	perm := &otaupgrade.UpgradePermit{
+		PermitID:               "P-1",
+		GatewayBindingID:       "GW-B",
+		Status:                 otaupgrade.PermitIssued,
+		ReleaseID:              "REL-T1",
+		ManifestHash:           "sha256:" + hx2(1),
+		LegitimacySnapshotRoot: hx2(0),
+		ValidUntil:             1_000_000 + 3600,
+	}
+	in := &otaupgrade.AcceptRecheckInput{
+		Permit:                  perm,
+		Now:                     1_000_000,
+		LatestPermitStatus:      otaupgrade.PermitIssued,
+		CurrentGatewayBindingID: "GW-B",
+		GatewayBindingActive:    true,
+		Identity:                &otaupgrade.IdentitySnapshot{LegitimacySnapshotID: hx2(0), TrustEventRoot: hx2(1)},
+	}
+	got, err := w.RecheckOnAccept(context.Background(), in)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if !got.Allow {
+		t.Fatalf("expected §20.2 ALLOW for healthy permit, got %+v", got)
+	}
+}
+
+func TestWorker_RecheckOnAccept_DeniesReplacedBinding(t *testing.T) {
+	store := &memoryStore{}
+	w := NewWorker(config.Config{}, nil, store, nil)
+	perm := &otaupgrade.UpgradePermit{
+		PermitID:               "P-1",
+		GatewayBindingID:       "GW-B",
+		Status:                 otaupgrade.PermitIssued,
+		ReleaseID:              "REL-T1",
+		ManifestHash:           "sha256:" + hx2(1),
+		LegitimacySnapshotRoot: hx2(0),
+		ValidUntil:             1_000_000 + 3600,
+	}
+	in := &otaupgrade.AcceptRecheckInput{
+		Permit:                  perm,
+		Now:                     1_000_000,
+		LatestPermitStatus:      otaupgrade.PermitIssued,
+		CurrentGatewayBindingID: "GW-C", // binding replaced
+		GatewayBindingActive:    true,
+		Identity:                &otaupgrade.IdentitySnapshot{LegitimacySnapshotID: hx2(0), TrustEventRoot: hx2(1)},
+	}
+	got, err := w.RecheckOnAccept(context.Background(), in)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if got.Allow {
+		t.Fatalf("expected deny for replaced binding, got ALLOW: %+v", got)
 	}
 }

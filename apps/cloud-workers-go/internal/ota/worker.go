@@ -7,22 +7,25 @@ import (
 	"log"
 	"time"
 
+	"aegisdrive/cloud-workers-go/internal/authorityruntime"
 	"aegisdrive/cloud-workers-go/internal/bus"
 	"aegisdrive/cloud-workers-go/internal/config"
+	"aegisdrive/otaupgrade"
 )
 
 type Worker struct {
-	cfg   config.Config
-	bus   bus.MessageBus
-	store Store
-	log   *log.Logger
+	cfg     config.Config
+	bus     bus.MessageBus
+	store   Store
+	log     *log.Logger
+	upgrade authorityruntime.UpgradePort
 }
 
 func NewWorker(cfg config.Config, messageBus bus.MessageBus, store Store, logger *log.Logger) *Worker {
 	if logger == nil {
 		logger = log.Default()
 	}
-	return &Worker{cfg: cfg, bus: messageBus, store: store, log: logger}
+	return &Worker{cfg: cfg, bus: messageBus, store: store, log: logger, upgrade: authorityruntime.NewUpgradeAdapter()}
 }
 
 func (w *Worker) Run(ctx context.Context) error {
@@ -158,4 +161,29 @@ func stringFromMap(values map[string]interface{}, key string) string {
 	default:
 		return fmt.Sprintf("%v", typed)
 	}
+}
+
+// WithUpgradeAuthority wires an explicit AuthorityRuntime UpgradePort on the
+// worker (G3-WIRING / §100.1). Defaults to the otaupgrade-backed adapter, so
+// the OTA path always has a fail-closed authority to consult.
+func (w *Worker) WithUpgradeAuthority(up authorityruntime.UpgradePort) *Worker {
+	if up != nil {
+		w.upgrade = up
+	}
+	return w
+}
+
+// RecheckOnAccept evaluates the §20.2 gateway-accept recheck (O13) via the
+// AuthorityRuntime UpgradePort. It is the production OTA call-point into
+// packages/otaupgrade: the caller re-reads the authoritative latest permit /
+// binding / identity state immediately before a gateway accepts a permit. The
+// gate is fail-closed — a nil authority or missing authoritative inputs deny
+// rather than fabricate an allow.
+//
+// The worker's installed InstallResult path does not itself carry permit /
+// binding / identity state (those re-reads live at the cloud-api authorize /
+// accept stage), so this method is deliberately exposed for the caller that
+// holds that state; it returns the otaupgrade gate decision unchanged.
+func (w *Worker) RecheckOnAccept(ctx context.Context, in *otaupgrade.AcceptRecheckInput) (*otaupgrade.GateDecision, error) {
+	return w.upgrade.VerifyAcceptPreconditions(in)
 }

@@ -48,8 +48,14 @@ import (
 
 	_ "github.com/go-sql-driver/mysql"
 
+	"aegisdrive/cloud-workers-go/internal/authorityruntime"
 	"aegisdrive/cloud-workers-go/internal/config"
 )
+
+// dkAuthority is the canonical reputation-band TrustPort adapter (AuthorityRuntime).
+// The digital-key worker delegates reputationLevel to it instead of re-implementing
+// the bands (DEG-1 elimination). Stateless and safe for reuse.
+var dkAuthority = authorityruntime.NewTrustAdapter()
 
 // Task type identifiers written to digital_key_tasks.task_type.
 const (
@@ -972,23 +978,17 @@ func RetryBackoff(retryCount int) time.Duration {
 }
 
 // reputationLevel maps a numeric reputation score to a discrete level and
-// service_status. The bands mirror the V2X reputation model:
+// service_status via the AuthorityRuntime TrustPort adapter
+// (aegisdrive/cloud-workers-go/internal/authorityruntime), the single source
+// for the reputation bands (DEG-1 elimination: the worker no longer re-implements
+// the bands). Frozen reference bands:
 //
-//	>= 70  → HIGH                (ACTIVE)
-//	>= 40  → MEDIUM              (ACTIVE_WITH_MONITORING)
-//	>= 20  → LOW                 (RESTRICTED)
-//	<  20  → CRITICAL            (SUSPENDED)
+//	>= 70  -> HIGH       (ACTIVE)
+//	>= 40  -> MEDIUM     (ACTIVE_WITH_MONITORING)
+//	>= 20  -> LOW        (RESTRICTED)
+//	<  20  -> CRITICAL   (SUSPENDED)
 func reputationLevel(score float64) (level, serviceStatus string) {
-	switch {
-	case score >= 70:
-		return "HIGH", "ACTIVE"
-	case score >= 40:
-		return "MEDIUM", "ACTIVE_WITH_MONITORING"
-	case score >= 20:
-		return "LOW", "RESTRICTED"
-	default:
-		return "CRITICAL", "SUSPENDED"
-	}
+	return dkAuthority.Evaluate(score)
 }
 
 // nullableString converts an empty string to nil so the column stores NULL

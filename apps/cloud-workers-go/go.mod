@@ -6,15 +6,29 @@ require github.com/go-sql-driver/mysql v1.9.2
 
 require (
 	aegisdrive/evidencev29 v0.0.0-00010101000000-000000000000
+	aegisdrive/otaupgrade v0.0.0-00010101000000-000000000000
 	golang.org/x/crypto v0.37.0
 )
 
 require (
+	aegisdrive/canonical v0.0.0 // indirect
+	aegisdrive/trust v0.0.0 // indirect
 	filippo.io/edwards25519 v1.1.0 // indirect
 	golang.org/x/sys v0.32.0 // indirect
 )
 
-// Local workspace package: evidencev29 is an in-repo module (G4 GAP-1
-// production wiring host). Required so the deposition adapter can import
-// VerifyAnchorProvenance / SettleTrusted / ChainReader without publishing.
+// Local workspace packages (G4 GAP-1 + G3-WIRING production wiring hosts).
+// evidencev29: required so the deposition adapter can import
+//   VerifyAnchorProvenance / SettleTrusted / ChainReader without publishing.
+// otaupgrade: required so the authorityruntime UpgradePort adapter can forward
+//   the section20 OTA gates (VerifyAcceptPreconditions /
+//   VerifyPreFirstIrreversibleStep) to the single-source spec library (DEG-1
+//   elimination, G3-WIRING). otaupgrade transitively requires trust/canonical,
+//   which have nodot module paths so the main module must replace them too.
 replace aegisdrive/evidencev29 => ../../packages/evidencev29
+
+replace aegisdrive/otaupgrade => ../../packages/otaupgrade
+
+replace aegisdrive/trust => ../../packages/trust
+
+replace aegisdrive/canonical => ../../packages/canonical
