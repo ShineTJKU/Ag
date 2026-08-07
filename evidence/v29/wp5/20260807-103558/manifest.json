@@ -1,0 +1,49 @@
+﻿{
+    "evidence_id":  "wp5-20260807-103558",
+    "task_id":  "t_12e9360d",
+    "title":  "WP5 V2X minimal trusted-message and event closed loop",
+    "role":  "chain-dev",
+    "status":  "PASS",
+    "governance":  [
+                       "A1 up72=V2X closed loop (evidence/v29/governance-preapprovals.md)",
+                       "A6 parallel dispatch",
+                       "A7 state semantics"
+                   ],
+    "test_results":  {
+                         "v2xclosure_go_test":  "15/15 PASS",
+                         "migrations_up72_static":  "2/2 PASS",
+                         "migrations_up72_livecheck":  "PASS (real MySQL, docker)",
+                         "build_vet":  "exit 0 both packages"
+                     },
+    "seven_piece":  {
+                        "environment":  "environment.json",
+                        "source":  "source.json",
+                        "commands":  "commands/verify-command.txt",
+                        "stdout_dir":  "stdout/",
+                        "stderr_dir":  "stderr/",
+                        "manifest":  "manifest.json",
+                        "checksums":  "checksums.sha256",
+                        "final_report":  "final-report.md"
+                    },
+    "files":  [
+                  "commands\\verify-command.txt",
+                  "environment.json",
+                  "final-report.md",
+                  "source.json",
+                  "stderr\\migrations-build.err",
+                  "stderr\\migrations-up72-livecheck.err",
+                  "stderr\\migrations-up72-static.err",
+                  "stderr\\migrations-vet.err",
+                  "stderr\\v2xclosure-build.err",
+                  "stderr\\v2xclosure-go-test.err",
+                  "stderr\\v2xclosure-vet.err",
+                  "stdout\\docker-realtime-verify.txt",
+                  "stdout\\migrations-build.txt",
+                  "stdout\\migrations-up72-livecheck.txt",
+                  "stdout\\migrations-up72-static.txt",
+                  "stdout\\migrations-vet.txt",
+                  "stdout\\v2xclosure-build.txt",
+                  "stdout\\v2xclosure-go-test.txt",
+                  "stdout\\v2xclosure-vet.txt"
+              ]
+}

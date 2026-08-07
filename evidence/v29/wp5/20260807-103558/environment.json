@@ -1,0 +1,12 @@
+﻿{
+    "date_utc":  "2026-08-07T02:36:29.9974636Z",
+    "role":  "chain-dev",
+    "task":  "t_12e9360d",
+    "branch":  "main",
+    "head_commit":  "257e006a38b14b8511641d7f40849bcee60831d6",
+    "host":  "SETARIA",
+    "go":  "go version go1.24.13 windows/amd64",
+    "mysql_container":  "aegisdrive-rm2-mysql",
+    "test_dsn":  "aegis_rm2_test:rm2_test_pw_2026@tcp(127.0.0.1:33308)/aegisdrive_rm2_test",
+    "governing_doc":  "C:\\Users\\29170\\Desktop\\AegisTrust 连续控制、多域权能、可信操作结算与区块链审计三业务闭环开发基线.md"
+}

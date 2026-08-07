@@ -1,0 +1,5 @@
+﻿git rev-parse HEAD
+git log --oneline -1
+Select-String packages/legitimacy/snapshot.go -Pattern 'order := map','TierRestricted','TierHighRisk','TierNormal','TierFrozen','func tierAtLeast'
+Select-String evidence/v29/gate-approval.md,evidence/v29/audit/audit-report.md -Pattern 'MAJOR-1','G2.*解锁'
+hermes kanban show t_9f0484c7

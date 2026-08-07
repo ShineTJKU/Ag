@@ -1,0 +1,24 @@
+﻿=== docker realtime verify: WP5 up72 (via non-destructive live apply) ===
+=== date: 2026-08-07T10:35:04.4113662+08:00 ===
+
+--- v2x_* tables present ---
+v2x_candidate_supports
+v2x_candidates
+v2x_chain_events
+v2x_communication_bindings
+v2x_communication_grants
+v2x_event_claims
+v2x_event_settlements
+v2x_events
+v2x_evidence_batches
+v2x_observation_receipts
+v2x_pseudonym_allocations
+v2x_pseudonym_epochs
+v2x_reputation
+v2x_trust_checkpoints
+v2x_trust_views
+
+--- schema_migrations version=72 count: 1 ---
+
+--- v2x_trust_views.effective_tier default ---
+effective_tier	UNASSESSED

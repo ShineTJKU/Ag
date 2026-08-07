@@ -1,0 +1,18 @@
+﻿{
+  "task": "t_12e9360d",
+  "role": "chain-dev",
+  "branch": "main",
+  "head_at_decision": "65b6bd2e93e1e02a265420ad6a3f5adeef40a884",
+  "head_at_report_write": "cd4f4a4e5767e94fd81ad32761943b60167d7e99",
+  "note": "HEAD advanced 65b6bd2 -> cd4f4a4 at 09:44:06 by concurrent WP-CLEAN-01 (chore(cleanup): remove dead packages/identity). cd4f4a4 does NOT touch packages/legitimacy; MAJOR-1 (tierAtLeast ordering inversion) remains intact at both commits. Block decision based on 65b6bd2 unchanged.",
+  "time": "2026-08-07T09:43:23+08:00",
+  "updated": "2026-08-07T09:46:00+08:00",
+  "disposition": "BLOCKED (FAIL-CLOSED)",
+  "governance_evidence": [
+    "evidence/v29/governance-preapprovals.md A6",
+    "evidence/v29/gate-approval.md G2 section (NOT_VERIFIED)",
+    "kanban t_9f0484c7 run#11 result (G2 /NOT_VERIFIED, 不解锁 WP3-5)",
+    "evidence/v29/audit/audit-report.md MAJOR-1",
+    "packages/legitimacy/snapshot.go:269-272 (MAJOR-1 intact at HEAD)"
+  ]
+}

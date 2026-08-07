@@ -1,0 +1,6 @@
+﻿# Source / provenance of the fail-closed decision
+1. https://N/A (local repo) - AegisTrust V2.9.1 remodel, main branch @ 65b6bd2
+2. Governance: evidence/v29/governance-preapprovals.md (A1-A7; A6 gates WP3/4/5 on G2 PASS)
+3. Gate ruling: evidence/v29/gate-approval.md appended G2 section (2026-08-07, auditor)
+4. Audit: evidence/v29/audit/audit-report.md (MAJOR-1)
+5. Task card: t_12e9360d body + comment (G1 GAP-3 obligation re chain-event->MySQL consumer)

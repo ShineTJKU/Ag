@@ -1,0 +1,13 @@
+﻿{
+    "task_id":  "t_12e9360d",
+    "component":  "WP5 V2X minimal trusted-message and event closed loop (62 Slice E + 26-42)",
+    "package":  "packages/v2xclosure",
+    "migration":  "apps/cloud-api-go/internal/infrastructure/migrations/migrations.go (func up72)",
+    "migration_tests":  [
+                            "apps/cloud-api-go/internal/infrastructure/migrations/up72_migration_test.go",
+                            "apps/cloud-api-go/internal/infrastructure/migrations/up72_integration_test.go",
+                            "apps/cloud-api-go/internal/infrastructure/migrations/up72_livecheck_test.go"
+                        ],
+    "governing_spec":  "AegisTrust V2.9.1 baseline 62 Slice E + 26-42 + 63.4",
+    "governance":  "evidence/v29/governance-preapprovals.md A1 (up72 = V2X closed loop), A6, A7"
+}

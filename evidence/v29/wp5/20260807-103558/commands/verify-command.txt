@@ -1,0 +1,26 @@
+﻿# WP5 V2X minimal closed loop — formal test commands
+# (from apps/cloud-api-go except where noted; run against isolated test MySQL)
+
+$env:AEGIS_BOOTSTRAP_ADMIN_PASSWORD = "bootstrap_admin_test_pw_2026"
+
+# 1. v2xclosure library unit + scenario + acceptance tests (packages/v2xclosure)
+#    cwd: packages/v2xclosure
+go test -v ./...
+
+# 2. migrations up72 static tests (registry + DDL declaration)
+#    cwd: apps/cloud-api-go
+go test -run "TestUp72" -v ./internal/infrastructure/migrations/
+
+# 3. up72 real-DB non-destructive live verification (docker stack, RM2 test MySQL)
+#    cwd: apps/cloud-api-go
+go test -tags=integration -run "TestUp72NonDestructiveLiveDB" -v ./internal/infrastructure/migrations/
+
+# 4. docker realtime verify (captured in stdout/docker-realtime-verify.txt)
+docker exec aegisdrive-rm2-mysql mysql -u aegis_rm2_test -prm2_test_pw_2026 -D aegisdrive_rm2_test -e "SHOW TABLES LIKE 'v2x_%';"
+docker exec aegisdrive-rm2-mysql mysql -u aegis_rm2_test -prm2_test_pw_2026 -D aegisdrive_rm2_test -N -e "SELECT COUNT(*) FROM schema_migrations WHERE version=72;"
+
+# 5. build/vet (both packages)
+go build ./...        # cwd: packages/v2xclosure
+go vet ./...          # cwd: packages/v2xclosure
+go build ./internal/infrastructure/migrations/   # cwd: apps/cloud-api-go
+go vet  ./internal/infrastructure/migrations/    # cwd: apps/cloud-api-go
