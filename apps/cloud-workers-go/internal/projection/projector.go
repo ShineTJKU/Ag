@@ -2,6 +2,8 @@ package projection
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"fmt"
 	"time"
 )
@@ -75,6 +77,22 @@ func (p *Projector) Project(ctx context.Context, e ChainEvent) (bool, error) {
 	return true, nil
 }
 
+// EventID returns a compact, deterministic, collision-resistant identifier for a
+// finalized chain event, used as the PRIMARY KEY (event_id) of the domain event
+// read-model rows.
+//
+// The full §96.2 idempotency key (chain_id|contract|tx_hash|log_index|signature)
+// can exceed the canonical event_id column of the domain event tables (VARCHAR(64),
+// declared by up68/up69/up72 and left unchanged by up76's IF NOT EXISTS no-op), so
+// using it directly as event_id fails with "Data too long". Instead we store the
+// event_id as the hex SHA-256 digest of that key: exactly 64 chars, fits all seven
+// *_chain_events tables, and lets any auditor recompute event_id from the retained
+// columns (the inbox still carries the full key for idempotency).
+func EventID(e ChainEvent) string {
+	h := sha256.Sum256([]byte(IdempotencyKey(e)))
+	return hex.EncodeToString(h[:])
+}
+
 // fold writes the domain read-model row derived from the accepted event.
 func (p *Projector) fold(ctx context.Context, e ChainEvent) error {
 	tbl := domainTable[e.Domain]
@@ -90,7 +108,7 @@ func (p *Projector) fold(ctx context.Context, e ChainEvent) error {
 		"INSERT INTO "+tbl+
 			" (event_id, event_type, subject_id, block_number, tx_hash, event_ts) "+
 			" VALUES (?, ?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE event_id = event_id",
-		IdempotencyKey(e), e.EventType, e.SubjectID, e.Block, e.TransactionHash, timeNow(e.Timestamp))
+		EventID(e), e.EventType, e.SubjectID, e.Block, e.TransactionHash, timeNow(e.Timestamp))
 	if err != nil {
 		return fmt.Errorf("projection: fold %s row: %w", e.Domain, err)
 	}

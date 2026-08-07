@@ -6,6 +6,8 @@ package projection
 // `go test` without the integration tag (no MySQL required).
 
 import (
+	"crypto/sha256"
+	"fmt"
 	"testing"
 )
 
@@ -93,5 +95,42 @@ func TestDeriveState_EventLogOnlyDomainsReturnNil(t *testing.T) {
 		if st := deriveState(ChainEvent{Domain: d, EventType: "X"}); st != nil {
 			t.Fatalf("domain %s should not derive a state row, got %v", d, st)
 		}
+	}
+}
+
+func TestEventID_CompactDeterministic(t *testing.T) {
+	e := ChainEvent{
+		ChainID: 1337, ContractAddress: "0x23c294a664e79e9024a5a89d7282757225d4d221",
+		TransactionHash: "0xaa..0001", LogIndex: 0,
+		EventSignature: "ControlVerified(bytes32,address)", Finalized: true,
+	}
+	// Must be exactly 64 hex chars: fits the canonical VARCHAR(64) event_id
+	// column of every *_chain_events table (up68/up69/up72 declared VARCHAR(64);
+	// up76 IF NOT EXISTS does not widen them). The full idempotency key would
+	// overrun that column, so the compact digest is the primary key storage form.
+	id := EventID(e)
+	if len(id) != 64 {
+		t.Fatalf("EventID length=%d want 64 (must fit VARCHAR(64)); got %q", len(id), id)
+	}
+	for _, r := range id {
+		if !((r >= '0' && r <= '9') || (r >= 'a' && r <= 'f')) {
+			t.Fatalf("EventID contains non-hex char %q", string(r))
+		}
+	}
+	// Deterministic: same event -> same id.
+	if got := EventID(e); got != id {
+		t.Fatalf("EventID not deterministic: %q != %q", got, id)
+	}
+	// Distinct events -> distinct ids.
+	e2 := e
+	e2.LogIndex = 1
+	if EventID(e2) == id {
+		t.Fatal("different log_index must yield a different EventID")
+	}
+	// Recomputable: ids must equal sha256(idempotencyKey) so an auditor can
+	// rederive event_id from the retained (inbox) columns.
+	want := fmt.Sprintf("%x", sha256.Sum256([]byte(IdempotencyKey(e))))
+	if id != want {
+		t.Fatalf("EventID=%q want sha256(idempotencyKey)=%q", id, want)
 	}
 }

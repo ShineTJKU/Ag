@@ -1,0 +1,12 @@
+{
+  "chain_id": 1337,
+  "contract": "0x23c294a664e79e9024a5a89d7282757225d4d221",
+  "finalized_block": 42,
+  "events": [
+    {"tx_hash": "0xaa..0001", "log_index": 0, "signature": "ControlVerified(bytes32,address)", "domain": "foundation", "event_type": "CONTROL_VERIFIED", "subject_id": "did:keri:EKdr...fa1", "block": 10},
+    {"tx_hash": "0xaa..0003", "log_index": 0, "signature": "SettlementFinalized(bytes32,uint8)", "domain": "legitimacy", "event_type": "SETTLEMENT_RESULT_FINALIZED", "subject_id": "subject-01", "block": 12, "payload": {"status": "GOOD_STANDING"}},
+    {"tx_hash": "0xaa..0006", "log_index": 0, "signature": "AllocationIssued(bytes32,bytes32)", "domain": "v2x", "event_type": "V2X_ALLOCATION_ISSUED_FINALIZED", "subject_id": "veh-002", "block": 15},
+    {"tx_hash": "0xaa..0007", "log_index": 0, "signature": "TrustFeedback(bytes32,i256)", "domain": "v2x", "event_type": "V2X_TRUST_FEEDBACK", "subject_id": "veh-002", "block": 16, "payload": {"tier": "HIGH"}},
+    {"tx_hash": "0xaa..0008", "log_index": 0, "signature": "EvidenceAnchored(bytes32,bytes32)", "domain": "evidence", "event_type": "EVIDENCE_ANCHORED", "subject_id": "batch-01", "block": 17}
+  ]
+}

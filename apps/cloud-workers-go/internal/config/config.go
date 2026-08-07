@@ -55,6 +55,8 @@ type Config struct {
 	CommandPollInterval time.Duration
 	CommandMaxRetries   int
 	CommandTimeoutSec   int
+	// G4-PROJECTION production ingress/query wiring (FIX-PROJECTION-01).
+	Projection ProjectionConfig
 }
 
 func Load() Config {
@@ -100,6 +102,17 @@ func Load() Config {
 		CommandPollInterval:       time.Duration(getEnvInt("COMMAND_POLL_MS", 1000)) * time.Millisecond,
 		CommandMaxRetries:         getEnvInt("COMMAND_MAX_RETRIES", 5),
 		CommandTimeoutSec:         getEnvInt("COMMAND_TIMEOUT_SEC", 300),
+		Projection: ProjectionConfig{
+			SourceMode:    getEnv("PROJECTION_SOURCE_MODE", "archived"),
+			ArchivePath:   getEnv("PROJECTION_ARCHIVE_PATH", ""),
+			Contract:      getEnv("PROJECTION_CONTRACT", ""),
+			FromBlock:     uint64(getEnvInt64("PROJECTION_FROM_BLOCK", 0)),
+			FinalityDepth: uint64(getEnvInt64("PROJECTION_FINALITY_DEPTH", 1)),
+			BlockWindow:   uint64(getEnvInt64("PROJECTION_BLOCK_WINDOW", 4096)),
+			Topic0:        getEnv("PROJECTION_TOPIC0", ""),
+			QueryAddr:     getEnv("PROJECTION_QUERY_ADDR", "127.0.0.1:8201"),
+			CursorName:    getEnv("PROJECTION_CURSOR_NAME", ""),
+		},
 	}
 }
 
