@@ -1,0 +1,24 @@
+﻿# FIX-WP3-01 (t_6ddbc1296d974) formal test commands (all EXIT=0)
+# Scope: close audit-WP3 MAJOR GAP-1..4 + evidence hygiene GAP-5/6.
+# Baseline HEAD at start: f6cd177; HEAD advanced to 4688ebd during implementation
+# via parallel FIX-WP4-01 commits (disjoint scope, documented in final-report s1).
+
+# --- packages/digitalkeyv29 (GAP-1 lease expiry, GAP-2 stale epoch, GAP-3 nonce replay) ---
+cd C:\Users\29170\Desktop\AegisDrive\packages\digitalkeyv29
+go build ./...            # EXIT=0 (stdout/dkv29_build.txt, empty = clean)
+go vet ./...              # EXIT=0 (stdout/dkv29_vet.txt)
+go test -count=1 -v ./... # 15 PASS (stdout/dkv29_tests.txt)
+go test -race -count=1 ./...  # PASS (stdout/dkv29_race.txt)
+
+# --- apps/cloud-api-go migrations (GAP-4 up73 + real-DB) ---
+cd C:\Users\29170\Desktop\AegisDrive\apps\cloud-api-go
+go build ./internal/infrastructure/migrations/          # EXIT=0
+go vet ./internal/infrastructure/migrations/            # EXIT=0
+go test -count=1 -run TestUp73 ./internal/infrastructure/migrations/ -v  # 2 PASS
+$env:AEGIS_BOOTSTRAP_ADMIN_PASSWORD="bootstrap_admin_test_pw_2026"
+$env:AEGIS_TEST_MYSQL_DSN="aegis_rm2_test:rm2_test_pw_2026@tcp(127.0.0.1:33308)/aegisdrive_rm2_test?parseTime=true&multiStatements=true"
+go test -tags=integration -p 1 -count=1 -run TestUp73RealDB ./internal/infrastructure/migrations/ -v  # PASS 23.21s fresh full-chain up1..73
+
+# --- evidence hygiene (GAP-5/6): wp3 seven-piece checksums recompute ---
+cd C:\Users\29170\Desktop\AegisDrive
+Get-FileHash -Algorithm SHA256 evidence\v29\wp3\20260807-103454\<file>   # lowercase; final-report.md=48a693..., artifacts=57b109...

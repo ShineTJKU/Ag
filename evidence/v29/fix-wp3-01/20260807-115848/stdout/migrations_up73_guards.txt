@@ -1,0 +1,7 @@
+﻿EXIT=0
+=== RUN   TestUp73Registered
+--- PASS: TestUp73Registered (0.00s)
+=== RUN   TestUp73AddsDkv29StateCheckConstraints
+--- PASS: TestUp73AddsDkv29StateCheckConstraints (0.00s)
+PASS
+ok  	aegisdrive/cloud-api-go/internal/infrastructure/migrations	0.955s

@@ -1,0 +1,29 @@
+﻿{
+  "task": "t_6ddbc1296d974",
+  "wp": "FIX-WP3-01 digital key security line completion (close audit-WP3 GAP-1..6)",
+  "base_commit": "f6cd177",
+  "changed_paths": [
+    "packages/digitalkeyv29/engine.go",
+    "packages/digitalkeyv29/types.go",
+    "packages/digitalkeyv29/guards.go",
+    "packages/digitalkeyv29/engine_test.go",
+    "packages/digitalkeyv29/guards_test.go",
+    "apps/cloud-api-go/internal/infrastructure/migrations/migrations.go",
+    "apps/cloud-api-go/internal/infrastructure/migrations/up73_guard_test.go",
+    "apps/cloud-api-go/internal/infrastructure/migrations/up73_integration_test.go",
+    "evidence/v29/governance-preapprovals.md",
+    "evidence/v29/wp3/20260807-103454/checksums.sha256"
+  ],
+  "commits": [
+    "8224e34 feat(digitalkeyv29): GAP-1..3 guards",
+    "df8db56 feat(migrations): up73 CHECK constraints",
+    "7a4803e docs(governance): A1 register up73",
+    "2c02a20 docs(evidence): WP3 checksums lowercase"
+  ],
+  "verification": {
+    "digitalkeyv29": "build/vet/test(15 PASS)/race PASS",
+    "up73_guard": "TestUp73Registered + TestUp73AddsDkv29StateCheckConstraints PASS",
+    "up73_realdb": "TestUp73RealDB PASS 23.21s fresh chain up1..73: CHECK consts present, illegal NOT_A_STATE rejected by MySQL, idempotent"
+  },
+  "final_status": "PASS (all GAP-1..6 closed)"
+}

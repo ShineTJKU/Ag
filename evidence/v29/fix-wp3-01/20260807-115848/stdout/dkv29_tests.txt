@@ -1,0 +1,35 @@
+﻿EXIT=0
+=== RUN   TestSliceC_ClosedLoop
+--- PASS: TestSliceC_ClosedLoop (0.00s)
+=== RUN   TestAcceptance34_RestrictedForbidsOffline
+--- PASS: TestAcceptance34_RestrictedForbidsOffline (0.00s)
+=== RUN   TestAcceptance40_PhoneSlotNonRollback
+--- PASS: TestAcceptance40_PhoneSlotNonRollback (0.00s)
+=== RUN   TestAcceptance41_GatewayRejectsSeenSlot
+--- PASS: TestAcceptance41_GatewayRejectsSeenSlot (0.00s)
+=== RUN   TestAcceptance43_SingleEndCannotSettle
+--- PASS: TestAcceptance43_SingleEndCannotSettle (0.00s)
+=== RUN   TestAcceptance47_EvidenceMismatchGeneratesTrustEvent
+--- PASS: TestAcceptance47_EvidenceMismatchGeneratesTrustEvent (0.00s)
+=== RUN   TestAcceptance44_DoubleConsumeFreezesGrant
+--- PASS: TestAcceptance44_DoubleConsumeFreezesGrant (0.00s)
+=== RUN   TestGap1_ReserveSlotRejectsExpiredLease
+--- PASS: TestGap1_ReserveSlotRejectsExpiredLease (0.00s)
+=== RUN   TestGap1_AuthorizeLeaseFinalRejectsExpiredLease
+--- PASS: TestGap1_AuthorizeLeaseFinalRejectsExpiredLease (0.00s)
+=== RUN   TestGap1_InstallLeaseRejectsExpiredLease
+--- PASS: TestGap1_InstallLeaseRejectsExpiredLease (0.00s)
+=== RUN   TestGap2_ReserveSlotRejectsStaleSlotEpoch
+--- PASS: TestGap2_ReserveSlotRejectsStaleSlotEpoch (0.00s)
+=== RUN   TestGap2_ReserveSlotRejectsStaleCapabilityEpoch
+--- PASS: TestGap2_ReserveSlotRejectsStaleCapabilityEpoch (0.00s)
+=== RUN   TestGap2_SettleStaleCheckpointWhenLeaseRevoked
+--- PASS: TestGap2_SettleStaleCheckpointWhenLeaseRevoked (0.00s)
+=== RUN   TestGap2_SettleStaleCheckpointFromStaleSlot
+--- PASS: TestGap2_SettleStaleCheckpointFromStaleSlot (0.00s)
+=== RUN   TestGap3_PresentSlotRejectsDuplicatePhoneNonce
+--- PASS: TestGap3_PresentSlotRejectsDuplicatePhoneNonce (0.00s)
+=== RUN   TestGap3_AcceptSlotRejectsDuplicateVehicleNonce
+--- PASS: TestGap3_AcceptSlotRejectsDuplicateVehicleNonce (0.00s)
+PASS
+ok  	aegisdrive/digitalkeyv29	0.983s

@@ -1,0 +1,15 @@
+﻿{
+  "authority_scope": [
+    "kanban t_6ddbc1296d974 (FIX-WP3-01 task body)",
+    "evidence/v29/audit/audit-report-wp3.md (GAP-1..6)",
+    "evidence/v29/governance-preapprovals.md (A1, up73 registration)",
+    "V2.9.1 dev baseline s62 Slice C / s10-16 / s63.2 (via types.go+engine.go)",
+    "SOP aegistrust-v29-remodel (status semantics, seven-piece)"
+  ],
+  "history_files": [
+    "docs/project-history/2026-08-07_v29_workbreakdown_plan.md",
+    "evidence/v29/audit/audit-report-wp3.md",
+    "evidence/v29/governance-preapprovals.md"
+  ],
+  "tasks": ["kanban t_6ddbc1296d974 (FIX-WP3-01)"]
+}
