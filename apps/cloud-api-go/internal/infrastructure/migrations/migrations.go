@@ -1,4 +1,4 @@
-package migrations
+﻿package migrations
 
 import (
 	"database/sql"
@@ -89,6 +89,7 @@ var migrations = []Migration{
 	// up70 reserved for WP3 (digital key closed loop, parallel card per A1).
 	{Version: 71, Name: "create_ota_online_loop_tables", Up: up71},
 	{Version: 72, Name: "create_v2x_closed_loop_tables", Up: up72},
+	{Version: 73, Name: "create_digital_key_v29_state_check_constraints", Up: up73},
 }
 
 // RunMigrations executes all pending migrations in order.
@@ -3841,6 +3842,45 @@ func up72(db *sql.DB) error {
 	for _, s := range stmts {
 		if _, err := db.Exec(s); err != nil {
 			return fmt.Errorf("up72: apply V2X closed-loop DDL: %w", err)
+		}
+	}
+	return nil
+}
+
+
+// up73 adds DB-enforced state-machine enumeration CHECK constraints to the
+// V2.9.1 digital-key use-slot state columns — phone_state and vehicle_state —
+// (GAP-4). up70 declared them as bare VARCHAR with no CHECK, so the DDL comment
+// "state machines are monotonic and cannot roll back" was unenforceable at the
+// DB layer. This migration backstops it with MySQL-enforced enumeration CHECKs
+// so an out-of-band write can never set an illegal value. Registered per
+// governance-preapprovals A1 (up73). Each column remains single-direction in
+// the engine; the CHECK constrains the legal value set, not the transition.
+func up73(db *sql.DB) error {
+	constraints := []struct {
+		name string
+		col  string
+		vals string
+	}{
+		{"chk_dks_phone_state", "phone_state", "'FREE','RESERVED','PRESENTED','USED','ABORTED_BURNED'"},
+		{"chk_dks_vehicle_state", "vehicle_state", "'UNSEEN','ACCEPTED','EXECUTED','REJECTED','EXECUTION_FAILED'"},
+	}
+	for _, c := range constraints {
+		var n int
+		if err := db.QueryRow(
+			"SELECT COUNT(*) FROM information_schema.check_constraints WHERE constraint_schema = DATABASE() AND constraint_name = ?",
+			c.name,
+		).Scan(&n); err != nil {
+			return fmt.Errorf("up73: inspect %s: %w", c.name, err)
+		}
+		if n > 0 {
+			continue // already present (idempotent)
+		}
+		if _, err := db.Exec(fmt.Sprintf(
+			"ALTER TABLE dkv29_use_slots ADD CONSTRAINT %s CHECK (%s IN (%s))",
+			c.name, c.col, c.vals,
+		)); err != nil {
+			return fmt.Errorf("up73: add %s: %w", c.name, err)
 		}
 	}
 	return nil
