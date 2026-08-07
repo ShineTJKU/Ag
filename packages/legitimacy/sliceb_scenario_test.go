@@ -96,8 +96,15 @@ func TestSliceB_EndToEndScenario(t *testing.T) {
 	_ = limited.Evaluate(SnapshotInputs{Legitimacy: legit, Trust: afterConflict,
 		RequiredConfidence: ConfMedium, RequiredTierForAllow: TierObserved,
 		RequiredDimensionThreshold: 50, Restriction: restriction})
-	if limited.Decision != DecAllowWithLimits {
-		t.Fatalf("restriction set must genuinely change authorization to ALLOW_WITH_LIMITS; got %s", limited.Decision)
+	// MAJOR-1 fix (G2): afterConflict tier is HIGH_RISK (a CRITICAL binding conflict).
+	// HIGH_RISK / RESTRICTED must NOT clear any trust-tier bar for ALLOW, not even a
+	// restricted limited operation (HIGH_RISK means suspend new allocations / leases,
+	// require manual review per the 9.5 severity ladder). A degraded subject is
+	// tier-refused (DecDeny) and re-enters only via remediation / recovery
+	// (TestRecovery_*). The #22 restriction -> ALLOW_WITH_LIMITS proof is exercised
+	// separately in TestAcceptance22 with a healthy OBSERVED subject.
+	if limited.Decision != DecDeny {
+		t.Fatalf("HIGH_RISK subject must be tier-refused (MAJOR-1); got %s", limited.Decision)
 	}
 
 	// --- One RecoveryCase + Probation -> RESTORED terminal (9.15 / #18) ---

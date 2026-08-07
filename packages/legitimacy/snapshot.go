@@ -267,16 +267,27 @@ func dimsBelowThreshold(p *UnifiedTrustProfile, threshold uint32) bool {
 }
 
 func tierAtLeast(actual, required TrustTier) bool {
-    order := map[TrustTier]int{
-        TierFrozen: -2, TierUnassessed: 0, TierNormal: 1, TierObserved: 2,
-        TierRestricted: 3, TierHighRisk: 4,
+    // tierRank maps each tier to its trustworthiness rank for the ALLOW gate
+    // (higher = more entitled to a plain ALLOW). Normalized against the V2.9.1
+    // severity ladder (UNASSESSED -> NORMAL -> OBSERVED -> RESTRICTED -> HIGH_RISK
+    // -> FROZEN): NORMAL and OBSERVED are the two acceptable-for-ALLOW tiers while
+    // UNASSESSED (undetermined), RESTRICTED and HIGH_RISK must not clear the default
+    // NORMAL bar; FROZEN is the worst (hard-frozen earlier). Fixes G2 MAJOR-1: the
+    // previous mapping put RESTRICTED/HIGH_RISK ABOVE NORMAL, so a degraded subject
+    // cleared ">= NORMAL" and could be ALLOWed.
+    tierRank := map[TrustTier]int{
+        TierObserved:   4,
+        TierNormal:     3,
+        TierUnassessed: 2,
+        TierRestricted: 1,
+        TierHighRisk:   0,
+        TierFrozen:     -1,
     }
-    r := order[required]
+    requiredRank := tierRank[required]
     if required == "" {
-        r = 1 // unset required tier defaults to NORMAL so a missing policy
-             // cannot accidentally ALLOW at UNASSESSED.
+        requiredRank = tierRank[TierNormal] // unset required tier defaults to NORMAL
     }
-    return order[actual] >= r
+    return tierRank[actual] >= requiredRank
 }
 
 func reasonRoot(tag string) string {
