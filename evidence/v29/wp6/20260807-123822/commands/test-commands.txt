@@ -1,0 +1,20 @@
+$env:AEGIS_TEST_MYSQL_DSN = "aegis_rm2_test:rm2_test_pw_2026@tcp(127.0.0.1:33308)/aegisdrive_rm2_test?parseTime=true&multiStatements=true"
+$env:AEGIS_BOOTSTRAP_ADMIN_PASSWORD = "bootstrap_admin_test_pw_2026"
+
+# A. packages/evidencev29 (WP6 common evidence/settlement layer)
+cd packages\evidencev29
+go build ./...
+go vet ./...
+go test -count=1 -v ./...
+
+# B. migrations (static/guard)
+cd ..\..\apps\cloud-api-go
+go build ./internal/infrastructure/migrations/
+go vet ./internal/infrastructure/migrations/
+go test -count=1 -v -run TestUp74 ./internal/infrastructure/migrations/
+
+# C. migrations real-DB (full chain up1..74, isolated MySQL)
+go test -tags=integration -count=1 -v -run "TestUp74RealDB|TestUp73RealDB" ./internal/infrastructure/migrations/
+
+# D. docker table presence (read-only)
+docker exec aegisdrive-rm2-mysql mysql -uaegis_rm2_test -prm2_test_pw_2026 -e "SELECT table_name FROM information_schema.tables WHERE table_schema='aegisdrive_rm2_test' AND table_name IN ('evidence_record','evidence_set','evidence_anchor_receipt','settlement_record','state_transition_requirement','audit_reconstruction_bundle')"

@@ -1,0 +1,14 @@
+{
+    "mysql_container":  "aegisdrive-rm2-mysql (127.0.0.1:33308) up 10h healthy",
+    "git_head":  "0dae93342f1c176291c723c0c84a7e07b16bea31",
+    "date":  "2026-08-07T12:39:35.9697510+08:00",
+    "governing_doc":  "AegisTrust V2.9.1 闭环一致性修订开发基线.md (9991 lines)",
+    "go":  "go version go1.24.13 windows/amd64",
+    "baseline":  "G3 Gate PASS (gate-approval.md), HEAD 0dae933",
+    "os":  "windows",
+    "role":  "chain-dev",
+    "host":  "Setaria",
+    "task":  "t_2ee6aa16 WP6 证据锚定结算公共化",
+    "sop":  "aegistrust-v29-remodel",
+    "dsn":  "aegis_rm2_test:rm2_test_pw_2026@tcp(127.0.0.1:33308)/aegisdrive_rm2_test"
+}

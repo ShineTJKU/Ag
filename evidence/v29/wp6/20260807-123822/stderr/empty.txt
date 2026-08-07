@@ -1,0 +1,1 @@
+﻿no stderr: all go build/vet/test exit=0; docker query success (only mysql CLI password warning on stderr, non-fatal)

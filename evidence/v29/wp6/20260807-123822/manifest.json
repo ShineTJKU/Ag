@@ -1,0 +1,25 @@
+# WP6 evidence seven-piece manifest
+manifest_version: 1
+task: t_2ee6aa16 WP6 证据锚定结算公共化
+generated: 2026-08-07T12:40:58.3104459+08:00
+files:
+  - artifacts\anchor_receipt.go
+  - artifacts\audit_bundle.go
+  - artifacts\evidence_record.go
+  - artifacts\settlement.go
+  - artifacts\up74_integration_test.go
+  - checksums.sha256
+  - commands\test-commands.txt
+  - environment.json
+  - final-report.md
+  - manifest.json
+  - source.json
+  - stderr\empty.txt
+  - stdout\docker_tables.txt
+  - stdout\evidencev29_build.txt
+  - stdout\evidencev29_tests.txt
+  - stdout\evidencev29_vet.txt
+  - stdout\migrations_build.txt
+  - stdout\migrations_up74_guards.txt
+  - stdout\migrations_up74_realdb.txt
+  - stdout\migrations_vet.txt

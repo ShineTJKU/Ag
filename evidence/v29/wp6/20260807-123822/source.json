@@ -1,0 +1,7 @@
+{
+    "integration_test":  "apps/cloud-api-go/internal/infrastructure/migrations/up74_integration_test.go",
+    "governance":  "evidence/v29/governance-preapprovals.md (A1 up74 registration)",
+    "migration":  "apps/cloud-api-go/internal/infrastructure/migrations/migrations.go (up74 create_evidence_settlement_common_tables)",
+    "guard_test":  "apps/cloud-api-go/internal/infrastructure/migrations/up74_guard_test.go",
+    "package":  "packages/evidencev29 (hashes, evidence_record, merkle, anchor_receipt, settlement, state_transition, audit_bundle, validate + *_test.go)"
+}
