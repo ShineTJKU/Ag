@@ -1,0 +1,22 @@
+﻿# WP7 horizontal-governance test battery (dev self-test, quality gate B)
+
+# 1) G4 GAP-1 orchestration wiring (packages/evidencev29)
+cd packages/evidencev29
+go vet ./...
+go test -count=1 -v -run "TestSettleTrusted|TestVerifyAnchor" ./...
+
+# 2) §69.5 anti-manipulation guard (packages/trust)
+cd ../trust
+go vet ./...
+go test -count=1 -v -run "TestAntiManipulation" ./...
+
+# 3) §72 ContractUpgradeProposal lifecycle (packages/contractmigration)
+cd ../contractmigration
+go vet ./...
+go test -count=1 -v -run "TestProposal_" ./...
+
+# 4) up75 real-DB migration (apps/cloud-api-go), isolated RM2 test MySQL 127.0.0.1:33308
+cd ../../../apps/cloud-api-go
+$env:AEGIS_TEST_MYSQL_DSN="aegis_rm2_test:rm2_test_pw_2026@tcp(127.0.0.1:33308)/aegisdrive_rm2_test?parseTime=true&multiStatements=true"
+$env:AEGIS_BOOTSTRAP_ADMIN_PASSWORD="wp7integration-test-pw-2026"
+go test -tags=integration -run TestUp75RealDB ./internal/infrastructure/migrations/

@@ -1,0 +1,8 @@
+﻿{
+    "dsn_env":  "AEGIS_TEST_MYSQL_DSN",
+    "host":  "AegisDrive main",
+    "test_mysql":  "aegisdrive-rm2-mysql 127.0.0.1:33308 db=aegisdrive_rm2_test (TEST-ONLY)",
+    "go_version":  "go1.24.13 windows/amd64",
+    "tool":  "5.1.26100.8875",
+    "os":  "windows"
+}

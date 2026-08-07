@@ -1,0 +1,24 @@
+﻿{
+    "files":  [
+                  "environment.json",
+                  "final-report.md",
+                  "source.json",
+                  "artifacts\\antimanipulation.go",
+                  "artifacts\\govproposal.go",
+                  "artifacts\\orchestration.go",
+                  "artifacts\\up75_integration_test.go",
+                  "commands\\wp7-test-commands.txt",
+                  "stderr\\empty.txt",
+                  "stdout\\contractmigration_proposal_tests.txt",
+                  "stdout\\contractmigration_vet.txt",
+                  "stdout\\evidencev29_gap1_tests.txt",
+                  "stdout\\evidencev29_vet.txt",
+                  "stdout\\trust_antimanip_tests.txt",
+                  "stdout\\trust_vet.txt",
+                  "stdout\\up75_realdb.txt"
+              ],
+    "created":  "2026-08-07T15:36:34Z",
+    "wp":  "WP7 横向工程补全 (kanban t_4f6e23da)",
+    "evidence_dir":  "evidence/v29/wp7/20260807-153503",
+    "role":  "backend-dev"
+}
