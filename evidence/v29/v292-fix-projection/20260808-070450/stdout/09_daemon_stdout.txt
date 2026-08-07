@@ -1,0 +1,5 @@
+2026/08/07 23:13:10 projection-worker archive_path=C:\Users\29170\Desktop\AegisDrive\apps\cloud-workers-go\internal\projectioningest\testdata\archived-projection-fixture.json chain_id=1337 contract=0x23c294a664e79e9024a5a89d7282757225d4d221 events=5
+2026/08/07 23:13:10 projection-worker starting source=archived cursor=archived query=127.0.0.1:18201 once=true
+2026/08/07 23:13:10 projection-query serving on 127.0.0.1:18201
+2026/08/07 23:13:10 projection-ingest pass=1 projected=5 duplicates=0 events=5 cursor_block=17
+2026/08/07 23:13:10 projection-worker stopped

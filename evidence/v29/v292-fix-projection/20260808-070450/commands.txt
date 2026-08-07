@@ -1,0 +1,31 @@
+﻿# FIX-PROJECTION-01 正式命令（可重跑）
+# 环境: apps/cloud-workers-go (module aegisdrive/cloud-workers-go), Go 1.24.13,
+#       real MySQL aegisdrive-rm2-mysql (127.0.0.1:33308, aegisdrive_rm2_test, TEST creds)
+
+# 1) build + vet (full module)
+#   cd apps/cloud-workers-go
+go build ./...
+go vet ./...
+
+# 2) unit tests (no DB)
+go test -count=1 ./internal/chain/ ./internal/projection/ ./internal/projectioningest/
+
+# 3) real-DB integration (run packages separately to avoid shared-test-DB crosstalk)
+git_bash: AEGIS_TEST_MYSQL_DSN="aegis_rm2_test:..."   # in pwsh: $env:AEGIS_TEST_MYSQL_DSN=...
+go test -tags=integration -count=1 -run "TestProjection_" -v ./internal/projection/
+go test -tags=integration -count=1 -run "TestProjectionWire_ProductionIngressAndQuery" -v ./internal/projectioningest/
+
+# 4) canonical migration up76 real-DB (recreates projection tables per canonical DDL)
+#   cd ../cloud-api-go
+go test -tags=integration -count=1 -run TestUp76RealDB ./internal/infrastructure/migrations/
+
+# 5) production daemon E2E (bounded: WORKER_RUN_ONCE=true ingests once then exits; no hang)
+#    binary: go build -o <ev>/artifacts/projection-worker.exe ./cmd/projection-worker
+#    env: DATABASE_URL / PROJECTION_SOURCE_MODE=archived / PROJECTION_ARCHIVE_PATH=<fixture> / WORKER_RUN_ONCE=true / PROJECTION_QUERY_ADDR=127.0.0.1:18201
+#    once-mode log: "projection-ingest pass=1 projected=5 duplicates=0 events=5 cursor_block=17" then "projection-worker stopped"
+
+# 6) production query E2E (persistent mode; curl while serving; then stop)
+#    WORKER_RUN_ONCE=false, PROJECTION_QUERY_ADDR=127.0.0.1:18202
+#    curl http://127.0.0.1:18202/projection/state?domain=v2x&subject=veh-002                    -> {"state":{"tier":"HIGH"}}
+#    curl http://127.0.0.1:18202/projection/state?domain=foundation&subject=did:keri:EKdr...fa1 -> {"state":{"status":"KERI_VERIFIED"}}
+#    curl http://127.0.0.1:18202/projection/state?domain=bogus&subject=x                        -> HTTP 400

@@ -1,0 +1,4 @@
+2026/08/07 23:08:21 projection-worker archive_path=C:\Users\29170\Desktop\AegisDrive\apps\cloud-workers-go\internal\projectioningest\testdata\archived-projection-fixture.json chain_id=1337 contract=0x23c294a664e79e9024a5a89d7282757225d4d221 events=5
+2026/08/07 23:08:21 projection-worker starting source=archived cursor=archived query=127.0.0.1:18201 once=true
+2026/08/07 23:08:21 projection-query serving on 127.0.0.1:18201
+2026/08/07 23:08:21 projection-worker: ingest loop failed: projection-ingest: pass failed: projection-ingest: project 1337|0x23c294a664e79e9024a5a89d7282757225d4d221|0xaa..0001|0|ControlVerified(bytes32,address): projection: fold foundation row: Error 1406 (22001): Data too long for column 'event_id' at row 1

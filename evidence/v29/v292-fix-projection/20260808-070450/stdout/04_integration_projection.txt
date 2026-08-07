@@ -1,0 +1,11 @@
+﻿=== RUN   TestProjection_IngestThenRebuild
+    projection_integration_test.go:339: OK: projected=9 inbox=9 fp=0xf68ecf7d5d40bfb4ef366cc77c210266fbe5376ebde9568cf73e7a0f83422b2c domainRows=9 rebuild/equivalent, business query recovered
+--- PASS: TestProjection_IngestThenRebuild (1.83s)
+=== RUN   TestProjection_RejectsNonFinalized
+--- PASS: TestProjection_RejectsNonFinalized (0.88s)
+=== RUN   TestProjection_RejectsIncompleteIdempotencyKey
+--- PASS: TestProjection_RejectsIncompleteIdempotencyKey (0.82s)
+=== RUN   TestProjection_UnknownDomainRejected
+--- PASS: TestProjection_UnknownDomainRejected (0.83s)
+PASS
+ok  	aegisdrive/cloud-workers-go/internal/projection	5.935s

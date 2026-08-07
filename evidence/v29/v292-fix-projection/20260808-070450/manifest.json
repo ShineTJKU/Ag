@@ -1,0 +1,32 @@
+﻿{
+    "defects":  [
+                    "PROD-DEFECT (fixed in this task): domain event_id VARCHAR(64) (up68/69/72; up76 IF NOT EXISTS no-op) rejected the projector\u0027s full idempotency key (~94 chars) as event_id. Fixed by storing EventID=64-char sha256(idempotencyKey); inbox keeps full key."
+                ],
+    "state_semantics":  "PRODUCTION-WIRED (FIND-1 closed; per task 完成标准状态语义)",
+    "honest_limits":  [
+                          "live Besu eth_getLogs+QBFT finality path is wired+compiles but UNIT/archived-evidence verified only (no live Besu in this environment); besu log router is deployer-supplied stub (documented in main.go). actual derived rows verified against real MySQL via archived evidence fixture.",
+                          "daemon10 persistent loop was terminated by process lifecycle when its launching shell ended (no SIGTERM handler test in the exact binary path — once-mode WORKER_RUN_ONCE=true is the bounded/exit-bounded verification per team-lead \u0027勿再挂起\u0027).",
+                          "shared test DB crosstalk: running internal/projection + internal/projectioningest integration tests in ONE \u0027go test\u0027 invocation can fail due to shared physical table names; each passes in isolation (documented) — pre-existing test-hygiene limitation, not a code defect."
+                      ],
+    "parent":  "c0f6177 (WP-PROJECTION)",
+    "decision_status":  "DONE (fix closes FIND-1)",
+    "evidence":  "evidence/v29/v292-fix-projection/20260808-070450/**",
+    "role":  "chain-dev (实现)",
+    "verification":  {
+                         "integration_wiring":  "PASS (ingress projected=5 duplicates(pass2)=5 query v2x=HIGH foundation=KERI_VERIFIED)",
+                         "migration_up76":  "PASS (real DB, canonical full chain 1..76)",
+                         "production_caller_rg":  "PASS (cmd/projection-worker/main.go:67 NewProjector + 4 non-test files import internal/projection; ingestor.Project + query.ReadDerivedState production callers)",
+                         "idempotency_rebuild":  "PASS (pass2..N projected=0 duplicates=5; IngestThenRebuild fpBefore==fpAfter)",
+                         "build":  "PASS (go build ./... exit 0)",
+                         "event_id_fix":  "PASS (EventID=sha256(idempotencyKey) 64-hex fits canonical VARCHAR(64); unit TestEventID_CompactDeterministic)",
+                         "vet":  "PASS (go vet ./... exit 0)",
+                         "integration_projection":  "PASS 4/4 (IngestThenRebuild projected=9 inbox=9 fp=0xf68ecf...22b2c rebuild/equivalent; RejectsNonFinalized; RejectsIncompleteIdempotencyKey; UnknownDomainRejected)",
+                         "daemon_ingress":  "PASS (once-mode pass=1 projected=5 duplicates=0 events=5 cursor_block=17; clean exit, no hang)",
+                         "daemon_query":  "PASS (persistent mode served GET /projection/state: v2x/veh-002=HIGH, foundation=KERI_VERIFIED, bogus domain=400)",
+                         "unit":  "PASS (chain 2.1s / projection 0.9s / projectioningest 1.3s)"
+                     },
+    "task":  "t_19fdce2aefa2c",
+    "status":  "PASS",
+    "title":  "FIX-PROJECTION-01 投影生成 (audit-PROJECTION FIND-1 MAJOR 生产接线)",
+    "head_commit":  "a7aeda1 feat(cloud-workers): projection production ingress/query wiring"
+}

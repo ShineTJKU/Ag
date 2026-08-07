@@ -1,0 +1,10 @@
+﻿{
+    "test_db":  "aegisdrive_rm2_test @ 127.0.0.1:33308 (aegisdrive-rm2-mysql container, TEST-ONLY creds)",
+    "head":  "c0f6177",
+    "timestamp":  "2026-08-08 07:39:33Z",
+    "task":  "t_19fdce2aefa2c FIX-PROJECTION-01 投影生成 (chain-dev)",
+    "host":  "Setaria",
+    "branch":  "main",
+    "mysql_running":  "Up 29 hours (healthy)",
+    "go":  "go version go1.24.13 windows/amd64"
+}

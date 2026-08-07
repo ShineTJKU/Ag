@@ -1,0 +1,21 @@
+﻿{
+    "branch":  "main",
+    "note":  "projector.go/projection_unit_test.go modified to fix production defect: domain event_id must fit canonical VARCHAR(64) (up68/69/72), so fold() stores EventID=sha256(idempotencyKey) hex digest (64 chars). config.go already contains Projection wiring from the prior in-flight run.",
+    "task":  "t_19fdce2aefa2c",
+    "added":  [
+                  "apps/cloud-workers-go/cmd/projection-worker/main.go",
+                  "apps/cloud-workers-go/internal/projectioningest/ingestor.go",
+                  "apps/cloud-workers-go/internal/projectioningest/ingestor_unit_test.go",
+                  "apps/cloud-workers-go/internal/projectioningest/query.go",
+                  "apps/cloud-workers-go/internal/projectioningest/query_unit_test.go",
+                  "apps/cloud-workers-go/internal/projectioningest/source.go",
+                  "apps/cloud-workers-go/internal/projectioningest/wiring_integration_test.go",
+                  "apps/cloud-workers-go/internal/projectioningest/testdata/archived-projection-fixture.json",
+                  "apps/cloud-workers-go/internal/config/projection.go"
+              ],
+    "modified":  [
+                     "apps/cloud-workers-go/internal/config/config.go",
+                     "apps/cloud-workers-go/internal/projection/projector.go",
+                     "apps/cloud-workers-go/internal/projection/projection_unit_test.go"
+                 ]
+}

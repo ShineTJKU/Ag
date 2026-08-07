@@ -1,0 +1,31 @@
+﻿# FIX-PROJECTION-01 端到端验证转录（生产 daemon ingress + query）
+
+## A. 生产 ingress（WORKER_RUN_ONCE=true，归档权威事件源 → 真实投影 → 真实 MySQL）
+projection-worker 一次性 ingest 归档 finalized 事件（archived-projection-fixture.json, chain=1337, contract=0x23c294...d221, events=5）
+对 canonical schema（foundation/legitimacy/v2x event_id=VARCHAR(64)，来自 up68/69/72；dkv29/ota/evidence/transition=VARCHAR(128)，来自 up76）完成折叠。
+
+daemon09 stdout (一旦模式，bounded，退出机制证明——触发 SIGTERM/进程生命周期即干净退出，不挂起):
+  projection-worker archive_path=... archive chain_id=1337 contract=0x23c294... events=5
+  projection-worker starting source=archived cursor=archived query=127.0.0.1:18201 once=true
+  projection-query serving on 127.0.0.1:18201
+  projection-ingest pass=1 projected=5 duplicates=0 events=5 cursor_block=17
+  projection-worker stopped
+  （进程退出：Get-Process projection-worker = NONE，无残留/挂起）
+
+真实 MySQL 投影行（canonical 表）:
+  chain_event_inbox              = 5     （每接受 finalized 事件一条，幂等键唯一）
+  foundation_chain_events        = 1     （did:keri:EKdr...fa1  CONTROL_VERIFIED, block=10, tx=0xaa..0001, event_id len=64 hex）
+  legitimacy_chain_events        = 1     （subject-01  SETTLEMENT_RESULT_FINALIZED）
+  v2x_chain_events               = 2     （veh-002  V2X_ALLOCATION_ISSUED_FINALIZED + V2X_TRUST_FEEDBACK）
+  evidence_chain_events          = 1     （batch-01 EVIDENCE_ANCHORED）
+  chain_projection_state         = 3     （逐主体派生状态行）
+
+## B. 生产 query（持久模式下对外 HTTP ReadDerivedState 入口，curl 实测）
+daemon10 stdout (持久模式 serving)，实际 HTTP 请求:
+  GET /projection/state?domain=v2x&subject=veh-002                    -> 200 {"state":{"tier":"HIGH"}}
+  GET /projection/state?domain=foundation&subject=did:keri:EKdr...fa1 -> 200 {"state":{"status":"KERI_VERIFIED"}}
+  GET /projection/state?domain=bogus&subject=x                         -> HTTP 400（fail-closed：非法 domain 拒绝）
+
+## C. 幂等性 + DELETE->replay->reconstruct 语义保留
+  持久 daemon 第 2..2831 次 pass 全部 projected=0 duplicates=5（inbox 唯一幂等键 no-op），证明重建/重放安全。
+  TestProjection_IngestThenRebuild 断言 fpBefore==fpAfter（0xf68ecf...22b2c，与审计基线一致）、domainRows 等价、业务查询恢复。

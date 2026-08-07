@@ -1,0 +1,3 @@
+﻿ok  	aegisdrive/cloud-workers-go/internal/chain	2.298s
+ok  	aegisdrive/cloud-workers-go/internal/projection	0.918s
+ok  	aegisdrive/cloud-workers-go/internal/projectioningest	1.363s

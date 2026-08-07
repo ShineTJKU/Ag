@@ -1,0 +1,15 @@
+﻿2026/08/07 23:13:36 projection-worker archive_path=C:\Users\29170\Desktop\AegisDrive\apps\cloud-workers-go\internal\projectioningest\testdata\archived-projection-fixture.json chain_id=1337 contract=0x23c294a664e79e9024a5a89d7282757225d4d221 events=5
+2026/08/07 23:13:36 projection-worker starting source=archived cursor=archived query=127.0.0.1:18202 once=false
+2026/08/07 23:13:36 projection-query serving on 127.0.0.1:18202
+2026/08/07 23:13:36 projection-ingest pass=1 projected=0 duplicates=5 events=5 cursor_block=17
+2026/08/07 23:13:37 projection-ingest pass=2 projected=0 duplicates=5 events=5 cursor_block=17
+2026/08/07 23:13:37 projection-ingest pass=3 projected=0 duplicates=5 events=5 cursor_block=17
+2026/08/07 23:13:38 projection-ingest pass=4 projected=0 duplicates=5 events=5 cursor_block=17
+2026/08/07 23:13:38 projection-ingest pass=5 projected=0 duplicates=5 events=5 cursor_block=17
+... (2820 intermediate idempotent passes omitted: projected=0 duplicates=5 ...)
+2026/08/07 23:37:50 projection-ingest pass=2826 projected=0 duplicates=5 events=5 cursor_block=17
+2026/08/07 23:37:51 projection-ingest pass=2827 projected=0 duplicates=5 events=5 cursor_block=17
+2026/08/07 23:37:51 projection-ingest pass=2828 projected=0 duplicates=5 events=5 cursor_block=17
+2026/08/07 23:37:52 projection-ingest pass=2829 projected=0 duplicates=5 events=5 cursor_block=17
+2026/08/07 23:37:52 projection-ingest pass=2830 projected=0 duplicates=5 events=5 cursor_block=17
+2026/08/07 23:37:53 projection-ingest pass=2831 projected=0 duplicates=5 events=5 cursor_block=17

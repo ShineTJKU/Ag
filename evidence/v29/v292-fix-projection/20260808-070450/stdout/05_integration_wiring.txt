@@ -1,0 +1,5 @@
+﻿=== RUN   TestProjectionWire_ProductionIngressAndQuery
+    wiring_integration_test.go:157: OK: ingress projected=5 duplicates(pass2)=5 query(v2x=HIGH,foundation=KERI_VERIFIED) reproducible
+--- PASS: TestProjectionWire_ProductionIngressAndQuery (1.03s)
+PASS
+ok  	aegisdrive/cloud-workers-go/internal/projectioningest	2.556s
