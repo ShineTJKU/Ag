@@ -54,3 +54,10 @@
 ## 5. 结论
 
 WP4 本次重派目的全部达成。共享 migrations.go 以累积形式提交（up71 段为 WP4 交付），获 fresh 整链 real-DB PASS；evidence 七件套完整落盘。无注水 PASS；共享文件属主边界与未交付部分如实披露。
+
+## 6. 提交后 fresh 复验（关闭验收环）
+
+- 提交 9bce3f9 后，对**已提交状态**再跑一次 TestUp71RealDB（-count=1，fresh 整链 up1..up72）：
+  **POSTCOMMIT PASS（22.14s，10:45）**，`71_create_ota_online_loop_tables` applied，EXIT=0。
+  → stdout/up71_postcommit_realdb.txt（本次归档追加文件）
+- 该复验确认提交入库的共享文件状态可直接重跑通过，非缓存假绿。
