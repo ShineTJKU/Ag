@@ -1,0 +1,15 @@
+﻿
+?   	aegisdrive/cloud-api-go/internal/config	[no test files]
+?   	aegisdrive/cloud-api-go/internal/domain/audit	[no test files]
+?   	aegisdrive/cloud-api-go/internal/domain/auth	[no test files]
+?   	aegisdrive/cloud-api-go/internal/domain/chain	[no test files]
+?   	aegisdrive/cloud-api-go/internal/domain/gateway	[no test files]
+?   	aegisdrive/cloud-api-go/internal/domain/ota	[no test files]
+?   	aegisdrive/cloud-api-go/internal/domain/vehicle	[no test files]
+?   	aegisdrive/cloud-api-go/internal/http	[no test files]
+?   	aegisdrive/cloud-api-go/internal/http/middleware	[no test files]
+?   	aegisdrive/cloud-api-go/internal/infrastructure/besu	[no test files]
+?   	aegisdrive/cloud-api-go/internal/infrastructure/minio	[no test files]
+?   	aegisdrive/cloud-api-go/internal/infrastructure/mysql	[no test files]
+
+

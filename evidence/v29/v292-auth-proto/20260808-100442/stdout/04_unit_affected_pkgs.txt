@@ -1,0 +1,3 @@
+﻿?   	aegisdrive/cloud-api-go/internal/http/middleware	[no test files]
+ok  	aegisdrive/cloud-api-go/internal/infrastructure/crypto	1.023s
+ok  	aegisdrive/cloud-api-go/internal/protocol	1.548s

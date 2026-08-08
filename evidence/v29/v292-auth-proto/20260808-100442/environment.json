@@ -1,0 +1,9 @@
+﻿{
+    "host": "SETARIA",
+    "go_1_24": "1.24.13",
+    "timestamp_utc": "2026-08-08T10:04:42Z",
+    "mysql_test": "127.0.0.1:33308 reachable (aegisdrive-rm2-mysql), DB aegisdrive_rm2_test (TEST-ONLY creds)",
+    "module": "aegisdrive/cloud-api-go",
+    "go_version": "go version go1.24.13 windows/amd64",
+    "head_commit_before": "9bdd2b1d05533760b2e5aef016bc3998ecedd656 (includes concurrent ENVELOPE-01 doc commit)"
+}

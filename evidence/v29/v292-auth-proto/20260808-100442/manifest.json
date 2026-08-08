@@ -1,0 +1,32 @@
+﻿{
+    "task": "t_19fde8fba7e2f",
+    "title": "AUTH-PROTOCOL-01 认证协议契约（JWT + GatewaySignature 完整定义 + replay 防护测试）",
+    "role": "backend-dev (实现)",
+    "state_semantics": "CONTRACT + replay 防护契约测试（真实 MySQL，9/9 PASS）",
+    "evidence": "evidence/v29/v292-auth-proto/20260808-100442/**",
+    "head_commit_before": "9bdd2b1 (includes concurrent ENVELOPE-01 doc commit)",
+    "decision_status": "IMPLEMENTED_TESTED (契约文档 + 契约测试；未改生产认证行为)",
+    "scope_note": "本卡只写契约文档 + 新增契约测试；不修改 production auth 行为。FIND-* 缺口登记待后续授权修复。",
+    "verification": {
+        "build": "PASS (go build ./... exit 0; go build -tags=integration ./... exit 0)",
+        "vet": "PASS (go vet ./... exit 0; go vet -tags=integration ./internal/http/middleware/ exit 0)",
+        "unit_affected": "PASS (crypto/protocol ok; middleware no pure unit test files)",
+        "integration_9_test": "PASS 9/9 (TestAuthProto_* real MySQL, fresh -count=1, 162s)",
+        "replay_nonce": "PASS (GATEWAY_SIGNATURE_NONCE_REPLAY)",
+        "stale_timestamp": "PASS (GATEWAY_SIGNATURE_TIMESTAMP_STALE)",
+        "body_tamper": "PASS (GATEWAY_SIGNATURE_INVALID)",
+        "expired_key": "PASS (GATEWAY_SIGNATURE_EXPIRED)",
+        "revoked_key": "PASS (GATEWAY_SIGNATURE_KEY_REVOKED)",
+        "missing_signature": "PASS (GATEWAY_SIGNATURE_MISSING)",
+        "jwt_expired": "PASS (UNAUTHORIZED)",
+        "jwt_bad_alg": "PASS (UNAUTHORIZED, non-HMAC allowlist)",
+        "no_hermes_verify_script": "PASS (formal commands only; high-S probe was temporary and deleted, not a committed artifact)"
+    },
+    "status": "PASS",
+    "honest_limits": [
+        "FIND-SIG-01 (MAJOR): GatewaySignature ecdsa.VerifyASN1 接受 high-S 签名，未做 low-S 强制——已实测确认，但按本卡硬边界不修改生产行为，登记待后续授权修复；无对应 '通过' 测试（不在测试里伪造拒绝）",
+        "JWT 撤销为进程内存 map，非持久、多副本不共享（FIND-JWT-02）",
+        "nonce 全局唯一非 per-gateway（FIND-SIG-02）；无过期行清理（FIND-SIG-04）；query 未签名绑定（FIND-SIG-03）；identity_id 头未用于身份定位（FIND-SIG-05）",
+        "BINDING 文档 gateway_signed_request_contract.md 与实现存在 D1-D7,D9-D11 差异，均已在契约文档 §4 差异矩阵如实标注"
+    ]
+}

@@ -1,0 +1,35 @@
+﻿# AUTH-PROTOCOL-01 正式命令（可重跑）
+# 环境: apps/cloud-api-go (module aegisdrive/cloud-api-go), Go 1.24.13 windows/amd64
+# 任务: 认证协议契约（JWT + GatewaySignature 完整定义 + replay 防护测试，真实 MySQL）
+
+# 0) 预先条件：隔离测试 MySQL 容器 aegisdrive-rm2-mysql (127.0.0.1:33308) 必须 up
+
+# 1) build（全模块，含 integration 标签构建检查）
+go build ./...
+go build -tags=integration ./...
+#    -> exit 0
+
+# 2) vet（含 integration 构建下的 middleware 包）
+go vet ./...
+go vet -tags=integration ./internal/http/middleware/
+#    -> exit 0
+
+# 3) 影响包单测（无 integration 标签）
+go test -count=1 ./internal/http/middleware/ ./internal/infrastructure/crypto/ ./internal/protocol/
+#    -> crypto/protocol ok；middleware 无纯单测文件（integration 专属）
+
+# 4) replay 防护契约测试（真实 MySQL 全链路，fresh -count=1）
+$env:AEGIS_TEST_MYSQL_DSN = "aegis_rm2_test:rm2_test_pw_2026@tcp(127.0.0.1:33308)/aegisdrive_rm2_test?parseTime=true&multiStatements=true"
+go test -count=1 -tags=integration -run 'TestAuthProto' ./internal/http/middleware/ -v
+#    -> 9/9 PASS（详见 stdout/03_integration_test_fresh.txt）
+
+# 关键验收测试映射：
+#   TestAuthProto_GatewaySignature_NormalPath_Accepted     -> 正常路径 200
+#   TestAuthProto_GatewaySignature_NonceReplay_Rejected    -> replay nonce => 401 GATEWAY_SIGNATURE_NONCE_REPLAY
+#   TestAuthProto_GatewaySignature_StaleTimestamp_Rejected -> 改时间戳   => 401 GATEWAY_SIGNATURE_TIMESTAMP_STALE
+#   TestAuthProto_GatewaySignature_BodyTamper_Rejected     -> body 篡改 => 401 GATEWAY_SIGNATURE_INVALID
+#   TestAuthProto_GatewaySignature_ExpiredIdentity_Rejected-> 过期 key  => 401 GATEWAY_SIGNATURE_EXPIRED
+#   TestAuthProto_GatewaySignature_RevokedIdentity_Rejected-> 吊销 key  => 401 GATEWAY_SIGNATURE_KEY_REVOKED
+#   TestAuthProto_GatewaySignature_MissingSignature_Rejected-> 缺签名   => 401 GATEWAY_SIGNATURE_MISSING
+#   TestAuthProto_JWT_ExpiredToken_Rejected                -> JWT 过期  => 401 UNAUTHORIZED
+#   TestAuthProto_JWT_BadAlgorithm_Rejected                -> 非 HMAC 算法 allowlist 拒绝 => 401 UNAUTHORIZED
