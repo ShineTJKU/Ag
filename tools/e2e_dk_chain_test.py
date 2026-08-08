@@ -9,14 +9,29 @@ Chain exercised (NORMAL + reverse governance):
   unlock request (gateway profile) -> server-authoritative authorization (digital_key_authorizations)
   -> lease capability (digital_key_lease ACTIVE) -> authorization emitted (NORMAL)
   -> clone/double-use settlement outcome (lease FROZEN, transitionexec.ReplaceBinding semantics)
-  -> next unlock observes no grant -> DENY (D8 ⑩ next-Authorization-observes-change)
+  -> next unlock observes no grant -> DENY (D8 (10) next-Authorization-observes-change)
   + operation_id reachability + fail-closed attack paths.
+
+FIX-V292-DK01 sync to FIX-V292-SEC-01 proof-of-possession model:
+  The /api/v1/gateways/{id}/profile read is a JWT-free gateway-accessible route gated by
+  proof-of-possession (OptionalGatewaySignature). A caller receives the FULL profile (with
+  active DIGITAL_KEY grants) ONLY when it presents a valid X-Aegis-* request signature bound
+  to the enrolled gateway being read. Driving the read with the admin JWT (no gateway
+  signature) now correctly returns authorization_status=AUTH_REQUIRED and dk_grants=0 (the
+  SEC-01 security boundary, NOT a leak). This script therefore:
+    - enrolls its canonical test gateway P08-GW1 inline with a dedicated P-256 key (idempotent
+      upsert into gateway_identities / gateways), exactly as the gateway platform does, so the
+      NORMAL / REVERSE-GOVERNANCE / FAILCLOSED profile reads can go through the genuine
+      proof-of-possession path (X-Aegis signed, ECDSA-P256-SHA256 low-S DER, per
+      gateway-sign-rig / internal/gatewaysigrig format);
+    - keeps REVERSE-GOVERNANCE (FROZEN -> DENY) and FAILCLOSED (non-PoP read => AUTH_REQUIRED /
+      0 grants; unauth admin create rejected) assertions unweakened.
 
 Requires full docker stack (cloud-api 8000 / mysql 3307 exposed to host) running.
 DB credentials are read from configs/env/platform.local.env (local dev; NOT committed, NOT printed).
 Usage: python tools/e2e_dk_chain_test.py
 """
-import json, os, sys, uuid, time, hashlib, urllib.request, urllib.error
+import json, os, sys, uuid, time, hashlib, base64, urllib.request, urllib.error
 
 BASE = os.environ.get("AEGIS_DK_BASE", "http://127.0.0.1:8000")
 USER = os.environ.get("AEGIS_DK_USER", "admin")
@@ -25,6 +40,116 @@ VEHICLE = os.environ.get("AEGIS_DK_VEHICLE", "P08-V1")
 GATEWAY = os.environ.get("AEGIS_DK_GATEWAY", "P08-GW1")
 
 CMD = os.path.dirname(os.path.abspath(__file__))
+
+# ---- FIX-V292-DK01: proof-of-possession signing (SEC-01 / gateway-sign-rig format) ----
+# The rig (apps/cloud-api-go/internal/gatewaysigrig) signs the AEGIS-SIGN-V1 canonical base
+#   method|path|body_hash|vehicle_id|gateway_id|identity_id|timestamp|nonce
+# with ECDSA-P256-SHA256 and MANDATORY low-S (0 < s <= n/2), DER-hex. We reproduce it here
+# with the standard library of cryptography (available on the test host) so the test can
+# produce a genuine X-Aegis-* gateway signature for its enrolled canonical gateway.
+GATEWAY_PK_PREFIX = "AEGIS-ECDH-P256:"
+P256_ORDER = 0xFFFFFFFF00000000FFFFFFFFFFFFFFFFBCE6FAADA7179E84F3B9CAC2FC632551
+P256_NOVER2 = (P256_ORDER >> 1)
+
+try:
+    from cryptography.hazmat.primitives.asymmetric import ec, utils
+    from cryptography.hazmat.primitives import hashes as _c_hash
+    _HAS_CRYPTO = True
+except Exception:
+    _HAS_CRYPTO = False
+
+
+def p256_keypair():
+    sk = ec.generate_private_key(ec.SECP256R1())
+    nums = sk.public_key().public_numbers()
+    sec1 = b"\x04" + nums.x.to_bytes(32, "big") + nums.y.to_bytes(32, "big")
+    aegis_str = GATEWAY_PK_PREFIX + base64.b64encode(sec1).decode()
+    fp = hashlib.sha256(aegis_str.encode()).hexdigest()  # FingerprintFromAegisString parity
+    return sk, aegis_str, fp
+
+
+def sign_gateway_request(sk, method, path, vehicle, gateway, identity, ts, nonce):
+    # Empty GET body -> middleware computes body_hash = sha256_hex("")
+    body_hash = hashlib.sha256(b"").hexdigest()
+    base = "|".join([method, path, body_hash, vehicle, gateway, identity, ts, nonce])
+    sig_der = sk.sign(base.encode(), ec.ECDSA(_c_hash.SHA256()))
+    r, s = utils.decode_dss_signature(sig_der)
+    if s > P256_NOVER2:  # low-S mandatory (jwt/v5 style strictness; verifier rejects high-S)
+        s = P256_ORDER - s
+    der = utils.encode_dss_signature(r, s)
+    return base, der.hex()
+
+
+def enroll_test_gateway():
+    """Idempotently enroll canonical test gateway P08-GW1 with a dedicated P-256 key so the
+    middleware's GatewaySignature accepts its proof-of-possession. Mirrors the gateway
+    platform lifecycle (status/binding/trust = ACTIVE/ACTIVE/VERIFIED, non-revoked,
+    non-expired). Returns the keypair for signing."""
+    if not _HAS_CRYPTO:
+        return None
+    import pymysql
+    creds = read_db_creds()
+    sk, aegis_str, fp = p256_keypair()
+    conn = pymysql.connect(host=creds["host"], port=creds["port"], user=creds["user"],
+                           password=creds["password"], database=creds["database"],
+                           autocommit=True, connect_timeout=10)
+    cur = conn.cursor()
+    identity_id = "ID-" + GATEWAY
+    cur.execute("""
+        INSERT INTO gateway_identities
+          (gateway_id, identity_id, public_key_pem, key_algorithm, key_status,
+           status, binding_status, trust_status, fingerprint, revoked_at, expires_at)
+        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, NULL, NULL)
+        ON DUPLICATE KEY UPDATE
+          identity_id=VALUES(identity_id), public_key_pem=VALUES(public_key_pem),
+          key_algorithm=VALUES(key_algorithm), key_status='ACTIVE', status='ACTIVE',
+          binding_status='ACTIVE', trust_status='VERIFIED', fingerprint=VALUES(fingerprint),
+          revoked_at=NULL, expires_at=NULL
+        """, (GATEWAY, identity_id, aegis_str, "ECDSA_P256", "ACTIVE",
+              "ACTIVE", "ACTIVE", "VERIFIED", fp))
+    cur.execute("""
+        UPDATE gateways SET trust_status='VERIFIED', status='ACTIVE', online_status='ONLINE'
+        WHERE gateway_id=%s
+        """, (GATEWAY,))
+    cur.execute("SELECT public_key_pem, fingerprint FROM gateway_identities WHERE gateway_id=%s", (GATEWAY,))
+    row = cur.fetchone()
+    conn.commit()
+    cur.close()
+    conn.close()
+    return sk
+
+
+def _signed_profile_req(sk, token):
+    """Proof-of-possession GET /gateways/{gateway}/profile as the enrolled gateway."""
+    identity = "ID-" + GATEWAY
+    ts = str(int(time.time()))
+    nonce = "dk-nonce-" + uuid.uuid4().hex[:16]
+    _base, sig = sign_gateway_request(sk, "GET", "/api/v1/gateways/%s/profile" % GATEWAY,
+                                      VEHICLE, GATEWAY, identity, ts, nonce)
+    h = {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + token if token else "",
+        "X-Aegis-Vehicle-Id": VEHICLE,
+        "X-Aegis-Gateway-Id": GATEWAY,
+        "X-Aegis-Identity-Id": identity,
+        "X-Aegis-Timestamp": ts,
+        "X-Aegis-Nonce": nonce,
+        "X-Aegis-Signature": sig,
+        "X-Aegis-Signature-Algorithm": "ECDSA-P256-SHA256",
+    }
+    if not token:
+        del h["Authorization"]
+    r = urllib.request.Request(BASE + "/api/v1/gateways/%s/profile" % GATEWAY, headers=h, method="GET")
+    try:
+        with urllib.request.urlopen(r, timeout=40) as x:
+            body = x.read().decode()
+            return x.status, json.loads(body)
+    except urllib.error.HTTPError as e:
+        try:
+            return e.code, json.loads(e.read().decode())
+        except Exception:
+            return e.code, {}
+
 
 PASS, FAIL = 0, 0
 OBSERVED = []
@@ -69,7 +194,6 @@ def observe(tag, detail):
 
 
 def read_db_creds():
-    # read local dev DB creds from the repo env file (host-exposed 3307). Not printed.
     p = os.path.join(CMD, "..", "configs", "env", "platform.local.env")
     vals = {}
     for line in open(p, encoding="utf-8"):
@@ -88,8 +212,6 @@ def read_db_creds():
 
 
 def dk_lease_tx(action, subject, lease_id):
-    # Direct real-DB authoritative write on digital_key_lease (same table the worker
-    # statefeedback.Reader / transitionexec executor read/write). action in {seed_active, freeze, cleanup}.
     import pymysql
     creds = read_db_creds()
     conn = pymysql.connect(host=creds["host"], port=creds["port"], user=creds["user"],
@@ -109,7 +231,7 @@ def dk_lease_tx(action, subject, lease_id):
                    decision_decision, status, created_at)
                 VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,NOW())
                 ON DUPLICATE KEY UPDATE status='ACTIVE', valid_until=VALUES(valid_until)
-                """, (lease_id, "GR-"+bind[:12], "", bind, VEHICLE, "", "PHONE", "", 0, 0,
+                """, (lease_id, "GR-" + bind[:12], "", bind, VEHICLE, "", "PHONE", "", 0, 0,
                       now, vend, vend, "SNAP", "APPROVE", "ACTIVE"))
         elif action == "freeze":
             cur.execute("UPDATE digital_key_lease SET status='FROZEN' WHERE device_binding_id IN (%s,%s) AND status IN ('ACTIVE','RESERVED')", (subject, bind))
@@ -124,8 +246,13 @@ def dk_lease_tx(action, subject, lease_id):
         conn.close()
 
 
-def profile_has_dk_grant(tok, subject):
-    st, prof = req("GET", BASE + "/api/v1/gateways/%s/profile" % GATEWAY, token=tok)
+def profile_has_dk_grant(sk, subject, token=None, via_pop=True):
+    """Read the gateway profile and return (status, dk_grants, authorization_status)."""
+    if via_pop:
+        st, prof = _signed_profile_req(sk, token)
+    else:
+        # Explicitly NON-PoP: admin JWT only, NO X-Aegis gateway signature.
+        st, prof = req("GET", BASE + "/api/v1/gateways/%s/profile" % GATEWAY, token=token)
     if st != 200:
         return st, None, str(prof)[:160]
     grants = (prof.get("data") or {}).get("active_grants") or []
@@ -149,6 +276,15 @@ def main():
         print("[ABORT] no token")
         return 1
 
+    # FIX-V292-DK01: enroll the canonical test gateway so the profile read can exercise the
+    # genuine proof-of-possession (X-Aegis signed) path required by SEC-01.
+    sk = enroll_test_gateway()
+    check("1b enroll canonical test gateway P-256 PoP key (gateway_identities)",
+          sk is not None, "gateway=%s low-S ECDSA-P256 signer ready" % GATEWAY)
+    if sk is None:
+        print("[ABORT] no P-256 signer available (cryptography missing)")
+        return 1
+
     uid = "P09DK-" + uuid.uuid4().hex[:8]
     authid = "DKA-" + uid
     keyid = "KEY-" + uid
@@ -161,9 +297,9 @@ def main():
                  "vehicle_id": VEHICLE, "gateway_id": GATEWAY, "scopes": ["unlock", "start"]}, token=tok)
     check("2 create DK authorization", st == 200 and a.get("data", {}).get("status") == "ACTIVE",
           "key_id=%s" % a.get("data", {}).get("key_id"))
-    st, dk0, authst = profile_has_dk_grant(tok, subject)
-    check("3 NORMAL: DK grant emitted to gateway profile (no lease)",
-          st == 200 and bool(dk0), "authorization_status=%s dk_grants=%d" % (authst, len(dk0) if dk0 else 0))
+    st, dk0, authst = profile_has_dk_grant(sk, subject, via_pop=True)
+    check("3 NORMAL: DK grant emitted to gateway profile via PoP (no lease)",
+          st == 200 and bool(dk0), "authorization_status=%s dk_grants=%d via_path=pop" % (authst, len(dk0) if dk0 else 0))
     if dk0:
         check("3a NORMAL grant body", dk0[0].get("status") == "ACTIVE" and dk0[0].get("scopes") == ["unlock", "start"],
               json.dumps(dk0[0], ensure_ascii=False)[:180])
@@ -171,36 +307,49 @@ def main():
     bind, lst = dk_lease_tx("seed_active", subject, leaseid)
     check("4 seed ACTIVE digital_key_lease (canonical binding key)", lst in ("ACTIVE", "NONE"),
           "device_binding_id=%s... status=%s" % (bind[:16], lst))
-    st, dk1, authst = profile_has_dk_grant(tok, subject)
-    check("5 NORMAL: grant STILL emitted with ACTIVE lease (lease is allowed-state)",
-          st == 200 and bool(dk1), "leases_active_does_not_suppress")
+    st, dk1, authst = profile_has_dk_grant(sk, subject, via_pop=True)
+    check("5 NORMAL: grant STILL emitted via PoP with ACTIVE lease (lease is allowed-state)",
+          st == 200 and bool(dk1), "leases_active_does_not_suppress via_path=pop authorization_status=%s" % authst)
 
     print("\n[REVERSE-GOVERNANCE] clone/double-use -> lease FROZEN -> next unlock DENY")
     bind2, froz = dk_lease_tx("freeze", subject, leaseid)
     check("6 freeze lease (transitionexec.ReplaceBinding outcome) -> FROZEN",
           froz == "FROZEN", "readback_status=%s" % froz)
-    st, dk2, authst = profile_has_dk_grant(tok, subject)
+    st, dk2, authst = profile_has_dk_grant(sk, subject, via_pop=True)
     suppressed = bool(dk2) is False
-    check("7 FROZEN -> DIGITAL_KEY grant suppressed from gateway profile (next unlock DENY)",
+    check("7 FROZEN -> DIGITAL_KEY grant suppressed from gateway profile via PoP (next unlock DENY)",
           st == 200 and suppressed,
-          "dk_grants=%d authorization_status=%s" % (len(dk2) if dk2 else 0, authst))
+          "dk_grants=%d authorization_status=%s via_path=pop" % (len(dk2) if dk2 else 0, authst))
 
     print("\n[FAILCLOSED] attack / fail-closed (production ingress)")
-    # Routing note (router.go lines 60-67): GET /gateways/{id}/profile is a
-    # deliberately gateway-accessible route (no JWT) — the C++ Gateway fetches it
-    # without JWT; gateway authenticity is enforced by the device/proof-of-possession
-    # path, and manifest is likewise public. It is NOT a JWT-protected admin route,
-    # so asserting 401 here would be a test-expectation error, not a finding.
-    st, r = req("GET", BASE + "/api/v1/gateways/%s/profile" % GATEWAY, token=None)
-    observe("PROFILE_ROUTE_AUTH_MODEL",
-            "gateway profile is JWT-free gateway-accessible route (router.go line 67, deliberate); unauth GET status=%s" % st)
-    # A genuinely JWT-protected Digital Key admin path MUST reject a missing token.
+    # SEC-01 boundary: the gateway profile read route is JWT-free and PoP-gated. An admin
+    # JWT WITHOUT a gateway signature is NOT proof-of-possession, so it MUST NOT receive any
+    # authorization material. This is CORRECT behavior (not a leak), and it is asserted here.
+    st, dk_unauth, authst_unauth = profile_has_dk_grant(None, subject, token=tok, via_pop=False)
+    check("8 non-PoP read (admin JWT, no gateway signature) -> AUTH_REQUIRED, 0 grants (SEC-01 gate)",
+          st == 200 and authst_unauth == "AUTH_REQUIRED" and len(dk_unauth or []) == 0,
+          "authorization_status=%s dk_grants=%d" % (authst_unauth, len(dk_unauth or [])))
+    # Partial signature header (e.g. only X-Aegis-Gateway-Id) -> mandatory GatewaySignature 401 (fail-closed).
+    identity = "ID-" + GATEWAY
+    hh = {
+        "X-Aegis-Gateway-Id": GATEWAY,
+        "Authorization": "Bearer " + tok,
+    }
+    rr = urllib.request.Request(BASE + "/api/v1/gateways/%s/profile" % GATEWAY, headers=hh, method="GET")
+    try:
+        with urllib.request.urlopen(rr, timeout=40) as x:
+            pst = x.status
+    except urllib.error.HTTPError as e:
+        pst = e.code
+    check("9 partial X-Aegis header -> mandatory GatewaySignature 401 (no downgrade)",
+          pst == 401, "status=%s (partial header must not downgrade to partial read)" % pst)
+
     st, r = req("POST", BASE + "/api/v1/digital-key/authorizations",
                 {"key_id": "K", "vehicle_id": VEHICLE, "gateway_id": GATEWAY, "scopes": ["unlock"]}, token=None)
-    check("8 unauth create DK authorization rejected (JWT-protected admin route)",
+    check("10 unauth create DK authorization rejected (JWT-protected admin route)",
           st in (401, 403), "status=%s code=%s" % (st, r.get("code", "")))
     st, r = req("GET", BASE + "/api/v1/operations/%s" % uid, token=tok)
-    check("9 GET /operations route reachable", st in (200, 404), "status=%s code=%s" % (st, r.get("code", "")))
+    check("11 GET /operations route reachable", st in (200, 404), "status=%s code=%s" % (st, r.get("code", "")))
 
     # cleanup: drop the seeded lease so the loop is reproducible and no leftover restriction.
     dk_lease_tx("cleanup", subject, leaseid)
