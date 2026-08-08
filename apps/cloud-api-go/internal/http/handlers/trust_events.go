@@ -313,7 +313,7 @@ func (h *Handlers) ListV2XReputation(w http.ResponseWriter, r *http.Request) {
 
 	query := fmt.Sprintf(`
 SELECT entity_id, score, level, service_status, COALESCE(identity_status,'ACTIVE'),
-       event_count, COALESCE(consecutive_rejected,0), COALESCE(last_event_at, updated_at), updated_at
+       event_count, COALESCE(consecutive_rejected,0), last_update, last_update
 FROM v2x_reputation
 %s
 ORDER BY score ASC, entity_id ASC

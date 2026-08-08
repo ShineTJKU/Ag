@@ -247,24 +247,42 @@ func TestTrustEventsUsesErrorDetailForDBErrors(t *testing.T) {
 	}
 }
 
-// TestV2XReputationHandlesMissingColumnsGracefully verifies the scan uses
-// COALESCE for columns that may be NULL or were added by later migrations
-// (identity_status, consecutive_rejected, last_event_at). This keeps the
-// endpoint working on databases that haven't yet applied up37.
-func TestV2XReputationHandlesMissingColumnsGracefully(t *testing.T) {
+// TestV2XReputationQueryUsesRealSchemaColumns verifies the ListV2XReputation
+// query references only columns that actually exist in the v2x_reputation
+// table after migrations up33 + up37. Regression guard for FIX-V2XREP-01:
+// the query previously referenced last_event_at / updated_at (which do not
+// exist in the schema), causing a SQL "Unknown column" error and a 500.
+// up33 columns: entity_id/score/level/service_status/event_count/
+// positive_count/negative_count/consecutive_rejected/last_update/
+// last_trust_event_id; up37 adds identity_status.
+func TestV2XReputationQueryUsesRealSchemaColumns(t *testing.T) {
 	idx := strings.Index(trustEventsSource, "func (h *Handlers) ListV2XReputation")
 	if idx < 0 {
 		t.Fatal("ListV2XReputation not found")
 	}
+	end := strings.Index(trustEventsSource[idx:], "\nfunc ")
+	if end >= 0 {
+		idx = end
+	}
 	body := trustEventsSource[idx:]
+	// identity_status is added by up37 — COALESCE keeps it working on
+	// databases that haven't yet applied up37.
 	if !strings.Contains(body, "COALESCE(identity_status") {
 		t.Error("identity_status must use COALESCE for backward compatibility")
 	}
 	if !strings.Contains(body, "COALESCE(consecutive_rejected") {
 		t.Error("consecutive_rejected must use COALESCE for backward compatibility")
 	}
-	if !strings.Contains(body, "COALESCE(last_event_at") {
-		t.Error("last_event_at must use COALESCE for backward compatibility")
+	// last_update is the single DATETIME column from up33. The query must
+	// select it (both timestamp fields map to it), not the phantom
+	// last_event_at / updated_at columns.
+	if !strings.Contains(body, "last_update") {
+		t.Error("query must select real column last_update (up33 schema)")
+	}
+	for _, bad := range []string{"COALESCE(last_event_at", "last_event_at, updated_at"} {
+		if strings.Contains(body, bad) {
+			t.Errorf("query must not reference non-existent v2x_reputation column %q (FIX-V2XREP-01)", bad)
+		}
 	}
 }
 
