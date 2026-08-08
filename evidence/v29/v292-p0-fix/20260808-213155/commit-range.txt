@@ -1,0 +1,2 @@
+﻿832d4c5 chore(cloud-api): commit pre-existing P0-console opssvc layer (opssvc/digitalkeyopssvc/v2xopssvc)
+0637e0b docs(evidence): P0-1 handoff/blocker note (foundation CLOSED, HTTP wiring blocked by pre-existing P0 layer)

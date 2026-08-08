@@ -1,0 +1,33 @@
+﻿commit 832d4c5692fad763cb83e0d8af52d9d6c0e829be
+Author: ShineTJKU <2917078161@qq.com>
+Date:   Sat Aug 8 21:31:15 2026 +0800
+
+    chore(cloud-api): commit pre-existing P0-console opssvc layer (opssvc/digitalkeyopssvc/v2xopssvc)
+    
+    AegisTrust V2.9.2 P0-1 wiring prerequisite (task t_4bea8541): land the
+    self-contained P0 console aggregation services that the HTTP wiring
+    (handlers.go/router.go/main.go) requires at compile time.
+    
+    - opssvc: entity-panorama aggregation (service.go + service_test.go)
+    - digitalkeyopssvc: digital-key request/grant lifecycle aggregation
+    - v2xopssvc: v2x candidate/event/reputation ops aggregation
+    
+    Compiles in isolation at HEAD (go build ./internal/application/{opssvc,
+    digitalkeyopssvc,v2xopssvc}/... exit 0); unit tests pass (ok x3) in a
+    detached-HEAD scratch worktree at 0637e0b.
+    
+    NOTE: this is ONE FRAGMENT of the full pre-existing P0-console layer the
+    wiring needs. The remaining compile-time deps (auditunifiedsvc,audstatussvc,
+    healthmatrixsvc,reputationsvc,otainstalltaskssvc,otaprechecksvc + ops/ops_
+    aggregation/audit_unified/aud_status/digital_key_ops/v2x_ops/governance_
+    reputation handlers + operations.go handler) are separate follow-ups. Committing
+    only these 3 dirs does NOT unblock the HTTP wiring commit; go build ./... still
+    fails without them (see evidence v292-p0-fix).
+
+ .../application/digitalkeyopssvc/service.go        | 896 +++++++++++++++++++++
+ .../application/digitalkeyopssvc/service_test.go   | 243 ++++++
+ .../internal/application/opssvc/service.go         | 799 ++++++++++++++++++
+ .../internal/application/opssvc/service_test.go    | 231 ++++++
+ .../internal/application/v2xopssvc/service.go      | 599 ++++++++++++++
+ .../internal/application/v2xopssvc/service_test.go | 245 ++++++
+ 6 files changed, 3013 insertions(+)

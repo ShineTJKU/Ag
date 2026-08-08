@@ -1,0 +1,18 @@
+﻿go : cmd\cloud-api\main.go:14:2: package aegisdrive/cloud-api-go/internal/application/auditunifiedsvc is not in std (C:
+\Users\29170\sdk\go1.24.13-user\go\src\aegisdrive\cloud-api-go\internal\application\auditunifiedsvc)
+At line:1 char:507
++ ... oud-api\main.go" "cmd\cloud-api\main.go"; go build ./... 2>&1 | Out-F ...
++                                               ~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (cmd\cloud-api\m...uditunifiedsvc):String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+cmd\cloud-api\main.go:15:2: package aegisdrive/cloud-api-go/internal/application/audstatussvc is not in std (C:\Users\2
+9170\sdk\go1.24.13-user\go\src\aegisdrive\cloud-api-go\internal\application\audstatussvc)
+cmd\cloud-api\main.go:19:2: package aegisdrive/cloud-api-go/internal/application/healthmatrixsvc is not in std (C:\User
+s\29170\sdk\go1.24.13-user\go\src\aegisdrive\cloud-api-go\internal\application\healthmatrixsvc)
+cmd\cloud-api\main.go:22:2: package aegisdrive/cloud-api-go/internal/application/otainstalltaskssvc is not in std (C:\U
+sers\29170\sdk\go1.24.13-user\go\src\aegisdrive\cloud-api-go\internal\application\otainstalltaskssvc)
+cmd\cloud-api\main.go:23:2: package aegisdrive/cloud-api-go/internal/application/otaprechecksvc is not in std (C:\Users
+\29170\sdk\go1.24.13-user\go\src\aegisdrive\cloud-api-go\internal\application\otaprechecksvc)
+cmd\cloud-api\main.go:26:2: package aegisdrive/cloud-api-go/internal/application/reputationsvc is not in std (C:\Users\
+29170\sdk\go1.24.13-user\go\src\aegisdrive\cloud-api-go\internal\application\reputationsvc)

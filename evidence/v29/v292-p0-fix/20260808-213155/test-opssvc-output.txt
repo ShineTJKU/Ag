@@ -1,0 +1,79 @@
+﻿
+=== RUN   TestEntityPanorama_NilDBReturnsError
+--- PASS: TestEntityPanorama_NilDBReturnsError (0.00s)
+=== RUN   TestEntityPanorama_EmptyEntityIDReturnsNotFound
+--- PASS: TestEntityPanorama_EmptyEntityIDReturnsNotFound (0.00s)
+=== RUN   TestEntityNotFoundError_Error
+--- PASS: TestEntityNotFoundError_Error (0.00s)
+=== RUN   TestIsTableMissingError
+--- PASS: TestIsTableMissingError (0.00s)
+=== RUN   TestGovernanceState_RiskLevel
+--- PASS: TestGovernanceState_RiskLevel (0.00s)
+=== RUN   TestComputeSummary_NoDiagnosticsOK
+--- PASS: TestComputeSummary_NoDiagnosticsOK (0.00s)
+=== RUN   TestComputeSummary_ErrorChainPropagates
+--- PASS: TestComputeSummary_ErrorChainPropagates (0.00s)
+=== RUN   TestComputeSummary_EvidenceErrorRaisesRiskToHigh
+--- PASS: TestComputeSummary_EvidenceErrorRaisesRiskToHigh (0.00s)
+=== RUN   TestComputeSummary_DiagnosticsForcePartial
+--- PASS: TestComputeSummary_DiagnosticsForcePartial (0.00s)
+=== RUN   TestComputeSummary_RevokedGovernanceIsCriticalRisk
+--- PASS: TestComputeSummary_RevokedGovernanceIsCriticalRisk (0.00s)
+=== RUN   TestComputeSummary_AnchoredEvidenceFlag
+--- PASS: TestComputeSummary_AnchoredEvidenceFlag (0.00s)
+PASS
+ok  	aegisdrive/cloud-api-go/internal/application/opssvc	(cached)
+=== RUN   TestCreateRequestDoesNotCreateGrant
+--- PASS: TestCreateRequestDoesNotCreateGrant (0.00s)
+=== RUN   TestDecideRequestRejectDoesNotCreateGrant
+--- PASS: TestDecideRequestRejectDoesNotCreateGrant (0.00s)
+=== RUN   TestCreateGrantFromApprovedRequestRequiresApproved
+--- PASS: TestCreateGrantFromApprovedRequestRequiresApproved (0.00s)
+=== RUN   TestRevokeGrantIsSoftDelete
+--- PASS: TestRevokeGrantIsSoftDelete (0.00s)
+=== RUN   TestRevokeGrantWritesEvidence
+--- PASS: TestRevokeGrantWritesEvidence (0.00s)
+=== RUN   TestValidateGrantForGatewayDoesNotTrustPayload
+--- PASS: TestValidateGrantForGatewayDoesNotTrustPayload (0.00s)
+=== RUN   TestValidateGrantForGatewayDeniedAccessWritesAuditAndReputation
+--- PASS: TestValidateGrantForGatewayDeniedAccessWritesAuditAndReputation (0.00s)
+=== RUN   TestValidateGrantForGatewayExpiredGrantNotUsable
+--- PASS: TestValidateGrantForGatewayExpiredGrantNotUsable (0.00s)
+=== RUN   TestExpireGrantsIsAtomicAndIdempotent
+--- PASS: TestExpireGrantsIsAtomicAndIdempotent (0.00s)
+=== RUN   TestReputationImpactGoesThroughReputationService
+--- PASS: TestReputationImpactGoesThroughReputationService (0.00s)
+=== RUN   TestGrantLivesInDedicatedTable
+--- PASS: TestGrantLivesInDedicatedTable (0.00s)
+PASS
+ok  	aegisdrive/cloud-api-go/internal/application/digitalkeyopssvc	(cached)
+=== RUN   TestIngestCandidateCreatesPendingCandidate
+--- PASS: TestIngestCandidateCreatesPendingCandidate (0.00s)
+=== RUN   TestAddSupportUsesSelectForUpdateAndUniqueConstraint
+--- PASS: TestAddSupportUsesSelectForUpdateAndUniqueConstraint (0.00s)
+=== RUN   TestAddSupportDuplicateSourceDoesNotIncrementCount
+--- PASS: TestAddSupportDuplicateSourceDoesNotIncrementCount (0.00s)
+=== RUN   TestAddSupportThresholdReachedTransition
+--- PASS: TestAddSupportThresholdReachedTransition (0.00s)
+=== RUN   TestEvaluateCandidateOnlyOnce
+--- PASS: TestEvaluateCandidateOnlyOnce (0.00s)
+=== RUN   TestEvaluateCandidateExpiredCannotBeTrusted
+--- PASS: TestEvaluateCandidateExpiredCannotBeTrusted (0.00s)
+=== RUN   TestEvaluateCandidateWritesEvidence
+--- PASS: TestEvaluateCandidateWritesEvidence (0.00s)
+=== RUN   TestEvaluateCandidateAppliesReputationImpact
+--- PASS: TestEvaluateCandidateAppliesReputationImpact (0.00s)
+=== RUN   TestApplyReputationImpactUsesIdempotencyKey
+--- PASS: TestApplyReputationImpactUsesIdempotencyKey (0.00s)
+=== RUN   TestSevereViolationPenalty
+--- PASS: TestSevereViolationPenalty (0.00s)
+=== RUN   TestExpireCandidatesIsIdempotent
+--- PASS: TestExpireCandidatesIsIdempotent (0.00s)
+=== RUN   TestGetCandidateDetailAnchoredHonesty
+--- PASS: TestGetCandidateDetailAnchoredHonesty (0.00s)
+=== RUN   TestServiceDoesNotConflateWithBesuConsensus
+--- PASS: TestServiceDoesNotConflateWithBesuConsensus (0.00s)
+PASS
+ok  	aegisdrive/cloud-api-go/internal/application/v2xopssvc	(cached)
+
+

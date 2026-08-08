@@ -1,0 +1,7 @@
+﻿=== staged files for commit 832d4c5 ===
+apps/cloud-api-go/internal/application/digitalkeyopssvc/service.go
+apps/cloud-api-go/internal/application/digitalkeyopssvc/service_test.go
+apps/cloud-api-go/internal/application/opssvc/service.go
+apps/cloud-api-go/internal/application/opssvc/service_test.go
+apps/cloud-api-go/internal/application/v2xopssvc/service.go
+apps/cloud-api-go/internal/application/v2xopssvc/service_test.go
