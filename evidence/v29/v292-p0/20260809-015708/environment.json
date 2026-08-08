@@ -1,0 +1,10 @@
+{
+    "head":  "d8f3453062ee28c8ec8260e1018222285dcae4f7",
+    "timestamp":  "2026-08-09T02:02:37.0985888+08:00",
+    "branch":  "main",
+    "mysql_prod":  "aegisdrive@127.0.0.1:3307",
+    "stack":  "docker: cloud-api(8000) besu(8545) 4-validator-QBFT(8555) mysql(3307) redis(6379) workers",
+    "os":  "Windows 11 / PowerShell 7",
+    "mysql_iso_test":  "aegisdrive_rm2_test@127.0.0.1:33308",
+    "go":  "go version go1.24.13 windows/amd64"
+}

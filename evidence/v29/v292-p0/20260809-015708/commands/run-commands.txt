@@ -1,0 +1,8 @@
+python tools/e2e_p11_auditbundle_test.py          # P0-11 canonical acceptance (AEGIS_P11_MYSQL_DSN=production)
+python tools/e2e_no_vehicle_test.py               # no-vehicle regression (PASS=19/0)
+python tools/e2e_ota_chain_test.py                # OTA-chain regression (PASS=16/0)
+cd apps/cloud-api-go; go build ./...; go vet ./...; go test ./...
+cd apps/cloud-workers-go; go build ./...; go vet ./...; go test ./...
+cd apps/cloud-api-go; go test -tags=integration -run TestAuditChainFullOTAP11 ./internal/application/operationssvc/
+cd apps/cloud-workers-go; AEGIS_TEST_MYSQL_DSN=prod go test -tags=integration -run TestOTAE2E ./internal/ota/  # produce chain
+docker compose -f infra/docker/docker-compose.aegisdrive-final.yml build cloud-api && up -d --no-deps cloud-api

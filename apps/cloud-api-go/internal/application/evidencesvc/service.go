@@ -237,8 +237,8 @@ func (s *EvidenceService) VerifyChain(ctx context.Context, db *sql.DB) (VerifyCh
 // ListEvents returns all evidence events.
 func (s *EvidenceService) ListEvents(ctx context.Context, db *sql.DB) ([]*evidence.EvidenceEvent, error) {
 	rows, err := db.QueryContext(ctx, `
-		SELECT id, evidence_id, event_type, entity_type, entity_id,
-		       actor, data, COALESCE(previous_hash, ''), COALESCE(current_hash, ''), timestamp, created_at,
+		SELECT id, evidence_id, COALESCE(event_type,''), COALESCE(entity_type,''), COALESCE(entity_id,''),
+		       COALESCE(actor,''), COALESCE(data,''), COALESCE(previous_hash,''), COALESCE(current_hash,''), timestamp, created_at,
 		       COALESCE(anchor_status, 'pending') AS anchor_status,
 		       COALESCE(tx_hash, ''), COALESCE(block_number, 0), COALESCE(block_hash, ''),
 		       COALESCE(vehicle_id, ''), COALESCE(gateway_id, ''), COALESCE(seq, 0)
@@ -293,8 +293,8 @@ func (s *EvidenceSequencer) NextSeq(ctx context.Context, db *sql.DB) (int, error
 func (s *EvidenceService) GetEvent(ctx context.Context, db *sql.DB, evidenceID string) (*evidence.EvidenceEvent, error) {
 	ev := &evidence.EvidenceEvent{}
 	err := db.QueryRowContext(ctx, `
-		SELECT id, evidence_id, event_type, entity_type, entity_id,
-		       actor, data, COALESCE(previous_hash, ''), COALESCE(current_hash, ''), timestamp, created_at,
+		SELECT id, evidence_id, COALESCE(event_type,''), COALESCE(entity_type,''), COALESCE(entity_id,''),
+		       COALESCE(actor,''), COALESCE(data,''), COALESCE(previous_hash,''), COALESCE(current_hash,''), timestamp, created_at,
 		       COALESCE(anchor_status, 'pending') AS anchor_status,
 		       COALESCE(tx_hash, ''), COALESCE(block_number, 0), COALESCE(block_hash, ''),
 		       COALESCE(vehicle_id, ''), COALESCE(gateway_id, ''), COALESCE(seq, 0)
@@ -424,12 +424,16 @@ func (s *EvidenceService) VerifyBatchIntegrityWithChain(ctx context.Context, db 
 	}
 
 	// Legacy detection: is_legacy_merkle=1 OR merkle_root == "" OR merkle_root == batch_root.
-	report.IsLegacy = batch.IsLegacyMerkle || protocol.IsLegacyBatch(batch.MerkleRoot, batch.BatchRoot)
+	report.IsLegacy = batch.IsLegacyMerkle || protocol.IsLegacyBatch(batch.MerkleRoot)
 
 	// Recompute legacy batch_root (always — useful for legacy audit path).
 	if len(entries) > 0 {
-		report.RecomputedBatchRoot = protocol.BatchRoot(entries)
-		report.OffChainLegacyOK = (report.RecomputedBatchRoot == batch.BatchRoot)
+		ok, recomputed, vErr := protocol.VerifyBatch(entries, batch.BatchRoot)
+		if vErr != nil {
+			return nil, fmt.Errorf("evidencesvc: verify batch root: %w", vErr)
+		}
+		report.RecomputedBatchRoot = recomputed
+		report.OffChainLegacyOK = ok
 	}
 
 	if report.IsLegacy {
@@ -508,7 +512,7 @@ func (s *EvidenceService) GetMerkleProof(ctx context.Context, db *sql.DB, batchI
 	if err != nil {
 		return nil, err
 	}
-	if batch.IsLegacyMerkle || protocol.IsLegacyBatch(batch.MerkleRoot, batch.BatchRoot) {
+	if batch.IsLegacyMerkle || protocol.IsLegacyBatch(batch.MerkleRoot) {
 		return nil, fmt.Errorf("evidencesvc: legacy batch %s has no merkle proof", batchID)
 	}
 	ev, err := loadSingleEventRow(ctx, db, batchID, evidenceID)

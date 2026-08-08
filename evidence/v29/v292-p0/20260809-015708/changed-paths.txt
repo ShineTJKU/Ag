@@ -1,0 +1,6 @@
+A apps/cloud-api-go/internal/application/operationssvc/auditchain.go
+M apps/cloud-api-go/internal/application/operationssvc/service_integration_test.go
+M apps/cloud-api-go/internal/http/handlers/operations.go
+M apps/cloud-api-go/internal/application/evidencesvc/service.go
+A tools/e2e_p11_auditbundle_test.py
+A evidence/v29/v292-p0/20260809-015708/
