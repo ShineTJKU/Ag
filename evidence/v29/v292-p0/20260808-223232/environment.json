@@ -1,0 +1,10 @@
+﻿{
+    "cloud_api":  "127.0.0.1:8000",
+    "timestamp":  "2026-08-08 22:33:13 +08:00",
+    "besu":  "127.0.0.1:8545 (live, single node; 4-validator QBFT per P0-7)",
+    "host":  "Setaria",
+    "redis":  "aegisdrive-redis 127.0.0.1:6379",
+    "os":  "Windows 11 (PowerShell 7)",
+    "mysql":  "isolated aegisdrive-rm2-mysql 127.0.0.1:33308 database=aegisdrive_rm2_test user=aegis_rm2_test",
+    "go_version":  "go version go1.24.13 windows/amd64"
+}

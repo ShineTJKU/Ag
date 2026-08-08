@@ -1,0 +1,5 @@
+﻿apps/cloud-workers-go/internal/ota/acceptgate.go (new)
+apps/cloud-workers-go/internal/ota/acceptgate_integration_test.go (new)
+apps/cloud-workers-go/internal/ota/worker.go (added acceptAuth field)
+apps/cloud-workers-go/internal/ota/worker_test.go (added 2 CheckGatewayAccept fail-closed unit tests)
+apps/cloud-workers-go/cmd/ota-worker/main.go (production WithAcceptAuthority wiring + openAcceptAuthorityDB)

@@ -1,0 +1,6 @@
+c50ebe7 docs(evidence): FIX-P0-1c BLOCKED - P0-1 HTTP wiring compile closure exceeds ALLOWED (handlers.go/aud_status/audit_unified/governance_reputation missing)
+376b145 feat(chain): P0-4 State feedback -> Authorization read side (t_19fe16868073a)
+b81fc32 feat(chain): P0-3 Transition production executor wiring (t_19fe168680739)
+a2e135f docs(evidence): FIX-P0-1b PARTIAL ? 6 svc pkg commit + wiring BLOCKED by ALLOWED-PATHS boundary (config/contracts/evidence)
+e606317 chore(evidence): P0-2 latest_ts pointer
+2f0ab64 feat(chain): P0-2 settlement-feedback-worker public governance terminal

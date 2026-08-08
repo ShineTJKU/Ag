@@ -1,0 +1,42 @@
+======================================================================
+AegisTrust V2.9.2 ?????????docker ????
+======================================================================
+
+[1] ????
+  [PASS] cloud-api /health  {"chain": {"block_number": "0x1294", "chain_id": "20261209", "latency_ms": 3, "rpc_url": "http://besu:8545", "status": "
+  [PASS] chain/status  status=connected
+  [PASS] besu eth_blockNumber  block=4756
+
+[2] ??
+  [PASS] login JWT  {'success': True, 'ok': True, 'code': 'OK', 'message': 'ok', 'correlation_id': '', 'data': {'access_
+  [PASS] auth/me
+
+[3] ??????
+  [PASS] digital-key/authorizations list  count=0
+  [PASS] digital-key/status
+
+[4] V2X
+  [PASS] v2x/candidates
+  [PASS] v2x/reputation
+
+[5] OTA ??
+  [PASS] ota/releases list
+  [PASS] ota/campaigns list  count=0
+
+[6] ??/??
+  [PASS] evidence/status
+  [PASS] evidence/events list  count=0
+  [PASS] audit/unified
+  [PASS] governance/trust-events
+
+[7] ???
+  [PASS] besu block ??  4756 -> 4757
+  [PASS] chain/block/latest
+
+[8] ??
+  [PASS] governance/entities
+  [PASS] governance/identities
+
+======================================================================
+??: PASS=19  FAIL=0
+======================================================================

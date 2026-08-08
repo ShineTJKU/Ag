@@ -1,0 +1,1 @@
+ota-worker.exe (RUN_ONCE) against RM2 isolated mysql 33308 + redis 6379

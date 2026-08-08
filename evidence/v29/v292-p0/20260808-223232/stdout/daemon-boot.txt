@@ -1,0 +1,3 @@
+2026/08/08 14:33:01 starting ota-worker-boot-evidence stream=vehicle.ota.result group=ota-worker consumer=ota-worker-local-Setaria storage=mysql
+
+exit=0

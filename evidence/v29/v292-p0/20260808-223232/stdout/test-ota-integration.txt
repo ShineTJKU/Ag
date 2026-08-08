@@ -1,0 +1,17 @@
+=== RUN   TestGatewayAcceptRecheck_P0_5
+--- PASS: TestGatewayAcceptRecheck_P0_5 (0.12s)
+=== RUN   TestOTAE2E
+=== RUN   TestOTAE2E/NORMAL
+    e2e_integration_test.go:309: path=NORMAL operation_id=89acaaa3cf839fe71f0c5f00ded5ac8eceec48c1fd2737fbbf788df0fc697381 permit=0x0e06338cbac7453530fe420cc153fe618aa7e67ae8df3eb9b7f984315357832b o13=true o24=true state=SETTLED_TRUSTED feedback=/ bundle_anchor=true
+=== RUN   TestOTAE2E/ATTACK_BINDING_REPLACED
+    e2e_integration_test.go:309: path=ATTACK_BINDING_REPLACED operation_id=2b2fe6060dcbb9cc3fc1c622e80abb3c09871f600d655c90f40d77cfefdcd756 permit=0x45234a3c64e7c17b0cfbb8fe31d8f825fba2b2e8933f704f43ca822a00fb141f o13=false o24=false state=SETTLED_UNTRUSTED feedback=SATISFIED/SUSPENDED bundle_anchor=true
+=== RUN   TestOTAE2E/FAILURE_RECEIPT_MISMATCH
+    e2e_integration_test.go:309: path=FAILURE_RECEIPT_MISMATCH operation_id=1b35390af0219ab973f900c0c6ffdce6a15510dac4163da2d4eb0757ccdd4794 permit=0xd08a4755d7a13d36373e81a5d426b96608075b38447d3e64664791ed1213a57a o13=true o24=true state=SETTLED_UNTRUSTED feedback=SATISFIED/SUSPENDED bundle_anchor=true
+--- PASS: TestOTAE2E (0.10s)
+    --- PASS: TestOTAE2E/NORMAL (0.03s)
+    --- PASS: TestOTAE2E/ATTACK_BINDING_REPLACED (0.02s)
+    --- PASS: TestOTAE2E/FAILURE_RECEIPT_MISMATCH (0.02s)
+=== RUN   TestOTAStateFeedbackNextGrantDeny
+--- PASS: TestOTAStateFeedbackNextGrantDeny (0.05s)
+PASS
+ok  	aegisdrive/cloud-workers-go/internal/ota	(cached)
