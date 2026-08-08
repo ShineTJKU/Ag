@@ -2,16 +2,21 @@ package main
 
 import (
 	"context"
+	"database/sql"
 	"log"
 	"os"
 	"os/signal"
 	"syscall"
+	"time"
+
+	_ "github.com/go-sql-driver/mysql"
 
 	"aegisdrive/cloud-workers-go/internal/authorityruntime"
 	"aegisdrive/cloud-workers-go/internal/chain"
 	"aegisdrive/cloud-workers-go/internal/config"
 	"aegisdrive/cloud-workers-go/internal/deposition"
 	"aegisdrive/cloud-workers-go/internal/settlement"
+	"aegisdrive/cloud-workers-go/internal/transitionexec"
 	"aegisdrive/evidencev29"
 )
 
@@ -31,11 +36,13 @@ import (
 // Without a real chain reader, SETTLED is DENIED and the handoff is BLOCKED.
 //
 // Feedback leg (P0-3 boundary): the settlement worker calls the §98
-// TransitionCoordinator via authorityruntime.TransitionAdapter. The production
-// TransitionExecutor that writes authoritative business state (CapabilityEpoch /
-// Binding / reputation) is supplied by P0-3; until then a nil executor makes the
-// untrusted feedback leg fail closed (the settlement records truthfully as
-// SETTLED but the operation does not claim a fabricated terminal transition).
+// TransitionCoordinator via authorityruntime.TransitionAdapter. P0-3 supplies the
+// PRODUCTION TransitionExecutor (internal/transitionexec) that writes authoritative
+// business state (SUSPENDED CapabilityEpoch / FROZEN digital-key lease / retired
+// use-key epoch) to MySQL. If the executor's DB is unavailable the untrusted
+// feedback leg fails closed (the settlement records truthfully as SETTLED but the
+// operation does not claim a fabricated terminal transition — never a false
+// SATISFIED).
 func main() {
 	logger := log.New(os.Stdout, "", log.LstdFlags|log.LUTC)
 	cfg := config.Load()
@@ -52,10 +59,21 @@ func main() {
 		reader = deposition.NewRealChainReader(client, deposition.FinalityDepth)
 	}
 
-	// Feedback adapter: drives the §98 TransitionCoordinator on untrusted
-	// settlements. The authoritative TransitionExecutor is the P0-3 production
-	// wiring; nil here keeps the untrusted feedback leg fail-closed.
-	feedback := authorityruntime.NewTransitionAdapter(nil)
+	// Feedback adapter (P0-3 wiring): drives the §98 TransitionCoordinator on
+	// untrusted settlements with the PRODUCTION TransitionExecutor that persists
+	// the authoritative business state (SUSPENDED CapabilityEpoch / FROZEN
+	// digital-key lease / retired use-key epoch) in MySQL. The next
+	// Authorization reads this state change (P0-4). A nil/broken executor keeps
+	// the untrusted feedback leg fail-closed (no fabricated SATISFIED).
+	execDB, execOpened, errOpen := openExecDB(cfg)
+	if errOpen != nil {
+		logger.Printf("settlement-feedback-worker: authoritative executor DB unavailable: %v (untrusted feedback leg DENIED/BLOCKED, fail-closed)", errOpen)
+	}
+	executor := transitionexec.New(execDB)
+	feedback := authorityruntime.NewTransitionAdapter(executor)
+	if execOpened {
+		defer execDB.Close()
+	}
 
 	worker, err := settlement.NewWorker(ctx, cfg, logger,
 		settlement.WithChainReader(reader),
@@ -72,3 +90,30 @@ func main() {
 		logger.Fatalf("settlement-feedback-worker stopped: %v", err)
 	}
 }
+
+// openExecDB opens a dedicated MySQL handle for the authoritative
+// TransitionExecutor (P0-3). It returns (db, true(opened here), error). On
+// failure it returns (nil, false, err) so the caller binds a fail-closed
+// executor (nil db => every transition errors, no SATISFIED fabrication).
+func openExecDB(cfg config.Config) (*sql.DB, bool, error) {
+	if cfg.DatabaseDSN == "" {
+		return nil, false, errorsMissingDSN()
+	}
+	db, err := sql.Open("mysql", cfg.DatabaseDSN)
+	if err != nil {
+		return nil, false, err
+	}
+	db.SetMaxOpenConns(6)
+	db.SetMaxIdleConns(2)
+	db.SetConnMaxLifetime(15 * time.Minute)
+	if err := db.Ping(); err != nil {
+		_ = db.Close()
+		return nil, false, err
+	}
+	return db, true, nil
+}
+
+type errMissing string
+
+func (e errMissing) Error() string { return string(e) }
+func errorsMissingDSN() error      { return errMissing("transitionexec: DATABASE_URL not configured") }
