@@ -935,7 +935,7 @@ func (h *Handlers) GetGatewayProfile(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	response.Success(w, r, map[string]interface{}{
+	resp := map[string]interface{}{
 		"profile_version":          "p0-profile-v1",
 		"gateway_id":               gatewayID,
 		"vehicle_id":               vehicleID,
@@ -943,15 +943,26 @@ func (h *Handlers) GetGatewayProfile(w http.ResponseWriter, r *http.Request) {
 		"public_key_fingerprint":   fingerprintFromIdentityValue(publicKey.String),
 		"key_algorithm":            keyAlgorithm.String,
 		"software_version":         softwareVersion.String,
-		"binding_status":           bindingStatus,
-		"identity_status":          keyStatus,
-		"bind_tx_hash":             nullableString(bindTxHash),
-		"bind_block_number":        nullableInt64(bindBlockNumber),
-		"key_identity_status":      keyStatus,
 		"authorization_status":     authStatus,
 		"active_grants":            grants,
 		"last_profile_sync_source": "cloud",
-	})
+	}
+	// FIX-V292-SEC-02 / GAP-1: only a caller that presented a valid
+	// proof-of-possession for this gateway receives binding/identity lifecycle
+	// state and the on-chain bind transaction metadata. An unauthenticated or
+	// non-owning caller must never be able to distinguish ACTIVE from any other
+	// binding/identity lifecycle state (aligns the response with the "does not
+	// expose whether binding/keys are ACTIVE" claim; the EC public key, its
+	// fingerprint, key algorithm and vehicle_id are public metadata and remain
+	// present for every caller).
+	if profileAuthorized {
+		resp["binding_status"] = bindingStatus
+		resp["identity_status"] = keyStatus
+		resp["key_identity_status"] = keyStatus
+		resp["bind_tx_hash"] = nullableString(bindTxHash)
+		resp["bind_block_number"] = nullableInt64(bindBlockNumber)
+	}
+	response.Success(w, r, resp)
 }
 
 func nullableString(value sql.NullString) interface{} {
