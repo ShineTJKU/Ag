@@ -633,7 +633,7 @@ INSERT INTO v2x_reputation
   (entity_id, score, level, service_status, event_count,
    positive_count, negative_count, consecutive_rejected,
    last_update, identity_status)
-VALUES (?, ?, 'MEDIUM', 'ACTIVE', 0, 0, 0, 0, NULL, 'ACTIVE')
+VALUES (?, ?, 'MEDIUM', 'ACTIVE', 0, 0, 0, 0, NOW(), 'ACTIVE')
 ON DUPLICATE KEY UPDATE entity_id = entity_id
 `, event.SourceID, InitialScore); err != nil {
 		return nil, "", err
@@ -789,7 +789,11 @@ func (w *Worker) insertEvidenceInTx(ctx context.Context, tx *sql.Tx, event *clai
 	if result.TrustEvent.ScoreDelta < -10 {
 		riskLevel = "HIGH"
 	}
-	currentHash := result.TrustEvent.EventID
+	currentHash := computeMessageHash(event) // 64-hex sha256 of message; the
+	// evidence-worker merkle builder requires a 64-hex event_hash (a TrustEvent
+	// ID like TE-... is NOT a valid merkle leaf hash and was rejected with
+	// "merkle: event_hash must be 64 hex chars" -> V2X evidence never anchored).
+	// This mirrors OTA evidence which writes a proper sha256 event_hash.
 
 	if _, err := tx.ExecContext(ctx, `
 INSERT INTO evidence_events

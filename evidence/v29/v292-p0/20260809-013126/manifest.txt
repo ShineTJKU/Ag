@@ -1,0 +1,16 @@
+AegisDrive P0-10 V2X True E2E evidence manifest
+dir=C:\Users\29170\Desktop\AegisDrive\evidence\v29\v292-p0\20260809-013126
+generated=2026-08-08T17:33:17Z
+
+changed-paths.txt  [138 bytes]
+checksums.sha256  [1167 bytes]
+commands\run-commands.txt  [469 bytes]
+environment.json  [565 bytes]
+final-report.md  [10624 bytes]
+git-before-head.txt  [60 bytes]
+manifest.txt  [519 bytes]
+source.json  [463 bytes]
+stdout\cloud-api-build-vet-test.txt  [1090 bytes]
+stdout\cloud-workers-build-vet-test.txt  [3214 bytes]
+stdout\regression-no-vehicle.txt  [2548 bytes]
+stdout\v2x-e2e-canonical.txt  [4572 bytes]

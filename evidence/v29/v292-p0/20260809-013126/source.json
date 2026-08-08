@@ -1,0 +1,12 @@
+{
+  "type": "tool/e2e_v2x_chain_test.py + live production docker stack",
+  "script": "tools/e2e_v2x_chain_test.py",
+  "ingress": "Redis stream vehicle.v2x.decision (production message-bus stream consumer ingress; identical wire vehicle-ingress produces after HMAC envelope validation)",
+  "aspects": [
+    "NORMAL",
+    "REPLAY",
+    "ATTACK(越权/source_id forged)",
+    "REPUTATION_TRANSITION->SUBSEQUENT_WEIGHT_CHANGE",
+    "REAL_BESU_ANCHOR"
+  ]
+}

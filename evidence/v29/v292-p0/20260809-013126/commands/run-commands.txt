@@ -1,0 +1,5 @@
+py -3.14 tools/e2e_v2x_chain_test.py   # canonical P0-10 V2X E2E -> RESULT PASS=15 FAIL=0 OBS=1
+py -3.14 tools/e2e_no_vehicle_test.py  # regression -> PASS=19 FAIL=0
+(cloud-workers-go) go build ./... ; go vet ./... ; go test ./...  # exit 0
+(cloud-api-go) go build ./... ; go vet ./... ; go test ./internal/application/evidencesvc/  # exit 0
+docker compose -f infra/docker/docker-compose.aegisdrive-final.yml build cloud-v2x-worker cloud-api  # rebuild with fixes

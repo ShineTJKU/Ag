@@ -1,0 +1,17 @@
+{
+  "timestamp_utc": "2026-08-08T17:32:35Z",
+  "timestamp_local": "2026-08-09 01:32:35 +08:00",
+  "os": "Windows-11-10.0.26200-SP0",
+  "python": "3.14.0",
+  "docker_stack": {
+    "cloud_api": "http://127.0.0.1:8000",
+    "vehicle_ingress": "http://127.0.0.1:8010",
+    "besu_rpc": "http://127.0.0.1:8545",
+    "besu_qbft_rpc": "http://127.0.0.1:8555",
+    "mysql": "127.0.0.1:3307 (aegisdrive)",
+    "redis": "127.0.0.1:6379"
+  },
+  "db_user": "aegisdrive_app",
+  "stream": "vehicle.v2x.decision",
+  "worker_service": "aegisdrive-cloud-v2x-worker"
+}

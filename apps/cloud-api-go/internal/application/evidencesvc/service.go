@@ -238,9 +238,9 @@ func (s *EvidenceService) VerifyChain(ctx context.Context, db *sql.DB) (VerifyCh
 func (s *EvidenceService) ListEvents(ctx context.Context, db *sql.DB) ([]*evidence.EvidenceEvent, error) {
 	rows, err := db.QueryContext(ctx, `
 		SELECT id, evidence_id, event_type, entity_type, entity_id,
-		       actor, data, previous_hash, current_hash, timestamp, created_at,
+		       actor, data, COALESCE(previous_hash, ''), COALESCE(current_hash, ''), timestamp, created_at,
 		       COALESCE(anchor_status, 'pending') AS anchor_status,
-		       tx_hash, block_number, block_hash,
+		       COALESCE(tx_hash, ''), COALESCE(block_number, 0), COALESCE(block_hash, ''),
 		       COALESCE(vehicle_id, ''), COALESCE(gateway_id, ''), COALESCE(seq, 0)
 		FROM evidence_events ORDER BY id ASC
 	`)
@@ -294,9 +294,9 @@ func (s *EvidenceService) GetEvent(ctx context.Context, db *sql.DB, evidenceID s
 	ev := &evidence.EvidenceEvent{}
 	err := db.QueryRowContext(ctx, `
 		SELECT id, evidence_id, event_type, entity_type, entity_id,
-		       actor, data, previous_hash, current_hash, timestamp, created_at,
+		       actor, data, COALESCE(previous_hash, ''), COALESCE(current_hash, ''), timestamp, created_at,
 		       COALESCE(anchor_status, 'pending') AS anchor_status,
-		       tx_hash, block_number, block_hash,
+		       COALESCE(tx_hash, ''), COALESCE(block_number, 0), COALESCE(block_hash, ''),
 		       COALESCE(vehicle_id, ''), COALESCE(gateway_id, ''), COALESCE(seq, 0)
 		FROM evidence_events WHERE evidence_id = ?
 	`, evidenceID).Scan(
