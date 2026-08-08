@@ -1,0 +1,5 @@
+﻿HTTP GET /api/v1/operations/{operation_id} (auth'd operator JWT) against running docker stack (deployed end-state, stack_available=true)
+operation_id used: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa (random 64-hex, no operations row yet in main DB)
+HTTP status: 404 NotFound
+
+NOTE: operation_id threading + GET /operations route live in uncommitted working-tree files (router.go/operations.go/evidence.go) deployed in the running container; NOT part of committed 9f70260 (outside ALLOWED PATHS). See final-report.

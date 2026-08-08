@@ -1,0 +1,23 @@
+﻿commit 9f702602d6f6d3199bd55fc5228fe1e7387db1d3
+Author: ShineTJKU <2917078161@qq.com>
+Date:   Sat Aug 8 21:44:14 2026 +0800
+
+    chore(cloud-api): commit pre-existing P0-console layer svc pkgs (auditunified/audstatus/healthmatrix/reputation/otainstalltasks/otaprecheck)
+    
+    FIX-P0-1b (t_852e8c9b) part 1: land the standalone-buildable service-package slice of the pre-existing AegisTrust V2.9.2 P0 console layer.
+    
+    Commits the 6 pre-existing service packages as a green increment (isolated HEAD+6svc: go build ./... exit=0, unit tests PASS). The 8 aggregation handler files + 3 HTTP-wiring files cannot build within this task's ALLOWED PATHS (they depend on config.go ContractAddressesPath, besu/contracts.go LoadContractAddresses, and evidence.go threading — all outside ALLOWED PATHS); documented empirically in evidence/v29/v292-p0-fix/<ts> and escalated in final-report.
+    
+    - 10 files, +N insertions (service.go + service_test.go per package where present)
+
+ .../application/auditunifiedsvc/service.go         | 439 ++++++++++
+ .../application/auditunifiedsvc/service_test.go    | 198 +++++
+ .../internal/application/audstatussvc/service.go   | 271 ++++++
+ .../application/audstatussvc/service_test.go       | 151 ++++
+ .../application/healthmatrixsvc/service.go         | 442 ++++++++++
+ .../application/otainstalltaskssvc/service.go      | 958 +++++++++++++++++++++
+ .../application/otainstalltaskssvc/service_test.go | 319 +++++++
+ .../internal/application/otaprechecksvc/service.go | 481 +++++++++++
+ .../internal/application/reputationsvc/service.go  | 658 ++++++++++++++
+ .../application/reputationsvc/service_test.go      | 218 +++++
+ 10 files changed, 4135 insertions(+)

@@ -1,0 +1,10 @@
+﻿apps/cloud-api-go/internal/application/auditunifiedsvc/service.go
+apps/cloud-api-go/internal/application/auditunifiedsvc/service_test.go
+apps/cloud-api-go/internal/application/audstatussvc/service.go
+apps/cloud-api-go/internal/application/audstatussvc/service_test.go
+apps/cloud-api-go/internal/application/healthmatrixsvc/service.go
+apps/cloud-api-go/internal/application/otainstalltaskssvc/service.go
+apps/cloud-api-go/internal/application/otainstalltaskssvc/service_test.go
+apps/cloud-api-go/internal/application/otaprechecksvc/service.go
+apps/cloud-api-go/internal/application/reputationsvc/service.go
+apps/cloud-api-go/internal/application/reputationsvc/service_test.go
