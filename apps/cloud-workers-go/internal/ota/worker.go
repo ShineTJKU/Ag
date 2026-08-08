@@ -14,11 +14,12 @@ import (
 )
 
 type Worker struct {
-	cfg     config.Config
-	bus     bus.MessageBus
-	store   Store
-	log     *log.Logger
-	upgrade authorityruntime.UpgradePort
+	cfg        config.Config
+	bus        bus.MessageBus
+	store      Store
+	log        *log.Logger
+	upgrade    authorityruntime.UpgradePort
+	acceptAuth AcceptAuthorityReader // P0-5 §20.2 gateway-accept authoritative re-read (nil => fail-closed)
 }
 
 func NewWorker(cfg config.Config, messageBus bus.MessageBus, store Store, logger *log.Logger) *Worker {

@@ -165,3 +165,40 @@ func TestWorker_RecheckOnAccept_DeniesReplacedBinding(t *testing.T) {
 		t.Fatalf("expected deny for replaced binding, got ALLOW: %+v", got)
 	}
 }
+
+// --- P0-5 unit coverage: Worker.CheckGatewayAccept fail-closed (no DB needed) ---
+
+func TestWorker_CheckGatewayAccept_FailClosedNoAuthority(t *testing.T) {
+	w := NewWorker(config.Config{}, nil, &memoryStore{}, nil) // no WithAcceptAuthority
+	dec, err := w.CheckGatewayAccept(context.Background(), GatewayAcceptRequest{
+		GrantID: "grant-1", ReleaseID: "rel-1", VehicleID: "veh-1", GatewayID: "gw-1",
+	})
+	if err != nil {
+		t.Fatalf("unexpected err: %v", err)
+	}
+	if dec.Allow {
+		t.Fatalf("expected fail-closed DENY when no accept authority bound, got ALLOW")
+	}
+	if !strings.Contains(dec.Reason, "fail-closed") {
+		t.Fatalf("fail-closed denial should say so, got: %s", dec.Reason)
+	}
+}
+
+func TestWorker_CheckGatewayAccept_RejectsIncompleteRequest(t *testing.T) {
+	w := NewWorker(config.Config{}, nil, &memoryStore{}, nil)
+	// Missing grant / release / vehicle / gateway identity must deny, never allow.
+	for _, req := range []GatewayAcceptRequest{
+		{GrantID: "g", ReleaseID: "r", VehicleID: "v"},    // no gateway
+		{ReleaseID: "r", VehicleID: "v", GatewayID: "gw"}, // no grant
+		{GrantID: "g", VehicleID: "v", GatewayID: "gw"},   // no release
+		{GrantID: "g", ReleaseID: "r", GatewayID: "gw"},   // no vehicle
+	} {
+		dec, err := w.CheckGatewayAccept(context.Background(), req)
+		if err != nil {
+			t.Fatalf("unexpected err for %+v: %v", req, err)
+		}
+		if dec.Allow {
+			t.Fatalf("incomplete accept request %+v must deny, got ALLOW", req)
+		}
+	}
+}
