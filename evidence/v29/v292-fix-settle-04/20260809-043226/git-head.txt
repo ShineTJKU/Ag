@@ -1,7 +1,8 @@
 ﻿GAP-C(4) dual-HEAD record:
- - 实现时点 HEAD (data-reset + re-anchor + settlement driven) = ef175e9dba53d642f501f8fa1915536224a01967
-   (ef175e9, the FIX-V292-SETTLE-04 base commit; no source code changed — pure DB data remediation)
- - 证据提交 HEAD (the git commit carrying this evidence set) = the HEAD observed via 'git rev-parse HEAD'
-   at read time. This evidence is committed under git commit 'docs(evidence): FIX-V292-SETTLE-04...'.
-   History: commit 1 = 633b2df, amended 2x -> final HEAD = 7d5c44e8a1dd9611d2d6bfb34c083bd7a1032c15. The following commits
-   (evidence backfill for GAP-C) are the direct descendants of ef175e9 (the base commit).
+ - 实现时点 HEAD (data-reset / re-anchor / settlement driven) = ef175e9dba53d642f501f8fa1915536224a01967
+   (ef175e9, the FIX-V292-SETTLE-04 base commit; no source code was changed — pure DB data remediation)
+ - 证据提交 HEAD = the git HEAD carrying this evidence set, read via:
+     git rev-parse HEAD
+   This evidence is committed in 'docs(evidence): FIX-V292-SETTLE-04 old-3-OTA settlement + ref-integrity'
+   whose parent is ef175e9 (the base commit). Exactly one commit is added on top of ef175e9 for this task,
+   so the evidence-commit HEAD is the first empty-name-only child of ef175e9 (verify with git log -2).
