@@ -1,0 +1,8 @@
+{
+    "branch": "main",
+    "head_short": "c1282c4",
+    "head": "c1282c411588b3c3c5bbdc758ae853f487a9e147",
+    "repo": "AegisDrive",
+    "worktree": "main workspace (dirty, pre-existing legacy state)",
+    "note": "baseline moved 0bfea60->9fc30bf during session via concurrent P0-1 HTTP wiring commit; stacked on 9fc30bf"
+}

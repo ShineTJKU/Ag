@@ -1,0 +1,4 @@
+M apps/cloud-api-go/internal/infrastructure/crypto/gateway_signature.go
+A apps/cloud-api-go/internal/infrastructure/crypto/gateway_signature_lows_test.go
+A apps/cloud-workers-go/internal/protocol/verify.go
+A apps/cloud-workers-go/internal/protocol/verify_lows_test.go

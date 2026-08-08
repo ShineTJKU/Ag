@@ -1,0 +1,2 @@
+c1282c4 feat(cloud-api): P0-6 ECDSA gateway-signature low-S hardening + 9-item test suite (t_19fe16868073c)
+9fc30bf feat(cloud-api): P0-1 HTTP wiring commit (GET /operations + operation_id threading) [concurrent, base]
