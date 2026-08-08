@@ -1,0 +1,19 @@
+{
+    "mode":  "authorized-scope + fail-closed",
+    "branch":  "main",
+    "started_at":  "2026-08-08T22:12",
+    "shemed":  "none",
+    "verdict":  "compilation closure exceeds ALLOWED PATHS",
+    "git_write_ops":  "none",
+    "role":  "backend-dev",
+    "missing_paths":  [
+                          "apps/cloud-api-go/internal/http/handlers/handlers.go",
+                          "apps/cloud-api-go/internal/http/handlers/aud_status.go",
+                          "apps/cloud-api-go/internal/http/handlers/audit_unified.go",
+                          "apps/cloud-api-go/internal/http/handlers/governance_reputation.go"
+                      ],
+    "task_id":  "t_ea54ca95",
+    "final_status":  "BLOCKED",
+    "head":  "b81fc32eb48e7758f1ec12cd22284b9f56274919",
+    "ended_at":  "2026-08-08T22:19:34+08:00"
+}

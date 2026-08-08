@@ -1,0 +1,28 @@
+﻿go : # aegisdrive/cloud-api-go/internal/http/handlers
+At line:1 char:40
++ cd $env:TEMP\p01c-probe2\cloud-api-go; go build ./... 2>&1 | Out-File ...
++                                        ~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (# aegisdrive/cl...l/http/handlers:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+internal\http\handlers\aud_status.go:33:7: h.AudStatusService undefined (type *Handlers has no field or method AudStatu
+sService)
+internal\http\handlers\aud_status.go:38:12: h.AudStatusService undefined (type *Handlers has no field or method AudStat
+usService)
+internal\http\handlers\audit_unified.go:51:7: h.AuditUnifiedService undefined (type *Handlers has no field or method Au
+ditUnifiedService)
+internal\http\handlers\audit_unified.go:78:17: h.AuditUnifiedService undefined (type *Handlers has no field or method A
+uditUnifiedService)
+internal\http\handlers\digital_key_ops.go:26:7: h.DigitalKeyOpsSvc undefined (type *Handlers has no field or method Dig
+italKeyOpsSvc)
+internal\http\handlers\digital_key_ops.go:38:25: h.DigitalKeyOpsSvc undefined (type *Handlers has no field or method Di
+gitalKeyOpsSvc)
+internal\http\handlers\digital_key_ops.go:53:7: h.DigitalKeyOpsSvc undefined (type *Handlers has no field or method Dig
+italKeyOpsSvc)
+internal\http\handlers\digital_key_ops.go:73:15: h.DigitalKeyOpsSvc undefined (type *Handlers has no field or method Di
+gitalKeyOpsSvc)
+internal\http\handlers\digital_key_ops.go:94:7: h.DigitalKeyOpsSvc undefined (type *Handlers has no field or method Dig
+italKeyOpsSvc)
+internal\http\handlers\digital_key_ops.go:104:15: h.DigitalKeyOpsSvc undefined (type *Handlers has no field or method D
+igitalKeyOpsSvc)
+internal\http\handlers\digital_key_ops.go:104:15: too many errors
