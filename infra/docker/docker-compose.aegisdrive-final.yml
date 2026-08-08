@@ -158,6 +158,9 @@ services:
         condition: service_healthy
       besu:
         condition: service_started
+    networks:
+      - default
+      - aegisdrive-qbft-net
 
   cloud-evidence-ingest-worker:
     image: aegisdrive-cloud-evidence-ingest-worker:${AEGIS_IMAGE_TAG:-latest}
@@ -285,6 +288,9 @@ services:
         condition: service_healthy
       besu:
         condition: service_started
+    networks:
+      - default
+      - aegisdrive-qbft-net
 
   redis:
     image: redis:7.4-alpine
@@ -431,4 +437,7 @@ volumes:
 networks:
   default:
     name: aegisdrive-net
+  aegisdrive-qbft-net:
+    name: docker_aegisdrive-qbft-net
+    external: true
 
