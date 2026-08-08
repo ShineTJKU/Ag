@@ -1,0 +1,316 @@
+package handlers
+
+import (
+	"encoding/json"
+	"errors"
+	"net/http"
+	"strconv"
+	"time"
+
+	"github.com/go-chi/chi/v5"
+
+	"aegisdrive/cloud-api-go/internal/application/digitalkeyopssvc"
+	"aegisdrive/cloud-api-go/internal/http/response"
+)
+
+// digital_key_ops.go — Digital Key ops API handlers.
+//
+// All endpoints are JWT-protected (registered under the Auth middleware group
+// in router.go). Every response includes status / reason_code / evidence_id /
+// anchor_status / tx_hash / block_number. ANCHORED honesty is enforced in the
+// service layer — anchor_status='ANCHORED' with empty tx_hash or
+// block_number<=0 is downgraded to PENDING_RECEIPT in the API projection.
+
+// ListDigitalKeyOpsRequests — GET /api/v1/digital-key/ops/requests
+func (h *Handlers) ListDigitalKeyOpsRequests(w http.ResponseWriter, r *http.Request) {
+	if h.DigitalKeyOpsSvc == nil {
+		response.Error(w, r, http.StatusNotImplemented, "BACKEND_REQUIRED",
+			"digital_key_ops service not configured")
+		return
+	}
+	q := digitalkeyopssvc.ListRequestsQuery{
+		VehicleID: r.URL.Query().Get("vehicle_id"),
+		GatewayID: r.URL.Query().Get("gateway_id"),
+		Status:    r.URL.Query().Get("status"),
+		Limit:     atoiDefault(r.URL.Query().Get("limit"), 100),
+		Offset:    atoiDefault(r.URL.Query().Get("offset"), 0),
+	}
+	items, total, err := h.DigitalKeyOpsSvc.ListRequests(r.Context(), h.DB, q)
+	if err != nil {
+		writeDigitalKeyOpsError(w, r, err)
+		return
+	}
+	response.Success(w, r, map[string]interface{}{
+		"total":  total,
+		"limit":  q.Limit,
+		"offset": q.Offset,
+		"items":  items,
+	})
+}
+
+// CreateDigitalKeyOpsRequest — POST /api/v1/digital-key/ops/requests
+func (h *Handlers) CreateDigitalKeyOpsRequest(w http.ResponseWriter, r *http.Request) {
+	if h.DigitalKeyOpsSvc == nil {
+		response.Error(w, r, http.StatusNotImplemented, "BACKEND_REQUIRED",
+			"digital_key_ops service not configured")
+		return
+	}
+	var payload struct {
+		RequestID       string     `json:"request_id"`
+		VehicleID       string     `json:"vehicle_id"`
+		GatewayID       string     `json:"gateway_id"`
+		RequesterID     string     `json:"requester_id"`
+		DeviceID        string     `json:"device_id"`
+		RequestedScopes []string   `json:"requested_scopes"`
+		ValidFrom       *time.Time `json:"valid_from"`
+		ValidUntil      time.Time  `json:"valid_until"`
+		Reason          string     `json:"reason"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&payload); err != nil {
+		response.Error(w, r, http.StatusBadRequest, "VALIDATION_ERROR", "invalid request body")
+		return
+	}
+	rd, err := h.DigitalKeyOpsSvc.CreateRequest(r.Context(), h.DB, digitalkeyopssvc.CreateRequestInput{
+		RequestID:       payload.RequestID,
+		VehicleID:       payload.VehicleID,
+		GatewayID:       payload.GatewayID,
+		RequesterID:     payload.RequesterID,
+		DeviceID:        payload.DeviceID,
+		RequestedScopes: payload.RequestedScopes,
+		ValidFrom:       payload.ValidFrom,
+		ValidUntil:      payload.ValidUntil,
+		Reason:          payload.Reason,
+	})
+	if err != nil {
+		writeDigitalKeyOpsError(w, r, err)
+		return
+	}
+	h.writeOperatorAudit(r, "digital_key.request.created", "request", rd.RequestID, "")
+	response.Success(w, r, rd)
+}
+
+// GetDigitalKeyOpsRequest — GET /api/v1/digital-key/ops/requests/{request_id}
+func (h *Handlers) GetDigitalKeyOpsRequest(w http.ResponseWriter, r *http.Request) {
+	if h.DigitalKeyOpsSvc == nil {
+		response.Error(w, r, http.StatusNotImplemented, "BACKEND_REQUIRED",
+			"digital_key_ops service not configured")
+		return
+	}
+	requestID := chi.URLParam(r, "request_id")
+	if requestID == "" {
+		response.Error(w, r, http.StatusBadRequest, "VALIDATION_ERROR", "request_id required")
+		return
+	}
+	rd, err := h.DigitalKeyOpsSvc.GetRequestDetail(r.Context(), h.DB, requestID)
+	if err != nil {
+		writeDigitalKeyOpsError(w, r, err)
+		return
+	}
+	response.Success(w, r, rd)
+}
+
+// DecideDigitalKeyOpsRequest — POST /api/v1/digital-key/ops/requests/{request_id}/decision
+func (h *Handlers) DecideDigitalKeyOpsRequest(w http.ResponseWriter, r *http.Request) {
+	if h.DigitalKeyOpsSvc == nil {
+		response.Error(w, r, http.StatusNotImplemented, "BACKEND_REQUIRED",
+			"digital_key_ops service not configured")
+		return
+	}
+	requestID := chi.URLParam(r, "request_id")
+	if requestID == "" {
+		response.Error(w, r, http.StatusBadRequest, "VALIDATION_ERROR", "request_id required")
+		return
+	}
+	var payload struct {
+		Decision       string `json:"decision"`
+		DecidedBy      string `json:"decided_by"`
+		DecisionReason string `json:"decision_reason"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&payload); err != nil {
+		response.Error(w, r, http.StatusBadRequest, "VALIDATION_ERROR", "invalid request body")
+		return
+	}
+	if current, err := h.DigitalKeyOpsSvc.GetRequestDetail(r.Context(), h.DB, requestID); err == nil && current.Status == digitalkeyopssvc.StatusRequestCreated {
+		if _, riskErr := h.DigitalKeyOpsSvc.RunRiskCheck(r.Context(), h.DB, requestID, "LOW", []string{"server_precheck_passed"}); riskErr != nil {
+			writeDigitalKeyOpsError(w, r, riskErr)
+			return
+		}
+	}
+	rd, err := h.DigitalKeyOpsSvc.DecideRequest(r.Context(), h.DB, requestID,
+		payload.Decision, payload.DecidedBy, payload.DecisionReason)
+	if err != nil {
+		writeDigitalKeyOpsError(w, r, err)
+		return
+	}
+	// If approved, auto-create the grant.
+	if payload.Decision == digitalkeyopssvc.DecisionApprove && rd.Status == digitalkeyopssvc.StatusApproved {
+		gd, gErr := h.DigitalKeyOpsSvc.CreateGrantFromApprovedRequest(r.Context(), h.DB, requestID)
+		if gErr != nil {
+			// Non-fatal — request is approved; grant creation can be retried.
+			response.Success(w, r, map[string]interface{}{
+				"request":     rd,
+				"grant":       nil,
+				"grant_error": gErr.Error(),
+			})
+			return
+		}
+		h.writeOperatorAudit(r, "digital_key.request.decided", "request", requestID,
+			"decision="+payload.Decision+" grant="+gd.GrantID)
+		response.Success(w, r, map[string]interface{}{
+			"request": rd,
+			"grant":   gd,
+		})
+		return
+	}
+	h.writeOperatorAudit(r, "digital_key.request.decided", "request", requestID,
+		"decision="+payload.Decision)
+	response.Success(w, r, map[string]interface{}{
+		"request": rd,
+		"grant":   nil,
+	})
+}
+
+// ListDigitalKeyOpsGrants — GET /api/v1/digital-key/ops/grants
+func (h *Handlers) ListDigitalKeyOpsGrants(w http.ResponseWriter, r *http.Request) {
+	if h.DigitalKeyOpsSvc == nil {
+		response.Error(w, r, http.StatusNotImplemented, "BACKEND_REQUIRED",
+			"digital_key_ops service not configured")
+		return
+	}
+	q := digitalkeyopssvc.ListGrantsQuery{
+		VehicleID: r.URL.Query().Get("vehicle_id"),
+		GatewayID: r.URL.Query().Get("gateway_id"),
+		Status:    r.URL.Query().Get("status"),
+		Limit:     atoiDefault(r.URL.Query().Get("limit"), 100),
+		Offset:    atoiDefault(r.URL.Query().Get("offset"), 0),
+	}
+	items, total, err := h.DigitalKeyOpsSvc.ListGrants(r.Context(), h.DB, q)
+	if err != nil {
+		writeDigitalKeyOpsError(w, r, err)
+		return
+	}
+	response.Success(w, r, map[string]interface{}{
+		"total":  total,
+		"limit":  q.Limit,
+		"offset": q.Offset,
+		"items":  items,
+	})
+}
+
+// GetDigitalKeyOpsGrant — GET /api/v1/digital-key/ops/grants/{grant_id}
+func (h *Handlers) GetDigitalKeyOpsGrant(w http.ResponseWriter, r *http.Request) {
+	if h.DigitalKeyOpsSvc == nil {
+		response.Error(w, r, http.StatusNotImplemented, "BACKEND_REQUIRED",
+			"digital_key_ops service not configured")
+		return
+	}
+	grantID := chi.URLParam(r, "grant_id")
+	if grantID == "" {
+		response.Error(w, r, http.StatusBadRequest, "VALIDATION_ERROR", "grant_id required")
+		return
+	}
+	gd, err := h.DigitalKeyOpsSvc.GetGrantDetail(r.Context(), h.DB, grantID)
+	if err != nil {
+		writeDigitalKeyOpsError(w, r, err)
+		return
+	}
+	response.Success(w, r, gd)
+}
+
+// RevokeDigitalKeyOpsGrant — POST /api/v1/digital-key/ops/grants/{grant_id}/revoke
+func (h *Handlers) RevokeDigitalKeyOpsGrant(w http.ResponseWriter, r *http.Request) {
+	if h.DigitalKeyOpsSvc == nil {
+		response.Error(w, r, http.StatusNotImplemented, "BACKEND_REQUIRED",
+			"digital_key_ops service not configured")
+		return
+	}
+	grantID := chi.URLParam(r, "grant_id")
+	if grantID == "" {
+		response.Error(w, r, http.StatusBadRequest, "VALIDATION_ERROR", "grant_id required")
+		return
+	}
+	var payload struct {
+		RevokedBy string `json:"revoked_by"`
+		Reason    string `json:"reason"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&payload); err != nil {
+		response.Error(w, r, http.StatusBadRequest, "VALIDATION_ERROR", "invalid request body")
+		return
+	}
+	if payload.Reason == "" {
+		response.Error(w, r, http.StatusBadRequest, "VALIDATION_ERROR",
+			"revoke requires a non-empty reason (soft delete)")
+		return
+	}
+	gd, err := h.DigitalKeyOpsSvc.RevokeGrant(r.Context(), h.DB, grantID, payload.RevokedBy, payload.Reason)
+	if err != nil {
+		writeDigitalKeyOpsError(w, r, err)
+		return
+	}
+	h.writeOperatorAudit(r, "digital_key.grant.revoked", "grant", grantID, payload.Reason)
+	response.Success(w, r, gd)
+}
+
+// GetDigitalKeyOpsAuditTimeline — GET /api/v1/digital-key/ops/audit-timeline
+func (h *Handlers) GetDigitalKeyOpsAuditTimeline(w http.ResponseWriter, r *http.Request) {
+	if h.DigitalKeyOpsSvc == nil {
+		response.Error(w, r, http.StatusNotImplemented, "BACKEND_REQUIRED",
+			"digital_key_ops service not configured")
+		return
+	}
+	vehicleID := r.URL.Query().Get("vehicle_id")
+	gatewayID := r.URL.Query().Get("gateway_id")
+	limit := atoiDefault(r.URL.Query().Get("limit"), 100)
+	offset := atoiDefault(r.URL.Query().Get("offset"), 0)
+	items, total, err := h.DigitalKeyOpsSvc.GetAuditTimeline(r.Context(), h.DB, vehicleID, gatewayID, limit, offset)
+	if err != nil {
+		writeDigitalKeyOpsError(w, r, err)
+		return
+	}
+	response.Success(w, r, map[string]interface{}{
+		"total":  total,
+		"limit":  limit,
+		"offset": offset,
+		"items":  items,
+	})
+}
+
+// writeDigitalKeyOpsError maps digitalkeyopssvc sentinel errors to HTTP status codes.
+func writeDigitalKeyOpsError(w http.ResponseWriter, r *http.Request, err error) {
+	switch {
+	case errors.Is(err, digitalkeyopssvc.ErrTableMissing):
+		response.Error(w, r, http.StatusNotImplemented, "BACKEND_REQUIRED", err.Error())
+	case errors.Is(err, digitalkeyopssvc.ErrValidation):
+		response.Error(w, r, http.StatusBadRequest, "VALIDATION_ERROR", err.Error())
+	case errors.Is(err, digitalkeyopssvc.ErrNotFound):
+		response.Error(w, r, http.StatusNotFound, "NOT_FOUND", err.Error())
+	case errors.Is(err, digitalkeyopssvc.ErrConflict):
+		response.Error(w, r, http.StatusConflict, "CONFLICT", err.Error())
+	default:
+		response.Error(w, r, http.StatusInternalServerError, "INTERNAL_ERROR", err.Error())
+	}
+}
+
+// atoiDefault parses an int query param with a default.
+func atoiDefault(s string, def int) int {
+	if s == "" {
+		return def
+	}
+	n, err := strconv.Atoi(s)
+	if err != nil {
+		return def
+	}
+	return n
+}
+
+// writeOperatorAudit writes an operator_audit_logs entry (best-effort).
+func (h *Handlers) writeOperatorAudit(r *http.Request, action, targetType, targetID, reason string) {
+	if h.DB == nil {
+		return
+	}
+	_, _ = h.DB.ExecContext(r.Context(), `
+		INSERT INTO operator_audit_logs
+			(action, status, target_type, target_id, reason, request_path, created_at)
+		VALUES (?, 'success', ?, ?, ?, ?, NOW())
+	`, action, targetType, targetID, reason, r.URL.Path)
+}

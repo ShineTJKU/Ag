@@ -3,10 +3,20 @@ package handlers
 import (
 	"database/sql"
 
+	"aegisdrive/cloud-api-go/internal/application/auditunifiedsvc"
+	"aegisdrive/cloud-api-go/internal/application/audstatussvc"
 	"aegisdrive/cloud-api-go/internal/application/authsvc"
+	"aegisdrive/cloud-api-go/internal/application/digitalkeyopssvc"
 	"aegisdrive/cloud-api-go/internal/application/evidencesvc"
+	"aegisdrive/cloud-api-go/internal/application/healthmatrixsvc"
 	"aegisdrive/cloud-api-go/internal/application/keygrantsvc"
+	"aegisdrive/cloud-api-go/internal/application/operationssvc"
+	"aegisdrive/cloud-api-go/internal/application/opssvc"
+	"aegisdrive/cloud-api-go/internal/application/otainstalltaskssvc"
+	"aegisdrive/cloud-api-go/internal/application/otaprechecksvc"
 	"aegisdrive/cloud-api-go/internal/application/otasvc"
+	"aegisdrive/cloud-api-go/internal/application/reputationsvc"
+	"aegisdrive/cloud-api-go/internal/application/v2xopssvc"
 	"aegisdrive/cloud-api-go/internal/config"
 	"aegisdrive/cloud-api-go/internal/infrastructure/besu"
 	miniowrap "aegisdrive/cloud-api-go/internal/infrastructure/minio"
@@ -14,14 +24,24 @@ import (
 
 // Handlers holds all shared dependencies for HTTP handlers.
 type Handlers struct {
-	DB              *sql.DB
-	Config          *config.Config
-	Storage         *miniowrap.Storage
-	AuthService     *authsvc.AuthService
-	OtaService      *otasvc.OtaService
-	KeyGrantService *keygrantsvc.KeyGrantService
-	EvidenceService *evidencesvc.EvidenceService
-	ChainRegistry   *besu.Registry
+	DB                  *sql.DB
+	Config              *config.Config
+	Storage             *miniowrap.Storage
+	AuthService         *authsvc.AuthService
+	OtaService          *otasvc.OtaService
+	KeyGrantService     *keygrantsvc.KeyGrantService
+	EvidenceService     *evidencesvc.EvidenceService
+	ChainRegistry       *besu.Registry
+	OpsService          *opssvc.Service             // Entity Panorama aggregation
+	AuditUnifiedService *auditunifiedsvc.Service    // Unified Audit timeline aggregation
+	AudStatusService    *audstatussvc.Service       // AUD acceptance status + release gate
+	HealthMatrixService *healthmatrixsvc.Service    // System health matrix aggregation
+	OtaPrecheckService  *otaprechecksvc.Service     // OTA campaign precheck aggregation
+	OtaInstallTaskSvc   *otainstalltaskssvc.Service // OTA install task lifecycle + ops-detail
+	ReputationSvc       *reputationsvc.Service      // Business entity reputation (not Besu nodes)
+	DigitalKeyOpsSvc    *digitalkeyopssvc.Service   // Digital Key request/grant lifecycle
+	V2XOpsSvc           *v2xopssvc.Service          // V2X candidate/event/reputation ops
+	OperationSvc        *operationssvc.Service      // P0-1 operations ledger
 }
 
 // NewHandlers creates a Handlers with the provided dependencies.
@@ -34,15 +54,35 @@ func NewHandlers(
 	keyGrantSvc *keygrantsvc.KeyGrantService,
 	evidenceSvc *evidencesvc.EvidenceService,
 	chainRegistry *besu.Registry,
+	opsSvc *opssvc.Service,
+	auditUnifiedSvc *auditunifiedsvc.Service,
+	audStatusSvc *audstatussvc.Service,
+	healthMatrixSvc *healthmatrixsvc.Service,
+	otaPrecheckSvc *otaprechecksvc.Service,
+	otaInstallTaskSvc *otainstalltaskssvc.Service,
+	reputationSvc *reputationsvc.Service,
+	digitalKeyOpsSvc *digitalkeyopssvc.Service,
+	v2xOpsSvc *v2xopssvc.Service,
+	operationSvc *operationssvc.Service,
 ) *Handlers {
 	return &Handlers{
-		DB:              db,
-		Config:          cfg,
-		Storage:         storage,
-		AuthService:     authSvc,
-		OtaService:      otaSvc,
-		KeyGrantService: keyGrantSvc,
-		EvidenceService: evidenceSvc,
-		ChainRegistry:   chainRegistry,
+		DB:                  db,
+		Config:              cfg,
+		Storage:             storage,
+		AuthService:         authSvc,
+		OtaService:          otaSvc,
+		KeyGrantService:     keyGrantSvc,
+		EvidenceService:     evidenceSvc,
+		ChainRegistry:       chainRegistry,
+		OpsService:          opsSvc,
+		AuditUnifiedService: auditUnifiedSvc,
+		AudStatusService:    audStatusSvc,
+		HealthMatrixService: healthMatrixSvc,
+		OtaPrecheckService:  otaPrecheckSvc,
+		OtaInstallTaskSvc:   otaInstallTaskSvc,
+		ReputationSvc:       reputationSvc,
+		DigitalKeyOpsSvc:    digitalKeyOpsSvc,
+		V2XOpsSvc:           v2xOpsSvc,
+		OperationSvc:        operationSvc,
 	}
 }

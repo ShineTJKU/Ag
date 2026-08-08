@@ -115,17 +115,17 @@ func (s *EvidenceService) PostEvent(
 			 event_hash, prev_event_hash, payload_json, anchor_status,
 			 evidence_id, entity_type, entity_id, actor, data,
 			 previous_hash, current_hash, timestamp, created_at,
-			 vehicle_id, gateway_id)
+			 vehicle_id, gateway_id, operation_id)
 		VALUES (?, ?, ?, ?, ?,
 		        ?, ?, ?, ?,
 		        ?, ?, ?, ?, ?,
 		        ?, ?, ?, NOW(),
-		        ?, ?)
+		        ?, ?, ?)
 	`, evidenceID, nextSeq, event.EventType, event.EntityID, "HIGH",
 		eventHash, event.PreviousHash, dataJSON, "UPLOADED",
 		event.EvidenceID, event.EntityType, event.EntityID,
 		event.Actor, event.Data, event.PreviousHash, event.CurrentHash, event.Timestamp,
-		event.VehicleID, event.GatewayID,
+		event.VehicleID, event.GatewayID, event.OperationID,
 	)
 	if err != nil {
 		return "", fmt.Errorf("evidencesvc: insert event: %w", err)

@@ -11,10 +11,20 @@ import (
 	"syscall"
 	"time"
 
+	"aegisdrive/cloud-api-go/internal/application/auditunifiedsvc"
+	"aegisdrive/cloud-api-go/internal/application/audstatussvc"
 	"aegisdrive/cloud-api-go/internal/application/authsvc"
+	"aegisdrive/cloud-api-go/internal/application/digitalkeyopssvc"
 	"aegisdrive/cloud-api-go/internal/application/evidencesvc"
+	"aegisdrive/cloud-api-go/internal/application/healthmatrixsvc"
 	"aegisdrive/cloud-api-go/internal/application/keygrantsvc"
+	"aegisdrive/cloud-api-go/internal/application/opssvc"
+	"aegisdrive/cloud-api-go/internal/application/otainstalltaskssvc"
+	"aegisdrive/cloud-api-go/internal/application/otaprechecksvc"
 	"aegisdrive/cloud-api-go/internal/application/otasvc"
+	"aegisdrive/cloud-api-go/internal/application/operationssvc"
+	"aegisdrive/cloud-api-go/internal/application/reputationsvc"
+	"aegisdrive/cloud-api-go/internal/application/v2xopssvc"
 	"aegisdrive/cloud-api-go/internal/config"
 	apphttp "aegisdrive/cloud-api-go/internal/http"
 	"aegisdrive/cloud-api-go/internal/http/handlers"
@@ -23,6 +33,7 @@ import (
 	"aegisdrive/cloud-api-go/internal/infrastructure/minio"
 	"aegisdrive/cloud-api-go/internal/infrastructure/mysql"
 	"aegisdrive/cloud-api-go/internal/infrastructure/outbox"
+	"database/sql"
 )
 
 func main() {
@@ -47,6 +58,9 @@ func main() {
 	// ---- Database migrations ----
 	if err := migrations.RunMigrations(db); err != nil {
 		log.Fatalf("migrations: %v", err)
+	}
+	if err := migrations.EnsureBootstrapAdmin(db); err != nil {
+		log.Fatalf("bootstrap admin: %v", err)
 	}
 	slog.Info("migrations applied")
 
@@ -78,13 +92,40 @@ func main() {
 	otaSvc := otasvc.NewOtaService(cfg)
 	keyGrantSvc := keygrantsvc.NewKeyGrantService(cfg)
 	evidenceSvc := evidencesvc.NewEvidenceService()
+	// Operations console aggregation services (P0): Entity Panorama, Unified
+	// Audit, AUD acceptance status. These replace the frontend's parallel
+	// Promise.allSettled拼接 with backend-driven aggregation.
+	opsSvc := opssvc.NewService()
+	auditUnifiedSvc := auditunifiedsvc.NewService()
+	audStatusSvc := audstatussvc.NewService()
+	healthMatrixSvc := healthmatrixsvc.NewService()
+	otaPrecheckSvc := otaprechecksvc.NewService()
+	otaInstallTaskSvc := otainstalltaskssvc.NewService()
 
+	// P0 business state machines (this round): unified reputation service is
+	// the foundation; digitalkeyopssvc and v2xopssvc depend on it for atomic
+	// reputation impact (R6 fix). The adapter wraps reputationsvc.Service to
+	// satisfy the lightweight ReputationClient interface both services expect
+	// (avoids a hard import cycle).
+	reputationSvc := reputationsvc.NewService()
+	reputationAdapter := &reputationClientAdapter{svc: reputationSvc}
+	digitalKeyOpsSvc := digitalkeyopssvc.NewService(reputationAdapter)
+	v2xOpsSvc := v2xopssvc.NewService(reputationAdapter)
+
+	operationsSvc := operationssvc.NewService()
 	// ---- Besu Blockchain Client ----
 	var chainRegistry *besu.Registry
 	if cfg.BesuRPCURL != "" {
 		chainIDInt, err := strconv.ParseInt(cfg.ChainID, 10, 64)
 		if err != nil || chainIDInt == 0 {
 			chainIDInt = 20261209
+		}
+
+		if err := besu.LoadContractAddresses(cfg.ContractAddressesPath, "/app/configs/chain/contract_addresses.besu.json", "configs/chain/contract_addresses.besu.json"); err != nil {
+			slog.Error("failed to load besu contract addresses", "error", err)
+			if os.Getenv("AEGIS_REQUIRE_CONTRACT_ADDRESSES") == "true" {
+				os.Exit(1)
+			}
 		}
 
 		besuClient, err := besu.NewClient(cfg.BesuRPCURL, chainIDInt, cfg.AnchorSignerPrivateKey)
@@ -141,8 +182,10 @@ func main() {
 	}
 
 	// ---- HTTP Handlers ----
-	h := handlers.NewHandlers(db, cfg, storage, authSvc, otaSvc, keyGrantSvc, evidenceSvc, chainRegistry)
-
+	h := handlers.NewHandlers(db, cfg, storage, authSvc, otaSvc, keyGrantSvc, evidenceSvc, chainRegistry,
+		opsSvc, auditUnifiedSvc, audStatusSvc, healthMatrixSvc, otaPrecheckSvc, otaInstallTaskSvc,
+		reputationSvc, digitalKeyOpsSvc, v2xOpsSvc,
+		operationsSvc)
 	// ---- HTTP Router ----
 	router := apphttp.NewRouter(h, chainRegistry, outboxWorker)
 
@@ -175,10 +218,47 @@ func main() {
 		}
 	}()
 
-	slog.Info("starting AegisDrive Go Cloud API", "port", cfg.ServerPort, "chain_network", "AegisDrive Besu QBFT Permissioned Network")
+	slog.Info("starting AegisDrive Go Cloud API", "port", cfg.ServerPort, "chain_mode", cfg.ChainMode, "chain_rpc_url", cfg.BesuRPCURL)
 	if err := srv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
 		log.Fatalf("server: %v", err)
 	}
 
 	slog.Info("server stopped")
+}
+
+// reputationClientAdapter wraps *reputationsvc.Service to satisfy the
+// lightweight ReputationClient interface expected by digitalkeyopssvc and
+// v2xopssvc. The interface only needs ApplyReputationEvent with positional
+// args; the adapter translates that to reputationsvc.ReputationEventInput.
+//
+// This indirection avoids a hard import cycle: digitalkeyopssvc and v2xopssvc
+// declare their own ReputationClient interface, and main.go wires the concrete
+// reputationsvc.Service via this adapter. Both interfaces have identical
+// signatures, so a single adapter satisfies both.
+type reputationClientAdapter struct {
+	svc *reputationsvc.Service
+}
+
+// ApplyReputationEvent implements the ReputationClient interface used by
+// digitalkeyopssvc and v2xopssvc.
+func (a *reputationClientAdapter) ApplyReputationEvent(
+	ctx context.Context, db *sql.DB,
+	subjectID, subjectType, domain, eventType string,
+	scoreDelta float64,
+	reasonCode, sourceEventID, idempotencyKey string,
+) error {
+	if a == nil || a.svc == nil {
+		return nil
+	}
+	_, _, err := a.svc.ApplyReputationEvent(ctx, db, reputationsvc.ReputationEventInput{
+		SubjectID:      subjectID,
+		SubjectType:    subjectType,
+		Domain:         domain,
+		EventType:      eventType,
+		ScoreDelta:     scoreDelta,
+		ReasonCode:     reasonCode,
+		SourceEventID:  sourceEventID,
+		IdempotencyKey: idempotencyKey,
+	})
+	return err
 }

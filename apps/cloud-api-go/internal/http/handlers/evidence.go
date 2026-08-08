@@ -5,13 +5,18 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"log/slog"
 	"net/http"
 
 	"github.com/go-chi/chi/v5"
 
+	"aegisdrive/cloud-api-go/internal/application/operationssvc"
+	"aegisdrive/cloud-api-go/internal/application/otainstalltaskssvc"
 	"aegisdrive/cloud-api-go/internal/domain/evidence"
 	"aegisdrive/cloud-api-go/internal/http/middleware"
 	"aegisdrive/cloud-api-go/internal/http/response"
+	"crypto/rand"
+	"encoding/hex"
 )
 
 // PostEvidenceEvent receives an evidence event from a C++ Gateway.
@@ -71,12 +76,49 @@ func (h *Handlers) PostEvidenceEvent(w http.ResponseWriter, r *http.Request) {
 		ev.Data = string(rawBytes)
 	}
 
+	// P0-1 threaded operation_id: read the canonical operation-id carrier, or
+	// generate one at the HTTP entry. A real business request now owns an
+	// operations row (REQUESTED) and threads the SAME id into evidence_events,
+	// so GET /operations/{operation_id} can rebuild this responsibility chain.
+	operationID := r.Header.Get(OperationIDHeader)
+	if operationID == "" {
+		rawOp := make([]byte, 32)
+		if _, err := rand.Read(rawOp); err != nil {
+			response.Error(w, r, http.StatusInternalServerError, "INTERNAL", "failed to generate operation_id")
+			return
+		}
+		operationID = hex.EncodeToString(rawOp)
+	} else {
+		// fail-closed: a supplied operation_id must be canonical (32 bytes hex).
+		rawOp, err := hex.DecodeString(operationID)
+		if err != nil || len(rawOp) != 32 {
+			response.Error(w, r, http.StatusBadRequest, "INVALID_OPERATION_ID", "X-Aegis-Operation-Id must be 64 lowercase hex chars")
+			return
+		}
+	}
+	businessType := "OTA"
+	if ev.EntityType != "" {
+		businessType = ev.EntityType
+	}
+	if h.OperationSvc != nil {
+		if err := h.OperationSvc.Create(r.Context(), h.DB, operationID, businessType, ev.VehicleID); err != nil {
+			response.Error(w, r, http.StatusInternalServerError, "INTERNAL_ERROR", "failed to create operation: "+err.Error())
+			return
+		}
+	}
+	ev.OperationID = operationID
 	evidenceID, err := h.EvidenceService.PostEvent(r.Context(), h.DB, &ev)
 	if err != nil {
 		response.Error(w, r, http.StatusInternalServerError, "INTERNAL_ERROR", "failed to post evidence event: "+err.Error())
 		return
 	}
 
+	// P0-1: evidence persisted -> advance the operation state machine.
+	if h.OperationSvc != nil {
+		if err := h.OperationSvc.Transition(r.Context(), h.DB, operationID, operationssvc.StatusEvidenced); err != nil {
+			slog.Warn("operation transition to EVIDENCED failed", "operation_id", operationID, "err", err.Error())
+		}
+	}
 	// Audit log for evidence event creation.
 	h.DB.ExecContext(r.Context(), `
 		INSERT INTO operator_audit_logs (release_id, action, actor_id, details, entity_type, entity_id, created_at)
@@ -104,7 +146,33 @@ func (h *Handlers) applyGatewayEvidenceSideEffects(ctx context.Context, raw map[
 	vehicleID, _ := raw["vehicle_id"].(string)
 	gatewayID, _ := raw["gateway_id"].(string)
 	releaseID, _ := raw["release_id"].(string)
+	campaignID, _ := raw["campaign_id"].(string)
 	simulatorResult, _ := raw["simulator_result"].(string)
+	errorMessage, _ := raw["error_message"].(string)
+	evidenceID, _ := raw["evidence_id"].(string)
+
+	// Write the install result back to ota_install_tasks (if a campaign context
+	// is present). This does NOT mutate vehicles.current_version — that update
+	// is only performed when the install is verified successful below.
+	if h.OtaInstallTaskSvc != nil && campaignID != "" && vehicleID != "" && gatewayID != "" {
+		installResult := otainstalltaskssvc.GatewayInstallResult{
+			CampaignID:   campaignID,
+			VehicleID:    vehicleID,
+			GatewayID:    gatewayID,
+			EvidenceID:   evidenceID,
+			Decision:     decision,
+			ReasonCode:   reasonCode,
+			SimulatorRes: simulatorResult,
+			ErrorMessage: errorMessage,
+		}
+		if err := h.OtaInstallTaskSvc.UpdateFromGatewayInstallResult(ctx, h.DB, installResult); err != nil {
+			// Non-fatal: do not block evidence write just because task update
+			// failed. Log via slog so the failure is observable.
+			slog.Warn("applyGatewayEvidenceSideEffects: install task update failed (non-fatal)",
+				"campaign_id", campaignID, "vehicle_id", vehicleID, "error", err.Error())
+		}
+	}
+
 	if decision != "ALLOW" && decision != "SUCCESS" {
 		return nil
 	}

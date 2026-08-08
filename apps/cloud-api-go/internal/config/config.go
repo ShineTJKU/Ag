@@ -19,6 +19,7 @@ type Config struct {
 	BesuRPCURL             string
 	ChainMode              string
 	ChainID                string
+	ContractAddressesPath  string
 	AnchorSignerPrivateKey string
 	OTAChunkSize           int64
 	OTAMaxUploadMB         int64
@@ -40,6 +41,7 @@ func Load() *Config {
 		BesuRPCURL:             getEnv("BESU_RPC_URL", getEnv("CHAIN_RPC_URL", getEnv("AEGIS_CHAIN_RPC_URL", "http://127.0.0.1:8545"))),
 		ChainMode:              getEnv("CHAIN_MODE", "local"),
 		ChainID:                getEnv("CHAIN_ID", getEnv("AEGIS_CHAIN_ID", "20261209")),
+		ContractAddressesPath:  getEnv("CONTRACT_ADDRESSES_PATH", getEnv("AEGIS_CONTRACT_ADDRESSES_PATH", "configs/chain/contract_addresses.besu.json")),
 		AnchorSignerPrivateKey: getEnv("ANCHOR_SIGNER_PRIVATE_KEY", ""),
 		OTAChunkSize:           getEnvInt64("OTA_CHUNK_SIZE", 268435456),
 		OTAMaxUploadMB:         getEnvInt64("OTA_MAX_UPLOAD_MB", 512),

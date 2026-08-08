@@ -216,7 +216,104 @@ func NewRouter(h *handlers.Handlers, chainRegistry *besu.Registry, outboxWorker 
 
 			r.Route("/audit", func(r chi.Router) {
 				r.Get("/user-operations", h.ListUserOperationAuditLogs)
-			})
+				// P0 backend aggregation: unified audit timeline. Replaces the
+				// frontend's parallel scrape of operator-audit / evidence /
+				// trust / governance APIs with a single backend-driven timeline.
+				r.Get("/unified", h.GetUnifiedAudit)
+				// P0 backend aggregation: authoritative AUD-01..AUD-16 status +
+				// release-gate summary. Frontend MUST NOT hardcode AUD status.
+				r.Get("/aud-status", h.GetAudStatus)
+		})
+
+		// ---- Operations console aggregation (P0) ----
+		// Entity Panorama: single entity's state across OTA / Digital Key /
+		// V2X / Evidence / Governance chains in one response. Replaces the
+		// frontend's Promise.allSettled拼接 of fleet / digital-key / v2x /
+		// evidence APIs.
+		r.Get("/ops/entities/{entity_id}/panorama", h.GetEntityPanorama)
+
+		// ---- P0-1 operation ledger: GET /operations/{operation_id} ----
+		// Returns the full REQUESTED..COMPLETED state machine + per-stage refs
+		// (evidence / settlement / transition / audit bundle) for one operation_id.
+		r.Get("/operations/{operation_id}", h.GetOperation)
+
+
+		// System Health Matrix: aggregates infrastructure (MySQL/MinIO/Besu),
+		// fleet, evidence, chain, OTA, digital key, V2X, governance health.
+		// Replaces the frontend's Promise.allSettled of 6+ APIs.
+		r.Get("/system/ops/health-matrix", h.GetHealthMatrix)
+
+		// OTA campaign precheck: validates target readiness before a campaign
+		// is created. Checks gateway_active / binding_active / profile_synced /
+		// version_compatible. Checks requiring missing tables (ota_install_tasks,
+		// simulator, storage) return NOT_CHECKED rather than fake PASS.
+		// If campaign_id is supplied, results are persisted to
+		// ota_install_tasks.precheck_result_json.
+		r.Post("/ota/campaigns/precheck", h.PrecheckCampaign)
+
+		// OTA campaign ops-detail / tasks: real aggregation backed by the
+		// ota_install_tasks table (migration up46). ANCHORED honesty enforced —
+		// anchor_status=ANCHORED with empty tx_hash or block_number<=0 is
+		// downgraded to PENDING_RECEIPT in the response.
+		r.Get("/ota/campaigns/{campaignId}/ops-detail", h.GetCampaignOpsDetail)
+		r.Get("/ota/campaigns/{campaignId}/tasks", h.ListCampaignTasks)
+
+		// OTA campaign actions: START / PAUSE / RESUME / RETRY_FAILED / REVOKE /
+		// CLOSE. REVOKE requires a reason. RETRY_FAILED only acts on
+		// INSTALL_FAILED tasks. CLOSE requires all tasks to be terminal.
+		// All actions write operator audit logs.
+		r.Post("/ota/campaigns/{campaignId}/actions", h.PostCampaignAction)
+
+		// ---- Digital Key ops (P0 — independent lifecycle, NOT parasitic on
+		// ota_key_grants). Replaces the anti-pattern of trusting client-payload
+		// authorization.status / revoked / valid_until / scopes. All
+		// authorization facts are server-authoritative from DB. ANCHORED
+		// honesty enforced in digitalkeyopssvc. ----
+		r.Route("/digital-key/ops", func(r chi.Router) {
+			r.Get("/requests", h.ListDigitalKeyOpsRequests)
+			r.Post("/requests", h.CreateDigitalKeyOpsRequest)
+			r.Get("/requests/{request_id}", h.GetDigitalKeyOpsRequest)
+			r.Post("/requests/{request_id}/decision", h.DecideDigitalKeyOpsRequest)
+
+			r.Get("/grants", h.ListDigitalKeyOpsGrants)
+			r.Get("/grants/{grant_id}", h.GetDigitalKeyOpsGrant)
+			r.Post("/grants/{grant_id}/revoke", h.RevokeDigitalKeyOpsGrant)
+
+			r.Get("/audit-timeline", h.GetDigitalKeyOpsAuditTimeline)
+		})
+
+		// ---- V2X ops (P0 — candidate / support / decision / reputation /
+		// evidence state machine). Replaces the candidate-pool display with a
+		// durable state machine. Does NOT expose blockchain node ratings —
+		// only V2X business entity reputation. ANCHORED honesty enforced in
+		// v2xopssvc. ----
+		r.Route("/v2x/ops", func(r chi.Router) {
+			r.Get("/candidates", h.ListV2XOpsCandidates)
+			r.Post("/candidates", h.PostV2XOpsIngestCandidate)
+			r.Get("/candidates/{candidate_id}", h.GetV2XOpsCandidate)
+			r.Post("/candidates/{candidate_id}/action", h.PostV2XOpsCandidateAction)
+			r.Post("/candidates/{candidate_id}/support", h.PostV2XOpsCandidateSupport)
+
+			r.Get("/events", h.ListV2XOpsEvents)
+			r.Get("/reputation/{subject_id}", h.GetV2XOpsReputation)
+		})
+
+		// ---- Governance reputation ops (P0 — unified business-entity
+		// reputation model for vehicle / gateway / publisher / v2x source /
+		// device / operator). Distinct from Besu trusted-node consensus
+		// reputation (exposed via /governance/trusted-nodes). ANCHORED honesty
+		// enforced in reputationsvc. chain_checkpoint_status=NOT_CONFIGURED —
+		// no contract support yet; API never fabricates ANCHORED. ----
+		r.Route("/governance/ops", func(r chi.Router) {
+			r.Get("/reputation/{subject_id}", h.GetGovernanceReputation)
+			r.Get("/reputation-events", h.ListGovernanceReputationEvents)
+			r.Post("/reputation/{subject_id}/checkpoint", h.CreateGovernanceReputationCheckpoint)
+			r.Post("/reputation/{subject_id}/event", h.ApplyGovernanceReputationEvent)
+			r.Get("/reputation-checkpoints/{checkpoint_id}", h.GetGovernanceReputationCheckpoint)
+			// Alias of /governance/trust-events at the /ops/ path for the
+			// aggregation-driven frontend.
+			r.Get("/trust-events", h.ListTrustEvents)
+		})
 
 			// Reports routes
 			r.Route("/reports", func(r chi.Router) {

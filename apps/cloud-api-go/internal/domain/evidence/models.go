@@ -25,7 +25,8 @@ type EvidenceEvent struct {
 	// request body (Gateway-submitted events) or from worker context.
 	// Legacy events (pre-protocol) have these as empty strings and use
 	// the 6-field legacy hash formula.
-	VehicleID string `json:"vehicle_id,omitempty"`
-	GatewayID string `json:"gateway_id,omitempty"`
-	Seq       int64  `json:"seq,omitempty"`
+	VehicleID   string `json:"vehicle_id,omitempty"`
+	GatewayID   string `json:"gateway_id,omitempty"`
+	OperationID string `json:"operation_id,omitempty"`
+	Seq         int64  `json:"seq,omitempty"`
 }
