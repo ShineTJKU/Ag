@@ -64,7 +64,10 @@ func NewRouter(h *handlers.Handlers, chainRegistry *besu.Registry, outboxWorker 
 		// so it is NOT wrapped by the GatewaySignature middleware; all other
 		// gateway-facing routes below require a valid request signature.
 		r.Post("/gateways/enroll", h.EnrollGateway)
-		r.Get("/gateways/{gateway_id}/profile", h.GetGatewayProfile)
+		r.Group(func(r chi.Router) {
+			r.Use(middleware.OptionalGatewaySignature(h.DB))
+			r.Get("/gateways/{gateway_id}/profile", h.GetGatewayProfile)
+		})
 		// Manifest is public release metadata (version, hashes, chunk list).
 		// The C++ Gateway's gateway_api_routes.cpp handler fetches it without
 		// a request signature to populate the manifest hint, which the OTA

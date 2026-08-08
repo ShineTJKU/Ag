@@ -731,7 +731,17 @@ func (h *Handlers) GetGatewayProfile(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// FIX-V292-SEC-01 / NEW-GAP-D: proof-of-possession gate for the profile read.
+	// A caller is authorized to receive the FULL profile (including active OTA
+	// grants and active DIGITAL_KEY authorizations) ONLY when the
+	// OptionalGatewaySignature middleware verified a valid X-Aegis-* request
+	// signature whose binding gateway_id matches the requested gateway_id. An
+	// unauthenticated caller - or a caller whose verified gateway is a different
+	// gateway - receives only minimal non-sensitive metadata with active_grants
+	// stripped (IDOR-style unauth enumeration of the authorization surface closed).
 	var vehicleID string
+	verified, _ := middleware.VerifiedGatewayFromContext(r.Context())
+	profileAuthorized := verified.GatewayID != "" && verified.GatewayID == gatewayID
 	var publicKey sql.NullString
 	var keyAlgorithm sql.NullString
 	var softwareVersion sql.NullString
@@ -775,7 +785,7 @@ func (h *Handlers) GetGatewayProfile(w http.ResponseWriter, r *http.Request) {
 	// Query active authorizations for this gateway's vehicle
 	var authStatus string = "NONE"
 	grants := []map[string]interface{}{}
-	if vehicleID != "" {
+	if profileAuthorized && vehicleID != "" {
 		var vehicleModel sql.NullString
 		_ = h.DB.QueryRowContext(r.Context(), `
 			SELECT model FROM vehicles WHERE vehicle_id = ?
@@ -837,7 +847,12 @@ func (h *Handlers) GetGatewayProfile(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	if len(grants) > 0 {
+	if !profileAuthorized {
+		// Do not reveal whether binding/keys are ACTIVE to an unauthenticated or
+		// non-owning caller; they only learn that authorization material requires
+		// a valid proof-of-possession for this gateway.
+		authStatus = "AUTH_REQUIRED"
+	} else if len(grants) > 0 {
 		authStatus = "ACTIVE"
 	} else if bindingStatus == "ACTIVE" && keyStatus == "ACTIVE" {
 		authStatus = "BOUND_NO_GRANTS"
@@ -855,7 +870,7 @@ func (h *Handlers) GetGatewayProfile(w http.ResponseWriter, r *http.Request) {
 	// so revoked / expired authorizations never appear in active_grants.
 	// The legacy ota_key_grants table is NOT a data source for DIGITAL_KEY
 	// grants; only the OTA_INSTALL grants above still read ota_key_grants.
-	if vehicleID != "" {
+	if profileAuthorized && vehicleID != "" {
 		dkRows, dkErr := h.DB.QueryContext(r.Context(), `
 			SELECT authorization_id, key_id, COALESCE(subject_id, ''), vehicle_id, COALESCE(gateway_id, ''),
 			       status, scopes, valid_from, valid_until, revoked, revoked_at, revoked_reason
