@@ -1,0 +1,8 @@
+﻿go build ./... -> 'go build' invoked from root has no go.mod; correct working dir IS apps/cloud-api-go (module aegisdrive/cloud-api-go). Results below run from there.
+exit_go_build_root_probe=1 (wrong cwd, documented)
+--- go build ./... (cwd=apps/cloud-api-go) ---
+exit=0
+
+--- go vet handlers (cwd=apps/cloud-api-go) ---
+exit=0
+

@@ -1,0 +1,31 @@
+﻿{
+    "cr":  null,
+    "note_v2x_ops_go":  "Same-class bug in GetV2XOpsReputation fixed+verified, but v2x_ops.go is an untracked v292-batch file; applied+verified, baseline of whole file deferred to integrator.",
+    "candidate_commit":  "3fdb906",
+    "started_at":  "2026-08-08T19:58:30+08:00",
+    "base_commit":  "229024d",
+    "failed_checks":  [
+
+                      ],
+    "verification":  {
+                         "go_test_full":  "PASS (16 packages ok, exit 0)",
+                         "go_build":  "PASS (exit 0)",
+                         "realdb_row_path":  "PASS (isolated rm2 test DB, seeded row, both queries return correct columns)",
+                         "realdb_column_resolution":  "PASS (fixed SELECTs run on live up33+up37 schema)",
+                         "go_vet":  "PASS (exit 0)",
+                         "e2e":  "PASS=19 FAIL=0 (baseline was PASS=18 FAIL=1)"
+                     },
+    "environment":  {
+                        "go":  "go1.24.13 windows/amd64",
+                        "os":  "windows-11",
+                        "docker":  "compose 5.1.4",
+                        "python":  "3.14.0 (python); e2e uses stdlib only"
+                    },
+    "completed_at":  "2026-08-08T20:08:00+08:00",
+    "task":  "FIX-V2XREP-01",
+    "changed_paths":  [
+                          "apps/cloud-api-go/internal/http/handlers/trust_events.go",
+                          "apps/cloud-api-go/internal/http/handlers/trust_events_test.go"
+                      ],
+    "result":  "PASS"
+}

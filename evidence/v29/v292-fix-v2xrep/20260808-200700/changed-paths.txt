@@ -1,0 +1,3 @@
+﻿apps/cloud-api-go/internal/http/handlers/trust_events.go
+apps/cloud-api-go/internal/http/handlers/trust_events_test.go
+apps/cloud-api-go/internal/http/handlers/v2x_ops.go (same-class fix; untracked v292-batch file - applied+verified, baseline pending)

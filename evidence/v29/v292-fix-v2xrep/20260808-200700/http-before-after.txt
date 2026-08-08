@@ -1,0 +1,5 @@
+﻿BEFORE (old image, aegisdrive-cloud-api:latest pre-fix):
+HTTP 500  body: {"success":false,"ok":false,"code":"INTERNAL_ERROR","message":"failed to query v2x_reputation","reason":"DB_QUERY_FAILED","remediation":"Check database connectivity and v2x_reputation table (migration up33)"}
+
+AFTER (fixed image) GET /api/v1/v2x/reputation:
+HTTP 200  body: {"success":true,"ok":true,"code":"OK","data":{"count":0,"items":[]}}

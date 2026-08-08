@@ -1,0 +1,3 @@
+﻿cd apps/cloud-api-go
+go build ./...
+cd infra/docker && docker compose -f docker-compose.aegisdrive-final.yml build cloud-api

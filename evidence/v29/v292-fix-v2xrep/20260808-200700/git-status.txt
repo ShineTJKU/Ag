@@ -1,0 +1,15 @@
+﻿ M apps/cloud-api-go/internal/http/handlers/evidence.go
+ M apps/cloud-api-go/internal/http/handlers/evidence_extra.go
+ M apps/cloud-api-go/internal/http/handlers/evidence_merkle.go
+ M apps/cloud-api-go/internal/http/handlers/handlers.go
+ M apps/cloud-api-go/internal/http/handlers/ota.go
+ M apps/cloud-api-go/internal/http/handlers/ota_extra.go
+ M apps/cloud-api-go/internal/http/handlers/system.go
+?? apps/cloud-api-go/internal/http/handlers/aud_status.go
+?? apps/cloud-api-go/internal/http/handlers/audit_unified.go
+?? apps/cloud-api-go/internal/http/handlers/digital_key_ops.go
+?? apps/cloud-api-go/internal/http/handlers/governance_reputation.go
+?? apps/cloud-api-go/internal/http/handlers/ops.go
+?? apps/cloud-api-go/internal/http/handlers/ops_aggregation.go
+?? apps/cloud-api-go/internal/http/handlers/security_regression_test.go
+?? apps/cloud-api-go/internal/http/handlers/v2x_ops.go

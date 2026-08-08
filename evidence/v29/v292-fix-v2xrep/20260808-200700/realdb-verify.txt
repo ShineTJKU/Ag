@@ -1,0 +1,17 @@
+﻿REAL-DB VERIFICATION (FIX-V2XREP-01) - queried against real up33+up37 schema
+=====================================================================
+Live stack DB (aegisdrive-mysql:3307, db=aegisdrive):
+DESCRIBE v2x_reputation -> columns:
+  entity_id, score, level, service_status, identity_status, event_count,
+  positive_count, negative_count, consecutive_rejected,
+  last_update (datetime NOT NULL), last_trust_event_id (varchar)
+  => NO last_event_at, NO updated_at (confirms root cause)
+
+Fixed ListV2XReputation SELECT (9 cols) -- read-only run on live schema: exit 0 (column resolution OK)
+Fixed GetV2XOpsReputation SELECT  (7 cols) -- read-only run on live schema: exit 0
+
+Row-bearing path proved on ISOLATED test MySQL (aegisdrive-rm2-mysql:33308, db=aegisdrive_rm2_test):
+  seeded rm2-test-veh-01 (score=12.5, level=LOW, service_status=LIMITED, event_count=7, consecutive_rejected=3)
+  ListV2XReputation  -> rm2-test-veh-01,12.5,LOW,LIMITED,ACTIVE,7,3,<ts>,<ts>   (9 cols correct)
+  GetV2XOpsReputation-> 12.5,LOW,LIMITED,7,3,<ts>,<ts>                          (7 cols correct)
+  (seed row cleaned up after verification)
