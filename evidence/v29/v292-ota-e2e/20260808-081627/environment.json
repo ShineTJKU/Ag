@@ -1,0 +1,11 @@
+﻿{
+  "host": "windows-11",
+  "go": "go1.24.13 windows/amd64",
+  "module": "aegisdrive/cloud-workers-go",
+  "mysql_container": "aegisdrive-rm2-mysql (127.0.0.1:33308, aegisdrive_rm2_test)",
+  "migration_chain": "up1..up76 (TestUp75RealDB runs full chain, schema basis)",
+  "chain_finality": "archived-evidence (explicit archive; live Besu NOT running -> chain-finality via archived on-chain state)",
+  "role": "backend-dev",
+  "task": "t_19fdca148d729 WP-OTA-E2E",
+  "scope_doc": "C:\\Users\\29170\\Desktop\\AegisTrust_连续控制多域权能可信操作结算与区块链审计_V2.9.2_实现收敛与生产闭环修订版.md §100.1 / §101.1 G7-E2E / §97"
+}

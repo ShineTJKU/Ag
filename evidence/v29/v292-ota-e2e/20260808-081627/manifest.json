@@ -1,0 +1,14 @@
+﻿{
+  "template": "seven-piece",
+  "pieces": [
+    "timestamp.txt", "environment.json", "source.json", "manifest.json",
+    "commands/commands.txt", "stdout/", "stderr/", "final-report.md", "checksums.sha256"
+  ],
+  "stdout": [
+    "01_build.txt (go build ./...)", "02_e2e_realDB.txt (G7-E2E verbose, 3 paths PASS)",
+    "03_e2e_realDB_short.txt", "04_unit_full.txt (all internal packages PASS)",
+    "05_gofmt.txt (clean)", "06_vet.txt (integration vet clean)",
+    "07_migration_up75_realDB.txt (up1..up76 real-DB PASS)"
+  ],
+  "result": "PASS (1 NORMAL + 2 attack/failure, real-DB, archived chain evidence, AuditBundle rebuild from operation_id)"
+}

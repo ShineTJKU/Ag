@@ -1,0 +1,9 @@
+﻿{
+  "changed_paths": [
+    {"path": "apps/cloud-workers-go/internal/ota/e2e.go", "lines": 508, "kind": "production wiring (orchestrator)"},
+    {"path": "apps/cloud-workers-go/internal/ota/e2e_store.go", "lines": 148, "kind": "production wiring (MySQL persistence)"},
+    {"path": "apps/cloud-workers-go/internal/ota/e2e_integration_test.go", "lines": 343, "kind": "G7-E2E real-DB integration test"}
+  ],
+  "head_before": "d638ce2",
+  "no_new_migration": true
+}
