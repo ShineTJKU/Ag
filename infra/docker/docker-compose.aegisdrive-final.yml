@@ -62,6 +62,9 @@ services:
       - ../../configs/chain:/app/configs/chain:ro
       - ../../runtime:/app/runtime
       - ../../reports/GO_FINAL:/app/reports:ro
+    networks:
+      - default
+      - aegisdrive-qbft-net
     depends_on:
       mysql:
         condition: service_healthy
