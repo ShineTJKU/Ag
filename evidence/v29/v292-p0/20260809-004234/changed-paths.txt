@@ -1,0 +1,4 @@
+﻿?? apps/cloud-api-go/cmd/gateway-sign-rig/main.go
+?? apps/cloud-api-go/internal/gatewaysigrig/rig.go
+?? apps/cloud-api-go/internal/gatewaysigrig/rig_test.go
+?? evidence/v29/v292-p0/20260809-004234/ (seven-piece evidence)

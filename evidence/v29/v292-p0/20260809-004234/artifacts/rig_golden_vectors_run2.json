@@ -1,0 +1,39 @@
+﻿{
+  "golden": {
+    "comment": "AEGIS-SIGN-V1 ECDSA-P256-SHA256 low-S golden vector; reproducible via RFC 6979",
+    "algorithm": "ECDSA-P256-SHA256",
+    "signing_base": "POST|/api/v1/digital-keys/unlock|7604579d9b0781dc9fbe7b5e29aed8fe7a937e2e092242e8c02d9db38d65f5af|VEH-DK-001|GW-DK-001|ID-DK-001|1720000010|dk-nonce-01",
+    "digest_hex": "793f4baff04d81244b41b48877fe87bbdbaa81d6983ebd56ccbbef2d87ba29bd",
+    "public_key_aegis": "AEGIS-ECDH-P256:BJdRSP0NjRZj4iWfwQ+AT17L7uSac4Q6VzKcA2TqnpLBc2K1TRK9D+zY4PbRuecCHD3g2lxgH9r24zGFR+HShVM=",
+    "public_key_x_hex": "975148fd0d8d1663e2259fc10f804f5ecbeee49a73843a57329c0364ea9e92c1",
+    "public_key_y_hex": "7362b54d12bd0fecd8e0f6d1b9e7021c3de0da5c601fdaf6e3318547e1d28553",
+    "signature_hex_der": "3044022077a9262e8f550a7af7b7e683ab828c70efec45aff550cff46203fc87067d87ce02205ad153d2ca6baf65c80cc0b967de9289144191e5099b58814856fc88e138c62a"
+  },
+  "name": "digital-key-unlock"
+}
+{
+  "golden": {
+    "comment": "AEGIS-SIGN-V1 ECDSA-P256-SHA256 low-S golden vector; reproducible via RFC 6979",
+    "algorithm": "ECDSA-P256-SHA256",
+    "signing_base": "GET|/api/v1/ota/releases/REL-001/manifest|7604579d9b0781dc9fbe7b5e29aed8fe7a937e2e092242e8c02d9db38d65f5af|VEH-OTA-001|GW-OTA-001|ID-OTA-001|1720000020|ota-nonce-01",
+    "digest_hex": "3cc53476f2c7441a3c335ca977c40b0d23219ae82fcbf18ca651bb8a6e74abdc",
+    "public_key_aegis": "AEGIS-ECDH-P256:BJdRSP0NjRZj4iWfwQ+AT17L7uSac4Q6VzKcA2TqnpLBc2K1TRK9D+zY4PbRuecCHD3g2lxgH9r24zGFR+HShVM=",
+    "public_key_x_hex": "975148fd0d8d1663e2259fc10f804f5ecbeee49a73843a57329c0364ea9e92c1",
+    "public_key_y_hex": "7362b54d12bd0fecd8e0f6d1b9e7021c3de0da5c601fdaf6e3318547e1d28553",
+    "signature_hex_der": "3045022100f8119ef456019e44f0372e8e1d2af1f200a8553e0006ad345f737e1563d47103022058507648fb21d3ceae7ff5c53694e9f67b64b2bf08f5408cab27d13ac051f3f2"
+  },
+  "name": "ota-manifest-fetch"
+}
+{
+  "golden": {
+    "comment": "AEGIS-SIGN-V1 ECDSA-P256-SHA256 low-S golden vector; reproducible via RFC 6979",
+    "algorithm": "ECDSA-P256-SHA256",
+    "signing_base": "POST|/api/v1/v2x/events|7604579d9b0781dc9fbe7b5e29aed8fe7a937e2e092242e8c02d9db38d65f5af|VEH-V2X-001|GW-V2X-001|ID-V2X-001|1720000030|v2x-nonce-01",
+    "digest_hex": "3bb070c1a58517c4f0c66743bcce4e457d57bfdb14357544f536aedd861ac0f9",
+    "public_key_aegis": "AEGIS-ECDH-P256:BJdRSP0NjRZj4iWfwQ+AT17L7uSac4Q6VzKcA2TqnpLBc2K1TRK9D+zY4PbRuecCHD3g2lxgH9r24zGFR+HShVM=",
+    "public_key_x_hex": "975148fd0d8d1663e2259fc10f804f5ecbeee49a73843a57329c0364ea9e92c1",
+    "public_key_y_hex": "7362b54d12bd0fecd8e0f6d1b9e7021c3de0da5c601fdaf6e3318547e1d28553",
+    "signature_hex_der": "3045022100f4eaea863d7f7b867a05ea8d81071f9e717efd319182a1e051f5c666fa6801270220388b5234c47f9ba55591e2250cfd0aa2d1beba3dff0a5cc93cd169a9cd61dbd4"
+  },
+  "name": "v2x-event-report"
+}

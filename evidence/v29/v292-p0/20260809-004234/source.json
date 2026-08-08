@@ -1,0 +1,11 @@
+﻿{
+    "implementation": [
+        "apps/cloud-api-go/internal/gatewaysigrig/rig.go (SignedOperationEnvelope + stochastic low-S signer + RFC 6979 deterministic golden-vector generator + ValidateLowS/DEREncode)",
+        "apps/cloud-api-go/internal/gatewaysigrig/rig_test.go (5 tests: interop/high-S-denied/golden-determinism/golden-interop/9-item regression)",
+        "apps/cloud-api-go/cmd/gateway-sign-rig/main.go (CLI: golden + sign; emits reproducible golden vectors for C++ and crosses with production verifier)"
+    ],
+    "basis": [
+        "C:\\Users\\29170\\Desktop\\AegisDrive\\docs\\project-history\\2026-08-08_v292_p0_implementation.md D5 (cross-language vectors C++/Go consistent) + P0-6 low-S",
+        "task card t_19fe20dcb164b (team-lead authored, RIG-GATEWAY-SIG, P0-8 authorized action 2)"
+    ]
+}

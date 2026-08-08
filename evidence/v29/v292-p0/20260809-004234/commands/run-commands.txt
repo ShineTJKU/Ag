@@ -1,0 +1,11 @@
+﻿cd apps/cloud-api-go
+go build ./...                                          # exit=0  (stdout/build.txt)
+go vet ./...                                            # exit=0  (stdout/vet.txt)
+gofmt -l ./internal/gatewaysigrig ./cmd/gateway-sign-rig  # (stdout/gofmt-l.txt, empty=clean)
+go test -count=1 -v ./internal/gatewaysigrig/           # 5/5 PASS (stdout/rig-test-verbose.txt)
+go run ./cmd/gateway-sign-rig golden                    # exit=0  (stdout/golden-command.txt, artifacts/rig_golden_vectors.json)
+go run ./cmd/gateway-sign-rig golden                    # run2, byte-identical (artifacts/rig_golden_vectors_run2.json)
+go run ./cmd/gateway-sign-rig sign                      # exit=0, prod-verifier self-check (stdout/sign-command.txt)
+cd ..
+python tools/e2e_no_vehicle_test.py                     # PASS=19 FAIL=0 (stdout/e2e-no-vehicle-regression.txt)
+python tools/e2e_ota_chain_test.py                      # PASS=16 FAIL=0 (stdout/e2e-ota-chain-regression.txt)

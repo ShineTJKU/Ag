@@ -1,0 +1,13 @@
+﻿{
+    "go": "go1.24.13",
+    "os": "Windows 11 / pwsh",
+    "host": "SETARIA",
+    "cloud_api": "http://127.0.0.1:8000 (aegisdrive-cloud-api)",
+    "besu": "http://127.0.0.1:8545 (aegisdrive-besu-rpc / p07 QBFT chain_id=20261209)",
+    "mysql": "127.0.0.1:3307 aegisdrive (production) ; 127.0.0.1:33308 aegisdrive_rm2_test (isolated test)",
+    "redis": "127.0.0.1:6379",
+    "minio": "127.0.0.1:9000",
+    "timestamp": "2026-08-09T00:42:34+08:00",
+    "task": "AegisTrust V2.9.2 RIG-GATEWAY-SIG vehicle-gateway signing rig (Go low-S + golden vectors for C++/D5)",
+    "scope": "apps/cloud-api-go/internal/gatewaysigrig (rig pkg) + apps/cloud-api-go/cmd/gateway-sign-rig (CLI) + evidence"
+}

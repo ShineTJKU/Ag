@@ -1,0 +1,1 @@
+﻿RIG-GATEWAY-SIG vehicle-gateway signing rig (Go, low-S + golden vectors for C++/D5) - evidence dir 20260809-004234

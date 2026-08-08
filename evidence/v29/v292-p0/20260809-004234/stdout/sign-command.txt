@@ -1,0 +1,6 @@
+﻿{
+  "algorithm": "ECDSA-P256-SHA256",
+  "public_key_aegis": "AEGIS-ECDH-P256:BJdRSP0NjRZj4iWfwQ+AT17L7uSac4Q6VzKcA2TqnpLBc2K1TRK9D+zY4PbRuecCHD3g2lxgH9r24zGFR+HShVM=",
+  "signature_hex_der": "304402206a305f3e4cef8701283a2fad469f3e91275769c1fbff24a44c9c0781df6eabc5022053970c1de637e39cbaa9020b789beb1e01ba119e2aca32c959b6a9eff5246b43",
+  "signing_base": "POST|/api/v1/digital-keys/unlock|7604579d9b0781dc9fbe7b5e29aed8fe7a937e2e092242e8c02d9db38d65f5af|VEH-P09-0001|GW-P09-0001|ID-P09-0001|1720000000|nonce-rig-01"
+}
