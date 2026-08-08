@@ -1,0 +1,22 @@
+﻿FIX-V292-SEC-02 evidence bundle (backend-dev):
+  environment.json
+  source.json
+  commands.txt
+  final-report.md
+  timestamp.txt
+  go-version.txt
+  changed-paths.txt (in artifacts/)
+  artifacts/git-head.txt
+  artifacts/git-chain.txt
+  artifacts/git-diff-vehicle.txt
+  artifacts/git-diff-new-sec02-test.txt
+  artifacts/live-unauth-body-baseline-before-fix.json    (OLD code: binding_status=ACTIVE etc. -> GAP-1 reproduced)
+  artifacts/live-unauth-body-fixed.json                  (NEW code: 5 sensitive fields ABSENT -> GAP-1 masked)
+  stdout/build.txt, stdout/build-exit.txt
+  stdout/test-http.txt, stdout/test-http-exit.txt
+  stdout/test-sec01-handlers-verbose.txt, stdout/test-sec01-handlers-exit.txt
+  stdout/test-sec02-handlers-verbose.txt, stdout/test-sec02-handlers-exit.txt
+  stdout/test-sec01-middleware-verbose.txt, stdout/test-sec01-middleware-exit.txt
+  stdout/live-probe1-http.txt            (PROBE 1 unauth -> HTTP 200, masked)
+  stdout/live-probe3-http.txt            (PROBE 3 partial header -> HTTP 401 fail-closed)
+  checksums.sha256

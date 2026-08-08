@@ -1,0 +1,14 @@
+﻿cd apps/cloud-api-go
+go build ./...
+go test ./internal/http/... -count=1
+go test ./internal/http/handlers/ -run TestFIXV292SEC02 -v
+go test ./internal/http/handlers/ -run TestFIXV292SEC01 -v
+go test ./internal/http/middleware/ -run TestFIXV292SEC01 -v
+go vet ./internal/http/handlers/
+gofmt -l vehicle.go fix_v292_sec02_gate_test.go
+
+# Live probes (cloud-api rebuilt+restarted with the fix):
+# PROBE 1 (unauth): Invoke-WebRequest http://127.0.0.1:8000/api/v1/gateways/SEC01-GW1/profile  (no headers)
+#   -> HTTP 200, active_grants=[], authorization_status=AUTH_REQUIRED, and NO binding_status/identity_status/
+#      key_identity_status/bind_tx_hash/bind_block_number in the response (GAP-1 masked)
+# PROBE 3 (partial): GET profile with only X-Aegis-Gateway-Id -> HTTP 401 (mandatory enforcement, fail-closed)

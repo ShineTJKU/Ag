@@ -1,0 +1,8 @@
+=== RUN   TestFIXV292SEC01_GatewayProfile_RequiresProofOfPossession
+--- PASS: TestFIXV292SEC01_GatewayProfile_RequiresProofOfPossession (0.00s)
+=== RUN   TestFIXV292SEC01_GatewayProfile_UnauthorizedStripsGrants
+--- PASS: TestFIXV292SEC01_GatewayProfile_UnauthorizedStripsGrants (0.00s)
+=== RUN   TestFIXV292SEC01_GatewayProfile_ActiveGrantsSerializedFromSlice
+--- PASS: TestFIXV292SEC01_GatewayProfile_ActiveGrantsSerializedFromSlice (0.00s)
+PASS
+ok  	aegisdrive/cloud-api-go/internal/http/handlers	2.134s

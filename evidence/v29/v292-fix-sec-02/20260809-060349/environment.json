@@ -1,0 +1,18 @@
+﻿{
+  "task": "FIX-V292-SEC-02",
+  "role": "backend-dev",
+  "branch": "main",
+  "os": "Windows 11",
+  "pwsh": "7.x",
+  "go_version": "1.24.13 windows/amd64",
+  "base_commit": "53474dc",
+  "head_before": "53474dc",
+  "head_at_commit_time": "b6ade6c974d92ce84a47abdaa525adf89e8373f8 (concurrent FIX-V292-TOOLS-02 fix commit, chain/tools scope; no path overlap with this card)",
+  "containers": {
+    "cloud-api": "aegisdrive-cloud-api (recreated twice with rebuilt aegisdrive-cloud-api-go:latest = fixed gofmt'd code; PROBE 1/3 run against final code)",
+    "mysql_shared": "aegisdrive-mysql 127.0.0.1:3307 (shared DB; hosts SEC01-GW1 test gateway)",
+    "mysql_rm2_test": "aegisdrive-rm2-mysql 127.0.0.1:33308 (isolated test DB - unused by this card)"
+  },
+  "database_migration": "none (PUBLIC CONTRACT CHANGE only; no schema change)",
+  "notes": "Security-architecture ruling (task card method b): mask binding_status/identity_status/key_identity_status/bind_tx_hash/bind_block_number for !profileAuthorized. Live probes against shared production stack after cloud-api rebuild+restart (QA-gate mandate). Baseline before-fix body captured to prove the GAP-1 hole (binding_status=ACTIVE etc.) was real."
+}

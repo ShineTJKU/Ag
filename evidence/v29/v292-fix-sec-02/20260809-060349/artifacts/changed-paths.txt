@@ -1,0 +1,2 @@
+ M apps/cloud-api-go/internal/http/handlers/vehicle.go
+?? apps/cloud-api-go/internal/http/handlers/fix_v292_sec02_gate_test.go

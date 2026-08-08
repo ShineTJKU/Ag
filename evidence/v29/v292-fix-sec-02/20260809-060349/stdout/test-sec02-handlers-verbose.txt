@@ -1,0 +1,8 @@
+=== RUN   TestFIXV292SEC02_CommonMetadataEmittedUnconditionally
+--- PASS: TestFIXV292SEC02_CommonMetadataEmittedUnconditionally (0.00s)
+=== RUN   TestFIXV292SEC02_SensitiveLifecycleFieldsGatedOnProofOfPossession
+--- PASS: TestFIXV292SEC02_SensitiveLifecycleFieldsGatedOnProofOfPossession (0.00s)
+=== RUN   TestFIXV292SEC02_ActiveGrantsStrippingPreserved
+--- PASS: TestFIXV292SEC02_ActiveGrantsStrippingPreserved (0.00s)
+PASS
+ok  	aegisdrive/cloud-api-go/internal/http/handlers	2.173s

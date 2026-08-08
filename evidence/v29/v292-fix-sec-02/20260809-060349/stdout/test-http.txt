@@ -1,0 +1,5 @@
+=== go test ./internal/http/... -count=1 ===
+?   	aegisdrive/cloud-api-go/internal/http	[no test files]
+ok  	aegisdrive/cloud-api-go/internal/http/handlers	2.391s
+ok  	aegisdrive/cloud-api-go/internal/http/middleware	1.534s
+ok  	aegisdrive/cloud-api-go/internal/http/response	1.325s

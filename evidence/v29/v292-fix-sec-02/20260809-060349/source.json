@@ -1,0 +1,9 @@
+﻿{
+  "changed_code": [
+    "apps/cloud-api-go/internal/http/handlers/vehicle.go",
+    "apps/cloud-api-go/internal/http/handlers/fix_v292_sec02_gate_test.go (new)"
+  ],
+  "change_summary": "GetGatewayProfile: for !profileAuthorized (unauthenticated or non-owning caller), the profile response now OMITS binding_status/identity_status/key_identity_status/bind_tx_hash/bind_block_number (masked) instead of serializing them unconditionally. Public metadata (public_key/public_key_fingerprint/key_algorithm/software_version/vehicle_id) and the NEW-GAP-D authorization surface (active_grants=[], authorization_status=AUTH_REQUIRED) remain for every caller. Authenticated callers (profileAuthorized=true) still receive the full profile including the 5 lifecycle/bind fields.",
+  "test_added": "handlers/fix_v292_sec02_gate_test.go (hermetic source guards, no live DB): common-metadata-unconditional; sensitive-fields-gated-on-proof-of-possession (absent from unconditional map literal + resp assignments inside if profileAuthorized, ordered before response.Success); active-grants-stripping-preserved.",
+  "database_migration": "none"
+}

@@ -1,0 +1,4 @@
+b6ade6c fix(chain): FIX-V292-TOOLS-02 loadAnchors NULL容错消除REBUILD500 (NEW-GAP-B#3) + A/C回归 + env drift修复
+53474dc docs(evidence): FIX-V292-SEC-01 seven-piece + final-report (PASS: NEW-GAP-D closed)
+672717b feat(http): FIX-V292-SEC-01 gateway profile read proof-of-possession gate (NEW-GAP-D)
+8b87548 fix(chain): FIX-V292-TOOLS-01 NEW-GAP-A/C eliminated, NEW-GAP-B PARTIAL-blocked (verify A=15/0,C=16/0)
