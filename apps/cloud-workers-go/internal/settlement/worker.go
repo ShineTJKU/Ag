@@ -21,7 +21,9 @@ package settlement
 
 import (
 	"context"
+	"crypto/sha256"
 	"database/sql"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"log"
@@ -348,6 +350,20 @@ ON DUPLICATE KEY UPDATE
 func (w *Worker) persistTransitionRequirement(ctx context.Context, m OutboxMessage, req *evidencev29.StateTransitionRequirement, tev *evidencev29.TransitionEvidence) error {
 	now := uint64(time.Now().Unix())
 	block := tev.ChainBlockNumber
+	// BOUNDED IDS: the transition coordinator emits requirement_id as "req-"+64-hex
+	// settlement id (68 chars) which overflows the VARCHAR(64) production column
+	// state_transition_requirement.requirement_id (Error 1406, GAP-B /
+	// FIX-V292-SETTLE-03). Derive a bounded deterministic 64-hex id — same
+	// convention as the OTA e2e persistence path — so GET /operations re-reads a
+	// consistent, idempotent key across crashes/retries.
+	reqID := req.RequirementID
+	if len(reqID) > 64 {
+		reqID = boundedID("req", req.RequirementID)
+	}
+	rootMatchID := req.EvidenceRoot
+	if len(rootMatchID) > 64 {
+		rootMatchID = boundedID("verifiable-root", req.EvidenceRoot)
+	}
 	if _, err := w.db.ExecContext(ctx, `
 INSERT INTO state_transition_requirement
    (requirement_id, source_settlement_id, affected_domain_id, affected_object_id,
@@ -356,12 +372,25 @@ INSERT INTO state_transition_requirement
 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 ON DUPLICATE KEY UPDATE
     status = VALUES(status), created_at = VALUES(created_at)`,
-		req.RequirementID, req.SourceSettlementID, req.AffectedDomain, req.AffectedObjectID,
-		string(req.Type), req.Severity, string(req.RequiredAuthority), req.EvidenceRoot,
+		reqID, req.SourceSettlementID, req.AffectedDomain, req.AffectedObjectID,
+		string(req.Type), req.Severity, string(req.RequiredAuthority), rootMatchID,
 		req.Deadline, string(req.Status), now, req.PolicyVersion, "", m.OperationID,
 	); err != nil {
 		return fmt.Errorf("settlement: persist transition requirement: %w", err)
 	}
 	_ = block // block provenance recorded via evidence digest (P0-11 reachable by operation_id)
 	return nil
+}
+
+// boundedID derives a deterministic 64-hex id from the given parts, mirroring the
+// OTA e2e persistence convention (hexID). It bounds any >64-char identifier to
+// the VARCHAR(64) columns of the production state tables so a real transitionexec
+// / requirement write cannot overflow the schema (GAP-B / FIX-V292-SETTLE-03).
+func boundedID(parts ...string) string {
+	h := sha256.New()
+	for _, p := range parts {
+		h.Write([]byte(p))
+		h.Write([]byte{0})
+	}
+	return hex.EncodeToString(h.Sum(nil))
 }
