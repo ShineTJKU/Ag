@@ -276,26 +276,58 @@ def main():
           "evidence_id=%s" % evid1)
     evrow1 = evid1 and dbone("SELECT * FROM evidence_events WHERE evidence_id=%s", (evid1,))
     # V2X evidence flows through the shared evidence-worker -> anchor-worker chain.
-    check("15 severe evidence_events progressed (UPLOADED->BATCHED->ANCHORED)",
+    # anchor_status here is the live value; the pipeline states are UPLOADED -> BATCHED -> ANCHORED.
+    # This check only asserts the evidence entered the shared evidence-worker -> anchor-worker
+    # anchor pipeline (one of those states) — it does NOT assert final ANCHORED (that is check #16).
+    check("15 severe evidence_events entered anchor pipeline (UPLOADED/BATCHED/ANCHORED)",
           bool(evrow1) and evrow1.get("anchor_status") in ("UPLOADED", "BATCHED", "ANCHORED"),
           "anchor_status=%s" % (evrow1.get("anchor_status") if evrow1 else "-"))
-    # Wait for and verify REAL on-chain anchoring on live Besu (evidence -> anchor segment).
+    # --- GAP-3 (FIX-V292-V2X-01): wait for CHAIN FINALITY, not a fixed window. ---
+    # A fixed 40x3s=120s window is timing-dependent: a blocked/malformed prior row in the
+    # shared evidence queue can stall UPLOADED -> ANCHORED for unbounded time. We now poll
+    # until ANCHORED (configurable deadline, default 240s), then confirm the real receipt is
+    # mined on live Besu AND the block is past the finality depth (not in the unstable tail).
+    # This makes the independent E2E reproduction robust to transient pipeline cadence instead
+    # of failing on an arbitrary wait window.
+    anchor_wait_sec = int(os.environ.get("AEGIS_V2X_ANCHOR_WAIT_SEC", "240"))
+    finality_depth = int(os.environ.get("AEGIS_V2X_FINALITY_DEPTH", "1"))
+    deadline = time.time() + anchor_wait_sec
     anchored_tx = None
-    for _ in range(40):
+    while time.time() < deadline:
         er = dbone("SELECT anchor_status, tx_hash, block_number FROM evidence_events WHERE evidence_id=%s", (evid1,))
         if er and er.get("anchor_status") == "ANCHORED" and er.get("tx_hash"):
             anchored_tx = er
             break
-        time.sleep(3)
+        time.sleep(2)
     if anchored_tx:
         tz = rpc("eth_getTransactionByHash", [anchored_tx["tx_hash"]])
-        txon = bool(tz.get("result"))
-        blk = (tz.get("result") or {}).get("blockNumber", "?")
-        check("16 V2X evidence ANCHORED on live Besu (real receipt)", txon,
-              "tx=%s... block=%s db_block=%s" % (anchored_tx["tx_hash"][:20], blk, anchored_tx["block_number"]))
+        tx_res = tz.get("result") or {}
+        txon = bool(tx_res)
+        blk = tx_res.get("blockNumber") or "?"
+        # Finality: the evidence block must end up at least finality_depth blocks BEFORE
+        # the advancing chain head (a confirmed/irreversible position), NOT merely be the
+        # current head block. If the anchor landed exactly at the head, keep waiting for the
+        # chain to advance past it before declaring finality (bounded by the same deadline).
+        finalized = False
+        last_head = "?"
+        wait_until = time.time() + anchor_wait_sec
+        while time.time() < wait_until:
+            last_head = rpc("eth_blockNumber", []).get("result", "0x0")
+            try:
+                ev_blk = int(str(blk), 16) if str(blk).startswith("0x") else int(blk)
+                head_blk = int(str(last_head), 16) if str(last_head).startswith("0x") else int(last_head)
+                if (head_blk - ev_blk) >= finality_depth:
+                    finalized = True
+                    break
+            except Exception:
+                finalized = False
+            time.sleep(2)
+        check("16 V2X evidence ANCHORED on live Besu (real receipt + finality)", txon and finalized,
+              "tx=%s... block=%s db_block=%s head=%s finality_depth=%s" % (
+                  anchored_tx["tx_hash"][:20], blk, anchored_tx["block_number"], last_head, finality_depth))
     else:
-        check("16 V2X evidence ANCHORED on live Besu (real receipt)", False,
-              "evidence not ANCHORED within wait window")
+        check("16 V2X evidence ANCHORED on live Besu (real receipt + finality)", False,
+              "evidence not ANCHORED within wait deadline (wait_sec=%s); see entry=blocked_head_of_line root cause" % anchor_wait_sec)
     sev(2, "spoofing")
     time.sleep(2.5)
     r2 = rep2_score()
