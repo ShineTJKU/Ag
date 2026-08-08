@@ -1,0 +1,1 @@
+﻿cd apps/cloud-workers-go; $env:AEGIS_TEST_MYSQL_DSN=...; go test -tags=integration -count=1 -run TestOTAE2E ./internal/ota/ -v

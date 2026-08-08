@@ -1,0 +1,15 @@
+﻿{
+    "workers":  "ota/evidence/anchor/ingest/digital-key/v2x/telemetry (cloud-workers-go)",
+    "cloud_api":  "http://127.0.0.1:8000 (aegisdrive-cloud-api)",
+    "timestamp":  "2026-08-09T00:04:06+08:00",
+    "besu":  "http://127.0.0.1:8545 (aegisdrive-besu-rpc / p07 QBFT chain_id=20261209)",
+    "minio":  "127.0.0.1:9000",
+    "assignee":  "chain-dev",
+    "redis":  "127.0.0.1:6379",
+    "host":  "SETARIA",
+    "os":  "Windows 11 / pwsh",
+    "scope":  "apps/cloud-workers-go/internal/ota (E2EOrchestrator) + apps/cloud-api-go operationssvc read path (P0-11)",
+    "mysql":  "127.0.0.1:3307 aegisdrive (production) ; 127.0.0.1:33308 aegisdrive_rm2_test (isolated test)",
+    "task":  "AegisTrust V2.9.2 OTA-OPID-THREAD operation_id threading through OTA chain to settlement/AuditBundle (P0-11 prereq)",
+    "go":  "go1.24.13"
+}

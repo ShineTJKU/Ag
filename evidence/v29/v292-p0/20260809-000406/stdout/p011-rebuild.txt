@@ -1,0 +1,6 @@
+﻿=== RUN   TestOperationsRebuildFullOTAP11
+    service_integration_test.go:201: P0-11 rebuild ok: op=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa01 evidence=1 settlement=1 transition=1 audit=1
+--- PASS: TestOperationsRebuildFullOTAP11 (0.09s)
+PASS
+ok  	aegisdrive/cloud-api-go/internal/application/operationssvc	1.407s
+

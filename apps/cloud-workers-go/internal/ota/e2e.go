@@ -155,6 +155,15 @@ func (o *E2EOrchestrator) Run(ctx context.Context, cfg E2EConfig, scenario E2ESc
 	}
 	res := &E2EResult{OperationID: cfg.OperationID, Scenario: scenario}
 
+	// 0) Open the operations ledger (P0-11 rebuild source). One canonical
+	// operation_id threads the whole OTA chain (D1): the operations row is the
+	// sole chain root GET /operations/{id} reconstructs from.
+	if o.persist != nil {
+		if err := o.persist.createOperation(ctx, cfg.OperationID, cfg.VehicleID); err != nil {
+			return nil, fmt.Errorf("ota-e2e: open operation ledger: %w", err)
+		}
+	}
+
 	// 1) AUTHORIZE — issue the permit under a governed trust view (§98.x).
 	permit, err := o.authorize(ctx, cfg)
 	if err != nil {
@@ -231,7 +240,8 @@ func (o *E2EOrchestrator) Run(ctx context.Context, cfg E2EConfig, scenario E2ESc
 
 	// 7) Feedback: only untrusted/failed outcomes drive a reverse-governance
 	// transition (§98 / §101.1 Case A). A fully trusted run does not fabricate a
-	// transition requirement.
+	// transition requirement. The feedback transition is persisted keyed by the
+	// same operation_id (P0-11 transition stage).
 	transitionStatus, transitionResult := "", ""
 	if settled.State == evidencev29.StateSettledUntrusted {
 		req, tev, err := o.feedback.RunSettlementFeedback(ctx, settled)
@@ -242,21 +252,42 @@ func (o *E2EOrchestrator) Run(ctx context.Context, cfg E2EConfig, scenario E2ESc
 		transitionResult = tev.ExecuteResult
 		res.TransitionRequirementStatus = transitionStatus
 		res.TransitionResult = transitionResult
+		if o.persist != nil {
+			if err := o.persist.persistTransitionRequirement(ctx, cfg.OperationID, req); err != nil {
+				return nil, fmt.Errorf("ota-e2e: persist transition requirement: %w", err)
+			}
+		}
 	}
 
 	// 8) Trust feedback — the "next version" (§99). Versioned TrustEvent never a
 	// bare score decrement; a trustworthy settlement is a FINALIZED trusted event,
-	// an adverse one a restrictive event.
-	if err := o.buildAndPersist(ctx, cfg, res, evidenceHash); err != nil {
+	// an adverse one a restrictive event. Also persists the canonical §46
+	// settlement_record (operation_id keyed) and threads operation_id into the
+	// evidence record (P0-11 evidence + settlement stages). The operations ledger
+	// advances EVIDENCED -> ANCHORED -> SETTLED here.
+	if err := o.buildAndPersist(ctx, cfg, res, evidenceHash, settled); err != nil {
 		return nil, fmt.Errorf("ota-e2e: persist/trust: %w", err)
 	}
 
-	// 9) Rebuild the audit bundle from operation_id (§97).
+	// 9) Rebuild the audit bundle from operation_id (§97) and persist it keyed by
+	// the same operation_id (P0-11 audit-bundle stage). The ledger reaches its
+	// terminal TRANSITIONED -> COMPLETED once the audit bundle is on record.
 	bundle, err := o.rebuildBundle(ctx, cfg, res, settled)
 	if err != nil {
 		return nil, fmt.Errorf("ota-e2e: audit bundle rebuild: %w", err)
 	}
 	res.Bundle = bundle
+	if o.persist != nil {
+		if err := o.persist.persistAuditBundle(ctx, bundle); err != nil {
+			return nil, fmt.Errorf("ota-e2e: persist audit bundle: %w", err)
+		}
+		if err := o.persist.advanceOperation(ctx, cfg.OperationID, "TRANSITIONED"); err != nil {
+			return nil, fmt.Errorf("ota-e2e: advance operation TRANSITIONED: %w", err)
+		}
+		if err := o.persist.advanceOperation(ctx, cfg.OperationID, "COMPLETED"); err != nil {
+			return nil, fmt.Errorf("ota-e2e: advance operation COMPLETED: %w", err)
+		}
+	}
 	return res, nil
 }
 
@@ -451,7 +482,7 @@ func (o *E2EOrchestrator) settle(ctx context.Context, cfg E2EConfig, res *E2ERes
 // operation_id) and the versioned TrustEvent ("next version"). Fail-closed: a
 // missing DB returns an error; the caller aborts rather than ship a partial
 // trace.
-func (o *E2EOrchestrator) buildAndPersist(ctx context.Context, cfg E2EConfig, res *E2EResult, evidenceHash string) error {
+func (o *E2EOrchestrator) buildAndPersist(ctx context.Context, cfg E2EConfig, res *E2EResult, evidenceHash string, settled *evidencev29.Settlement) error {
 	if o.persist == nil || o.persist.db == nil {
 		return errors.New("ota-e2e: persistence not bound to a database — trace not written (fail-closed)")
 	}
@@ -465,7 +496,7 @@ func (o *E2EOrchestrator) buildAndPersist(ctx context.Context, cfg E2EConfig, re
 		"settle_result": res.SettlementResult,
 		"post_state":    res.PostStateHash,
 	})
-	if err := o.persist.persistEvidence(ctx, res.EvidenceID, evidenceHash, string(payload),
+	if err := o.persist.persistEvidence(ctx, cfg.OperationID, res.EvidenceID, evidenceHash, string(payload),
 		cfg.GatewayBindingID, cfg.VehicleID, string(res.SettlementState),
 		hexID("tx", cfg.OperationID), int64(cfg.IssueTime%1_000_000), cfg.ChainMode); err != nil {
 		return err
@@ -540,7 +571,27 @@ func (o *E2EOrchestrator) buildAndPersist(ctx context.Context, cfg E2EConfig, re
 	if len(ev.ReasonCode) > 60 {
 		ev.ReasonCode = ev.ReasonCode[:60]
 	}
-	return o.persist.persistTrustEvent(ctx, ev)
+	if err := o.persist.persistTrustEvent(ctx, ev); err != nil {
+		return err
+	}
+
+	// OTA-OPID-THREAD: persist the canonical §46 settlement_record keyed by the
+	// same operation_id so GET /operations (P0-1 operationssvc) can rebuild the
+	// settlement stage of the full OTA chain (P0-11). Advance the operations
+	// ledger EVIDENCED -> ANCHORED -> SETTLED.
+	if settled == nil {
+		return errors.New("ota-e2e: no settlement available to persist settlement_record (fail-closed)")
+	}
+	if err := o.persist.persistSettlementRecord(ctx, cfg.OperationID, cfg.VehicleID, settled, denied); err != nil {
+		return err
+	}
+	if err := o.persist.advanceOperation(ctx, cfg.OperationID, "EVIDENCED"); err != nil {
+		return err
+	}
+	if err := o.persist.advanceOperation(ctx, cfg.OperationID, "ANCHORED"); err != nil {
+		return err
+	}
+	return o.persist.advanceOperation(ctx, cfg.OperationID, "SETTLED")
 }
 
 // rebuildBundle reconstructs the full AuditReconstructionBundle from the

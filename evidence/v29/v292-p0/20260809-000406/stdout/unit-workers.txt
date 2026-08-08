@@ -1,0 +1,6 @@
+﻿go test ./internal/ota/ ./internal/settlement/ ./internal/authorityruntime/ ./internal/deposition/ exit=0
+ok  	aegisdrive/cloud-workers-go/internal/ota	1.753s
+?   	aegisdrive/cloud-workers-go/internal/settlement	[no test files]
+ok  	aegisdrive/cloud-workers-go/internal/authorityruntime	0.977s
+ok  	aegisdrive/cloud-workers-go/internal/deposition	1.968s
+

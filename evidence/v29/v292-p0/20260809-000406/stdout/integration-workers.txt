@@ -1,0 +1,7 @@
+﻿go test -tags=integration -count=1 ./internal/ota/ ./internal/settlement/ ./internal/authorityruntime/ ./internal/transitionexec/ ./internal/deposition/ exit=0
+ok  	aegisdrive/cloud-workers-go/internal/ota	2.614s
+ok  	aegisdrive/cloud-workers-go/internal/settlement	2.127s
+ok  	aegisdrive/cloud-workers-go/internal/authorityruntime	1.122s
+ok  	aegisdrive/cloud-workers-go/internal/transitionexec	1.948s
+ok  	aegisdrive/cloud-workers-go/internal/deposition	2.240s
+

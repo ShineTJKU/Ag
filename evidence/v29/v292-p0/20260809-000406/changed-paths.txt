@@ -1,0 +1,5 @@
+﻿ M apps/cloud-api-go/internal/application/operationssvc/service_integration_test.go
+ M apps/cloud-workers-go/internal/ota/e2e.go
+ M apps/cloud-workers-go/internal/ota/e2e_integration_test.go
+ M apps/cloud-workers-go/internal/ota/e2e_store.go
+?? apps/cloud-workers-go/internal/ota/e2e_opid.go

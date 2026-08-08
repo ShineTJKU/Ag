@@ -63,15 +63,15 @@ func newE2EPersistence(db *sql.DB) *e2ePersistence {
 }
 
 // persistEvidence writes an evidence record + chain anchor row (up14/up15).
-func (p *e2ePersistence) persistEvidence(ctx context.Context, evidenceID, eventHash, payloadJSON, gatewayID, vehicleID, status, txHash string, blockNumber int64, chainMode string) error {
+func (p *e2ePersistence) persistEvidence(ctx context.Context, operationID, evidenceID, eventHash, payloadJSON, gatewayID, vehicleID, status, txHash string, blockNumber int64, chainMode string) error {
 	if p == nil || p.db == nil {
 		return errors.New("ota-e2e: no db for evidence persistence (fail-closed)")
 	}
 	if _, err := p.db.ExecContext(ctx,
-		`INSERT INTO evidence_events (evidence_id, event_type, event_hash, payload_json, gateway_id, vehicle_id, status)
-		 VALUES (?, 'OTA_EVENT', ?, ?, ?, ?, ?)
-		 ON DUPLICATE KEY UPDATE event_hash = VALUES(event_hash), status = VALUES(status)`,
-		evidenceID, eventHash, payloadJSON, gatewayID, vehicleID, status,
+		`INSERT INTO evidence_events (evidence_id, event_type, event_hash, payload_json, gateway_id, vehicle_id, status, operation_id)
+		 VALUES (?, 'OTA_EVENT', ?, ?, ?, ?, ?, ?)
+		 ON DUPLICATE KEY UPDATE event_hash = VALUES(event_hash), status = VALUES(status), operation_id = VALUES(operation_id)`,
+		evidenceID, eventHash, payloadJSON, gatewayID, vehicleID, status, operationID,
 	); err != nil {
 		return fmt.Errorf("ota-e2e: persist evidence_events: %w", err)
 	}

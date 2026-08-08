@@ -200,6 +200,12 @@ func TestOTAE2E(t *testing.T) {
 	bootstrapOTAE2ESchema(t, db)
 	ctx := context.Background()
 
+	// Deterministic operation_ids (hexID of fixed strings) make the test fully
+	// repeatable. A prior run leaves COMPLETED operations and stage rows; because
+	// operation_id is immutable (D1, never reused), the test resets exactly the
+	// rows it owns before each run so a fresh OTA chain rebuild starts from REQUESTED.
+	cleanupOTAE2EStageOps(t, db)
+
 	base := E2EConfig{
 		ReleaseID:         hexID("release", "ota-e2e"),
 		CampaignID:        hexID("campaign", "ota-e2e"),
@@ -306,11 +312,85 @@ func TestOTAE2E(t *testing.T) {
 			if res.Bundle.EvidenceSetRoot != res.EvidenceHash {
 				t.Fatalf("bundle evidence root must equal the settled evidence hash")
 			}
+			// 6) OTA-OPID-THREAD (P0-11 prereq): every stage of the OTA chain is
+			// persisted keyed by the SAME canonical operation_id, so GET /operations
+			// operationssvc can rebuild the whole chain (evidence -> settlement ->
+			// transition -> audit bundle).
+			assertOperationChainRebuilt(t, db, cfg.OperationID, res.SettlementID,
+				res.SettlementState == evidencev29.StateSettledUntrusted)
+
 			t.Logf("path=%s operation_id=%s permit=%s o13=%v o24=%v state=%s feedback=%s/%s bundle_anchor=%v",
 				sc.name, cfg.OperationID, res.PermitID, res.O13Allow, res.O24Allow,
 				res.SettlementState, res.TransitionRequirementStatus, res.TransitionResult,
 				res.Bundle.Anchored())
 		})
+	}
+}
+
+// cleanupOTAE2EStageOps deletes the deterministic stage rows owned by this test
+// (3 fixed operation_ids) so a re-run rebuilds from a clean ledger. operation_id
+// is immutable per D1, so a terminal row must never be re-advanced — reset it.
+func cleanupOTAE2EStageOps(t *testing.T, db *sql.DB) {
+	t.Helper()
+	for _, name := range []string{"NORMAL", "ATTACK_BINDING_REPLACED", "FAILURE_RECEIPT_MISMATCH"} {
+		op := hexID("op", name)
+		tables := []string{
+			"audit_reconstruction_bundle", "state_transition_requirement",
+			"settlement_record", "settlement_provenance_verification",
+			"evidence_events", "evidence_anchors", "operations",
+		}
+		for _, tbl := range tables {
+			col := "operation_id"
+			if tbl == "evidence_anchors" || tbl == "evidence_events" {
+				// evidence tables thread the operation through evidence rows; the
+				// operation is bound to evidence rows only when written by us.
+				if tbl == "evidence_anchors" {
+					continue
+				}
+				col = "operation_id"
+			}
+			_, _ = db.Exec("DELETE FROM "+tbl+" WHERE "+col+" = ?", op)
+		}
+	}
+}
+
+// assertOperationChainRebuilt re-reads each P0-11 stage keyed by operation_id and
+// asserts the OTA chain is fully rebuildable (the operation_id threading deliverable).
+func assertOperationChainRebuilt(t *testing.T, db *sql.DB, operationID, wantSettlementID string, untrusted bool) {
+	t.Helper()
+	// operations ledger reached terminal COMPLETED.
+	var opStatus string
+	if err := db.QueryRow("SELECT status FROM operations WHERE operation_id = ?", operationID).Scan(&opStatus); err != nil {
+		t.Fatalf("operation ledger row not found for %s: %v", operationID, err)
+	}
+	if opStatus != "COMPLETED" {
+		t.Fatalf("operation ledger must be COMPLETED for a full chain, got %q", opStatus)
+	}
+	// evidence_events keyed by operation_id.
+	var evCount int
+	if err := db.QueryRow("SELECT COUNT(*) FROM evidence_events WHERE operation_id = ?", operationID).Scan(&evCount); err != nil || evCount < 1 {
+		t.Fatalf("evidence_events.operation_id threading missing (op=%s count=%d err=%v)", operationID, evCount, err)
+	}
+	// settlement_record keyed by operation_id, matching the settlement id.
+	var sid string
+	if err := db.QueryRow("SELECT settlement_id FROM settlement_record WHERE operation_id = ?", operationID).Scan(&sid); err != nil {
+		t.Fatalf("settlement_record.operation_id threading missing: %v", err)
+	}
+	if sid != wantSettlementID {
+		t.Fatalf("settlement_record keyed by operation_id must match settlement id, got %s want %s", sid, wantSettlementID)
+	}
+	// transition requirement keyed by operation_id (only for an untrusted/adverse
+	// outcome, which drives the reverse-governance transition).
+	if untrusted {
+		var reqID string
+		if err := db.QueryRow("SELECT requirement_id FROM state_transition_requirement WHERE operation_id = ?", operationID).Scan(&reqID); err != nil {
+			t.Fatalf("state_transition_requirement.operation_id threading missing for adverse path: %v", err)
+		}
+	}
+	// audit_reconstruction_bundle keyed by operation_id.
+	var bundleID string
+	if err := db.QueryRow("SELECT bundle_id FROM audit_reconstruction_bundle WHERE operation_id = ?", operationID).Scan(&bundleID); err != nil {
+		t.Fatalf("audit_reconstruction_bundle.operation_id threading missing: %v", err)
 	}
 }
 

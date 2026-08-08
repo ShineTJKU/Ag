@@ -1,0 +1,1 @@
+﻿cd apps/cloud-api-go; $env:AEGIS_TEST_MYSQL_DSN=...; go test -tags=integration -run TestOperationsRebuildFullOTAP11 ./internal/application/operationssvc/ -v

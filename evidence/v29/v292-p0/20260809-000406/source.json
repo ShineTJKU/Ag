@@ -1,0 +1,13 @@
+﻿{
+    "implementation":  [
+                           "apps/cloud-workers-go/internal/ota/e2e.go (OTA E2E orchestrator Run: operations ledger + settlement_record + transition + audit bundle persistence)",
+                           "apps/cloud-workers-go/internal/ota/e2e_store.go (persistEvidence threads operation_id)",
+                           "apps/cloud-workers-go/internal/ota/e2e_opid.go (NEW: createOperation/advanceOperation/persistSettlementRecord/persistTransitionRequirement/persistAuditBundle)",
+                           "apps/cloud-workers-go/internal/ota/e2e_integration_test.go (assertOperationChainRebuilt + cleanupOTAE2EStageOps)",
+                           "apps/cloud-api-go/internal/application/operationssvc/service_integration_test.go (TestOperationsRebuildFullOTAP11)"
+                       ],
+    "basis":  [
+                  "C:\\Users\\29170\\Desktop\\AegisDrive\\docs\\project-history\\2026-08-08_v292_p0_implementation.md D1 + D8 + P0-11",
+                  "task card t_19fe20dcb164c (team-lead authored, P0-8 授权动作③)"
+              ]
+}
