@@ -214,14 +214,15 @@ func TestOTAE2E(t *testing.T) {
 	}
 
 	scenarios := []struct {
-		name      string
-		scenario  E2EScenario
-		wantState evidencev29.SettlementState
-		replaced  bool // binding-replacement attack (O24 must deny)
+		name       string
+		scenario   E2EScenario
+		wantState  evidencev29.SettlementState
+		replaced   bool   // binding-replacement attack (O24 must deny)
+		wantDenied string // substring the persisted denied_reason MUST contain (empty = any for trusted)
 	}{
-		{name: "NORMAL", scenario: E2EScenario{}, wantState: evidencev29.StateSettledTrusted, replaced: false},
-		{name: "ATTACK_BINDING_REPLACED", scenario: E2EScenario{ReplaceBindingAfterPermit: true}, wantState: evidencev29.StateSettledUntrusted, replaced: true},
-		{name: "FAILURE_RECEIPT_MISMATCH", scenario: E2EScenario{ReceiptMismatch: true}, wantState: evidencev29.StateSettledUntrusted, replaced: false},
+		{name: "NORMAL", scenario: E2EScenario{}, wantState: evidencev29.StateSettledTrusted, replaced: false, wantDenied: ""},
+		{name: "ATTACK_BINDING_REPLACED", scenario: E2EScenario{ReplaceBindingAfterPermit: true}, wantState: evidencev29.StateSettledUntrusted, replaced: true, wantDenied: "binding"},
+		{name: "FAILURE_RECEIPT_MISMATCH", scenario: E2EScenario{ReceiptMismatch: true}, wantState: evidencev29.StateSettledUntrusted, replaced: false, wantDenied: "OTA_FLASH_RECEIPT_MISMATCH"},
 	}
 
 	for _, sc := range scenarios {
@@ -286,7 +287,7 @@ func TestOTAE2E(t *testing.T) {
 			}
 
 			// 4) real-DB persistence is re-readable keyed by operation_id.
-			assertSettlementPersisted(t, db, cfg.OperationID, string(res.SettlementState))
+			assertSettlementPersisted(t, db, cfg.OperationID, string(res.SettlementState), sc.wantDenied)
 			assertTrustPersisted(t, db, hexID("trust", cfg.OperationID), res.SettlementState == evidencev29.StateSettledUntrusted)
 
 			// 5) AuditReconstructionBundle rebuild from operation_id (§97).
@@ -326,7 +327,7 @@ func indexOf(s, sub string) int {
 
 // assertSettlementPersisted re-reads the G4 oracle-ledger verdict row keyed by
 // operation_id and asserts it matches the settled outcome.
-func assertSettlementPersisted(t *testing.T, db *sql.DB, operationID, wantStatus string) {
+func assertSettlementPersisted(t *testing.T, db *sql.DB, operationID, wantStatus, wantDeniedContains string) {
 	t.Helper()
 	var verified, rootMatch int
 	var status, denied string
@@ -344,6 +345,16 @@ func assertSettlementPersisted(t *testing.T, db *sql.DB, operationID, wantStatus
 	} else {
 		if verified != 0 {
 			t.Fatalf("untrusted settlement must be persisted verified=0, got %d (denied=%s)", verified, denied)
+		}
+		// GAP-1 (FIX-OTA-E2E-01): the persisted denied_reason must carry the REAL
+		// failure cause, never the O24 all-checks-passed text. Guard both sides.
+		if wantDeniedContains != "" {
+			if !contains(denied, wantDeniedContains) {
+				t.Fatalf("untrusted persisted denied_reason must contain %q, got %q", wantDeniedContains, denied)
+			}
+			if contains(denied, "all seven checks satisfied") {
+				t.Fatalf("untrusted persisted denied_reason must NOT be the O24 all-checks-passed text, got %q", denied)
+			}
 		}
 	}
 }

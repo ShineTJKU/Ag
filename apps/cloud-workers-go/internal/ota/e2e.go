@@ -458,9 +458,24 @@ func (o *E2EOrchestrator) buildAndPersist(ctx context.Context, cfg E2EConfig, re
 	rootMatch := res.SettlementState == evidencev29.StateSettledTrusted
 	verified := res.SettlementState == evidencev29.StateSettledTrusted
 	txFound := true // archived chain reader confirmed the tx
-	denied := res.O24Reason
-	if !res.ReceiptOK && denied == "" {
-		denied = "OTA_FLASH_RECEIPT_MISMATCH_OR_DENIED (fail-closed)"
+	denied := ""
+	// GAP-1 (FIX-OTA-E2E-01): persist the REAL denial cause, never the O24
+	// all-checks-passed text. ReceiptOK==false with both gates allowed is a
+	// receipt/flash failure path — write OTA_FLASH_RECEIPT_MISMATCH (fail-closed).
+	// O24/O13 text is kept only when that gate genuinely refused.
+	switch {
+	case !res.O24Allow:
+		denied = res.O24Reason
+		if denied == "" {
+			denied = "O24_DISALLOWED (fail-closed)"
+		}
+	case !res.O13Allow:
+		denied = res.O13Reason
+		if denied == "" {
+			denied = "O13_DISALLOWED (fail-closed)"
+		}
+	case !res.ReceiptOK:
+		denied = "OTA_FLASH_RECEIPT_MISMATCH (fail-closed)"
 	}
 	if res.ReceiptOK {
 		denied = "" // trusted path cannot carry a denial reason
