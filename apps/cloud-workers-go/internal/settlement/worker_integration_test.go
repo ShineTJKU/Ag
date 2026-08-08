@@ -44,7 +44,7 @@ func resetSettlementSchema(t *testing.T, db *sql.DB) {
 	// only so the worker is exercised against the production column/collation
 	// definitions. Skip any table the test DB does not currently carry (tolerant
 	// reset), so the worker tests are robust to whatever subset last ran.
-	tables := []string{"settlement_outbox", "settlement_provenance_verification", "settlement_record", "state_transition_requirement", "operations", "evidence_events"}
+	tables := []string{"settlement_outbox", "settlement_provenance_verification", "settlement_record", "state_transition_requirement", "operations", "evidence_events", "evidence_batches"}
 	for _, tb := range tables {
 		if !tableExists(db, tb) {
 			continue
