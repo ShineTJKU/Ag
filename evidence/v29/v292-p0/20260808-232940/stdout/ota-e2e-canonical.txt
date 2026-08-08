@@ -1,0 +1,35 @@
+﻿========================================================================
+AegisTrust V2.9.2 P0-8 OTA production chain Canonical Acceptance E2E
+cloud-api=http://127.0.0.1:8000  besu=http://127.0.0.1:8545  vehicle=P08-V1  gateway=P08-GW1
+========================================================================
+  [PASS] 0 cloud-api /health  {"chain": {"block_number": "0x193a", "chain_id": "20261209", "latency_ms": 2, "rpc_url": "http://besu:8545", "status": "
+  [PASS] 1 login JWT  {'success': True, 'ok': True, 'code': 'OK', 'message': 'ok', 'correlation_id': '
+
+[NORMAL] production OTA chain
+  [PASS] 2 upload release  OK
+  [PASS] 3 publish release  OK
+  [PASS] 4 create campaign  campaign_id=CAMP-1786202990 tasks_created=1
+  [PASS] 5 start campaign (auto-grant)  grant_created_count=1 status=STARTED
+
+[GRANT-ANCHOR] access-grant real chain anchor
+  [PASS] 6 access-grant created (authorization)  {"campaign_id": "", "created_at": "2026-08-08T15:29:51.063810199Z", "firmware_id": "REL-P08E-e79d3bfd", "gateway_id": "P08-GW1", "grant_id": "AG-1786202991", "on_chain_status": "anchored", "scope_type
+  [PASS] 7 grant anchored on live Besu  on_chain_status=anchored tx=0x0d2cb55299214aa5c3... block=0x193c
+
+[READ] release / manifest / install tasks
+  [PASS] 8 get release  status=PUBLISHED
+  [PASS] 9 manifest (public)  merkle_root=f3bb38b91b304f8798c2...
+  [PASS] 10 campaign install tasks exist  summary={"pending": 1, "running": 0, "success": 0, "failed": 0, "skipped": 0, "revoked": 0}
+
+[CHUNK] chunk read (real production behaviour)
+  [FAIL] 11 release chunks list  HTTP 500 'failed to query chunks: Error 1054 (42S22): Unknown column 'size' in 'field list'' - column 'size' missing (PROD-DEFECT)
+  [OBS]  PROD-DEFECT ListReleaseChunks  apps/cloud-api-go/internal/http/handlers/ota_extra.go SELECT ...size FROM firmware_chunks, schema=chunk_size => HTTP 500. Blocking chunk step; needs authorization to fix.
+
+[FAILCLOSED] attack / failure fail-closed (production ingress)
+  [PASS] 12 unauth publish rejected  status=401 code=UNAUTHORIZED
+  [PASS] 13 unauth key-grant rejected  status=401 code=GATEWAY_SIGNATURE_MISSING msg=required gateway signature headers are missing
+  [PASS] 14 unknown-vehicle access-grant rejected  status=404 code=NOT_FOUND
+  [PASS] 15 GET /operations route reachable  status=404 code=NOT_FOUND
+
+========================================================================
+RESULT: PASS=15  FAIL=1  OBS=1
+========================================================================

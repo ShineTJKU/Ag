@@ -1,0 +1,14 @@
+﻿{
+    "cloud_api": "http://127.0.0.1:8000 (aegisdrive-cloud-api)",
+    "besu": "http://127.0.0.1:8545 (aegisdrive-besu-rpc / p07 QBFT chain_id=20261209)",
+    "mysql": "127.0.0.1:3307 aegisdrive (aegisdrive_app)",
+    "redis": "127.0.0.1:6379",
+    "minio": "127.0.0.1:9000",
+    "workers": "ota/evidence/anchor/ingest/digital-key/v2x/telemetry (cloud-workers-go)",
+    "assignee": "backend-dev",
+    "task": "AegisTrust V2.9.2 P0-8 OTA production chain Canonical Acceptance E2E",
+    "fixtures": "vehicle P08-V1 + gateway P08-GW1 + binding ACTIVE seeded into production mysql aegisdrive",
+    "os": "Windows 11 / pwsh",
+    "host": "SETARIA",
+    "timestamp": "2026-08-08T23:29:40+08:00"
+}

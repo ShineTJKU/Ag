@@ -1,0 +1,7 @@
+﻿{
+    "commit": "0a7a46140553af489d4be23c65450582b92dcdda",
+    "acceptance_script": "tools/e2e_ota_chain_test.py (P0-8 Canonical Acceptance E2E)",
+    "base_evidence": "evidence/v29/v292-p0/20260808-231603 (P0-7 liveBesu)",
+    "authority": "docs/project-history/2026-08-08_v292_closure_plan.md P0-8; docs/project-history/2026-08-08_v292_p0_implementation.md P0-8 (D7/D8); kanban t_19fe16868073e",
+    "defect_blocking_chunk": "apps/cloud-api-go/internal/http/handlers/ota_extra.go ListReleaseChunks -> SELECT ...size FROM firmware_chunks (schema=chunk_size) => HTTP 500"
+}

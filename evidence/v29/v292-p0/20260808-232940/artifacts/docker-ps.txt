@@ -1,0 +1,21 @@
+﻿p07-besu-validator-4|Up 21 minutes (healthy)
+p07-besu-validator-2|Up 21 minutes (healthy)
+p07-besu-rpc|Up 21 minutes (healthy)
+p07-besu-validator-1|Up 21 minutes (healthy)
+p07-besu-validator-3|Up 21 minutes (healthy)
+aegisdrive-cloud-api|Up 2 hours (healthy)
+aegisdrive-besu-rpc|Up 4 hours (healthy)
+aegisdrive-console-web|Up 4 hours
+aegisdrive-gateway-cpp|Up 4 hours
+aegisdrive-cloud-ota-worker|Up 4 hours
+aegisdrive-cloud-digital-key-worker|Up 4 hours
+aegisdrive-cloud-v2x-worker|Up 4 hours
+aegisdrive-cloud-evidence-ingest-worker|Up 4 hours
+aegisdrive-cloud-anchor-worker|Up 4 hours
+aegisdrive-cloud-evidence-worker|Up 4 hours
+aegisdrive-cloud-telemetry-worker|Up 4 hours
+aegisdrive-vehicle-ingress|Up 4 hours (healthy)
+aegisdrive-mysql|Up 4 hours (healthy)
+aegisdrive-redis|Up 4 hours (healthy)
+aegisdrive-minio|Up 4 hours (healthy)
+aegisdrive-rm2-mysql|Up 45 hours (healthy)
