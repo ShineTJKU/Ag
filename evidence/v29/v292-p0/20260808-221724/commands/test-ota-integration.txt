@@ -1,0 +1,1 @@
+go test -tags=integration -v -run 'TestOTAStateFeedbackNextGrantDeny|TestOTAE2E' ./internal/ota/

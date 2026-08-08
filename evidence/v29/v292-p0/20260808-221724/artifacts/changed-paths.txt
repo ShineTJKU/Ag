@@ -1,0 +1,7 @@
+﻿ M apps/cloud-workers-go/internal/ota/e2e.go
+ M evidence/v29/v292-p0/latest_ts.txt
+?? apps/cloud-workers-go/internal/authorityruntime/lease.go
+?? apps/cloud-workers-go/internal/authorityruntime/lease_test.go
+?? apps/cloud-workers-go/internal/ota/statefeedback_nextgrant_integration_test.go
+?? apps/cloud-workers-go/internal/statefeedback/
+?? evidence/v29/v292-p0/20260808-221724/

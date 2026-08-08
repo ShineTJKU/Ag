@@ -1,0 +1,3 @@
+b81fc32 feat(chain): P0-3 Transition production executor wiring (t_19fe168680739)
+a2e135f docs(evidence): FIX-P0-1b PARTIAL — 6 svc pkg commit + wiring BLOCKED by ALLOWED-PATHS boundary (config/contracts/evidence)
+e606317 chore(evidence): P0-2 latest_ts pointer

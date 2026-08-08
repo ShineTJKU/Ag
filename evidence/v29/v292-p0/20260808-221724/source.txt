@@ -1,0 +1,4 @@
+﻿source: AegisDrive AegisTrust V2.9.2 P0-4 State反馈Authorization
+author: chain-dev (联盟链开发工程师)
+task: kanban t_19fe16868073a
+base: b81fc32eb48e7758f1ec12cd22284b9f56274919 (P0-3)

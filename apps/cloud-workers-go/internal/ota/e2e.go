@@ -36,6 +36,7 @@ import (
 	"time"
 
 	"aegisdrive/cloud-workers-go/internal/authorityruntime"
+	"aegisdrive/cloud-workers-go/internal/statefeedback"
 	"aegisdrive/evidencev29"
 	"aegisdrive/otaupgrade"
 	"aegisdrive/trust"
@@ -107,6 +108,8 @@ type E2EOrchestrator struct {
 	feedback           authorityruntime.FeedbackPort
 	persist            *e2ePersistence
 	transitionExecutor evidencev29.TransitionExecutor
+	stateReader        *statefeedback.Reader
+	stateFeedbackReady bool
 	chainReader        evidencev29.ChainReader
 }
 
@@ -129,6 +132,8 @@ func NewE2EOrchestrator(exec evidencev29.TransitionExecutor, db *sql.DB) *E2EOrc
 		feedback:           authorityruntime.NewTransitionAdapter(exec),
 		persist:            newE2EPersistence(db),
 		transitionExecutor: exec,
+		stateReader:        statefeedback.New(db),
+		stateFeedbackReady: db != nil,
 	}
 	return o
 }
@@ -306,7 +311,7 @@ func buildE2EEvidence(cfg E2EConfig, scenario E2EScenario) (*evidencev29.Evidenc
 // (BuildOtaTrustView) and issues the permit with otaupgrade.IssuePermit. All
 // authority semantics stay in the spec library; this wiring only assembles the
 // inputs from the operation context.
-func (o *E2EOrchestrator) authorize(_ context.Context, cfg E2EConfig) (*otaupgrade.IssuedPermit, error) {
+func (o *E2EOrchestrator) authorize(ctx context.Context, cfg E2EConfig) (*otaupgrade.IssuedPermit, error) {
 	decision, err := trust.MakeTrustDecision(
 		&trust.UnifiedTrustProfile{
 			TrustSubjectID: cfg.VehicleID,
@@ -328,6 +333,21 @@ func (o *E2EOrchestrator) authorize(_ context.Context, cfg E2EConfig) (*otaupgra
 	}
 	if decision.Decision != trust.DecisionAllow {
 		return nil, fmt.Errorf("trust decision %s does not ALLOW OTA issuance (fail-closed)", decision.Decision)
+	}
+	if o.stateReader != nil && o.stateFeedbackReady {
+		// P0-4 State feedback -> Authorization (D8 ⑩ / §101.1): the NEXT
+		// OTA Grant must re-read the persisted authoritative capability.
+		// A prior settlement that suspended / restricted the vehicle's
+		// OTA capability makes this grant DENY (fail-closed). When no
+		// state DB is bound, authorization is NOT fabricated: it fails
+		// closed below (a grant must be grounded in a current clean state).
+		capDec, cerr := o.stateReader.CapabilityAllowed(ctx, "ota", cfg.VehicleID)
+		if cerr != nil {
+			return nil, fmt.Errorf("state feedback read: %w (fail-closed)", cerr)
+		}
+		if !capDec.Allow {
+			return nil, fmt.Errorf("OTA capability %s by prior settlement - next Grant refused (P0-4)", capDec.State)
+		}
 	}
 	view, err := otaupgrade.BuildOtaTrustView(otaupgrade.TrustViewPermit,
 		otaIdx(cfg.OperationID), otaIdx(cfg.ReleaseID), otaIdx(cfg.CampaignID), decision)

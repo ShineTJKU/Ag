@@ -1,0 +1,12 @@
+﻿=== RUN   TestNilDBFailsClosed
+--- PASS: TestNilDBFailsClosed (0.00s)
+=== RUN   TestMissingStateSemantics
+--- PASS: TestMissingStateSemantics (0.03s)
+=== RUN   TestOTACapabilitySuspendedFlipsNextGrantToDeny
+--- PASS: TestOTACapabilitySuspendedFlipsNextGrantToDeny (0.04s)
+=== RUN   TestDigitalKeyLeaseFrozenFlipsNextUnlockToDeny
+--- PASS: TestDigitalKeyLeaseFrozenFlipsNextUnlockToDeny (0.04s)
+=== RUN   TestV2XReputationBelowThresholdRejects
+--- PASS: TestV2XReputationBelowThresholdRejects (0.04s)
+PASS
+ok  	aegisdrive/cloud-workers-go/internal/statefeedback	1.647s

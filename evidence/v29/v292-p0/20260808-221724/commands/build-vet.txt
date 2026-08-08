@@ -1,0 +1,1 @@
+go build ./... && go vet ./internal/statefeedback/ ./internal/ota/ ./internal/authorityruntime/

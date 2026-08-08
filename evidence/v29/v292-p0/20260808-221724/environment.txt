@@ -1,0 +1,8 @@
+﻿timestamp=2026-08-08 22:17 (+08:00)
+workspace=C:\Users\29170\Desktop\AegisDrive
+branch=main
+head=b81fc32eb48e7758f1ec12cd22284b9f56274919
+go=go version go1.24.13 windows/amd64
+python=Python 3.14.0
+docker_stack=cloud-api:8000 besu-rpc:8545 mysql:3307 minio:9000 redis:6379 gateway-cpp:8200 (all healthy)
+test_mysql=127.0.0.1:33308 aegisdrive_rm2_test (RM2 isolated)
