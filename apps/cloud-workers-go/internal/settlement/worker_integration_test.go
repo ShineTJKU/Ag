@@ -175,6 +175,14 @@ func TestSettlementWorker_Trusted_Persists(t *testing.T) {
 		t.Fatalf("insert handoff: %v", err)
 	}
 
+	// up79 D2 anchor hard rule: a SETTLED row requires its evidence batch to be
+	// GENUINELY ANCHORED (status=ANCHORED, real tx_hash, block>0). Insert the anchored
+	// evidence_batches fixture so the worker's trusted write satisfies the production
+	// trigger (up79; FIX-V292-SETTLE-03 GAP-B cleanup).
+	if _, err := db.Exec("INSERT INTO evidence_batches (batch_id, merkle_root, event_count, first_event_id, last_event_id, status, tx_hash, block_number, worker_id) VALUES (?, ?, 1, ?, ?, 'ANCHORED', '0xtx-trusted', 42, 'test-worker')", "batch-x", "f1xedroot0000000000000000000000000000000000000000000000000000000", ev, ev); err != nil {
+		t.Fatalf("insert ANCHORED evidence_batches fixture: %v", err)
+	}
+
 	// Confirmed anchor on an independent platform (settlement plane != anchor).
 	w := buildWorker(t, db, &confirmedReader{root: root})
 	if err := w.Run(context.Background()); err != nil {
