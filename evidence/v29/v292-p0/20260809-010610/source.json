@@ -1,0 +1,14 @@
+{
+  "task_id": "t_19fe16868073f",
+  "task_title": "P0-9 DigitalKey真E2E",
+  "role": "backend-dev",
+  "run_id": 104,
+  "scope_sources": [
+    "docs/project-history/2026-08-08_v292_closure_plan.md (P0-9)",
+    "docs/project-history/2026-08-08_v292_p0_implementation.md (line 222: full chain NORMAL+clone/double-use)",
+    "DDD V2.9.2 §100.2 (SOFTWARE_BOUNDED) + §101.1 G6/G7 + D8",
+    "P0-4 final-report handoff: '把 ValidateLease 绑定进 cloud-api unlock HTTP 入口 属 P0-9'"
+  ],
+  "base_head": "4399a56",
+  "module_boundary_note": "cloud-api-go and cloud-workers-go are separate Go modules; P0-9 lease gate implemented in cloud-api-go inline (no cross-module dependency), key-derivation kept byte-identical to worker statefeedback.bindingKey."
+}

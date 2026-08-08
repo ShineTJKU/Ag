@@ -1,0 +1,16 @@
+AegisTrust V2.9.2 P0-9 DigitalKey TRUE E2E (SOFTWARE_BOUNDED) — evidence set
+DATE 2026-08-09 01:06 (+08)
+ROLE backend-dev (worker run 104, board aegistrust-v29, task t_19fe16868073f)
+BASE_HEAD 4399a56 (main)
+SCOPE closure_plan P0-9; p0_implementation line 222; D8 CLOSED 12 criteria; P0-4 handoff
+DELIVERABLES:
+  A apps/cloud-api-go/internal/http/handlers/digital_key_leasegate.go (P0-9 lease gate: dkBindingKey + dkLeaseSuppressesGrant)
+  A apps/cloud-api-go/internal/http/handlers/digital_key_leasegate_test.go (3 guard tests)
+  M apps/cloud-api-go/internal/http/handlers/vehicle.go (GetGatewayProfile: DK grant suppressed when lease FROZEN/REVOKED/EXPIRED)
+  A tools/e2e_dk_chain_test.py (DK Canonical Acceptance E2E, D7 script=acceptance spec)
+  A evidence/v29/v292-p0/20260809-010610/ (this set)
+NO NEW MIGRATION (reuses up59 digital_key_lease; P0-4 statefeedback / P0-3 transitionexec committed)
+VERIFY 0: e2e_no_vehicle 19/0 ; e2e_ota 16/0 ; P0-9 guard 3/3 ; DK e2e 11/0/OBS1 ;
+        transitionexec.DigitalKey_LeaseFrozen PASS (real MySQL rm2) ;
+        statefeedback.DigitalKeyLeaseFrozenFlipsNextUnlockToDeny PASS (real MySQL rm2)
+STATUS (D8): reverse-governance FROZEN->next-unlock-DENY demonstrated at production gateway-profile boundary.

@@ -1,0 +1,42 @@
+?   	aegisdrive/cloud-api-go/cmd/cloud-api	[no test files]
+?   	aegisdrive/cloud-api-go/cmd/enroll-tool	[no test files]
+?   	aegisdrive/cloud-api-go/cmd/evidence-submit-tool	[no test files]
+?   	aegisdrive/cloud-api-go/cmd/gateway-sign-rig	[no test files]
+?   	aegisdrive/cloud-api-go/cmd/key-grant-tool	[no test files]
+?   	aegisdrive/cloud-api-go/cmd/migrate	[no test files]
+?   	aegisdrive/cloud-api-go/cmd/ota-verify-tool	[no test files]
+ok  	aegisdrive/cloud-api-go/internal/application/auditunifiedsvc	(cached)
+ok  	aegisdrive/cloud-api-go/internal/application/audstatussvc	(cached)
+?   	aegisdrive/cloud-api-go/internal/application/authsvc	[no test files]
+ok  	aegisdrive/cloud-api-go/internal/application/digitalkeyopssvc	(cached)
+ok  	aegisdrive/cloud-api-go/internal/application/evidencesvc	(cached)
+?   	aegisdrive/cloud-api-go/internal/application/healthmatrixsvc	[no test files]
+ok  	aegisdrive/cloud-api-go/internal/application/keygrantsvc	(cached)
+?   	aegisdrive/cloud-api-go/internal/application/operationssvc	[no test files]
+ok  	aegisdrive/cloud-api-go/internal/application/opssvc	(cached)
+ok  	aegisdrive/cloud-api-go/internal/application/otainstalltaskssvc	(cached)
+?   	aegisdrive/cloud-api-go/internal/application/otaprechecksvc	[no test files]
+?   	aegisdrive/cloud-api-go/internal/application/otasvc	[no test files]
+ok  	aegisdrive/cloud-api-go/internal/application/reputationsvc	(cached)
+ok  	aegisdrive/cloud-api-go/internal/application/v2xopssvc	(cached)
+?   	aegisdrive/cloud-api-go/internal/config	[no test files]
+?   	aegisdrive/cloud-api-go/internal/domain/audit	[no test files]
+?   	aegisdrive/cloud-api-go/internal/domain/auth	[no test files]
+?   	aegisdrive/cloud-api-go/internal/domain/chain	[no test files]
+ok  	aegisdrive/cloud-api-go/internal/domain/evidence	(cached)
+?   	aegisdrive/cloud-api-go/internal/domain/gateway	[no test files]
+?   	aegisdrive/cloud-api-go/internal/domain/ota	[no test files]
+?   	aegisdrive/cloud-api-go/internal/domain/vehicle	[no test files]
+ok  	aegisdrive/cloud-api-go/internal/gatewaysigrig	(cached)
+?   	aegisdrive/cloud-api-go/internal/http	[no test files]
+ok  	aegisdrive/cloud-api-go/internal/http/handlers	(cached)
+?   	aegisdrive/cloud-api-go/internal/http/middleware	[no test files]
+ok  	aegisdrive/cloud-api-go/internal/http/response	(cached)
+?   	aegisdrive/cloud-api-go/internal/infrastructure/besu	[no test files]
+ok  	aegisdrive/cloud-api-go/internal/infrastructure/crypto	(cached)
+ok  	aegisdrive/cloud-api-go/internal/infrastructure/migrations	(cached)
+?   	aegisdrive/cloud-api-go/internal/infrastructure/minio	[no test files]
+?   	aegisdrive/cloud-api-go/internal/infrastructure/mysql	[no test files]
+ok  	aegisdrive/cloud-api-go/internal/infrastructure/outbox	(cached)
+ok  	aegisdrive/cloud-api-go/internal/protocol	(cached)
+exit=0

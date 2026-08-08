@@ -1,0 +1,5 @@
+=== RUN   TestTransitionExecutor_DigitalKey_LeaseFrozen
+--- PASS: TestTransitionExecutor_DigitalKey_LeaseFrozen (0.06s)
+PASS
+ok  	aegisdrive/cloud-workers-go/internal/transitionexec	(cached)
+exit=0

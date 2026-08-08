@@ -1,0 +1,5 @@
+﻿A  apps/cloud-api-go/internal/http/handlers/digital_key_leasegate.go
+A  apps/cloud-api-go/internal/http/handlers/digital_key_leasegate_test.go
+M  apps/cloud-api-go/internal/http/handlers/vehicle.go
+A  tools/e2e_dk_chain_test.py
+A  evidence/v29/v292-p0/20260809-010610 (this evidence set)

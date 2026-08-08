@@ -1,0 +1,29 @@
+========================================================================
+AegisTrust V2.9.2 P0-9 DigitalKey (SOFTWARE_BOUNDED) Canonical Acceptance E2E
+cloud-api=http://127.0.0.1:8000  vehicle=P08-V1  gateway=P08-GW1
+========================================================================
+  [PASS] 0 cloud-api /health  {"chain": {"block_number": "0x249b", "chain_id": "20261209", "latency_ms": 2, "rpc_url": "http://besu:8545", "status": "
+  [PASS] 1 login JWT  {'success': True, 'ok': True, 'code': 'OK', 'message': 'ok', 'correlation_id': '
+
+[NORMAL] server-authoritative Digital Key authorization + lease capability
+  [PASS] 2 create DK authorization  key_id=KEY-P09DK-1fb9e9a5
+  [PASS] 3 NORMAL: DK grant emitted to gateway profile (no lease)  authorization_status=ACTIVE dk_grants=1
+  [PASS] 3a NORMAL grant body  {"actions": ["unlock", "start"], "authorization_id": "DKA-P09DK-1fb9e9a5", "chain_confirmed": true, "cloud_sourced": true, "domain": "digital_key", "gateway_id": "P08-GW1", "grant_
+  [PASS] 4 seed ACTIVE digital_key_lease (canonical binding key)  device_binding_id=2048be0401083da8... status=ACTIVE
+  [PASS] 5 NORMAL: grant STILL emitted with ACTIVE lease (lease is allowed-state)  leases_active_does_not_suppress
+
+[REVERSE-GOVERNANCE] clone/double-use -> lease FROZEN -> next unlock DENY
+  [PASS] 6 freeze lease (transitionexec.ReplaceBinding outcome) -> FROZEN  readback_status=FROZEN
+  [PASS] 7 FROZEN -> DIGITAL_KEY grant suppressed from gateway profile (next unlock DENY)  dk_grants=0 authorization_status=ACTIVE
+
+[FAILCLOSED] attack / fail-closed (production ingress)
+  [OBS]  PROFILE_ROUTE_AUTH_MODEL  gateway profile is JWT-free gateway-accessible route (router.go line 67, deliberate); unauth GET status=200
+  [PASS] 8 unauth create DK authorization rejected (JWT-protected admin route)  status=401 code=UNAUTHORIZED
+  [PASS] 9 GET /operations route reachable  status=404 code=NOT_FOUND
+
+========================================================================
+RESULT: PASS=11  FAIL=0  OBS=1
+OBSERVED FINDINGS (honest fail-closed):
+  - [PROFILE_ROUTE_AUTH_MODEL] gateway profile is JWT-free gateway-accessible route (router.go line 67, deliberate); unauth GET status=200
+========================================================================
+exit=0

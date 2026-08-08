@@ -1,0 +1,9 @@
+=== RUN   TestP09_DKLeaseGate_KeyDerivation
+--- PASS: TestP09_DKLeaseGate_KeyDerivation (0.00s)
+=== RUN   TestP09_DKLeaseGate_RestrictiveStatuses
+--- PASS: TestP09_DKLeaseGate_RestrictiveStatuses (0.00s)
+=== RUN   TestP09_GatewayProfile_DKLoopCallsLeaseGate
+--- PASS: TestP09_GatewayProfile_DKLoopCallsLeaseGate (0.00s)
+PASS
+ok  	aegisdrive/cloud-api-go/internal/http/handlers	(cached)
+exit=0

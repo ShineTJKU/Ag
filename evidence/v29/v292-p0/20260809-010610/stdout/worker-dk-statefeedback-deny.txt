@@ -1,0 +1,5 @@
+=== RUN   TestDigitalKeyLeaseFrozenFlipsNextUnlockToDeny
+--- PASS: TestDigitalKeyLeaseFrozenFlipsNextUnlockToDeny (0.06s)
+PASS
+ok  	aegisdrive/cloud-workers-go/internal/statefeedback	1.469s
+exit=0

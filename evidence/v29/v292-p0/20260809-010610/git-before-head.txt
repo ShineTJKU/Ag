@@ -1,0 +1,9 @@
+HEAD: 4399a56e36745318753e73094a10d72ed7a06f63
+
+Commit chain (latest 6):
+4399a56 docs(evidence): RIG-GATEWAY-SIG seven-piece evidence + final-report (DONE/IMPLEMENTED_VERIFIED)
+6fe823f feat(gateway-sign-rig): vehicle-gateway signing rig (low-S + RFC6979 golden vectors, production-verifier interop)
+3328767 feat(chain): OTA-OPID-THREAD operation_id threading through OTA chain to settlement/AuditBundle (P0-11 prereq) (t_19fe20dcb164c)
+e4df4b0 docs(evidence): FIX-P0-1e P0-1 HTTP wiring runtime verify + blocked-on-chain-contracts final-report + seven-piece (PARTIAL/IMPLEMENTED_WIRED_VERIFIED) (t_e414cff3)
+4fe6003 docs(evidence): FIX-OTA-CHUNK seven-piece evidence + final-report (deployment resync; source fix in 9fb4808)
+2505d6d docs(evidence): FIX-P0-8-01 ota_extra.go chunk_size 列名修复 seven-piece evidence + final-report (PASS 16/0)

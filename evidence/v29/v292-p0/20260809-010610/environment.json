@@ -1,0 +1,20 @@
+{
+    "git_head":  "4399a56e36745318753e73094a10d72ed7a06f63",
+    "timestamp":  "2026-08-09T01:07:37+08:00",
+    "modules":  [
+                    "apps/cloud-api-go (aegisdrive/cloud-api-go)",
+                    "apps/cloud-workers-go (aegisdrive/cloud-workers-go)"
+                ],
+    "shell":  "PowerShell 7",
+    "host":  "SETARIA",
+    "db_version_scope":  "no new migration (reuses up59 digital_key_lease; P0-4/statefeedback/transitionexec committed)",
+    "docker_stack":  {
+                         "digital_key_worker":  "running",
+                         "mysql_3307":  "aegisdrive (production)",
+                         "cloud_api":  "aegisdrive-cloud-api:latest (rebuilt with P0-9 lease gate, image 0c8259cb)",
+                         "besu_qbft_8555":  "running (P0-7 4-validator QBFT)",
+                         "rm2_test_33308":  "aegisdrive_rm2_test (worker integration)",
+                         "aegisdrive_besu_8545":  "running"
+                     },
+    "git_branch":  "main"
+}

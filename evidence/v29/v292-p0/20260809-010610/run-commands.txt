@@ -1,0 +1,12 @@
+CD apps/cloud-api-go; go build ./...      # exit=0
+CD apps/cloud-api-go; go vet ./...
+CD apps/cloud-api-go; go test ./...                       (full module unit sweep)
+CD apps/cloud-api-go; go test ./internal/http/handlers/ -run TestP09 -v   (3/3 P0-9 guard)
+CD apps/cloud-workers-go; go build ./... ; go vet ./...
+CD apps/cloud-workers-go; go test ./...                   (full module unit sweep)
+CD apps/cloud-workers-go; go test -tags=integration -p 1 -run TestTransitionExecutor_DigitalKey_LeaseFrozen ./internal/transitionexec/ -v
+CD apps/cloud-workers-go; go test -tags=integration -p 1 -run TestDigitalKeyLeaseFrozenFlipsNextUnlockToDeny ./internal/statefeedback/ -v
+[infra/docker] docker-compose -p docker -f docker-compose.aegisdrive-final.yml build cloud-api ; up -d --no-deps cloud-api   (redeploy, image 0c8259cb)
+python tools/e2e_dk_chain_test.py      # PASS=11 FAIL=0 OBS=1  (acceptance spec, live prod stack)
+python tools/e2e_no_vehicle_test.py    # PASS=19 FAIL=0 (regression)
+python tools/e2e_ota_chain_test.py     # PASS=16 FAIL=0 (regression)
