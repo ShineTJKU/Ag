@@ -1,0 +1,14 @@
+﻿diff --git a/infra/docker/docker-compose.aegisdrive-final.yml b/infra/docker/docker-compose.aegisdrive-final.yml
+index c42b3a5..6accc66 100644
+--- a/infra/docker/docker-compose.aegisdrive-final.yml
++++ b/infra/docker/docker-compose.aegisdrive-final.yml
+@@ -62,6 +62,9 @@ services:
+       - ../../configs/chain:/app/configs/chain:ro
+       - ../../runtime:/app/runtime
+       - ../../reports/GO_FINAL:/app/reports:ro
++    networks:
++      - default
++      - aegisdrive-qbft-net
+     depends_on:
+       mysql:
+         condition: service_healthy

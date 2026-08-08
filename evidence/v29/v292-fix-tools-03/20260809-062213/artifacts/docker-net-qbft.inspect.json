@@ -1,0 +1,106 @@
+﻿[
+    {
+        "Name": "docker_aegisdrive-qbft-net",
+        "Id": "c9aa4ad06245bc37a1a9de0dfdf93a494bbdd1fdcc40a0778e6c6a2076ab7ef6",
+        "Created": "2026-07-08T13:13:52.913138839Z",
+        "Scope": "local",
+        "Driver": "bridge",
+        "EnableIPv4": true,
+        "EnableIPv6": false,
+        "IPAM": {
+            "Driver": "default",
+            "Options": null,
+            "Config": [
+                {
+                    "Subnet": "172.28.0.0/16",
+                    "Gateway": "172.28.0.1"
+                }
+            ]
+        },
+        "Internal": false,
+        "Attachable": false,
+        "Ingress": false,
+        "ConfigFrom": {
+            "Network": ""
+        },
+        "ConfigOnly": false,
+        "Options": {
+            "com.docker.network.enable_ipv4": "true",
+            "com.docker.network.enable_ipv6": "false"
+        },
+        "Labels": {
+            "com.docker.compose.config-hash": "988a92a0c60eab55bf5b4a711ec696dccb77a095bc4c18b42391147fe018f5af",
+            "com.docker.compose.network": "aegisdrive-qbft-net",
+            "com.docker.compose.project": "docker",
+            "com.docker.compose.version": "5.1.4"
+        },
+        "Containers": {
+            "1eab5edb01592db2cd3f3879333794f3a03045329948d131b97fab44fa1c9857": {
+                "Name": "p07-besu-validator-2",
+                "EndpointID": "7d027088f8823306b17a22bf5755dcf7e52d1c4ad890d6653e19ff254b968009",
+                "MacAddress": "2e:07:5f:0b:e2:a8",
+                "IPv4Address": "172.28.0.12/16",
+                "IPv6Address": ""
+            },
+            "6a4c58db024ce67f35540c04a18438c33aa64d52d2e347f34d3539259d08297f": {
+                "Name": "p07-besu-validator-4",
+                "EndpointID": "3a9a54d2d1ab9f6feaf8bbff5d023be16b7a1888c66541cdf80a3db9aca4c7eb",
+                "MacAddress": "a2:c9:e5:f6:7d:0f",
+                "IPv4Address": "172.28.0.14/16",
+                "IPv6Address": ""
+            },
+            "6e03e036e6dac50f0f104e5e2c8bf364f1be9636427cc04f1d9b3f4ea3916b1d": {
+                "Name": "aegisdrive-cloud-anchor-worker",
+                "EndpointID": "504d13a68c1830fdd8a79c622bb3326892112dd964ef991e476e11319d5bf1b8",
+                "MacAddress": "ea:91:c9:63:5d:62",
+                "IPv4Address": "172.28.0.2/16",
+                "IPv6Address": ""
+            },
+            "9d9ef8bc7cf93f8e7b3de39f7d740c9937a91e04635eb717f164cb02bb4be980": {
+                "Name": "aegisdrive-cloud-api",
+                "EndpointID": "0aee5a8793347c1daf00ac7af3e1e8f0960315fc1c5da27f3f9f8843d0318e28",
+                "MacAddress": "1a:1b:fc:71:b4:56",
+                "IPv4Address": "172.28.0.4/16",
+                "IPv6Address": ""
+            },
+            "b08240414aa17fdf5123fe468bb89c6d14417c15164cfbdd6419ed839530474a": {
+                "Name": "p07-besu-validator-3",
+                "EndpointID": "57d179a31f7c705a5bdbcebb28e8126aa653506808d159b6d0d5fd37a7367d5f",
+                "MacAddress": "22:3e:f4:cb:73:fd",
+                "IPv4Address": "172.28.0.13/16",
+                "IPv6Address": ""
+            },
+            "b89194dc4f0948a8eeb47f4cb394fe47911abab85892fb4bf6470ea49b483ef8": {
+                "Name": "aegisdrive-cloud-settlement-feedback-worker",
+                "EndpointID": "cd643cac8724b7ca9615299897533711ed5f494ca7f83e4cffb4a8a65508eb25",
+                "MacAddress": "f2:14:ab:f3:31:fd",
+                "IPv4Address": "172.28.0.3/16",
+                "IPv6Address": ""
+            },
+            "bd5a7fc561d7a3dbc5b908f47fea556314c08a00466d0463a1e286ebeb21c3cb": {
+                "Name": "p07-besu-validator-1",
+                "EndpointID": "57e3c6b148da1e249b49031d50074e98fb3cbca4467d17f2bc56bae5c7d967ff",
+                "MacAddress": "22:9c:82:b6:ab:0b",
+                "IPv4Address": "172.28.0.11/16",
+                "IPv6Address": ""
+            },
+            "f764a24556eca0f20857c85eea08952f1632e4cf1f3a96ca4011e91a44c810c1": {
+                "Name": "p07-besu-rpc",
+                "EndpointID": "36d7f73719ffea4bcf7a98b4e81c4c56c6918d856141b57bdcb8fe2210a80f9c",
+                "MacAddress": "f6:ec:07:bd:95:b4",
+                "IPv4Address": "172.28.0.21/16",
+                "IPv6Address": ""
+            }
+        },
+        "Status": {
+            "IPAM": {
+                "Subnets": {
+                    "172.28.0.0/16": {
+                        "IPsInUse": 11,
+                        "DynamicIPsAvailable": 65525
+                    }
+                }
+            }
+        }
+    }
+]

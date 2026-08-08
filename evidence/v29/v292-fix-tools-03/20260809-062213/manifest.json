@@ -1,0 +1,17 @@
+﻿{
+    "title":  "FIX-V292-TOOLS-03 GAP-AUD-1/2/3/4消除(网络拓扑持久化+真锚produce)",
+    "task_id":  "t_373b00ed",
+    "changed_paths":  [
+                          "infra/docker/docker-compose.aegisdrive-final.yml"
+                      ],
+    "gaps":  {
+                 "GAP_AUD_1":  "ELIMINATED",
+                 "GAP_AUD_3":  "ELIMINATED",
+                 "GAP_AUD_4":  "ELIMINATED",
+                 "GAP_AUD_2":  "PARTIAL/BLOCKED"
+             },
+    "evidence_ts":  "20260809-062213",
+    "base_commit":  "a53775d",
+    "role":  "chain-dev implementation (整改卡)",
+    "final_status":  "PARTIAL"
+}

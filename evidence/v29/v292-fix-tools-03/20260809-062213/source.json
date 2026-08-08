@@ -1,0 +1,8 @@
+﻿{
+    "audit":  "evidence/v29/v292-fix-tools-01-audit/20260809-060500/audit-report.md",
+    "directives":  [
+                       "GAP-AUD-1/2/3/4"
+                   ],
+    "source":  "a53775d (BASE COMMIT)",
+    "task_card":  "kanban t_373b00ed"
+}

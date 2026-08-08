@@ -1,0 +1,9 @@
+﻿1. docker compose -f infra/docker/docker-compose.aegisdrive-final.yml config --quiet  (config valid)
+2. docker compose -f infra/docker/docker-compose.aegisdrive-final.yml up -d cloud-api --no-deps --no-start  (recreate with persisted networks)
+3. docker start aegisdrive-cloud-api
+4. curl http://127.0.0.1:8000/health  -> healthy (chain reachable)
+5. python tools/e2e_v2x_chain_test.py  (default 8555) -> PASS=15 FAIL=0
+6. AEGIS_BESU_RPC=http://127.0.0.1:8555 python tools/e2e_ota_chain_test.py  -> PASS=16 FAIL=0
+7. AEGIS_P11_MYSQL_DSN=<prod DSN> python tools/e2e_p11_auditbundle_test.py  -> read 0-3 PASS; produce 1644 (GAP-AUD-2 PARTIAL)
+8. docker network inspect docker_aegisdrive-qbft-net
+9. docker inspect aegisdrive-cloud-api --format networks (both attached)
