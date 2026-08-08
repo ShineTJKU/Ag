@@ -1,0 +1,31 @@
+{
+    "evidence_files":  [
+                           "artifacts/changed_paths.txt",
+                           "artifacts/e2e.go",
+                           "artifacts/e2e_integration_test.go",
+                           "artifacts/git_diff_stat.txt",
+                           "commands/commands.txt",
+                           "environment.json",
+                           "final-report.md",
+                           "stderr/01_gofmt_exit.txt",
+                           "stderr/02_build_exit.txt",
+                           "stderr/03_vet_exit.txt",
+                           "stderr/04_e2e_realDB_exit.txt",
+                           "stderr/05_unit_full_exit.txt",
+                           "stderr/06_docker_select_exit.txt",
+                           "stdout/01_gofmt.txt",
+                           "stdout/02_build.txt",
+                           "stdout/03_vet.txt",
+                           "stdout/04_e2e_realDB.txt",
+                           "stdout/05_unit_full.txt",
+                           "stdout/06_docker_select.txt",
+                           "timestamp.txt"
+                       ],
+    "head":  "d592fd2b967d20a7a51c3425206b6ad751844f5e",
+    "task":  "t_66f55742",
+    "profile":  "backend-dev",
+    "title":  "FIX-OTA-E2E-01 denied_reason????",
+    "branch":  "main",
+    "created":  "2026-08-08 08:47:53 +08:00",
+    "result":  "PASS"
+}

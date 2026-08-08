@@ -1,0 +1,20 @@
+ok  	aegisdrive/cloud-workers-go/internal/anchor	1.334s
+ok  	aegisdrive/cloud-workers-go/internal/authorityruntime	1.070s
+ok  	aegisdrive/cloud-workers-go/internal/bus	1.254s
+ok  	aegisdrive/cloud-workers-go/internal/chain	2.603s
+ok  	aegisdrive/cloud-workers-go/internal/command	1.196s
+?   	aegisdrive/cloud-workers-go/internal/config	[no test files]
+ok  	aegisdrive/cloud-workers-go/internal/deposition	2.372s
+ok  	aegisdrive/cloud-workers-go/internal/digitalkey	1.267s
+ok  	aegisdrive/cloud-workers-go/internal/evidence	1.577s
+ok  	aegisdrive/cloud-workers-go/internal/ota	1.338s
+ok  	aegisdrive/cloud-workers-go/internal/projection	1.142s
+ok  	aegisdrive/cloud-workers-go/internal/projectioningest	1.637s
+ok  	aegisdrive/cloud-workers-go/internal/protocol	1.407s
+ok  	aegisdrive/cloud-workers-go/internal/resilience	1.071s
+ok  	aegisdrive/cloud-workers-go/internal/retention	1.642s
+?   	aegisdrive/cloud-workers-go/internal/soc	[no test files]
+ok  	aegisdrive/cloud-workers-go/internal/statemachine	1.065s
+ok  	aegisdrive/cloud-workers-go/internal/telemetry	1.113s
+ok  	aegisdrive/cloud-workers-go/internal/trustevent	0.463s
+ok  	aegisdrive/cloud-workers-go/internal/v2x	2.661s

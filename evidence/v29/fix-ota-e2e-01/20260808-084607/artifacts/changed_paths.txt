@@ -1,0 +1,2 @@
+apps/cloud-workers-go/internal/ota/e2e.go
+apps/cloud-workers-go/internal/ota/e2e_integration_test.go
