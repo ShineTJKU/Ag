@@ -1,0 +1,12 @@
+﻿{
+    "OtaAccessGrantRegistry":  "0x92814f57521ba6b6ed2603af5a6114bef2670181",
+    "mysql":  "127.0.0.1:3307 aegisdrive",
+    "chain":  "live 4-validator QBFT Besu 24.5.2 (p07-* containers) RPC=127.0.0.1:8555 chainId=20261209",
+    "assignee":  "chain-dev",
+    "production_stack":  "OTA e2e docker stack (cloud-api 8000 / Clique besu 8545 / mysql 3307) UNTOUCHED",
+    "os":  "Windows 11 / pwsh",
+    "timestamp":  "2026-08-08T23:16:59+08:00",
+    "task":  "P0-7 liveBesu终局",
+    "host":  "SETARIA",
+    "deployer":  "0x7e42deE45FB72d16e27B8B2F1f18427E85417813"
+}

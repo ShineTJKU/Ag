@@ -1,0 +1,1 @@
+﻿cd apps\cloud-workers-go; go build -o p07_demo.exe ./cmd/p07-revoke-demo; .\p07_demo.exe -besu http://127.0.0.1:8555 -chain-id 20261209 -signer-key <funded> -contract 0x92814f57521ba6b6ed2603af5a6114bef2670181 -dsn <mysql-dsn> -grant-id P07-GRANT-003

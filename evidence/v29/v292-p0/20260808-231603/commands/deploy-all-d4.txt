@@ -1,0 +1,1 @@
+﻿cd apps\cloud-workers-go; go run ./cmd/deploy_all -besu http://127.0.0.1:8555 -chain-id 20261209 -signer-key <funded> -artifacts-dir ..\..\contracts\artifacts\contracts -gas-limit 12000000 -output-dir C:\Users\29170\Desktop\AegisDrive

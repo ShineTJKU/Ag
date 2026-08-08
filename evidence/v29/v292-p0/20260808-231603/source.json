@@ -1,0 +1,9 @@
+﻿{
+    "commit":  "330a69e37b93ed53f7d88183ef48fe5e1f3ceedc",
+    "demo":  "apps/cloud-workers-go/cmd/p07-revoke-demo/main.go",
+    "base":  "P0-6 final-report evidence\\v29\\v292-p0\\20260808-224947",
+    "codec":  "apps/cloud-workers-go/internal/chain/abicodec.go",
+    "authority":  "docs/project-history/2026-08-08_v292_closure_plan.md P0-7 + P0 implementation doc D3/D4/D8",
+    "stub_fixed":  "apps/cloud-workers-go/cmd/projection-worker/main.go besu mode",
+    "router":  "apps/cloud-workers-go/internal/projectioningest/registry_router.go (RoutAccessRegistryEvent replaces stub)"
+}

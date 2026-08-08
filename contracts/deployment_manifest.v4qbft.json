@@ -1,0 +1,92 @@
+{
+  "chain_id": 20261209,
+  "genesis_hash": "0xd39b74dc6d5a6041c9afd68a213194c4edaf2b223e23bb01055bc03eb5740ddf",
+  "network": "besu-4-validator-qbft",
+  "rpc_url": "http://127.0.0.1:8555",
+  "deployer": "0x7e42dee45fb72d16e27b8b2f1f18427e85417813",
+  "anchor_signer": "0x7e42dee45fb72d16e27b8b2f1f18427e85417813",
+  "deployedAt": "2026-08-08T15:10:54.3239226Z",
+  "timestamp": "2026-08-08T23:15:55+0800",
+  "contracts": {
+    "AuthorizationAuditRegistry": {
+      "name": "AuthorizationAuditRegistry",
+      "address": "0xd7782d91ffcf3abf3b7acf86cc8bd3fe81c01ab1",
+      "deploy_tx_hash": "0xf8c457bdbb2e8d5921d8bddc50b4eef295075b0eb72ca89adc5a6d1e18ffc811",
+      "deploy_block": 270,
+      "runtime_code_hash": "0x1c42dbe2af9110c1c421fc89f96d0c885a00fcaf8831281af1fd7ebe7719d45a",
+      "abi_hash": "0x6c7b5c02080cbe6253677cc2fedcc98d63d0e45da53b578e17b8426dc0eb9f83"
+    },
+    "DigitalKeyAccessEvidenceRegistry": {
+      "name": "DigitalKeyAccessEvidenceRegistry",
+      "address": "0xcf542ad7bd9807b56a7085d9d0d6ebe3f200fbc4",
+      "deploy_tx_hash": "0xf305be384724b201e3b1562c2fa4183fe894d44a79a6bc77d1ed74d9454e4c27",
+      "deploy_block": 265,
+      "runtime_code_hash": "0x99e5159942c45b6b6faf16b10bb5b772a900d594c22ed61e670ebfb2d9272ec9",
+      "abi_hash": "0xfae16069c7296990fa6ee70543b8bca67578e1e145973d8774f00e405c17ba9d"
+    },
+    "DigitalKeyRegistry": {
+      "name": "DigitalKeyRegistry",
+      "address": "0x3a92f19a82c3634f0e5ad499f5e4a32fce3b50ff",
+      "deploy_tx_hash": "0xebf4e227ed24c298b4f6e7ec9e9fb41dc9972327ef5404455a70606a181d9647",
+      "deploy_block": 263,
+      "runtime_code_hash": "0x92dfcd2d8f6f0d88da3bd15d3a6fd6caef11818b4be9fac1302917b60e9bcbe5",
+      "abi_hash": "0x2c7651e998d18bac88edbb7e1b632d6e95b406e06fbfb32e07646f743118508e"
+    },
+    "EntityIdentityRegistry": {
+      "name": "EntityIdentityRegistry",
+      "address": "0xf1de2e8041566701628e57ab525e23572d6dd495",
+      "deploy_tx_hash": "0xb363acae895e01fe9cc56c9452edd79eca6507558eb689c82121f57167515934",
+      "deploy_block": 260,
+      "runtime_code_hash": "0x28916b70a86f1ff8522240ea700f8db3cdc1d737da652e931547187389f9b820",
+      "abi_hash": "0xd804b5b5a1a441ed349a961a2f524312155628d33ff9e640c07f306408455a7b"
+    },
+    "EventAuditLog": {
+      "name": "EventAuditLog",
+      "address": "0xde6efe4695713033416561ce0cac878c5ac730bc",
+      "deploy_tx_hash": "0x26933d6a4c5d4435318971727f7c5890baac7db9f693b90e870f5fc95b69760f",
+      "deploy_block": 271,
+      "runtime_code_hash": "0x1d4f5802773e793f1cd8e46c167731fcf5d74139d99ac94d1ba6426ea1200dc9",
+      "abi_hash": "0x54627a60bbc795eb9ba1e7f9ce04505d9caf62e6ce250ed21997e51780cb4d9b"
+    },
+    "FirmwareReleaseRegistry": {
+      "name": "FirmwareReleaseRegistry",
+      "address": "0x62f0795efe629b55d197c57b86833c3e2602a756",
+      "deploy_tx_hash": "0x392e8a964e61e80bd38b85603b596209f5b7d0fcb29bbac78c8931d6b5160d32",
+      "deploy_block": 261,
+      "runtime_code_hash": "0x591f77d22e1fb41d5c40ec991b9bb47a5fb0660d770b6f5941884131e5512215",
+      "abi_hash": "0xdd052132ac49c2149e7d0659cc725a71a69b70930ed023566e2f1c11d1408a87"
+    },
+    "GatewayEvidenceAnchorRegistry": {
+      "name": "GatewayEvidenceAnchorRegistry",
+      "address": "0xda325e0f568772e67ab8e43cfd698580fe88e407",
+      "deploy_tx_hash": "0x9fcfd3a545eeb98e922d50a408c5f0fb2a29bcd2661f84a16527303b2c764aa4",
+      "deploy_block": 269,
+      "runtime_code_hash": "0xf96c0800fd476d493cf4b9802a7f44a3f11cb1b7b420e5c2acb275b916cd00ec",
+      "abi_hash": "0xbbcda24d38902c1d271bcfe8c92f65fd93be16066cc9f467d9c4842f5759e2bd"
+    },
+    "OtaAccessGrantRegistry": {
+      "name": "OtaAccessGrantRegistry",
+      "address": "0x92814f57521ba6b6ed2603af5a6114bef2670181",
+      "deploy_tx_hash": "0xd89f29abe5162d714535e661e0977076befaf2667cc100d496f4fc9dd2e40fea",
+      "deploy_block": 262,
+      "runtime_code_hash": "0x1c268f3fe575ddedd028cb4cc1651bb3728c78890461bd44397ca80e49a6b750",
+      "abi_hash": "0x82a6ab45418b29f7afc22ffcfd9fd88b94eaa8dea6b89e24f1bfb7468bfe4dab"
+    },
+    "V2XEventEvidenceRegistry": {
+      "name": "V2XEventEvidenceRegistry",
+      "address": "0x6388f8fddb8c688a723af9045c4e592de459ebfd",
+      "deploy_tx_hash": "0xc215c799f61d8c87e7576f094d1d5fdd0ba62ec66129018ca656de5ae6996cdb",
+      "deploy_block": 268,
+      "runtime_code_hash": "0xcef88ea8bc167d2881fd76d55096d3fce5e6d416cfd9d7e765f49f3bda7f2a40",
+      "abi_hash": "0xd6462e92da97575889e9ba75bffdf08a01e80634561ef7061198ccf37bb17b27"
+    },
+    "V2XTrustRegistry": {
+      "name": "V2XTrustRegistry",
+      "address": "0x864a4b177a3b6ed3b5e92ae2257c7b9ec990ae74",
+      "deploy_tx_hash": "0x2b94d5edcb1c5c3f93e2eac1a15be7986c739ea411133cec0f037dd00be409dd",
+      "deploy_block": 267,
+      "runtime_code_hash": "0x390d0eb93d8131870c5bf01fddfd2b3f8d1f972047851ff5e3e35cfa99baf71d",
+      "abi_hash": "0x23766f3a8e69d453befbbd152e651790cce5057a420a44cce9c62f6eed0ddf0f"
+    }
+  }
+}

@@ -1,0 +1,1 @@
+﻿cd infra\docker; docker compose -f docker-compose.qbft-final.besu-only.yml -p qbft-live up -d

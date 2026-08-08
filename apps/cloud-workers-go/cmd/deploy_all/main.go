@@ -144,7 +144,7 @@ func main() {
 		os.Exit(1)
 	}
 
-	gasPrice := uint64(1)
+	gasPrice := uint64(1000000000) // 1 gwei — London chain base fee must be covered (eth_gasPrice returns 0 here)
 	gpHex, err := rpcCall(ctx, *besuURL, "eth_gasPrice")
 	if err == nil {
 		var gpStr string

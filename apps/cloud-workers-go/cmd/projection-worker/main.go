@@ -1,4 +1,4 @@
-﻿package main
+package main
 
 import (
 	"context"
@@ -139,15 +139,11 @@ func buildSource(ctx context.Context, cfg config.Config, logger *log.Logger) (pr
 		if err != nil {
 			return nil, err
 		}
-		// A live-Besu consumption requires a contract-ABI-aware log router to map
-		// a raw log to a domain-typed ChainEvent. The projection package stays
-		// ABI-agnostic by design; a concrete router is deployer-supplied. For
-		// this card the archived path is the reproducible ingress; the besu path
-		// is wired and compiles/honest-limited (see final-report non-goal).
-		router := func(_ context.Context, chainID uint64, l chain.LogEntry) (projection.ChainEvent, error) {
-			return projection.ChainEvent{}, errors.New("projection-worker: besu log router not supplied for chain " +
-				itoa64(chainID) + " log " + l.TransactionHash)
-		}
+		// P0-7: the real, ABI-aware log router (internal/projectioningest). Decodes
+		// OtaAccessGrantRegistry AccessGranted/AccessRevoked logs into canonical
+		// projection.ChainEvents; the live-Besu source asserts QBFT finality before
+		// the router is reached (replaces the previous deployment stub).
+		router := projectioningest.RoutAccessRegistryEvent
 		return projectioningest.NewBesuLogSource(client, router, uint64(cfg.ChainID),
 			cfg.Projection.Contract, cfg.Projection.FromBlock, "besu-logs",
 			projectioningest.WithFinalityDepth(cfg.Projection.FinalityDepth),

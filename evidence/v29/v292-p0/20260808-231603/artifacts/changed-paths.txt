@@ -1,0 +1,9 @@
+﻿ M apps/cloud-workers-go/cmd/deploy_all/main.go
+ M apps/cloud-workers-go/cmd/projection-worker/main.go
+?? apps/cloud-workers-go/cmd/p07-revoke-demo/
+?? apps/cloud-workers-go/internal/chain/abicodec.go
+?? apps/cloud-workers-go/internal/chain/abicodec_test.go
+?? apps/cloud-workers-go/internal/projectioningest/registry_router.go
+?? apps/cloud-workers-go/internal/projectioningest/registry_router_test.go
+?? contracts/deployment_manifest.v4qbft.json
+?? infra/docker/docker-compose.qbft-final.besu-only.yml

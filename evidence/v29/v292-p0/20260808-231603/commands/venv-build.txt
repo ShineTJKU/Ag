@@ -1,0 +1,1 @@
+﻿cd apps\cloud-workers-go; go build ./... ; go vet ./internal/chain/ ./internal/projectioningest/ ./cmd/projection-worker/
