@@ -316,7 +316,7 @@ func TestOTAE2E(t *testing.T) {
 			// persisted keyed by the SAME canonical operation_id, so GET /operations
 			// operationssvc can rebuild the whole chain (evidence -> settlement ->
 			// transition -> audit bundle).
-			assertOperationChainRebuilt(t, db, cfg.OperationID, res.SettlementID,
+			assertOperationChainProduced(t, db, cfg.OperationID,
 				res.SettlementState == evidencev29.StateSettledUntrusted)
 
 			t.Logf("path=%s operation_id=%s permit=%s o13=%v o24=%v state=%s feedback=%s/%s bundle_anchor=%v",
@@ -354,33 +354,42 @@ func cleanupOTAE2EStageOps(t *testing.T, db *sql.DB) {
 	}
 }
 
-// assertOperationChainRebuilt re-reads each P0-11 stage keyed by operation_id and
-// asserts the OTA chain is fully rebuildable (the operation_id threading deliverable).
-func assertOperationChainRebuilt(t *testing.T, db *sql.DB, operationID, wantSettlementID string, untrusted bool) {
+// assertOperationChainProduced re-reads the stages the OTA E2E orchestrator owns
+// after Run (FIX-V292-TOOLS-04 / GAP-AUD-2): the operation reaches EVIDENCED with
+// the evidence threaded, the audit bundle is persisted, and - critically - the
+// orchestrator does NOT write settlement_record directly (that is the deployed
+// settlement-feedback-worker's real-anchor job, up79). The operation is left at
+// EVIDENCED for the worker pipeline to drive EXECUTED -> EVIDENCED -> SETTLED ->
+// TRANSITIONED -> COMPLETED; a synchronous SETTLED/COMPLETED here is exactly the
+// D2-rule-violating path that was removed.
+func assertOperationChainProduced(t *testing.T, db *sql.DB, operationID string, untrusted bool) {
 	t.Helper()
-	// operations ledger reached terminal COMPLETED.
+	// operations ledger reached EVIDENCED (evidence recorded; NOT SETTLED/COMPLETED -
+	// the direct-SETTLED path is gone and the terminal state is the worker's).
 	var opStatus string
 	if err := db.QueryRow("SELECT status FROM operations WHERE operation_id = ?", operationID).Scan(&opStatus); err != nil {
 		t.Fatalf("operation ledger row not found for %s: %v", operationID, err)
 	}
-	if opStatus != "COMPLETED" {
-		t.Fatalf("operation ledger must be COMPLETED for a full chain, got %q", opStatus)
+	if opStatus != "EVIDENCED" {
+		t.Fatalf("FIX-V292-TOOLS-04: orchestrator must leave the operation at EVIDENCED (settlement deferred to worker), got %q", opStatus)
 	}
 	// evidence_events keyed by operation_id.
 	var evCount int
 	if err := db.QueryRow("SELECT COUNT(*) FROM evidence_events WHERE operation_id = ?", operationID).Scan(&evCount); err != nil || evCount < 1 {
 		t.Fatalf("evidence_events.operation_id threading missing (op=%s count=%d err=%v)", operationID, evCount, err)
 	}
-	// settlement_record keyed by operation_id, matching the settlement id.
-	var sid string
-	if err := db.QueryRow("SELECT settlement_id FROM settlement_record WHERE operation_id = ?", operationID).Scan(&sid); err != nil {
-		t.Fatalf("settlement_record.operation_id threading missing: %v", err)
+	// NO settlement_record written directly by the orchestrator (D2/up79). If a
+	// settlement row exists for this operation at this point it would be a violation
+	// of the anchor hard rule - the orchestrator must not fabricate SETTLED.
+	var nSettle int
+	if err := db.QueryRow("SELECT COUNT(*) FROM settlement_record WHERE operation_id = ?", operationID).Scan(&nSettle); err != nil {
+		t.Fatalf("settlement_record probe failed: %v", err)
 	}
-	if sid != wantSettlementID {
-		t.Fatalf("settlement_record keyed by operation_id must match settlement id, got %s want %s", sid, wantSettlementID)
+	if nSettle != 0 {
+		t.Fatalf("FIX-V292-TOOLS-04: orchestrator must NOT persist settlement_record directly (up79/D2); got %d rows for %s", nSettle, operationID)
 	}
 	// transition requirement keyed by operation_id (only for an untrusted/adverse
-	// outcome, which drives the reverse-governance transition).
+	// outcome, which drives the reverse-governance transition via the feedback leg).
 	if untrusted {
 		var reqID string
 		if err := db.QueryRow("SELECT requirement_id FROM state_transition_requirement WHERE operation_id = ?", operationID).Scan(&reqID); err != nil {

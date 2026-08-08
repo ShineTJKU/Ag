@@ -1,0 +1,23 @@
+﻿AegisDrive FIX-V292-TOOLS-04 (t_d9eadc73) - acceptance commands (re-runnable)
+BASE: main @ 75f752c; prod DB 127.0.0.1:3307; workers deployed up.
+1) produce (real-anchor worker path):
+   set AEGIS_P11_MYSQL_DSN=aegisdrive_app:<pwd>@tcp(127.0.0.1:3307)/aegisdrive?parseTime=true&multiStatements=true
+   python tools/e2e_p11_auditbundle_test.py  => PASS=35 FAIL=0 OBS=0 (exit 0)
+2) no direct SETTLED persist in internal/ota:
+   git grep -n persistSettlementRecord apps/cloud-workers-go/internal/ota/  => 0 hits
+3) workers running + batch->anchor->settle logs:
+   docker ps (settlement-feedback-worker/anchor-worker/evidence-worker up)
+   docker logs aegisdrive-cloud-settlement-feedback-worker / aegisdrive-cloud-anchor-worker
+4) v2x regression:
+   python tools/e2e_v2x_chain_test.py  => PASS=15 FAIL=0 (exit 0)
+5) ota regression (real full URL; card's AEGIS_BESU_RPC=8555 is a port, script needs full URL):
+   set AEGIS_BESU_RPC=http://127.0.0.1:8555 ; set AEGIS_OTA_GRANT_RPC=http://127.0.0.1:8555
+   python tools/e2e_ota_chain_test.py  => PASS=16 FAIL=0, check7 block non-null
+6) git diff self-review limited to ALLOWED PATHS (final-report.md sec4)
+Regression/compile:
+   (cd apps/cloud-workers-go) go build ./... ; go vet ./... ; go test ./...
+   go test -tags=integration -run TestOTAE2E ./internal/ota/
+   go test -tags=integration ./internal/settlement/
+Note: running ./internal/ota/ + ./internal/settlement/ integration packages TOGETHER collides
+on shared RM2 test tables (settlement resetSettlementSchema cleans operations/evidence_events),
+which is pre-existing; acceptance commands never run them together.

@@ -270,8 +270,12 @@ func (o *E2EOrchestrator) Run(ctx context.Context, cfg E2EConfig, scenario E2ESc
 	}
 
 	// 9) Rebuild the audit bundle from operation_id (§97) and persist it keyed by
-	// the same operation_id (P0-11 audit-bundle stage). The ledger reaches its
-	// terminal TRANSITIONED -> COMPLETED once the audit bundle is on record.
+	// the same operation_id (P0-11 audit-bundle stage). The orchestrator does NOT
+	// advance the ledger to TRANSITIONED/COMPLETED and does NOT write settlement_record
+	// to SETTLED - that is the deployed settlement-feedback-worker's job (D2 anchor
+	// hard rule + up79): the operation is left at EVIDENCED so the real-anchor worker
+	// pipeline (evidence-worker -> anchor-worker -> settlement-feedback-worker) drives
+	// it EXECUTED -> EVIDENCED -> SETTLED -> TRANSITIONED -> COMPLETED.
 	bundle, err := o.rebuildBundle(ctx, cfg, res, settled)
 	if err != nil {
 		return nil, fmt.Errorf("ota-e2e: audit bundle rebuild: %w", err)
@@ -280,12 +284,6 @@ func (o *E2EOrchestrator) Run(ctx context.Context, cfg E2EConfig, scenario E2ESc
 	if o.persist != nil {
 		if err := o.persist.persistAuditBundle(ctx, bundle); err != nil {
 			return nil, fmt.Errorf("ota-e2e: persist audit bundle: %w", err)
-		}
-		if err := o.persist.advanceOperation(ctx, cfg.OperationID, "TRANSITIONED"); err != nil {
-			return nil, fmt.Errorf("ota-e2e: advance operation TRANSITIONED: %w", err)
-		}
-		if err := o.persist.advanceOperation(ctx, cfg.OperationID, "COMPLETED"); err != nil {
-			return nil, fmt.Errorf("ota-e2e: advance operation COMPLETED: %w", err)
 		}
 	}
 	return res, nil
@@ -575,23 +573,21 @@ func (o *E2EOrchestrator) buildAndPersist(ctx context.Context, cfg E2EConfig, re
 		return err
 	}
 
-	// OTA-OPID-THREAD: persist the canonical §46 settlement_record keyed by the
-	// same operation_id so GET /operations (P0-1 operationssvc) can rebuild the
-	// settlement stage of the full OTA chain (P0-11). Advance the operations
-	// ledger EVIDENCED -> ANCHORED -> SETTLED.
+	// OTA-OPID-THREAD (FIX-V292-TOOLS-04 / GAP-AUD-2): the orchestrator does NOT
+	// persist settlement_record to SETTLED directly - that would write a settlement
+	// over a synthetic/fake anchor, which the up79 D2 anchor hard rule correctly
+	// rejects (Error 1644). Settlement is DEFERRED to the deployed
+	// settlement-feedback-worker: the evidence this orchestrator threads into
+	// evidence_events is picked up by the deployed evidence-worker -> anchor-worker
+	// (real Besu anchor, evidence_batches.status=ANCHORED) and the settlement worker
+	// re-verifies real-chain finality before SETTLED, then advances the ledger
+	// SETTLED -> TRANSITIONED -> COMPLETED. The orchestrator therefore advances the
+	// ledger only to EVIDENCED (evidence recorded); the terminal state is the
+	// worker pipeline's responsibility.
 	if settled == nil {
-		return errors.New("ota-e2e: no settlement available to persist settlement_record (fail-closed)")
+		return errors.New("ota-e2e: no settlement computed (fail-closed)")
 	}
-	if err := o.persist.persistSettlementRecord(ctx, cfg.OperationID, cfg.VehicleID, settled, denied); err != nil {
-		return err
-	}
-	if err := o.persist.advanceOperation(ctx, cfg.OperationID, "EVIDENCED"); err != nil {
-		return err
-	}
-	if err := o.persist.advanceOperation(ctx, cfg.OperationID, "ANCHORED"); err != nil {
-		return err
-	}
-	return o.persist.advanceOperation(ctx, cfg.OperationID, "SETTLED")
+	return o.persist.advanceOperation(ctx, cfg.OperationID, "EVIDENCED")
 }
 
 // rebuildBundle reconstructs the full AuditReconstructionBundle from the

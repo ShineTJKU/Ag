@@ -86,66 +86,6 @@ func (p *e2ePersistence) advanceOperation(ctx context.Context, operationID, newS
 	return nil
 }
 
-// persistSettlementRecord writes the canonical §46 settlement_record row keyed by
-// operation_id (GET /operations settlement stage, P0-11). Mirrors the D2 field
-// list already persisted by the settlement-feedback-worker.
-func (p *e2ePersistence) persistSettlementRecord(ctx context.Context, operationID, subjectID string, s *evidencev29.Settlement, deniedReason string) error {
-	if p == nil || p.db == nil {
-		return errors.New("ota-e2e: no db for settlement_record (fail-closed)")
-	}
-	anchorBlock := uint64(0)
-	source, tx := "", ""
-	if s.Anchor != nil {
-		anchorBlock = s.Anchor.BlockNumber
-		source = s.Anchor.Source
-		tx = s.Anchor.TransactionHash
-	}
-	decision := s.Result
-	reason := deniedReason
-	if s.State == evidencev29.StateSettledUntrusted && reason == "" {
-		reason = "EVIDENCE_ADVERSE_OR_CONFLICT (fail-closed)"
-	}
-	_ = source
-	if len(reason) > 128 {
-		reason = reason[:128]
-	}
-	// The canonical evidence root is a 0x-prefixed 66-char digest, but the
-	// settlement_record/audit columns are VARCHAR(64). Bound the root with the
-	// same deterministic verifiable-root derivation persistSettlementVerdict uses,
-	// so GET /operations (P0-11) re-reads one consistent root across stages.
-	root64 := hexID("verifiable-root", s.EvidenceRoot)
-	evidenceSetID := s.EvidenceSetID
-	if len(evidenceSetID) > 64 {
-		evidenceSetID = hexID("verifiable-root", s.EvidenceSetID)
-	}
-	prevDigest := s.EvidenceRoot
-	if len(prevDigest) > 64 {
-		prevDigest = root64
-	}
-	_, err := p.db.ExecContext(ctx, `
-INSERT INTO settlement_record
-   (settlement_id, settlement_type, operation_id, evidence_root, evidence_set_id,
-    anchor_id, state, result, policy_version, anchor_block_number, submitter_id,
-    conflict_ref, created_at, finalized_at, chain_tx_hash,
-    subject_id, decision, reason_code, previous_state_digest,
-    resulting_transition_type, authority_version)
-VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-ON DUPLICATE KEY UPDATE
-    state = VALUES(state), result = VALUES(result),
-    decision = VALUES(decision), reason_code = VALUES(reason_code),
-    finalized_at = VALUES(finalized_at)`,
-		s.SettlementID, string(s.Type), operationID, root64, evidenceSetID,
-		allowsEmpty(s, "anchor"), string(s.State), s.Result, s.PolicyVersion, anchorBlock,
-		s.SubmitterID, s.ConflictRef, s.CreatedAt, s.FinalizedAt, tx,
-		subjectID, decision, reason, prevDigest,
-		transitionTypeFor(s), 1,
-	)
-	if err != nil {
-		return fmt.Errorf("ota-e2e: persist settlement_record: %w", err)
-	}
-	return nil
-}
-
 // persistTransitionRequirement writes the §90.4 feedback transition requirement
 // keyed by the operation_id (GET /operations transition stage, P0-11). Only an
 // untrusted/adverse settlement drives a real transition (case A).
@@ -244,26 +184,4 @@ ON DUPLICATE KEY UPDATE
 		return fmt.Errorf("ota-e2e: persist audit_reconstruction_bundle: %w", err)
 	}
 	return nil
-}
-
-// allowsEmpty returns the anchor id when present, else the anchor id column must
-// be NOT NULL — the settlement always has an anchor at persist time (settled),
-// so fall back to the settled evidence set id only defensively.
-func allowsEmpty(s *evidencev29.Settlement, anchorCol string) string {
-	if s.Anchor != nil && s.Anchor.AnchorID != "" {
-		return s.Anchor.AnchorID
-	}
-	return s.EvidenceSetID
-}
-
-// transitionTypeFor derives the resulting_transition_type from the terminal
-// settlement result (mirrors settlement worker: untrusted -> SUSPEND_CAPABILITY).
-func transitionTypeFor(s *evidencev29.Settlement) string {
-	if s.State == evidencev29.StateSettledUntrusted {
-		return "SUSPEND_CAPABILITY"
-	}
-	if s.State == evidencev29.StateSettledTrusted {
-		return "NONE"
-	}
-	return "NONE"
 }
