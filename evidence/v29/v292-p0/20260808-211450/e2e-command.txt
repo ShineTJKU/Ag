@@ -1,0 +1,1 @@
+﻿python tools/e2e_no_vehicle_test.py  (live docker stack cloud-api:8000)

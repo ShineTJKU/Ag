@@ -93,6 +93,7 @@ var migrations = []Migration{
 	{Version: 74, Name: "create_evidence_settlement_common_tables", Up: up74},
 	{Version: 75, Name: "create_wp7_horizontal_governance_tables", Up: up75},
 	{Version: 76, Name: "create_chain_event_inbox_and_cursor_tables", Up: up76},
+	{Version: 77, Name: "create_operations_table_and_thread_operation_id", Up: up77},
 }
 
 // RunMigrations executes all pending migrations in order.
@@ -4300,6 +4301,58 @@ func up76(db *sql.DB) error {
 	for _, stmt := range []string{stmtInbox, stmtCursor, stmtState} {
 		if _, err := db.Exec(stmt); err != nil {
 			return fmt.Errorf("up76: apply G4-PROJECTION DDL: %w", err)
+		}
+	}
+	return nil
+}
+
+
+// up77 — AegisTrust V2.9.2 P0-1: operation_id primary key + operations table.
+//
+// Creates the canonical `operations` table (operation_id primary key) that ties
+// one business request through the full REQUESTED..COMPLETED state machine, and
+// threads operation_id into the production evidence + state-transition tables
+// that the closed-loop auditors rebuild from (P0-1 / P0-11). It is fully
+// idempotent: existing columns are never dropped, re-added only if missing.
+func up77(db *sql.DB) error {
+	// operations: the canonical operation ledger. operation_id is immutable
+	// (primary key), status follows the P0-1 state machine, terminal_at stamps
+	// the terminal transition (COMPLETED / terminal failure).
+	if _, err := db.Exec(`CREATE TABLE IF NOT EXISTS operations (
+		operation_id   VARCHAR(66)  NOT NULL PRIMARY KEY,
+		business_type  VARCHAR(32)  NOT NULL,
+		subject_id     VARCHAR(128) NOT NULL,
+		status         VARCHAR(24)  NOT NULL,
+		created_at     DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+		terminal_at    DATETIME     NULL,
+		INDEX idx_ops_business (business_type),
+		INDEX idx_ops_status (status),
+		INDEX idx_ops_subject (subject_id)
+	) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`); err != nil {
+		return fmt.Errorf("up77: create operations table: %w", err)
+	}
+	// Constraint: only the P0-1 state machine states are legal statuses.
+	if _, err := db.Exec(`ALTER TABLE operations
+		ADD CONSTRAINT chk_operations_status CHECK (
+			status IN ('REQUESTED','AUTHORIZED','EXECUTING','EXECUTED',
+			           'EVIDENCED','ANCHORED','SETTLED','TRANSITIONED','COMPLETED')
+		)`); err != nil {
+		return fmt.Errorf("up77: add operations status CHECK: %w", err)
+	}
+
+	// Thread operation_id into the production evidence table (HTTP evidence
+	// path writes evidence_events, P0-1 penetration target L7).
+	cols := []struct {
+		table string
+		col   string
+		def   string
+	}{
+		{"evidence_events", "operation_id", "VARCHAR(66) DEFAULT NULL"},
+		{"state_transition_requirement", "operation_id", "VARCHAR(66) DEFAULT NULL"},
+	}
+	for _, c := range cols {
+		if err := addColumnIfMissing(db, c.table, c.col, c.def); err != nil {
+			return fmt.Errorf("up77: thread operation_id into %s.%s: %w", c.table, c.col, err)
 		}
 	}
 	return nil

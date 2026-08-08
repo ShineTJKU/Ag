@@ -1,0 +1,19 @@
+{
+    "blocked":  [
+
+                ],
+    "docker_stack":  "cloud-api:8000/besu:8545/mysql:3307/minio:9000 (all healthy)",
+    "base_commit":  "56faec33d59086dacefea8046abefebb531c346e",
+    "assignee":  "backend-dev",
+    "role":  "implement",
+    "timestamp":  "2026-08-08T21:14:50+08:00",
+    "task":  "t_19fe168680437",
+    "spec_refs":  [
+                      "2026-08-08_v292_closure_plan.md P0-1",
+                      "2026-08-08_v292_p0_implementation.md D1/D6",
+                      "AegisTrust V2.9.2 §97"
+                  ],
+    "title":  "P0-1 operation_id+Envelope",
+    "test_db":  "aegisdrive-rm2-mysql 127.0.0.1:33308 (isolated)",
+    "e2e":  "tools/e2e_no_vehicle_test.py PASS=19 FAIL=0"
+}

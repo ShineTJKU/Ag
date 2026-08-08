@@ -1,0 +1,2 @@
+﻿ok  	aegisdrive/cloud-api-go/internal/application/operationssvc	25.699s
+exit=0

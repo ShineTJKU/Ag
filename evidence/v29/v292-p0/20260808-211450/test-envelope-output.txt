@@ -1,0 +1,16 @@
+﻿=== RUN   TestSignedEnvelopeSignVerify
+--- PASS: TestSignedEnvelopeSignVerify (0.00s)
+=== RUN   TestSignedEnvelopeTamperRejected
+--- PASS: TestSignedEnvelopeTamperRejected (0.00s)
+=== RUN   TestSignedEnvelopeAlgorithmAllowlist
+--- PASS: TestSignedEnvelopeAlgorithmAllowlist (0.00s)
+=== RUN   TestSignedEnvelopeHighSRrejected
+--- PASS: TestSignedEnvelopeHighSRrejected (0.00s)
+=== RUN   TestSignedEnvelopeExpiredRejected
+--- PASS: TestSignedEnvelopeExpiredRejected (0.00s)
+=== RUN   TestSignedEnvelopeGoldenVector
+--- PASS: TestSignedEnvelopeGoldenVector (0.00s)
+PASS
+ok  	aegisdrive/canonical	0.843s
+?   	aegisdrive/canonical/cmd/emit-vector	[no test files]
+exit=0

@@ -1,0 +1,14 @@
+﻿
+{"time":"2026-08-08T13:13:11.642750427Z","level":"INFO","msg":"[migrations] running 77_create_operations_table_and_thre
+ad_operation_id"}
+{"time":"2026-08-08T13:13:12.120899828Z","level":"INFO","msg":"[migrations] applied 77_create_operations_table_and_thre
+ad_operation_id"}
+{"time":"2026-08-08T13:13:12.245278009Z","level":"INFO","msg":"migrations applied"}
+{"time":"2026-08-08T13:13:32.877943824Z","level":"INFO","msg":"request","method":"GET","path":"/api/v1/operations/00000
+00000000000000000000000000000000000000000000000000000000042","status":401,"duration":"75.117µs"}
+{"time":"2026-08-08T13:14:19.320964008Z","level":"INFO","msg":"request","method":"GET","path":"/api/v1/operations/12345
+67890abcdef1234567890abcdef1234567890abcdef1234567890abcdef01","status":200,"duration":"8.243598ms"}
+{"time":"2026-08-08T13:14:32.465448188Z","level":"INFO","msg":"request","method":"GET","path":"/api/v1/operations/12345
+67890abcdef1234567890abcdef1234567890abcdef1234567890abcdef01","status":200,"duration":"4.422471ms"}
+
+

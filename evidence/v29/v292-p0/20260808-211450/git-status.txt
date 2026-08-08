@@ -1,0 +1,6 @@
+﻿ M apps/cloud-api-go/internal/infrastructure/migrations/migrations.go
+?? apps/cloud-api-go/internal/application/operationssvc/
+?? apps/cloud-api-go/internal/http/handlers/operations.go
+?? apps/cloud-api-go/internal/infrastructure/migrations/up77_integration_test.go
+?? packages/canonical/signed_operation.go
+?? packages/canonical/signed_operation_test.go

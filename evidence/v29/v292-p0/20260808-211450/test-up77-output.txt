@@ -1,0 +1,2 @@
+﻿ok  	aegisdrive/cloud-api-go/internal/infrastructure/migrations	25.579s
+exit=0

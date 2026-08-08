@@ -1,0 +1,4 @@
+﻿GET /api/v1/operations/{operation_id}  -- authenticated as admin
+1) create operations row EVIDENCED (INSERT into main-stack mysql)
+2) GET returned status = EVIDENCED, stages evidence_count=1 evidence_ids=[ev-test-p0-1]
+3) cleanup: deleted test operations + evidence rows
