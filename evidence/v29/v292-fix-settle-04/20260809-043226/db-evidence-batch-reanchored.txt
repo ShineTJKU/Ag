@@ -1,0 +1,2 @@
+﻿batch_id	status	merkle_root	tx_hash	block_number	anchored_at
+BATCH-1786214164271560426-evidence-worker	ANCHORED	e5366b876a9ac3f719256ebfc355f4c140f7a3e6ea2cab09cdffb7c2c912baa4	0x5b11dc4e443f80fc1cd619d8e1378183b8a971aa91b48f6804ea2e4e508e4622	9966	2026-08-08 20:33:45

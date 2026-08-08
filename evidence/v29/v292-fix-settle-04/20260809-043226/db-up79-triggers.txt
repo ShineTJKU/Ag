@@ -1,0 +1,3 @@
+﻿TRIGGER_NAME	EVENT_MANIPULATION	ACTION_TIMING
+trg_settlement_require_anchor_insert	INSERT	BEFORE
+trg_settlement_require_anchor_update	UPDATE	BEFORE

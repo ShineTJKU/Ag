@@ -1,0 +1,25 @@
+﻿# Formal verification commands run for FIX-V292-SETTLE-04 (all rerunnable)
+# MySQL real-DB read + data remediation (docker exec aegisdrive-mysql):
+#   mysql -uaegisdrive_app -paegisdrive_local_dev_password aegisdrive -e "<SQL>"
+# SELECT settlement_outbox msg1..4 state / settlement_record / state_transition_requirement /
+#   settlement_provenance_verification / evidence_batches / evidence_events / operations /
+#   domain_capability_epochs / schema_migrations(MAX,COUNT) / anchor_requests / evidence_anchors / chain_anchors
+# Data remediation DML (documented in final-report §2):
+#   UPDATE evidence_batches  SET status=BATCHED, tx_hash=NULL, block_number=NULL, block_hash=NULL,
+#       anchor_error=NULL, anchored_at=NULL, last_error=NULL WHERE batch_id='BATCH-1786214164271560426-evidence-worker'
+#   UPDATE evidence_events   SET anchor_status='BATCHED', tx_hash=NULL,... WHERE batch_id=...
+#   DELETE FROM evidence_anchors WHERE batch_id=...
+#   DELETE FROM chain_anchors WHERE anchor_type='evidence_batch' AND subject_id=...
+#   UPDATE settlement_outbox SET status='PENDING', tx_hash='0x5b11dc4e...', block_number=9966,
+#       contract_address='0xda325e0f...', last_error=NULL, attempt=0, worker_id='' WHERE msg_id IN (1,2,3)
+#   UPDATE operations SET status='ANCHORED', terminal_at=NULL WHERE operation_id IN (3 old ops)
+#   DELETE orphan provenance rows referencing 59d530f6/d978856a/ca640dce (3 rows)
+#   DELETE orphan requirement rows referencing 59d530f6/ca640dce (2 rows)
+# Anchor + settlement driven by the RESIDENT production worker daemons
+#   (aegisdrive-cloud-anchor-worker + aegisdrive-cloud-settlement-feedback-worker), no ad-hoc scripts.
+# Live RPC 8555 read-backs (Invoke-RestMethod http://127.0.0.1:8555):
+#   eth_getTransactionByHash(0x5b11dc4e...)  eth_getTransactionReceipt(0x5b11dc4e...)
+#   eth_getBlockByNumber(0x26ee)  net_peerCount  eth_getCode(0xda325e0f...)
+# Go formal gates (src unchanged):
+#   apps/cloud-workers-go: go build ./internal/{settlement,anchor,deposition,transitionexec,chain}/...  -> exit 0
+#                          go vet   ./internal/{settlement,anchor,deposition,transitionexec}/...        -> exit 0

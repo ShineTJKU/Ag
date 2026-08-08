@@ -1,0 +1,3 @@
+﻿2026/08/08 19:55:45 starting anchor-worker chain_mode=qbft chain_id=20261209 rpc=http://qbft-validator-1:8545
+2026/08/08 19:57:57 anchor-worker batch_id=BATCH-1786219074962749303-evidence-worker status=ANCHORED tx_hash=0xc61f5635899c02493b13a1fff3341fd136e5f12c5b1e119e49630e2c8224e2e7 block_number=0x22bc
+2026/08/08 20:33:45 anchor-worker batch_id=BATCH-1786214164271560426-evidence-worker status=ANCHORED tx_hash=0x5b11dc4e443f80fc1cd619d8e1378183b8a971aa91b48f6804ea2e4e508e4622 block_number=0x26ee

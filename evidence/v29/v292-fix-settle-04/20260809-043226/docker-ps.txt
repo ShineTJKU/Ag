@@ -1,0 +1,12 @@
+﻿
+aegisdrive-cloud-settlement-feedback-worker   Up 31 minutes
+aegisdrive-cloud-anchor-worker                Up 42 minutes
+aegisdrive-mysql                              Up 42 minutes (healthy)
+aegisdrive-cloud-api                          Up 3 hours (healthy)
+p07-besu-validator-4                          Up 6 hours (healthy)
+p07-besu-validator-2                          Up 6 hours (healthy)
+p07-besu-validator-1                          Up 6 hours (healthy)
+p07-besu-validator-3                          Up 6 hours (healthy)
+aegisdrive-rm2-mysql                          Up 2 days (healthy)
+
+

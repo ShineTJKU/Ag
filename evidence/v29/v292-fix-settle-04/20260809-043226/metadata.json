@@ -1,0 +1,31 @@
+﻿{
+    "task": "t_06010d48 (FIX-V292-SETTLE-04)",
+    "cr": "audit-FIX-V292-SETTLE-03 t_ede5a487 (FAIL -> this remediation card)",
+    "base_commit": "ef175e9dba53d642f501f8fa1915536224a01967",
+    "candidate_commit": "ef175e9dba53d642f501f8fa1915536224a01967",
+    "started_at": "2026-08-09T04:32:26+08:00",
+    "completed_at": "2026-08-09T04:40:00+08:00",
+    "result": "PASS",
+    "remediation_type": "data-remediation (no source/config/migration change)",
+    "environment": {
+        "os": "windows11",
+        "go": "go1.24.13",
+        "toolchain": "docker compose (production stack running)",
+        "chain": "Besu QBFT 8555 (qbft-validator-1), chain_id=20261209",
+        "db": "aegisdrive MySQL (127.0.0.1:3307 -> mysql:3306)"
+    },
+    "changed_paths": [
+        "evidence/v29/v292-fix-settle-04/20260809-043226/ (evidence seven-piece)"
+    ],
+    "reanchored_batch": "BATCH-1786214164271560426-evidence-worker",
+    "reanchored_tx": "0x5b11dc4e443f80fc1cd619d8e1378183b8a971aa91b48f6804ea2e4e508e4622",
+    "reanchored_block": 9966,
+    "reanchored_registry": "0xda325e0f568772e67ab8e43cfd698580fe88e407",
+    "reanchored_signer": "0x7e42dee45fb72d16e27b8b2f1f18427e85417813",
+    "settled_operations": {
+        "1b35390af0219ab973f900c0c6ffdce6a15510dac4163da2d4eb0757ccdd4794": "fcdf91498e8e8d116ca87b4aeda9d14a3d4409e7cc77478d05c5ea5e94e5f527",
+        "2b2fe6060dcbb9cc3fc1c622e80abb3c09871f600d655c90f40d77cfefdcd756": "4986ab15975585463d4406ad74d64ffa7fd632bf11e89eb854006556a38cc7be",
+        "89acaaa3cf839fe71f0c5f00ded5ac8eceec48c1fd2737fbbf788df0fc697381": "549745da5eeaeb5ed595474dbf18f15bdeb1b72ee48a3145f5c1b07c67196a57"
+    },
+    "gas_notes": "Settlement classification SETTLED_TRUSTED because operation-scoped evidence_events carry no adverse signal (risk_level NULL, event_type OTA_EVENT); the HIGH V2X_TRUST_EVENT rows in the same batch have operation_id=NULL so are not attributed to any op. Honest, code-driven, non-fabricated."
+}

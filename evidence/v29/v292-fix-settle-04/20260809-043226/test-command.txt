@@ -1,0 +1,6 @@
+﻿Data remediation — no code/test changed. Formal gates for this task:
+ - docker compose ps + docker inspect settlement/anchor worker env (QBFT 8555 topo)
+ - real-DB read SELECT (settlement_outbox / settlement_record / state_transition_requirement / settlement_provenance_verification / evidence_batches / schema_migrations)
+ - live RPC 8555 independent read-back (eth_getTransactionByHash / eth_getTransactionReceipt / eth_getBlockByNumber / net_peerCount / eth_getCode) of re-anchor tx 0x5b11dc4e
+ - go build + go vet (exit 0)
+All rerunnable via the docker commands captured in commands.txt.

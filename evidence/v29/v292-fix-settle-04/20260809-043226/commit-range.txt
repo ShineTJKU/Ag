@@ -1,0 +1,4 @@
+﻿commit-range (data remediation; no source code commit):
+ base_commit   = ef175e9dba53d642f501f8fa1915536224a01967  (ef175e9 docs(evidence) FIX-V292-SETTLE-03 seven-piece)
+ data_remediated_in = ef175e9 (working-tree state after DB DML; no git source change)
+ evidence_commit = the HEAD carrying this evidence set (see git-head.txt); single-parent child(ren) of ef175e9

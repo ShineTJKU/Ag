@@ -1,0 +1,3 @@
+﻿Changed paths (ALLOWED path evidence/v29/v292-fix-settle-04/@ts@/):
+ evidence/v29/v292-fix-settle-04/@ts@/   (all evidence files)
+No source/config/migration changed (pure DB data remediation via deployed production worker daemons).
