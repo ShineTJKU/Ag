@@ -6,6 +6,7 @@ import (
 	"crypto/rand"
 	"crypto/sha256"
 	"crypto/x509"
+	"encoding/asn1"
 	"encoding/base64"
 	"encoding/hex"
 	"encoding/pem"
@@ -98,10 +99,24 @@ func parseSEC1P256(sec1 []byte) (*ecdsa.PublicKey, error) {
 	return &ecdsa.PublicKey{Curve: curve, X: x, Y: y}, nil
 }
 
+// p256N is the P-256 curve order n. p256NOver2 is n/2 - the low-S bound:
+// a valid ECDSA P-256 signature MUST satisfy 0 < r < n and 0 < s <= n/2.
+var (
+	p256N      = elliptic.P256().Params().N
+	p256NOver2 = new(big.Int).Rsh(new(big.Int).Set(p256N), 1)
+)
+
 // VerifyGatewaySignature verifies an ECDSA P-256 SHA-256 signature over the
 // supplied signing base. The signature must be hex-encoded ASN.1 DER
 // (the format produced by Windows BCryptSignHash for ECDSA and by Go's
-// ecdsa.SignASN1).
+// ecdsa.SignASN1), and MUST be LOW-S (s <= n/2) otherwise it is rejected.
+//
+// P0-6 (AegisTrust V2.9.2) low-S hardening: an ECDSA signature has two
+// algebraic twins (r, s) and (r, n-s), both of which ecdsa.VerifyASN1 accepts.
+// A verifier that does not enforce low-S therefore accepts a malleated
+// signature an attacker can produce without knowing the private key. We parse
+// the DER into (r, s) and reject anything that is NOT strictly 0 < r < n and
+// 0 < s <= n/2 BEFORE invoking the underlying curve verify.
 func VerifyGatewaySignature(pubKey *ecdsa.PublicKey, signingBase string, sigHex string) error {
 	if pubKey == nil {
 		return errors.New("gateway signature: nil public key")
@@ -113,8 +128,35 @@ func VerifyGatewaySignature(pubKey *ecdsa.PublicKey, signingBase string, sigHex 
 	if err != nil {
 		return fmt.Errorf("gateway signature: decode signature hex: %w", err)
 	}
+	if len(sigBytes) == 0 {
+		return errors.New("gateway signature: empty signature")
+	}
+	// Strict ASN.1 DER decode into (r, s). asn1.Unmarshal rejects structurally
+	// invalid / truncated DER; any trailing bytes are non-canonical and rejected.
+	var sig struct{ R, S *big.Int }
+	rest, err := asn1.Unmarshal(sigBytes, &sig)
+	if err != nil {
+		return fmt.Errorf("gateway signature: malformed DER: %w", err)
+	}
+	if len(rest) != 0 {
+		return errors.New("gateway signature: non-canonical DER (trailing data)")
+	}
+	if sig.R == nil || sig.S == nil {
+		return errors.New("gateway signature: malformed DER (missing r or s)")
+	}
+	// Range validation: require 0 < r < n (P-256 order).
+	if sig.R.Sign() <= 0 || sig.R.Cmp(p256N) >= 0 {
+		return errors.New("gateway signature: r out of range (0 < r < n)")
+	}
+	// Range + low-S: require 0 < s <= n/2. High-S (s > n/2) is always denied.
+	if sig.S.Sign() <= 0 || sig.S.Cmp(p256N) >= 0 {
+		return errors.New("gateway signature: s out of range (0 < s < n)")
+	}
+	if sig.S.Cmp(p256NOver2) > 0 {
+		return errors.New("gateway signature: high-S signature rejected (low-S mandatory)")
+	}
 	digest := sha256.Sum256([]byte(signingBase))
-	if !ecdsa.VerifyASN1(pubKey, digest[:], sigBytes) {
+	if !ecdsa.Verify(pubKey, digest[:], sig.R, sig.S) {
 		return errors.New("gateway signature: verification failed")
 	}
 	return nil
@@ -130,11 +172,21 @@ func SignGatewaySignature(privKey *ecdsa.PrivateKey, signingBase string) (string
 		return "", errors.New("gateway signature: private key is not P-256")
 	}
 	digest := sha256.Sum256([]byte(signingBase))
-	sig, err := ecdsa.SignASN1(rand.Reader, privKey, digest[:])
+	r, s, err := ecdsa.Sign(rand.Reader, privKey, digest[:])
 	if err != nil {
 		return "", fmt.Errorf("gateway signature: sign: %w", err)
 	}
-	return hex.EncodeToString(sig), nil
+	// P0-6: always emit low-S (s <= n/2). ecdsa.Sign returns a random s that is
+	// high-S roughly half the time; normalise before DER-encoding so the signer
+	// and verifier agree on the low-S rule.
+	if s.Cmp(p256NOver2) > 0 {
+		s = new(big.Int).Sub(p256N, s)
+	}
+	der, err := asn1.Marshal(struct{ R, S *big.Int }{r, s})
+	if err != nil {
+		return "", fmt.Errorf("gateway signature: marshal DER: %w", err)
+	}
+	return hex.EncodeToString(der), nil
 }
 
 // VerifyProofOfPossession verifies the proof-of-possession signature submitted
