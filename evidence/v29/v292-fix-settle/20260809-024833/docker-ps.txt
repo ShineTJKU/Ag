@@ -1,0 +1,8 @@
+﻿
+aegisdrive-cloud-settlement-feedback-worker   Up 7 minutes
+aegisdrive-mysql                              Up 8 minutes (healthy)
+p07-besu-rpc                                  Up 4 hours (healthy)
+aegisdrive-besu-rpc                           Up 7 hours (healthy)
+aegisdrive-rm2-mysql                          Up 2 days (healthy)
+
+

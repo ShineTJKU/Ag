@@ -1,0 +1,18 @@
+﻿== FIX-V292-SETTLE-01 execution commands ==
+# migration tests (real-DB, isolated RM2 MySQL)
+go test -tags=integration -run "TestUp79RealDB|TestUp78RealDB" -v ./internal/infrastructure/migrations/
+# production migration apply (aegisdrive@3307)
+SET DATABASE_URL=mysql+pymysql://aegisdrive_app:***@127.0.0.1:3307/aegisdrive; go run ./cmd/migrate
+# docker image build + worker deploy
+docker build -t aegisdrive-cloud-settlement-feedback-worker:latest -f apps/cloud-workers-go/Dockerfile apps/cloud-workers-go
+docker compose -f infra/docker/docker-compose.aegisdrive-final.yml up -d cloud-settlement-feedback-worker
+# regression
+python tools/e2e_no_vehicle_test.py
+# chain verification (8545 Clique / 8555 QBFT) via python urllib RPC
+# production DB state (settlement_record / settlement_outbox / schema_migrations / triggers)
+docker exec aegisdrive-mysql mysql ... -e "SELECT ..."
+# worker logs
+docker logs aegisdrive-cloud-settlement-feedback-worker
+# commits
+1d1d426 feat(chain): FIX-V292-SETTLE-01 up79 settlement anchor-finality constraint
+fb28c34 feat(chain): FIX-V292-SETTLE-01 deploy settlement-feedback-worker to final compose

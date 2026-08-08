@@ -1,0 +1,18 @@
+﻿docker : mysql: [Warning] Using a password on the command line interface can be insecure.
+At line:6 char:1
++ docker exec aegisdrive-mysql mysql -uaegisdrive_app -paegisdrive_loca ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (mysql: [Warning...an be insecure.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+settlement_rows
+0
+status	outbox
+BLOCKED	3
+version
+79
+78
+77
+TRIGGER_NAME	EVENT_MANIPULATION
+trg_settlement_require_anchor_insert	INSERT
+trg_settlement_require_anchor_update	UPDATE

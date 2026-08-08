@@ -1,0 +1,5 @@
+﻿2026/08/08 18:40:50 starting settlement-feedback-worker chain_rpc=http://besu:8545 chain_id=20261209 poll_interval=2.5s once=false
+2026/08/08 18:40:50 settlement-worker recovered_handoffs=3
+2026/08/08 18:40:50 settlement-worker msg=1 operation=1b35390af0219ab973f900c0c6ffdce6a15510dac4163da2d4eb0757ccdd4794 BLOCKED: settlement: anchor not fully anchored (EVIDENCE_ROOT_MISMATCH): not anchored: on_chain_root != local_root (tx_hash alone is never anchoring, SOP §8.5) — BLOCKED (D2 hard rule)
+2026/08/08 18:40:50 settlement-worker msg=2 operation=2b2fe6060dcbb9cc3fc1c622e80abb3c09871f600d655c90f40d77cfefdcd756 BLOCKED: settlement: anchor not fully anchored (EVIDENCE_ROOT_MISMATCH): not anchored: on_chain_root != local_root (tx_hash alone is never anchoring, SOP §8.5) — BLOCKED (D2 hard rule)
+2026/08/08 18:40:50 settlement-worker msg=3 operation=89acaaa3cf839fe71f0c5f00ded5ac8eceec48c1fd2737fbbf788df0fc697381 BLOCKED: settlement: anchor not fully anchored (EVIDENCE_ROOT_MISMATCH): not anchored: on_chain_root != local_root (tx_hash alone is never anchoring, SOP §8.5) — BLOCKED (D2 hard rule)

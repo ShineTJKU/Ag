@@ -1,0 +1,26 @@
+﻿NAMES                                         STATUS
+aegisdrive-cloud-settlement-feedback-worker   Up 7 minutes
+aegisdrive-mysql                              Up 7 minutes (healthy)
+aegisdrive-cloud-evidence-worker              Up 12 minutes
+aegisdrive-cloud-api                          Up 47 minutes (healthy)
+aegisdrive-cloud-v2x-worker                   Up About an hour
+p07-besu-validator-4                          Up 4 hours (healthy)
+p07-besu-validator-2                          Up 4 hours (healthy)
+p07-besu-rpc                                  Up 4 hours (healthy)
+p07-besu-validator-1                          Up 4 hours (healthy)
+p07-besu-validator-3                          Up 4 hours (healthy)
+aegisdrive-besu-rpc                           Up 7 hours (healthy)
+aegisdrive-console-web                        Up 7 hours
+aegisdrive-gateway-cpp                        Up 7 hours
+aegisdrive-cloud-ota-worker                   Up 7 hours
+aegisdrive-cloud-digital-key-worker           Up 7 hours
+aegisdrive-cloud-evidence-ingest-worker       Up 7 hours
+aegisdrive-cloud-anchor-worker                Up 7 hours
+aegisdrive-cloud-telemetry-worker             Up 7 hours
+aegisdrive-vehicle-ingress                    Up 7 hours (healthy)
+aegisdrive-redis                              Up 7 hours (healthy)
+aegisdrive-minio                              Up 7 hours (healthy)
+aegisdrive-rm2-mysql                          Up 2 days (healthy)
+--- git ---
+HEAD: fb28c34
+branch: main

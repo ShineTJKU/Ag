@@ -1,0 +1,5 @@
+﻿fb28c34 feat(chain): FIX-V292-SETTLE-01 deploy settlement-feedback-worker to final compose
+1d1d426 feat(chain): FIX-V292-SETTLE-01 up79 settlement anchor-finality constraint
+7233c70 docs(evidence): FIX-V292-V2X-01 GAP-3/GAP-6 seven-piece evidence (20260809-023719)
+e4b8f69 fix(chain-e2e): v2x e2e wait for chain finality + honest anchor-pipeline check name (GAP-3/GAP-6)
+cca23e9 fix(workers): evidence-worker normalize/skip malformed event_hash + align to merkle schema (GAP-3)

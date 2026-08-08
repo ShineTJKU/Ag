@@ -1,0 +1,28 @@
+﻿REALCHAIN ROOT READ-BACK DEFECT (genuine production finding, blocks genuine settlement canonical)
+== observation ==
+The deployed settlement-feedback-worker, on startup, recovered 3 ANCHORED-evidence handoffs and
+BLOCKED all 3 with EVIDENCE_ROOT_MISMATCH (fail-closed, correct). Root cause is NOT the worker logic:
+the real-chain root for the anchored batch cannot be reconstructed via chain.Client.GetBatchOnChain.
+
+Probe (chain.NewClient -> GetBatchOnChain), registry AEGIS_GATEWAY_EVIDENCE_ANCHOR_REGISTRY=0x7Bc7615F...:
+  GetBatchOnChain("BATCH-1786214164271560426-evidence-worker") -> root="" prev="" err=<nil>
+  GetBatchOnChain("wire-024336.5239253") (freshly anchored by chainreader_realchain_test) -> root="" err=<nil>
+
+But the anchor tx is genuinely on-chain and SUCCEEDED:
+  eth_getTransactionReceipt 0x0942c0e4... -> status=0x1 block=0x2f0e, to=0x7bc7615f... (registry), logs=0
+  eth_getTransactionReceipt 0xcfdcc7... -> status=0x1, to=0x7bc7615f..., logs=0
+
+Direct eth_call getBatch("BATCH-...") => 0x (empty) with 0 Events emitted by the anchor tx.
+== impact ==
+Because GetOnChainRoot/RebuildAnchorReceiptFromChain can never read a non-empty on-chain root for a
+genuinely anchored batch, the settlement adapter cannot confirm on_chain_root == local_root, so the
+deployed worker fail-closes EVERY handoff (never fabricates SETTLED). This is fail-safe (no false
+SETTLED) but means no genuine settlement_record row can yet be produced until the chain-client
+root read-back / contract event path is reconciled.
+== location ==
+apps/cloud-workers-go/internal/chain/client.go GetBatchOnChain (+ deposition RrealChainReader.GetOnChainRoot)
+-> OUTSIDE this task''s ALLOWED PATHS (task authorizes apps/cloud-api-go/internal/...). Requires a separate
+authorized defect-fix. Not masked; recorded per fail-closed rule.
+== governance note ==
+This is a truthful limitation: the enforceable storage-layer constraint (up79) and the production daemon
+deployment (GAP-2) are verified; the genuine real-chain settlement canonical requires this read-back fix.
