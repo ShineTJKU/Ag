@@ -1,0 +1,9 @@
+﻿ROLE: chain-dev (implementation, 整改卡)
+BRANCH: main
+HEAD_BASE: f006b1af84b906518c8dab7860a8eb7c5e63f3bb
+HOST: Windows (ps7)
+STACK: full docker production (cloud-api 8000, mysql 3307, redis 6379, QBFT 8555 via p07-besu-validator-1, Clique 8545 via aegisdrive-besu-rpc, settlement-feedback-worker, anchor-worker, evidence-worker, v2x-worker, ota-worker running)
+DB: aegisdrive@127.0.0.1:3307 (production shared)
+PYTHON: python 3.14 via pythoncore (pymysql present)
+GO: cloud-workers-go module, integration tag (-tags=integration)
+Network facts (NEW-GAP-C): cloud-api on aegisdrive-net; only besu there = aegisdrive-besu-rpc (Clique, host 8545). V2X evidence + settlement on QBFT 8555. OTA access-grant anchored by cloud-api ChainRegistry to Clique 8545.

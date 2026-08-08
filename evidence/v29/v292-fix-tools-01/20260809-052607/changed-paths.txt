@@ -1,0 +1,2 @@
+tools/e2e_ota_chain_test.py
+tools/e2e_v2x_chain_test.py

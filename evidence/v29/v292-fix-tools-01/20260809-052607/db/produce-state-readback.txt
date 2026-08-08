@@ -1,0 +1,44 @@
+=== POST-produce DB state (fresh p11 run aborts at up79; rows below are SETTLE-04 remediation residue, NOT reproducible by produce) ===
+audit_reconstruction_bundle total rows: 0
+=== op 89acaaa3cf839fe7 ===
+  operations=1
+  settlement_record=1
+  evidence_events=1
+  state_transition_requirement=0
+  audit_reconstruction_bundle=0
+  settlement_provenance_verification=2
+  anchor ev=119f1b0f820fa820d1f36b83 tx=None blk=None
+  anchor ev=119f1b0f820fa820d1f36b83 tx=None blk=None
+  anchor ev=119f1b0f820fa820d1f36b83 tx=None blk=None
+  anchor ev=119f1b0f820fa820d1f36b83 tx=9dac3120b5fce659f677dd78 blk=500
+  anchor ev=119f1b0f820fa820d1f36b83 tx=9dac3120b5fce659f677dd78 blk=500
+  anchor ev=119f1b0f820fa820d1f36b83 tx=9dac3120b5fce659f677dd78 blk=500
+=== op 2b2fe6060dcbb9cc ===
+  operations=1
+  settlement_record=1
+  evidence_events=1
+  state_transition_requirement=1
+  audit_reconstruction_bundle=0
+  settlement_provenance_verification=2
+  anchor ev=489862dcce1ec1115e5afc8b tx=None blk=None
+  anchor ev=489862dcce1ec1115e5afc8b tx=None blk=None
+  anchor ev=489862dcce1ec1115e5afc8b tx=None blk=None
+  anchor ev=489862dcce1ec1115e5afc8b tx=8c40cd1c70eae540cfac460f blk=500
+  anchor ev=489862dcce1ec1115e5afc8b tx=8c40cd1c70eae540cfac460f blk=500
+  anchor ev=489862dcce1ec1115e5afc8b tx=8c40cd1c70eae540cfac460f blk=500
+=== op 1b35390af0219ab9 ===
+  operations=1
+  settlement_record=1
+  evidence_events=1
+  state_transition_requirement=1
+  audit_reconstruction_bundle=0
+  settlement_provenance_verification=2
+  anchor ev=2d60b993aebf0fa3fc3695b9 tx=None blk=None
+  anchor ev=2d60b993aebf0fa3fc3695b9 tx=None blk=None
+  anchor ev=2d60b993aebf0fa3fc3695b9 tx=None blk=None
+  anchor ev=2d60b993aebf0fa3fc3695b9 tx=95a53f2b1a06cdfc5761a890 blk=500
+  anchor ev=2d60b993aebf0fa3fc3695b9 tx=95a53f2b1a06cdfc5761a890 blk=500
+  anchor ev=2d60b993aebf0fa3fc3695b9 tx=95a53f2b1a06cdfc5761a890 blk=500
+=== up79 trigger present ===
+  trg_settlement_require_anchor_insert
+  trg_settlement_require_anchor_update

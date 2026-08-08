@@ -1,0 +1,26 @@
+﻿FIX-V292-TOOLS-01 — formal verification commands (all run against live production stack)
+============================================================================
+NEW-GAP-A (v2x default BESU -> QBFT 8555):
+  1. python tools/e2e_v2x_chain_test.py
+     (no env override; default AEGIS_V2X_BESU=http://127.0.0.1:8555)
+     -> RESULT: PASS=15 FAIL=0 OBS=1   (evidence: stdout/v2x-e2e-canonical-default8555.txt)
+
+NEW-GAP-C (ota check7 grant-anchor correct-chain readback):
+  2. python tools/e2e_ota_chain_test.py   (env: AEGIS_BESU_RPC=http://127.0.0.1:8555)
+     -> RESULT: PASS=16 FAIL=0 OBS=0     check7 block=0x%BLOCK% grant_rpc=8545
+     (evidence: stdout/ota-e2e-canonical-qbft8555.txt)
+
+NEW-GAP-B (p11 produce — BLOCKED, honest reproduction):
+  3. python tools/e2e_p11_auditbundle_test.py  (env: AEGIS_P11_MYSQL_DSN=<prod DSN>)
+     -> [FAIL] produce chain: worker OTA E2E failed rc=1
+        Error 1644 (45000): settlement SETTLED requires a genuinely ANCHORED
+        evidence batch (D2 anchor hard rule; ref denied)  [all 3 scenarios]
+     (evidence: stdout/p11-produce-BLOCKED.txt)
+  3b. go test -tags=integration -run TestOTAE2E ./internal/ota/ -count=1
+      (fresh, cache-cleared) -> same up79 Error 1644 / FAIL (root cause proof)
+
+Supporting:
+  4. Cross-chain probe grant tx -> found on Clique 8545 (block=0x427e), null on QBFT 8555
+     (evidence: rpc/grant-anchor-cross-chain.txt)
+  5. DB readback of produce-op chain stages + up79 triggers
+     (evidence: db/produce-state-readback.txt)

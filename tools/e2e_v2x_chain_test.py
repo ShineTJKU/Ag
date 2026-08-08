@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """AegisTrust V2.9.2 P0-10 - V2X production chain Canonical Acceptance E2E (no vehicle).
 
@@ -13,13 +13,13 @@ against real MySQL + live Besu:
 
 Canonical Acceptance (D7): script == target acceptance spec (P0-10).
 Uses: python tools/e2e_v2x_chain_test.py
-Requires full docker stack running (cloud-api 8000 / besu 8545 / mysql 3307 / redis 6379).
+Requires full docker stack running (cloud-api 8000 / besu QBFT 8555 / mysql 3307 / redis 6379).
 """
 import hashlib, json, os, socket, sys, time, urllib.request, urllib.error
 import pymysql
 
 CLOUD = os.environ.get("AEGIS_V2X_CLOUD", "http://127.0.0.1:8000")
-BESU = os.environ.get("AEGIS_V2X_BESU", "http://127.0.0.1:8545")
+BESU = os.environ.get("AEGIS_V2X_BESU", "http://127.0.0.1:8555")
 REDIS_HOST, REDIS_PORT = "127.0.0.1", int(os.environ.get("AEGIS_V2X_REDIS_PORT", "6379"))
 DB = dict(host="127.0.0.1", port=int(os.environ.get("AEGIS_V2X_MYSQL_PORT", "3307")),
           user=os.environ.get("AEGIS_V2X_DB_USER", "aegisdrive_app"),

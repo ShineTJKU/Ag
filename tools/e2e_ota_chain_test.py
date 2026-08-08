@@ -10,6 +10,13 @@ import json, os, sys, uuid, io, urllib.request, urllib.error
 
 BASE = os.environ.get("AEGIS_OTA_BASE", "http://127.0.0.1:8000")
 BESU = os.environ.get("AEGIS_BESU_RPC", "http://127.0.0.1:8545")
+# NEW-GAP-C: OTA access-grants are anchored by cloud-api ChainRegistry to the chain
+# it is wired to (in this production stack that is the Clique node mapped on 8545,
+# aegisdrive-besu-rpc), NOT to the QBFT 8555 chain used for V2X evidence/settlement.
+# check7 must read the grant anchor back from THAT chain (correct-chain read, audit
+# NEW-GAP-C) with a bounded wait for the tx to be mined. Override AEGIS_OTA_GRANT_RPC
+# if cloud-api is wired to a different chain.
+GRANT_RPC = os.environ.get("AEGIS_OTA_GRANT_RPC", "http://127.0.0.1:8545")
 USER = os.environ.get("AEGIS_OTA_USER", "admin")
 PWD = os.environ.get("AEGIS_OTA_PWD", "AegisDrive@123456")
 VEHICLE = os.environ.get("AEGIS_OTA_VEHICLE", "P08-V1")
@@ -47,14 +54,20 @@ def req(method, url, payload=None, token=None, raw=False, headers=None, timeout=
             return e.code, {"text": body[:400]}
 
 
-def rpc(method, params):
+def rpc_host(endpoint, method, params):
+    """POST a JSON-RPC call to an arbitrary endpoint (any of the candidate chains)."""
     body = json.dumps({"jsonrpc": "2.0", "method": method, "params": params, "id": 1}).encode()
-    r = urllib.request.Request(BESU, data=body, headers={"Content-Type": "application/json"}, method="POST")
+    r = urllib.request.Request(endpoint, data=body, headers={"Content-Type": "application/json"}, method="POST")
     try:
         with urllib.request.urlopen(r, timeout=15) as x:
             return json.loads(x.read().decode())
     except Exception as e:
         return {"error": str(e)}
+
+
+def rpc(method, params):
+    # Backward-compatible thin wrapper: rpc(method, params) reads from BESU.
+    return rpc_host(BESU, method, params)
 
 
 def check(name, ok, detail=""):
@@ -135,11 +148,32 @@ def main():
     gtx = ad.get("tx_hash") or ""
     onchain = ad.get("on_chain_status") or ""
     if gtx:
-        zz = rpc("eth_getTransactionByHash", [gtx])
-        okc = bool(zz.get("result"))
-        blk = zz["result"].get("blockNumber", "?") if okc else json.dumps(zz)[:80]
+        # NEW-GAP-C fix (correct-chain read): the grant is anchored by cloud-api
+        # ChainRegistry onto its own chain (GRANT_RPC, currently the Clique node on
+        # 8545), which may differ from the QBFT 8555 chain used for V2X evidence and
+        # settlement. read the tx back from GRANT_RPC with a bounded wait for the tx
+        # to be mined into a block, then also probe the general BESU endpoint so the
+        # check stays green regardless of which chain cloud-api is wired to. Pass only
+        # when on_chain_status=anchored AND the tx resolves with a real block number.
+        import time
+        grant_wait_sec = int(os.environ.get("AEGIS_OTA_GRANT_WAIT_SEC", "60"))
+        candidates = [GRANT_RPC, BESU]
+        okc = False
+        blk = None
+        deadline = time.time() + grant_wait_sec
+        while time.time() < deadline:
+            for ep in candidates:
+                zz = rpc_host(ep, "eth_getTransactionByHash", [gtx])
+                res = zz.get("result")
+                if res and res.get("blockNumber"):
+                    okc = True
+                    blk = res.get("blockNumber")
+                    break
+            if okc:
+                break
+            time.sleep(2)
         check("7 grant anchored on live Besu", (onchain == "anchored") and okc,
-              "on_chain_status=%s tx=%s... block=%s" % (onchain, gtx[:20], blk))
+              "on_chain_status=%s tx=%s... block=%s grant_rpc=%s besu=%s" % (onchain, gtx[:20], blk, GRANT_RPC, BESU))
     else:
         check("7 grant anchored on live Besu", False, "no tx_hash returned by access-grant")
 

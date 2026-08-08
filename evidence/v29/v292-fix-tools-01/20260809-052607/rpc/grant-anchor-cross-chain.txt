@@ -1,0 +1,14 @@
+﻿CROSS-CHAIN PROBE (NEW-GAP-C root cause) — access-grant anchor location
+=============================================================
+Method: POST /api/v1/ota/access-grants (vehicle scope), capture tx_hash,
+then eth_getTransactionByHash on both live Besu nodes, 6 rounds x 3s.
+grant on_chain_status = anchored
+tx_hash full          = 0xa32ed1bcb30516ca0f7ee067d5405003fbd1f5ea193920c5dfb13957ef449588
+  8545-clique http://127.0.0.1:8545 -> FOUND block=0x427e  (stable across all 6 rounds)
+  8555-qbft   http://127.0.0.1:8555 -> block=null         (never found)
+Conclusion: cloud-api ChainRegistry anchors OTA access-grants to the Clique node
+(aegisdrive-besu-rpc, host-mapped 8545; cloud-api on aegisdrive-net only sees this
+node as 'besu:8545'). V2X evidence + settlement anchor to QBFT 8555. check7 therefore
+must read the grant anchor back from 8545 (GRANT_RPC), not from AEGIS_BESU_RPC=8555.
+Docker topology: cloud-api networks=[aegisdrive-net]; only besu on aegisdrive-net = aegisdrive-besu-rpc (172.19.0.5).
+cloud-api env: CHAIN_MODE=cloudchain CHAIN_RPC_URL=http://besu:8545 AEGIS_CHAIN_RPC_URL=http://besu:8545 CHAIN_ID=20261209

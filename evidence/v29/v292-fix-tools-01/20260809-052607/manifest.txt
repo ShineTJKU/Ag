@@ -1,0 +1,17 @@
+﻿# FIX-V292-TOOLS-01 evidence manifest (20260809-052607)
+# PARTIAL final-report. NEW-GAP-A/C eliminated & verified green; NEW-GAP-B BLOCKED (FORBIDDEN-path root cause).
+owner: chain-dev (implementation)
+task: t_54e8e0dc (FIX-V292-TOOLS-01 验收工具与生产拓扑同步 NEW-GAP-A/B/C消除)
+base_commit: f006b1a
+head: f006b1a (no code-lineage change beyond the 2 tool scripts; commit pending supervisor on PARTIAL+B)
+created: 2026-08-09
+
+changed_source_paths:
+  - tools/e2e_v2x_chain_test.py   (NEW-GAP-A: AEGIS_V2X_BESU default 8545->8555)
+  - tools/e2e_ota_chain_test.py   (NEW-GAP-C: GRANT_RPC correct-chain readback + rpc_host + bounded wait)
+
+verification (fresh, live production stack):
+  - v2x default  -> PASS=15 FAIL=0   (stdout/v2x-e2e-canonical-default8555.txt)
+  - ota QBFT8555 -> PASS=16 FAIL=0   (stdout/ota-e2e-canonical-qbft8555.txt)
+  - p11 produce  -> BLOCKED (up79 1644) (stdout/p11-produce-BLOCKED.txt)  [NEW-GAP-B UNRESOLVED]
+checksums: see checksums.sha256 (SHA-256 over every archived file)
