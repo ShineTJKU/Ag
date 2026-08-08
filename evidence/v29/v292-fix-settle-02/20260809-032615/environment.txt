@@ -1,0 +1,17 @@
+﻿# environment (FIX-V292-SETTLE-02) 2026-08-09
+host: Windows 11 (pwsh 7)
+repo: C:\Users\29170\Desktop\AegisDrive (branch main, HEAD f79f617)
+chain-dev worktree: single main checkout (no RM2 worktree involved for this settle fix)
+containers (docker ps):
+  aegisdrive-cloud-settlement-feedback-worker  Up (34 min at start)
+  aegisdrive-mysql                             Up healthy
+  aegisdrive-cloud-anchor-worker               Up
+  aegisdrive-cloud-evidence-worker             Up
+  p07-besu-validator-1..4 / p07-besu-rpc       Up healthy  (QBFT 4-validator, RPC 127.0.0.1:8555)
+  aegisdrive-besu-rpc                          Up healthy   (Clique RPC 127.0.0.1:8545)
+  aegisdrive-rm2-mysql                         Up healthy   (test-only MySQL 127.0.0.1:33308, not used here)
+chains: 8545 Clique block 0x33c0 | 8555 QBFT block 0x1dd7 (start), 4 validators, net_peerCount=0x4
+real registry (8-08 deploy): 0xda325e0f568772e67ab8e43cfd698580fe88e407 (code on 8555 only)
+production MySQL: aegisdrive (aegisdrive-mysql)  database=aegisdrive
+flow: A-AUDIT-1 DB cleanup (backup+UPDATE) | A-AUDIT-2 chain read-back code fix + real-chain proof on 8555
+secrets: NOT read/printed/committed; private keys referenced only from existing tracked config files by path

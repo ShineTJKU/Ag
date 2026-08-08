@@ -1,0 +1,37 @@
+﻿# commands run (FIX-V292-SETTLE-02) — verbatim + outcome
+> HEAD f79f617, date 2026-08-09
+
+## A-AUDIT-1 data cleanup (production MySQL aegisdrive @ aegisdrive-mysql)
+BACKUP (mysqldump --no-create-info --skip-extended-insert ... WHERE operation_id IN (3 ops))
+  -> audit_reconstruction_bundle_fake_anchor_backup.sql (3 INSERT rows)
+  -> evidence_anchors_fake_anchor_backup.sql (9 INSERT rows)
+CLEANUP (single transaction, mysql --execute):
+  UPDATE audit_reconstruction_bundle SET anchor_tx_hash='',anchor_block_number=0,anchor_block_hash='',on_chain_root='',settlement_id='',settlement_result='',transition_requirement_root='',trust_event_root='',chain_tx_hash='' WHERE operation_id IN (3 ops)
+  UPDATE evidence_anchors SET tx_hash=NULL,block_number=NULL,block_hash=NULL,failure_reason='FAKE_ANCHOR_CLEANED...' WHERE tx_hash IN (3 fake)
+POST-verify (SELECT):
+  arb_total=3 arb_fake_tx=0 arb_settled=0 arb_block1234567=0 eva_fake=0 settlement_record=0
+Live chain check: eth_getTransactionByHash(0x9dac3120...) on 8545 AND 8555 => null
+
+## A-AUDIT-2 read-back root-cause + fix + proof
+Probe (live RPC): eth_getCode on 8545/8555
+  0xda325e0f... -> 8545:0 | 8555:13218 (real registry lives on 8555)
+  0x7bc7615f... (env) -> 8545:0 | 8555:0 (no code -> fake anchors)
+  0x23c294a6... (code default) -> 8545:0 | 8555:0
+  hasRole(ANCHOR_WRITER, 0xb415faf4...) = 0 ; hasRole(ANCHOR_WRITER, 0x7e42dee...) = 1
+Code fix: internal/chain/client.go GetBatchOnChain empty-result => descriptive error (was silent ("","",nil))
+Unit test: internal/chain/getbatch_readback_test.go TestGetBatchOnChain_EmptyResult_FailsLoud P
+go test ./internal/chain/... ./internal/deposition/... => ok (both)
+go build ./... => ok
+Real-chain proof (AEGIS_BESU_RPC_URL=8555, registry=0xda325e0f, signer=platform.qbft.local.env):
+  go test -run TestRealChainWiring_AnchoredSettlesTrusted -v ./internal/deposition/
+  => PASS: batch wire-033400.9442515 anchored block=0x1fef tx=0x4bec5f4e... SETTLED_TRUSTED
+Receipt cross-validator (0x4bec5f4e...): 8545=null | 8555 status=0x1 block=0x1fef logs=1
+  QBFT validators(8555)=4; net_peerCount=0x4
+  go test -run TestRealChainWiring_SamePlatformSelfMade_Denied => PASS (fail-closed)
+
+## Honest limitations
+Live production settlement-feedback-worker on 8545 aegisdrive-net cannot reach QBFT 8555 (separate
+docker network docker_aegisdrive-qbft-net); all existing production evidence_batches are fake-anchored
+(no-code registry). Production daemon genuine SETTLED / transitionexec require the stack deployed on the
+QBFT topology (8555 + 0xda325e0f + role-holder signer + qbft-net reachability) — a coordinated redeploy
+beyond worker config; marked BLOCKED (fail-closed, no fabrication).

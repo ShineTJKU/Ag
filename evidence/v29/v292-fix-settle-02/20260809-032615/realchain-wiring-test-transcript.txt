@@ -1,0 +1,6 @@
+﻿=== RUN   TestRealChainWiring_AnchoredSettlesTrusted
+    chainreader_realchain_test.go:107: batch wire-033400.9442515 anchored at block 0x1fef root=00000000000000000000006d65726b6c652d3033333430302e39343432353135 tx=0x4bec5f4eafe28f0b147be30980a43096073583ff8d431f0cea17b71e54ae3bab
+    chainreader_realchain_test.go:149: SETTLED_TRUSTED via real chain: batch=wire-033400.9442515 root=00000000000000000000006d65726b6c652d3033333430302e39343432353135 tx=0x4bec5f4eafe28f0b147be30980a43096073583ff8d431f0cea17b71e54ae3bab
+--- PASS: TestRealChainWiring_AnchoredSettlesTrusted (4.11s)
+PASS
+ok  	aegisdrive/cloud-workers-go/internal/deposition	5.877s

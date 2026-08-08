@@ -1,0 +1,4 @@
+﻿port 8545: receipt=null
+port 8555: status=0x1 block=0x1f92 logs=1
+QBFT validators(8555)=0x068b8248b6fe684875730c0a7d7d5c61a469a98e,0x254501a4c5d61c547bc2e8eee0d26dbe7c03074f,0x9a35e3110cdd25776adb0302047c5f7b22b586da,0xba94b1a2e0bda5029dc97e5635c40cf6f75effc8
+net_peerCount(8555)=0x4
