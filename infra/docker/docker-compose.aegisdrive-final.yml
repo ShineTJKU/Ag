@@ -261,6 +261,31 @@ services:
       mysql:
         condition: service_healthy
 
+  cloud-settlement-feedback-worker:
+    image: aegisdrive-cloud-settlement-feedback-worker:${AEGIS_IMAGE_TAG:-latest}
+    container_name: aegisdrive-cloud-settlement-feedback-worker
+    build:
+      context: ../../apps/cloud-workers-go
+      dockerfile: Dockerfile
+    env_file:
+      - ../../configs/env/platform.local.env
+    environment:
+      WORKER_NAME: settlement-feedback-worker
+      # The shared OTA / DigitalKey / V2X governance terminal (P0-2 / D2). It
+      # consumes ANCHOR_FINALIZED settlement_outbox handoffs written by the anchor
+      # worker for genuinely ANCHORED evidence batches and re-verifies real-chain
+      # finality via CHAIN_RPC_URL (from env_file) before a settlement reaches
+      # SETTLED; an unreachable chain fails closed to BLOCKED (never a synthetic
+      # anchor). Bounded poll loop so a handoff is consumed within one interval.
+      OTA_WORKER_BATCH_SIZE: "8"
+      OTA_WORKER_POLL_MS: "2500"
+    entrypoint: ["settlement-feedback-worker"]
+    depends_on:
+      mysql:
+        condition: service_healthy
+      besu:
+        condition: service_started
+
   redis:
     image: redis:7.4-alpine
     container_name: aegisdrive-redis
@@ -284,7 +309,7 @@ services:
     image: python:3.12-slim
     container_name: aegisdrive-vehicle-simulator
     profiles: ["demo", "testbench"]
-    working_dir: /workspace/apps/vehicle-simulator
+    working_dir: /workspace/cockpit-runtime/vehicle-simulator
     command: sh -c "pip install -r requirements.txt && uvicorn src.main:app --host 0.0.0.0 --port 8400"
     environment:
       PYTHONPATH: /workspace
@@ -303,7 +328,7 @@ services:
     image: aegisdrive-gateway-cpp:${AEGIS_IMAGE_TAG:-latest}
     container_name: aegisdrive-gateway-cpp
     build:
-      context: ../../apps/gateway-cpp
+      context: ../../cockpit-runtime/gateway-cpp
       dockerfile: Dockerfile
     env_file:
       - ../../configs/env/platform.local.env
@@ -341,7 +366,7 @@ services:
   mysql:
     image: mysql:8.4
     container_name: aegisdrive-mysql
-    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci --log-bin-trust-function-creators=1
     env_file:
       - ../../configs/env/platform.local.env
     ports:
@@ -387,6 +412,7 @@ services:
       - --rpc-http-enabled
       - --rpc-http-host=0.0.0.0
       - --rpc-http-port=8545
+      - --rpc-http-api=ETH,NET,WEB3,QBFT,CLIQUE,DEBUG,TXPOOL
       - --rpc-http-cors-origins=*
       - --host-allowlist=*
     ports:
@@ -405,3 +431,4 @@ volumes:
 networks:
   default:
     name: aegisdrive-net
+
