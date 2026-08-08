@@ -1,0 +1,26 @@
+﻿{
+    "state_semantics":  "G6-FEEDBACK Case A 真实闭环 + SATISFIED 语义正确 (Requirement 不提前满足)",
+    "evidence":  "evidence/v29/v292-feedback/20260808-080048/**",
+    "scope_note":  "库级编排器，无新迁移，未改既有权威对象 (§98.1 编排器不作为新权威)",
+    "decision_status":  "IMPLEMENTED_TESTED (库级编排器 + AuthorityRuntime 生产调用点)",
+    "head_commit_before":  "d9743da (FIX-PROJECTION-01 evidence)",
+    "role":  "chain-dev (实现)",
+    "verification":  {
+                         "unit_evidencev29":  "PASS 6/6 (CaseA_RealLoop, NeverSatisfied_StateNotFormed, Expired_TR06, Idempotency_TR01, TypedDispatch_RebindRotate, UnsupportedType)",
+                         "no_hermes_verify_script":  "PASS (formal commands only; no temporary verification script created)",
+                         "full_module":  "PASS (go test -count=1 ./... all ok)",
+                         "build":  "PASS (go build ./... exit 0)",
+                         "unit_authorityruntime":  "PASS (incl FeedbackAdapter CaseA Satisfied + 2 fail-closed)",
+                         "prod_caller":  "PASS (internal/authorityruntime/feedback.go FeedbackPort/TransitionAdapter production call site for evidencev29.TransitionCoordinator)",
+                         "case_a_stdout":  "PASS (TestCaseA_OTAConflict_SuspendCapability_RealLoop + TestFeedbackAdapter_OTAConflict_CaseA_Satisfied in stdout/03_unit_verbose.txt)",
+                         "vet":  "PASS (go vet ./... exit 0)"
+                     },
+    "task":  "t_19fdca148d727",
+    "status":  "PASS",
+    "title":  "WP-FEEDBACK Settlement反向治理 (G6-FEEDBACK / P0-3 TransitionCoordinator)",
+    "honest_limits":  [
+                          "AuthorityRuntime 未接线 DB 权威层；协调器以假 executor 验证闭环与 fail-closed；真实 Besu/治理投影终局路径 BLOCKED (环境限制)",
+                          "TR-04 / TR-05 强制冷却为策略表面字段 (TR-01/TR-03/TR-06 库级强制)",
+                          "本卡为库级编排器；apps 级 DB 持久化新 epoch 属后续 P0-4/P1-1"
+                      ]
+}

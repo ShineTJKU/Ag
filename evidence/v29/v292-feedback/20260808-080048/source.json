@@ -1,0 +1,6 @@
+﻿{
+    "apps/cloud-workers-go/vendor/aegisdrive/evidencev29/coordinator.go":  "a2b936426af7683ef3151cad54614ca6d065073a72ce254e7d091626cbd61e96",
+    "apps/cloud-workers-go/vendor/aegisdrive/evidencev29/coordinator_test.go":  "90fd9e2446291f65f6c889fd0bbe13f7986b706099546abab76898cf94d8501d",
+    "apps/cloud-workers-go/internal/authorityruntime/feedback.go":  "f73c52a8751a7212646bfee33f438fbf9419018274bae3de183a6558188a1de8",
+    "apps/cloud-workers-go/internal/authorityruntime/feedback_test.go":  "7d82b80cee675b305b41561a29bd7f16f944d16b7be5f9a587c1c95d646db02d"
+}

@@ -1,0 +1,8 @@
+﻿{
+    "host":  "SETARIA",
+    "go_1_24":  "1.24.13",
+    "timestamp_utc":  "2026-08-08T00:01:24.1087753Z",
+    "mysql_test":  "127.0.0.1:33308 reachable (aegisdrive-rm2-mysql) - not used by this library-only task",
+    "module":  "aegisdrive/cloud-workers-go",
+    "go_version":  "go version go1.24.13 windows/amd64"
+}

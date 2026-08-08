@@ -1,0 +1,23 @@
+# WP-FEEDBACK (G6-FEEDBACK) 正式命令（可重跑）
+# 环境: apps/cloud-workers-go (module aegisdrive/cloud-workers-go), Go 1.24.13 windows/amd64
+# 本任务为库级编排器实现（无需 DB），全部为 hermetic 单元/端到端测试。
+
+# 1) build + vet（全模块）
+#   cd apps/cloud-workers-go
+go build ./...
+go vet ./...
+
+# 2) 单测（evidencev29 协调器 + authorityruntime FeedbackPort 生产接线，verbose 可见 Case A）
+go test -count=1 -v aegisdrive/evidencev29/ ./internal/authorityruntime/
+
+# 3) 全模块默认单测（integration 标签默认跳过；无 DB 依赖）
+go test -count=1 ./...
+
+# 关键验收测试：
+#   TestCaseA_OTAConflict_SuspendCapability_RealLoop   -> Case A 真实闭环 SATISFIED
+#   Test_Requirement_NeverSatisfied_WhenStateNotFormed -> 目标新状态未真实形成即拒绝 SATISFIED（核心验收）
+#   Test_ExpiredRequirement_NeverSatisfied_TR06        -> TR-06 expired 不满足
+#   Test_IdempotencyDedup_TR01                        -> TR-01 幂等去重
+#   Test_TypedDispatch_RebindAndRotate                -> REBIND/ROTATE 类型化执行
+#   Test_UnsupportedType_NotAutomation                -> 非单调安全类型不自动执行
+#   TestFeedbackAdapter_OTAConflict_CaseA_Satisfied    -> AuthorityRuntime 生产调用点闭环
