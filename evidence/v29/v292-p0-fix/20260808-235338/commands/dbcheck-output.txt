@@ -1,0 +1,6 @@
+docker exec -i aegisdrive-mysql mysql -uroot -p*** -N < sql_check.sql
+OUTPUT ROWS (chunk_index, chunk_size):
+0	3392
+0	2640
+0	5184
+=> column name is chunk_size (confirmed real schema)

@@ -1,0 +1,2 @@
+cmd /c "docker exec -i aegisdrive-mysql mysql -uroot -paegisdrive_local_root_password -N < %TEMP%\sql_check.sql"
+SQL: SELECT chunk_index, chunk_size FROM aegisdrive.firmware_chunks LIMIT 3;

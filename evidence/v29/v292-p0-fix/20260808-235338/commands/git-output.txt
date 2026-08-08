@@ -1,0 +1,4 @@
+9fb4808917dbc32082c4c22b660ccb6596c1034a fix(ota): ListReleaseChunks chunk_size 列名修复 (FIX-P0-8-01)
+
+ apps/cloud-api-go/internal/http/handlers/ota_extra.go | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)

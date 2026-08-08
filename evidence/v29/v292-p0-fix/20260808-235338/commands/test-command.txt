@@ -1,0 +1,1 @@
+cd C:\Users\29170\Desktop\AegisDrive; python tools/e2e_ota_chain_test.py

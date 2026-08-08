@@ -1,0 +1,1 @@
+candidate_commit: 9fb4808 fix(ota): ListReleaseChunks chunk_size 列名修复 (FIX-P0-8-01)

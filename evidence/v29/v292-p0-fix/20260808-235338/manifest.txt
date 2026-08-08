@@ -1,0 +1,3 @@
+Evidence dir: evidence/v29/v292-p0-fix/20260808-235338
+Commit: 9fb4808
+Swept files: none (git show --stat: 1 file, 1 ins, 1 del)

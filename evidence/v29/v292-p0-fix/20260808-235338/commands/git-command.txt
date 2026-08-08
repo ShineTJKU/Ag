@@ -1,0 +1,2 @@
+git show --stat 9fb4808
+git log --oneline -1

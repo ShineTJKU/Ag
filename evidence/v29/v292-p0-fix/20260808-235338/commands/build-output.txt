@@ -1,0 +1,2 @@
+go build ./... (apps/cloud-api-go)
+exit=0 (no output = success)
