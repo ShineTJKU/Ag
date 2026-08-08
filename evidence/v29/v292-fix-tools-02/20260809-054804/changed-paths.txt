@@ -1,0 +1,7 @@
+﻿# changed paths (this card)
+apps/cloud-api-go/internal/application/operationssvc/auditchain.go   (loadAnchors NULL tolerance, +13/-3)
+evidence/v29/v292-fix-tools-02/20260809-054804/                       (seven-piece evidence + dirty-data backup)
+# env/infra actions (not code)
+docker network connect docker_aegisdrive-qbft-net aegisdrive-cloud-api [restore topology]
+docker build/recreate cloud-api (deploy auditchain.go fix)
+DB data-governance: DELETE 18 dirty evidence_anchors (SELECT-backed)

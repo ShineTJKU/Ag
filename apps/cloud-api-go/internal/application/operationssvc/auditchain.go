@@ -312,13 +312,23 @@ func (s *Service) loadAnchors(ctx context.Context, db *sql.DB, operationID strin
 	for rows.Next() {
 		var a ChainAnchorStage
 		var evidenceID string
-		var block uint64
-		if err := rows.Scan(&evidenceID, &a.TxHash, &block); err != nil {
+		// tx_hash is a nullable column (legacy/dirty rows may carry NULL before a
+		// real anchor is recorded). A NULL must NOT 500 the read chain (FIX-V292-TOOLS-02:
+		// converting NULL to string is unsupported). Tolerate NULL -> empty string,
+		// and treat a NULL block as 0, so GET /operations rebuilds a partial chain
+		// honestly (fail-closed: the stage is reported with an absent anchor, never a
+		// fabricated one).
+		var txHash sql.NullString
+		var block sql.NullInt64
+		if err := rows.Scan(&evidenceID, &txHash, &block); err != nil {
 			return nil, err
 		}
 		a.OperationID = operationID
 		a.EvidenceID = evidenceID
-		a.BlockNumber = block
+		a.TxHash = txHash.String
+		if block.Valid {
+			a.BlockNumber = uint64(block.Int64)
+		}
 		out = append(out, a)
 	}
 	return out, rows.Err()

@@ -1,0 +1,10 @@
+﻿# FIX-V292-TOOLS-02 loadAnchors NULL容错 实证 (live, deployed cloud-api with auditchain.go fix)
+# Procedure: injected a THROWAWAY operation+evidence+evidence_anchors row with tx_hash=NULL,
+#   called GET /api/v1/operations/{op}, verified no 500; removed throwaway rows (cleanup done).
+# Deployed image: aegisdrive-cloud-api-go rebuilt + recreated (auditchain.go loadAnchors -> sql.NullString tx_hash, block nullable)
+# Prior (pre-fix, live): GET /operations -> HTTP 500 "sql: Scan error on column index 1, name \"tx_hash\": converting NULL to string is unsupported"
+GET /operations status: 200
+evidence stage count: 1
+anchor stage present: True tx_hash: None
+cleanup done
+# => NULL tx_hash is tolerated (reported as empty tx_hash, absent anchor), no 500. Durable fix live.

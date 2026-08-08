@@ -1,0 +1,9 @@
+﻿# FIX-V292-TOOLS-02 formal commands (all against live production stack)
+# Env: AEGIS_P11_MYSQL_DSN=<prod aegisdrive@3307 go DSN>; AEGIS_BESU_RPC=http://127.0.0.1:8555
+1. python tools/e2e_v2x_chain_test.py                 -> stdout/v2x-e2e-canonical-default8555.txt  (PASS=15 FAIL=0)
+2. AEGIS_BESU_RPC=http://127.0.0.1:8555 python tools/e2e_ota_chain_test.py -> stdout/ota-e2e-canonical-qbft8555.txt (PASS=16 FAIL=0)
+3. AEGIS_P11_MYSQL_DSN=<prod> python tools/e2e_p11_auditbundle_test.py     -> stdout/p11-produce-current-state.txt (read-side 0-3 PASS; produce still blocked 1644)
+4. GET /operations NULL容错实证 (temp NULL anchor row) -> 200 (code live-verified)
+5. go build ./internal/application/operationssvc/ + go vet // exit 0
+# DB data-governance: SELECT-backup 18 dirty evidence_anchors -> evidence_anchors_dirty_backup.{csv,sql}; DELETE WHERE tx_hash IS NULL OR block_number=500 (legacy fixture pollution)
+# Env drift fix: docker network connect docker_aegisdrive-qbft-net aegisdrive-cloud-api (restores cloud-api /health chain RPC to qbft-validator-1)
