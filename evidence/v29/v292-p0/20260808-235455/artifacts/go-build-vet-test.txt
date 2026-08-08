@@ -1,0 +1,13 @@
+=== go build ./... ===
+BUILD_EXIT=0
+=== go vet ./internal/http/handlers/ ===
+VET_EXIT=0
+=== go test -run TestListReleaseChunksQueriesChunkSizeColumn -v ===
+=== RUN   TestListReleaseChunksQueriesChunkSizeColumn
+--- PASS: TestListReleaseChunksQueriesChunkSizeColumn (0.00s)
+PASS
+ok  	aegisdrive/cloud-api-go/internal/http/handlers	(cached)
+TEST_EXIT=0
+=== go test ./internal/http/handlers/ (full pkg) ===
+ok  	aegisdrive/cloud-api-go/internal/http/handlers	(cached)
+PKG_TEST_EXIT=0

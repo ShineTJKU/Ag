@@ -1,0 +1,16 @@
+# FIX-OTA-CHUNK verification commands (fresh, from C:\Users\29170\Desktop\AegisDrive)
+# 1. Confirm source already fixed at HEAD
+git log --oneline -2 -- apps/cloud-api-go/internal/http/handlers/ota_extra.go
+git show HEAD:apps/cloud-api-go/internal/http/handlers/ota_extra.go | Select-String SELECT-chunk
+# 2. Rebuild + resync deployed cloud-api with fixed source
+cd infra/docker
+docker compose -p docker -f docker-compose.aegisdrive-final.yml build cloud-api
+docker compose -p docker -f docker-compose.aegisdrive-final.yml up -d --no-deps cloud-api
+docker inspect aegisdrive-cloud-api --format HEALTH_IMAGE
+# 3. Canonical Acceptance E2E (chunk step must return 200)
+python tools/e2e_ota_chain_test.py   => [PASS] 11 release chunks list count=1 ; RESULT PASS=16 FAIL=0 OBS=0 ; exit 0
+# 4. Regression guard test + module health
+cd apps/cloud-api-go
+go build ./...   ; go vet ./internal/http/handlers/
+go test ./internal/http/handlers/ -run TestListReleaseChunksQueriesChunkSizeColumn -v
+go test ./internal/http/handlers/

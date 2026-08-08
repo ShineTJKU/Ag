@@ -1,0 +1,6 @@
+=== AegisTrust V2.9.2 FIX-OTA-CHUNK baseline (BEFORE rebuild, stale container image) ===
+Run: python tools/e2e_ota_chain_test.py against aegisdrive-cloud-api (old image, pre-9fb4808)
+[CHUNK] chunk read (real production behaviour)
+  [FAIL] 11 release chunks list  HTTP 500 'failed to query chunks: Error 1054 (42S22): Unknown column 'size' in 'field list'' - column 'size' missing (PROD-DEFECT)
+  [OBS]  PROD-DEFECT ListReleaseChunks  apps/cloud-api-go/internal/http/handlers/ota_extra.go SELECT ...size FROM firmware_chunks, schema=chunk_size => HTTP 500. Blocking chunk step; needs authorization to fix.
+RESULT: PASS=15  FAIL=1  OBS=1   (exit 1)

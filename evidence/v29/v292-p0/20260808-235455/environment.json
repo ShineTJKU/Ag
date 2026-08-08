@@ -1,0 +1,13 @@
+{
+    "cloud_api": "http://127.0.0.1:8000 (aegisdrive-cloud-api, image=aegisdrive-cloud-api-go:latest rebuilt+recreated 2026-08-08T23:52)",
+    "besu": "http://127.0.0.1:8545 (aegisdrive-besu-rpc / p07 4-validator QBFT chain_id=20261209)",
+    "mysql": "127.0.0.1:3307 aegisdrive (aegisdrive_app)",
+    "redis": "127.0.0.1:6379",
+    "minio": "127.0.0.1:9000",
+    "workers": "ota/evidence/anchor/ingest/digital-key/v2x/telemetry (cloud-workers-go)",
+    "assignee": "backend-dev",
+    "task": "AegisTrust V2.9.2 FIX-OTA-CHUNK - ListReleaseChunks chunk_size column + deployment resync",
+    "os": "Windows 11 / pwsh / go1.24.13",
+    "host": "SETARIA",
+    "timestamp": "2026-08-08T23:54:55+08:00"
+}

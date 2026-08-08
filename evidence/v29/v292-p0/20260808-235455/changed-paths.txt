@@ -1,0 +1,1 @@
+apps/cloud-api-go/internal/http/handlers/ota_legacy_exit_test.go (regression guard; code fix already in 9fb4808)

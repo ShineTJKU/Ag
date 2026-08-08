@@ -1,0 +1,10 @@
+{
+    "head_before": "06dc98fcc4c9ac6c8e8e5f5a123734cdceb21a97",
+    "commit": "06dc98fcc4c9ac6c8e8e5f5a123734cdceb21a97 (test guard)",
+    "code_fix_commit": "9fb4808 fix(ota): ListReleaseChunks chunk_size column (FIX-P0-8-01) - already in HEAD",
+    "regression_guard": "apps/cloud-api-go/internal/http/handlers/ota_legacy_exit_test.go TestListReleaseChunksQueriesChunkSizeColumn",
+    "handler_fixed": "apps/cloud-api-go/internal/http/handlers/ota_extra.go ListReleaseChunks -> SELECT chunk_index, chunk_hash, chunk_size FROM firmware_chunks (schema migration up11)",
+    "acceptance_script": "tools/e2e_ota_chain_test.py (P0-8 Canonical Acceptance E2E)",
+    "authority": "kanban t_19fe20dcb134a FIX-OTA-CHUNK; docs/project-history/2026-08-08_v292_closure_plan.md P0-8; acceptance evidence/v29/v292-p0/20260808-232940",
+    "root_cause": "source fix present at HEAD since 9fb4808; deployed aegisdrive-cloud-api container was stale (pre-fix image) => got HTTP 500 Unknown column 'size'. Rebuilt+recreated image + restarted container => e2e chunk step 200."
+}
