@@ -95,6 +95,7 @@ var migrations = []Migration{
 	{Version: 76, Name: "create_chain_event_inbox_and_cursor_tables", Up: up76},
 	{Version: 77, Name: "create_operations_table_and_thread_operation_id", Up: up77},
 	{Version: 78, Name: "create_settlement_outbox_and_thread_settlement_fields", Up: up78},
+	{Version: 79, Name: "create_settlement_anchor_finality_constraint", Up: up79},
 }
 
 // RunMigrations executes all pending migrations in order.
@@ -4426,6 +4427,63 @@ func up78(db *sql.DB) error {
 	for _, c := range cols {
 		if err := addColumnIfMissing(db, c.table, c.col, c.def); err != nil {
 			return fmt.Errorf("up78: extend settlement_record.%s: %w", c.col, err)
+		}
+	}
+	return nil
+}
+
+// up79 (task t_d32136d9, GAP-1 BLOCKER elimination) — create_settlement_anchor_finality_constraint.
+// DB-side defense-in-depth enforcing the D2 anchor hard rule: a settlement_record
+// row may only reach a SETTLED_* state when the evidence set it settles is
+// GENUINELY ANCHORED on the real chain. Concretely a BEFORE INSERT/UPDATE trigger
+// requires that the operation''s evidence batch (join settlement_record.anchor_id
+// / evidence_set_id -> evidence_batches.batch_id) has status=''ANCHORED'' AND a real
+// tx_hash AND block_number>0. Any attempt to write a SETTLED row over an
+// un-anchored / synthetic anchor (e.g. the former P0-11 fixture anchor_block=1234567)
+// is rejected with SQLSTATE 45000. This closes the "SETTLED_TRUSTED on a fabricated
+// anchor" gap at the storage layer, complementing the worker-level fail-closed check.
+//
+// Registered under governance pre-approval A1 (governance-preapprovals.md) per the
+// migration-number governance decision: new versions are only added through an
+// explicit governance decision, never by re-using a reserved slot.
+func up79(db *sql.DB) error {
+	tpl := []string{
+		"DROP TRIGGER IF EXISTS trg_settlement_require_anchor_insert",
+		"DROP TRIGGER IF EXISTS trg_settlement_require_anchor_update",
+	}
+	for _, s := range tpl {
+		if _, err := db.Exec(s); err != nil {
+			return fmt.Errorf("up79: drop trigger: %w", err)
+		}
+	}
+	triggers := []struct{ name, event string }{
+		{"trg_settlement_require_anchor_insert", "INSERT"},
+		{"trg_settlement_require_anchor_update", "UPDATE"},
+	}
+	for _, tg := range triggers {
+		body := "\nCREATE TRIGGER " + tg.name + "\n" +
+			"BEFORE " + tg.event + " ON settlement_record\n" +
+			"FOR EACH ROW\n" +
+			"BEGIN\n" +
+			"\t-- D2 anchor hard rule: a SETTLED_* row is only lawful when the evidence set\n" +
+			"\t-- it settles was genuinely anchored on the real chain (evidence_batch ->\n" +
+			"\t-- status='ANCHORED' AND real tx_hash AND block_number>0). Without a real\n" +
+			"\t-- anchor receipt the SETTLED state is refused (fail-closed; no synthetic anchor).\n" +
+			"\tIF NEW.state LIKE 'SETTLED%' THEN\n" +
+			"\t\tIF NOT EXISTS (\n" +
+			"\t\t\tSELECT 1 FROM evidence_batches eb\n" +
+			"\t\t\tWHERE eb.batch_id IN (NEW.anchor_id, NEW.evidence_set_id, NEW.operation_id)\n" +
+			"\t\t\t  AND eb.status = 'ANCHORED'\n" +
+			"\t\t\t  AND eb.tx_hash IS NOT NULL AND eb.tx_hash <> ''\n" +
+			"\t\t\t  AND eb.block_number IS NOT NULL AND eb.block_number > 0\n" +
+			"\t\t) THEN\n" +
+			"\t\t\tSIGNAL SQLSTATE '45000'\n" +
+			"\t\t\tSET MESSAGE_TEXT = 'settlement SETTLED requires a genuinely ANCHORED evidence batch (D2 anchor hard rule; ref denied)';\n" +
+			"\t\tEND IF;\n" +
+			"\tEND IF;\n" +
+			"END"
+		if _, err := db.Exec(body); err != nil {
+			return fmt.Errorf("up79: create %s: %w", tg.name, err)
 		}
 	}
 	return nil

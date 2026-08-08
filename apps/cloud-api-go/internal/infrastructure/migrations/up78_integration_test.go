@@ -92,7 +92,18 @@ func TestUp78RealDB(t *testing.T) {
 	}
 
 	// 3. a P0-2 settlement_record row carries the full §46 object keyed by
-	// operation_id (P0-11 audit-reconstruction reachable via operation_id).
+	// operation_id (P0-11 audit-reconstruction reachable via operation_id). up79's
+	// create_settlement_anchor_finality_constraint is now active, so the SETTLED
+	// state requires a genuinely ANCHORED evidence_batches row first (D2 hard rule).
+	opForSettle := "0000000000000000000000000000000000000000000000000000000000000042"
+	// Create the ANCHORED evidence batch the settlement anchors to, matching
+	// settlement_record.anchor_id = evidence_batches.batch_id.
+	if _, err := db.Exec(`
+		INSERT INTO evidence_batches (batch_id, event_count, status, tx_hash, block_number, created_at, anchored_at, updated_at)
+		VALUES (?, 1, 'ANCHORED', '0xREAL', 12345, NOW(), NOW(), NOW())`,
+		"anchor"); err != nil {
+		t.Fatalf("insert ANCHORED evidence_batches for settlement: %v", err)
+	}
 	sid := "00000000000000000000000000000000000000000000000000000000000000AA"
 	if _, err := db.Exec(`
 		INSERT INTO settlement_record (settlement_id, settlement_type, operation_id, evidence_root, evidence_set_id,
@@ -100,9 +111,9 @@ func TestUp78RealDB(t *testing.T) {
 			created_at, finalized_at, chain_tx_hash, subject_id, decision, reason_code,
 			previous_state_digest, resulting_transition_type, authority_version)
 		VALUES (?, 'UPGRADE', ?, 'root', 'set', 'anchor', 'SETTLED_TRUSTED', 'SETTLED_TRUSTED',
-			1, 42, 'settle-role', '', 1, 2, '0xtx', 'vehicle-v1', 'SETTLED_TRUSTED', 'INSTALL_OK',
+			1, 12345, 'settle-role', '', 1, 2, '0xREAL', 'vehicle-v1', 'SETTLED_TRUSTED', 'INSTALL_OK',
 			'pre', 'NONE', 7)`,
-		sid, "0000000000000000000000000000000000000000000000000000000000000042",
+		sid, opForSettle,
 	); err != nil {
 		t.Fatalf("insert full §46 settlement_record row: %v", err)
 	}
@@ -112,6 +123,25 @@ func TestUp78RealDB(t *testing.T) {
 	}
 	if gotSubject != "vehicle-v1" {
 		t.Fatalf("settlement_record.subject_id = %q, want vehicle-v1", gotSubject)
+	}
+
+	// 3b. up79 fails closed: a SETTLED row that references an UN-ANCHORED / absent
+	// evidence batch (the former P0-11 fixture anchor) MUST be rejected at the
+	// storage layer. This is the DB-side BLOCKER elimination for GAP-1.
+	badSid := "F0000000000000000000000000000000000000000000000000000000000000EE"
+	if _, err := db.Exec(`
+		INSERT INTO settlement_record (settlement_id, settlement_type, operation_id, evidence_root, evidence_set_id,
+			anchor_id, state, result, policy_version, anchor_block_number, submitter_id, conflict_ref,
+			created_at, finalized_at, chain_tx_hash, subject_id, decision, reason_code,
+			previous_state_digest, resulting_transition_type, authority_version)
+		VALUES (?, 'UPGRADE', ?, 'root', 'set-noanchor', 'anchor-fixture-1234567', 'SETTLED_TRUSTED', 'SETTLED_TRUSTED',
+			1, 1234567, 'settle-role', '', 1, 2, '0xfixture', 'vehicle-v1', 'SETTLED_TRUSTED', 'INSTALL_OK',
+			'pre', 'NONE', 7)`,
+		badSid, "00000000000000000000000000000000000000000000000000000000000000CE",
+	); err == nil {
+		t.Fatalf("up79 must REJECT a SETTLED row without a genuinely ANCHORED evidence batch (fake anchor fixture) — constraint missing")
+	} else {
+		t.Logf("up79 rejects synthetic-anchor SETTLED as expected: %v", err)
 	}
 
 	// 4. idempotent re-run: up78 is safe to replay (IF NOT EXISTS / add-if-missing).
