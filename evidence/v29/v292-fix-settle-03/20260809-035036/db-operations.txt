@@ -1,0 +1,6 @@
+﻿mysql: [Warning] Using a password on the command line interface can be insecure.
+operation_id	business_type	status	terminal_at
+89acaaa3cf839fe71f0c5f00ded5ac8eceec48c1fd2737fbbf788df0fc697381	OTA	COMPLETED	2026-08-08 18:10:59
+1b35390af0219ab973f900c0c6ffdce6a15510dac4163da2d4eb0757ccdd4794	OTA	COMPLETED	2026-08-08 18:10:59
+2b2fe6060dcbb9cc3fc1c622e80abb3c09871f600d655c90f40d77cfefdcd756	OTA	COMPLETED	2026-08-08 18:10:59
+ed152b6f403b7d4e83f03bf52402a969589b856c73dac05d98d942481b04a77f	OTA	COMPLETED	2026-08-08 20:07:22

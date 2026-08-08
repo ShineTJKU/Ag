@@ -1,0 +1,24 @@
+{
+    "cr":  "audit-FIX-V292-SETTLE-02 t_38be1f80 (FAIL -\u003e 本卡整改)",
+    "candidate_commit":  "74598a68a42b9b68b5fe2400bb233de423c40a92",
+    "started_at":  "2026-08-09T03:50:36+08:00",
+    "base_commit":  "39851ac7a0b03f7b06d808f9ac2deb1cb895db6e",
+    "failed_checks":  [
+
+                      ],
+    "environment":  {
+                        "go":  "go1.24.13",
+                        "toolchain":  "docker compose v5.1.4",
+                        "os":  "windows11"
+                    },
+    "completed_at":  "2026-08-09T04:11:04+08:00",
+    "task":  "t_283d94e4 (FIX-V292-SETTLE-03)",
+    "changed_paths":  [
+                          "configs/env/platform.local.env",
+                          "infra/docker/docker-compose.aegisdrive-final.yml",
+                          "apps/cloud-workers-go/internal/settlement/worker.go",
+                          "apps/cloud-workers-go/internal/settlement/worker_integration_test.go",
+                          "apps/cloud-workers-go/internal/settlement/worker_transition_integration_test.go"
+                      ],
+    "result":  "PASS"
+}

@@ -1,0 +1,2 @@
+﻿go test ./internal/settlement/ -tags integration -v -count=1
+go test ./internal/chain/... ./internal/deposition/... -count=1

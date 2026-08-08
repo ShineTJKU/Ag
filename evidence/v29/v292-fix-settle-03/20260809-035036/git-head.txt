@@ -1,0 +1,5 @@
+﻿implemented_at_head_impl=46bdb1d (GAP-B source fix) + 1bf1ed6 (tests)
+head_at_evidence_submission=1bf1ed65a144010d936745438bc52fa39c0e3c60
+branch=main
+base=39851ac7
+

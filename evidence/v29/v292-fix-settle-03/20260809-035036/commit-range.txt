@@ -1,0 +1,3 @@
+﻿base=39851ac7a0b03f7b06d808f9ac2deb1cb895db6e
+candidate=74598a68a42b9b68b5fe2400bb233de423c40a92
+commits: 805490e (env+compose QBFT) / 46bdb1d (1406 fix) / 1bf1ed6 (tests) / 74598a6 (test idempotency)  ... 39851ac7

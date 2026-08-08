@@ -1,0 +1,2 @@
+﻿2026/08/08 20:07:15 starting settlement-feedback-worker chain_rpc=http://qbft-validator-1:8545 chain_id=20261209 poll_interval=2.5s once=false
+2026/08/08 20:07:22 settlement-worker msg=4 operation=ed152b6f403b7d4e83f03bf52402a969589b856c73dac05d98d942481b04a77f state=SETTLED_UNTRUSTED result=SETTLED_UNTRUSTED transition=SUSPEND_CAPABILITY terminal=COMPLETED

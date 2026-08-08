@@ -1,0 +1,20 @@
+﻿2026/08/08 18:40:42 evidence-worker recover_error=dial tcp 172.19.0.3:3306: connect: connection refused
+[mysql] 2026/08/08 19:55:28 connection.go:706 closing bad idle connection: EOF
+2026/08/08 18:40:42 evidence-worker claim_error=dial tcp 172.19.0.3:3306: connect: connection refused
+2026/08/08 18:40:43 evidence-worker recover_error=dial tcp 172.19.0.3:3306: connect: connection refused
+2026/08/08 18:40:43 evidence-worker claim_error=dial tcp 172.19.0.3:3306: connect: connection refused
+2026/08/08 18:42:48 evidence-worker batched batch_id=BATCH-1786214568445000516-evidence-worker event_count=1 merkle_root=dd8b621cd83c682ec8632ebc16b72df2b30288630b7a9311b1ffc47cbf168d6f first=EVID-V2X-VEH-P10-T-0580115c-TE-22843a93f81ce738 last=EVID-V2X-VEH-P10-T-0580115c-TE-22843a93f81ce738
+2026/08/08 18:42:52 evidence-worker batched batch_id=BATCH-1786214572488148445-evidence-worker event_count=1 merkle_root=b970ccdf463b029eb76be459fb79d5d83b4b367816e0176440eb04f0406217a4 first=EVID-V2X-VEH-P10-T-0580115c-TE-f076ace0e30fa94d last=EVID-V2X-VEH-P10-T-0580115c-TE-f076ace0e30fa94d
+2026/08/08 18:42:55 evidence-worker batched batch_id=BATCH-1786214575017638243-evidence-worker event_count=1 merkle_root=3a9500c96ac395c941b4db7051f643887761bf5e91a35022161c232f90ae28ba first=EVID-V2X-VEH-P10-T-0580115c-TE-2c1b3ed5c7d99ab8 last=EVID-V2X-VEH-P10-T-0580115c-TE-2c1b3ed5c7d99ab8
+2026/08/08 18:46:52 evidence-worker batched batch_id=BATCH-1786214811986969744-evidence-worker event_count=1 merkle_root=58a9cf6e6abaa4605c5a5ed8a85dadfdd55bcc918f277d244b0000d5a1abf9ea first=EVID-V2X-VEH-P10-T-ecadf665-TE-58f7cf355fc2ac1c last=EVID-V2X-VEH-P10-T-ecadf665-TE-58f7cf355fc2ac1c
+2026/08/08 18:46:56 evidence-worker batched batch_id=BATCH-1786214816529661646-evidence-worker event_count=1 merkle_root=b68c0647ad0a8a60a185521aa1bb82b524fda8785bce983cd86bccfdd62deb6b first=EVID-V2X-VEH-P10-T-ecadf665-TE-8b4b1b1e9dd7d80d last=EVID-V2X-VEH-P10-T-ecadf665-TE-8b4b1b1e9dd7d80d
+2026/08/08 18:46:59 evidence-worker batched batch_id=BATCH-1786214819060242597-evidence-worker event_count=1 merkle_root=63110890b490bf8eb4c5ce49a664fdc3fb2cabc4b129853f84d24b470d40bf48 first=EVID-V2X-VEH-P10-T-ecadf665-TE-7e9d0b7671ba7119 last=EVID-V2X-VEH-P10-T-ecadf665-TE-7e9d0b7671ba7119
+2026/08/08 19:55:28 evidence-worker recover_error=Error 1053 (08S01): Server shutdown in progress
+2026/08/08 19:55:28 evidence-worker claim_error=dial tcp 172.19.0.3:3306: connect: connection refused
+2026/08/08 19:55:29 evidence-worker recover_error=dial tcp 172.19.0.3:3306: connect: connection refused
+2026/08/08 19:55:29 evidence-worker claim_error=dial tcp 172.19.0.3:3306: connect: connection refused
+2026/08/08 19:55:29 evidence-worker recover_error=dial tcp 172.19.0.3:3306: connect: connection refused
+2026/08/08 19:55:29 evidence-worker claim_error=dial tcp 172.19.0.3:3306: connect: connection refused
+2026/08/08 19:55:38 evidence-worker recover_error=dial tcp: lookup mysql on 127.0.0.11:53: server misbehaving
+2026/08/08 19:55:38 evidence-worker claim_error=dial tcp 172.19.0.3:3306: connect: connection refused
+2026/08/08 19:57:54 evidence-worker batched batch_id=BATCH-1786219074962749303-evidence-worker event_count=2 merkle_root=86b3032929e4f7519f55959ddf64af37425ce6fd9604e22e7812b711f679c78d first=SETTLE03-E4712-OTA-LEGIT-1 last=SETTLE03-E4712-OTA-TAMPER-2

@@ -1,0 +1,26 @@
+﻿# FIX-V292-SETTLE-03 生产栈重部署至 QBFT 8555 闭环 — 操作与验证命令记录
+# ===== 1. GAP-A 配置(env)+拓扑(compose) — 生产 worker 指向 QBFT =====
+# 1a. 编写 configs/env/platform.local.env 链字段指向 QBFT(registry 0xda325e0f, signer 0x7e42dee, RPC http://qbft-validator-1:8545, CHAIN_MODE=qbft)
+# 1b. docker-compose.aegisdrive-final.yml 给 cloud-anchor-worker + cloud-settlement-feedback-worker 加入 external qbft-net + default 双网络
+# 1c. 提交: git commit 805490e "feat(chain): ... QBFT 8555 topology (GAP-A config)"
+# 1d. 重部署: docker compose -f docker-compose.aegisdrive-final.yml up -d cloud-anchor-worker cloud-settlement-feedback-worker
+# 1e. 验证 worker env: docker inspect aegisdrive-cloud-settlement-feedback-worker (CHAIN_RPC_URL=http://qbft-validator-1:8545, AEGIS_GATEWAY_EVIDENCE_ANCHOR_REGISTRY=0xda325e0f, ANCHOR_SIGNER_ADDRESS=0x7e42dee, CHAIN_MODE=qbft)
+# 1f. 验证网络: 两个 worker 均在 aegisdrive-net + docker_aegisdrive-qbft-net
+
+# ===== 2. 驱动真实生产结算(genuine anchor -> settlement -> transitionexec) =====
+# 2a. 插入新操作+证据(operation ed152b6f..., 2 events 含 OTA_TAMPER_CONFLICT HIGH -> 触发 untrusted)
+# 2b. evidence-worker 成批: BATCH-1786219074962749303 (merkle 86b30329...)
+# 2c. anchor-worker 锚到 QBFT: tx 0xc61f5635899c02493b13a1fff3341fd136e5f12c5b1e119e49630e2c8224e2e7 block 8892
+# 2d. settlement-feedback-worker 结算: 首次 persistTransitionRequirement 命 1406 (requirement_id 68>64) -> BLOCKED
+#     => 真实缺陷定位: coordinator emits "req-"+64hex(68) 超 VARCHAR(64)
+# 2e. 修复 worker.go: persistTransitionRequirement 对 >64 的 requirement_id/evidence_root 用 64-hex 派生(提交 46bdb1d)
+# 2f. 新增回归测试 worker_transition_integration_test.go (1406 bounded-id) + 修 up79 trusted fixture(提交 1bf1ed6, 74598a6)
+# 2g. 重构建镜像 + 重部署 settlement worker
+# 2h. 复位操作到 ANCHORED + msg4 到 PENDING -> worker 重处理
+# 2i. 结算达成: msg4=SETTLED, settlement_record=SETTLED_UNTRUSTED(block 8892, tx 0xc61f5635), state_transition_requirement=SUSPEND_CAPABILITY/SATISFIED, domain_capability_epochs=SUSPENDED, operation=COMPLETED
+
+# ===== 3. 独立验证命令(live RPC + real-DB) =====
+# docker inspect aegisdrive-cloud-settlement-feedback-worker env
+# docker exec aegisdrive-mysql ... SELECT settlement_record / settlement_outbox / state_transition_requirement / domain_capability_epochs / schema_migrations
+# Invoke-RestMethod 8555 eth_getTransactionByHash 0xc61f5635... / eth_getTransactionReceipt / net_peerCount / eth_getBlockByNumber
+# go test ./internal/settlement/ -tags integration (3/3 PASS) + ./internal/chain/... ./internal/deposition/...

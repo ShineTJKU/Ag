@@ -1,0 +1,7 @@
+﻿changed_paths
+- configs/env/platform.local.env
+- infra/docker/docker-compose.aegisdrive-final.yml
+- apps/cloud-workers-go/internal/settlement/worker.go
+- apps/cloud-workers-go/internal/settlement/worker_integration_test.go
+- apps/cloud-workers-go/internal/settlement/worker_transition_integration_test.go
+- evidence/v29/v292-fix-settle-03/<ts>/ (本证据)

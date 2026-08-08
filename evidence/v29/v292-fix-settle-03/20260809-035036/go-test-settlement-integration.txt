@@ -1,0 +1,10 @@
+﻿=== RUN   TestSettlementWorker_NoRealAnchor_Blocks
+2026/08/09 04:10:30 settlement-worker msg=11 operation=000000000000000000000000000000000000000000000000e6f616e63686f627 BLOCKED: settlement: no real chain reader bound — SETTLED is DENIED (fail-closed)
+--- PASS: TestSettlementWorker_NoRealAnchor_Blocks (0.12s)
+=== RUN   TestSettlementWorker_Trusted_Persists
+2026/08/09 04:10:31 settlement-worker msg=12 operation=0000000000000000000000000000000000000000000000000047275737475646 state=SETTLED_TRUSTED result=SETTLED_TRUSTED transition=NONE terminal=COMPLETED
+--- PASS: TestSettlementWorker_Trusted_Persists (0.18s)
+=== RUN   TestSettlementWorker_Untrusted_PersistsBoundedTransitionRequirement
+--- PASS: TestSettlementWorker_Untrusted_PersistsBoundedTransitionRequirement (0.09s)
+PASS
+ok  	aegisdrive/cloud-workers-go/internal/settlement	1.644s
