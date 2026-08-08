@@ -1,0 +1,27 @@
+﻿# FIX-V292-V2X-01 evidence manifest (20260809-023719)
+# tasks can be independently replayed via the commands in final-report.md.
+owner: backend-dev (implementation)
+task: t_487f1835 (FIX-V292-V2X-01 V2X锚定可靠性 MAJOR GAP-3消除)
+base_commit: 2d2ff73
+commits: cca23e9 (workers GAP-3), e4b8f69 (chain-e2e GAP-3/GAP-6)
+created: 2026-08-09
+
+changed_source_paths:
+  - apps/cloud-workers-go/internal/evidence/worker.go
+  - apps/cloud-workers-go/internal/evidence/worker_test.go
+  - tools/e2e_v2x_chain_test.py
+
+evidence_files:
+  - db\readback.txt
+    sha256: 2488efa85149b4f04f307e16f3f2e84ea871663dbddc10eda0b82cdd057e1400
+  - final-report.md
+    sha256: 36d6097877a6e0d8c892870fad2568713c26e0ab9455de47e5372898c9d42b74
+  - stdout\anchor-worker.txt
+    sha256: 6e8a0215300b9abd70c7571ab21c8aa4d772aee83cf0e18b16aa7a1337c7cefd
+  - stdout\evidence-gounit.txt
+    sha256: 3aef1e6555dbff51399b986104bdef022b8472435fe212a03e385f7d9c92ecab
+  - stdout\evidence-worker.txt
+    sha256: 2362f77583e83327ecdda15b1452b548a53c6943412fb83f9ab00f2fc6bd46cd
+  - stdout\v2x-e2e-canonical.txt
+    sha256: 831ed1665bf903aa769b6d4af81bd66778c7efda6f31e53b3dfa17e9304adfb2
+

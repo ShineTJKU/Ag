@@ -1,0 +1,12 @@
+2026/08/08 18:36:37 anchor-worker batch_id=BATCH-1786214195486315165-evidence-worker status=ANCHORED tx_hash=0xf13b295e4536104b747bebe822e4950d82c6c64575fe6ae5b11c1df966a7352c block_number=0x2f1e
+2026/08/08 18:36:42 anchor-worker batch_id=BATCH-1786214200033061718-evidence-worker status=ANCHORED tx_hash=0x7f64773e762ba1ffc000ef51a423ba8b1ab4a18fae59b8fb334f6f588969071a block_number=0x2f20
+2026/08/08 18:36:45 anchor-worker batch_id=BATCH-1786214202572850094-evidence-worker status=ANCHORED tx_hash=0x4ed3ffc93b84fc905d8621c344a46688a11ac7b3f9329388a77773b681d202c5 block_number=0x2f22
+2026/08/08 18:37:34 anchor-worker batch_id=BATCH-1786214251891203126-evidence-worker status=ANCHORED tx_hash=0x906b228bce8175d5a8a3d5fca5314323a035f1b32173444b85fb2b7c13bee02b block_number=0x2f3a
+2026/08/08 18:37:37 anchor-worker batch_id=BATCH-1786214254921882503-evidence-worker status=ANCHORED tx_hash=0x48d8cd75757edae7518d656eecb375ae52210b5c39fd3837ed7a791e75acb8b0 block_number=0x2f3c
+2026/08/08 18:37:39 anchor-worker batch_id=BATCH-1786214257449733165-evidence-worker status=ANCHORED tx_hash=0xbef89668aabc10549e602788a7caea215fad59a0ee0fcab9a32fadb75e91657a block_number=0x2f3d
+2026/08/08 18:38:14 anchor-worker batch_id=BATCH-1786214291673413118-evidence-worker status=ANCHORED tx_hash=0x4813104c8ca0ff05f86b1e6660258c469f0f6b6b8dc7e4576293b80698cb9869 block_number=0x2f4e
+2026/08/08 18:38:18 anchor-worker batch_id=BATCH-1786214296208637298-evidence-worker status=ANCHORED tx_hash=0x40a901d4d3c54743042b8afde8cda6304e9a3f333c0a77d169bd8d2b683e23b7 block_number=0x2f50
+2026/08/08 18:38:21 anchor-worker batch_id=BATCH-1786214298734908607-evidence-worker status=ANCHORED tx_hash=0x780782acc9be9998ee5d87b6ff682b4dad8170d24c62095a6be55cb228610534 block_number=0x2f52
+2026/08/08 18:38:39 anchor-worker batch_id=BATCH-1786214317360467502-evidence-worker status=ANCHORED tx_hash=0xd27421b1a848683fa5d31d5c1badd7377843fde20f3965d51b9d10af381a3f51 block_number=0x2f5b
+2026/08/08 18:38:43 anchor-worker batch_id=BATCH-1786214321403057732-evidence-worker status=ANCHORED tx_hash=0x7004d0f74ad5f7a82e73ecb070f090af8e9cccd2412190f199b9dace13efb4df block_number=0x2f5d
+2026/08/08 18:38:46 anchor-worker batch_id=BATCH-1786214323930384967-evidence-worker status=ANCHORED tx_hash=0xef753467c7d146a963a89b52c2c0fb4538db8dc5e5e79ad0c0efa54301e1db46 block_number=0x2f5e
