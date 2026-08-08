@@ -1,4 +1,4 @@
-﻿package migrations
+package migrations
 
 import (
 	"database/sql"
@@ -94,6 +94,7 @@ var migrations = []Migration{
 	{Version: 75, Name: "create_wp7_horizontal_governance_tables", Up: up75},
 	{Version: 76, Name: "create_chain_event_inbox_and_cursor_tables", Up: up76},
 	{Version: 77, Name: "create_operations_table_and_thread_operation_id", Up: up77},
+	{Version: 78, Name: "create_settlement_outbox_and_thread_settlement_fields", Up: up78},
 }
 
 // RunMigrations executes all pending migrations in order.
@@ -3851,7 +3852,6 @@ func up72(db *sql.DB) error {
 	return nil
 }
 
-
 // up73 adds DB-enforced state-machine enumeration CHECK constraints to the
 // V2.9.1 digital-key use-slot state columns — phone_state and vehicle_state —
 // (GAP-4). up70 declared them as bare VARCHAR with no CHECK, so the DDL comment
@@ -4049,7 +4049,6 @@ func up74(db *sql.DB) error {
 	return nil
 }
 
-
 // up75 creates the WP7 horizontal-governance projection tables (AegisTrust
 // V2.9.1 WP7, §68-72 + §69 + 附录 S + G4 GAP-1 provenance ledger). Registered
 // per governance-preapprovals A1 (WP7 deferred to up75 after WP6 took up74).
@@ -4169,7 +4168,6 @@ func up75(db *sql.DB) error {
 	return nil
 }
 
-
 // up76 creates the G4-PROJECTION idempotent event inbox and projection cursor /
 // derived-state tables (spec §96.2 Projector chain). These tables are the
 // query projection machinery: the inbox records each accepted finalized chain
@@ -4258,7 +4256,6 @@ func up76(db *sql.DB) error {
 		}
 	}
 
-	
 	stmtInbox := `CREATE TABLE IF NOT EXISTS chain_event_inbox (
 		chain_id         BIGINT UNSIGNED NOT NULL,
 		contract_address VARCHAR(64)  NOT NULL,
@@ -4306,7 +4303,6 @@ func up76(db *sql.DB) error {
 	return nil
 }
 
-
 // up77 — AegisTrust V2.9.2 P0-1: operation_id primary key + operations table.
 //
 // Creates the canonical `operations` table (operation_id primary key) that ties
@@ -4353,6 +4349,83 @@ func up77(db *sql.DB) error {
 	for _, c := range cols {
 		if err := addColumnIfMissing(db, c.table, c.col, c.def); err != nil {
 			return fmt.Errorf("up77: thread operation_id into %s.%s: %w", c.table, c.col, err)
+		}
+	}
+	return nil
+}
+
+// up78 — AegisTrust V2.9.2 P0-2: settlement-feedback-worker production storage.
+//
+// Closes the P0-2 audit gap "settlement_provenance_verification only written by
+// tests; no production settlement path" (P0-2 / decision D2). It adds:
+//   - settlement_outbox: a DB transactional outbox that the anchor worker writes
+//     an ANCHOR_FINALIZED handoff into within its finalization transaction, and
+//     that the settlement-feedback-worker consumes (at-least-once). Carries the
+//     operation_id / evidence_batch_id / evidence_root / tx_hash / block_number /
+//     contract_address / chain_id the D2 decision requires.
+//   - settlement_record extended carrier fields: subject_id, decision,
+//     reason_code, previous_state_digest, resulting_transition_type,
+//     authority_version so the canonical §46 Settlement production object records
+//     the full P0-2 field list (settlement_id/operation_id/business_domain/
+//     subject_id/evidence_root/anchor_tx_hash/anchor_block_number/decision/
+//     reason_code/previous_state_digest/resulting_transition_type/policy_version/
+//     authority_version/created_at).
+//
+// Fail-closed contract (decision D2 anchor hard rule): a settlement_outbox row is
+// only consumable into SETTLED once the settlement worker re-verifies on the real
+// chain that receipt.success==true AND block_number>0 AND finality_confirmed AND
+// evidence_root==anchored_root. There is no fallback path that lets an operation
+// reach SETTLED without a genuine anchor confirm (BLOCKED otherwise).
+func up78(db *sql.DB) error {
+	stmts := []string{
+		`CREATE TABLE IF NOT EXISTS settlement_outbox (
+			msg_id           BIGINT AUTO_INCREMENT PRIMARY KEY,
+			msg_type         VARCHAR(40) NOT NULL DEFAULT 'ANCHOR_FINALIZED',
+			operation_id     VARCHAR(66) NOT NULL,
+			business_domain  VARCHAR(32) NOT NULL DEFAULT '',
+			subject_id       VARCHAR(128) NOT NULL DEFAULT '',
+			evidence_batch_id VARCHAR(64) NOT NULL,
+			evidence_root    VARCHAR(64) NOT NULL DEFAULT '',
+			tx_hash          VARCHAR(128) NOT NULL DEFAULT '',
+			block_number     BIGINT UNSIGNED NOT NULL DEFAULT 0,
+			contract_address VARCHAR(64) NOT NULL DEFAULT '',
+			chain_id         BIGINT NOT NULL DEFAULT 0,
+			status           VARCHAR(32) NOT NULL DEFAULT 'PENDING',
+			worker_id        VARCHAR(128) NOT NULL DEFAULT '',
+			attempt          INT NOT NULL DEFAULT 0,
+			last_error       TEXT NULL,
+			processed_at     DATETIME NULL,
+			created_at       DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+			updated_at       DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+			UNIQUE KEY uq_settle_outbox (operation_id, evidence_batch_id),
+			INDEX idx_settle_outbox_status (status, updated_at),
+			INDEX idx_settle_outbox_worker (worker_id, updated_at)
+		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
+	}
+	for _, s := range stmts {
+		if _, err := db.Exec(s); err != nil {
+			return fmt.Errorf("up78: create settlement_outbox: %w", err)
+		}
+	}
+
+	// Extend the canonical settlement_record (up74) with the full P0-2 carrier
+	// fields. business_domain/chain_tx_hash(anchor_tx_hash)/anchor_block_number/
+	// policy_version settle the rest of the formal §46 object.
+	cols := []struct {
+		table string
+		col   string
+		def   string
+	}{
+		{"settlement_record", "subject_id", "VARCHAR(128) NOT NULL DEFAULT ''"},
+		{"settlement_record", "decision", "VARCHAR(40) NOT NULL DEFAULT ''"},
+		{"settlement_record", "reason_code", "VARCHAR(128) NOT NULL DEFAULT ''"},
+		{"settlement_record", "previous_state_digest", "VARCHAR(64) NOT NULL DEFAULT ''"},
+		{"settlement_record", "resulting_transition_type", "VARCHAR(48) NOT NULL DEFAULT ''"},
+		{"settlement_record", "authority_version", "INT UNSIGNED NOT NULL DEFAULT 1"},
+	}
+	for _, c := range cols {
+		if err := addColumnIfMissing(db, c.table, c.col, c.def); err != nil {
+			return fmt.Errorf("up78: extend settlement_record.%s: %w", c.col, err)
 		}
 	}
 	return nil

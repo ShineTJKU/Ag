@@ -1,0 +1,1 @@
+﻿go vet ./... && go test ./internal/settlement/ ./internal/anchor/ ./internal/authorityruntime/ ./internal/deposition/ (unit, no integration)

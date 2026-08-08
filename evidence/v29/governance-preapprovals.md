@@ -49,3 +49,12 @@
 > Store 的派生读模型）；并补建 dkv29/ota/evidence/transition 四个域的
 > `*_chain_events` 事件读模型（foundation/legitimacy/v2x 已有于 up68/up69/up72，
 > 幂等 no-op）。依据上一登记「up75 语义归 WP7」，up76 归本次 WP-PROJECTION 取用。
+
+> **A1 登记（P0-2 Settlement Worker @ 2026-08-08, task t_19fe168680738）**：up78 由
+> P0-2（公共 settlement-feedback-worker 生产组件，用户 P0-2 / decision D2）取用为
+> `create_settlement_outbox_and_thread_settlement_fields` —— 新建 `settlement_outbox`
+> DB transaction outbox（Anchor Worker 在终局事务内写 ANCHOR_FINALIZED 交接，settlement
+> worker at-least-once 消费），并延展 `settlement_record`（up74）P0-2 §46 正式对象字段：
+> subject_id / decision / reason_code / previous_state_digest / resulting_transition_type /
+> authority_version。依据 closure plan D6「可顺序 up77/78/79」（up77 已由 P0-1 占用），
+> up78 归本次 P0-2 取用。

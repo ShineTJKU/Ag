@@ -1,0 +1,4 @@
+﻿2026/08/08 13:44:01 starting settlement-feedback-worker chain_rpc=http://127.0.0.1:8545 chain_id=20261209 poll_interval=500ms once=true
+2026/08/08 13:44:01 settlement-worker reconcile_error=reconcile: query: Error 1146 (42S02): Table 'aegisdrive.settlement_outbox' doesn't exist
+2026/08/08 13:44:01 settlement-worker consume_error=Error 1146 (42S02): Table 'aegisdrive.settlement_outbox' doesn't exist
+

@@ -1,0 +1,5 @@
+﻿78 create_settlement_outbox_and_thread_settlement_fields
+77 create_operations_table_and_thread_operation_id
+76 create_chain_event_inbox_and_cursor_tables
+75 create_wp7_horizontal_governance_tables
+

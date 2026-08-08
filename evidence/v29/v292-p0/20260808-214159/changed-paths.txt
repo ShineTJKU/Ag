@@ -1,0 +1,9 @@
+﻿apps/cloud-api-go/internal/infrastructure/migrations/migrations.go
+apps/cloud-api-go/internal/infrastructure/migrations/up78_integration_test.go
+apps/cloud-workers-go/internal/settlement/store.go
+apps/cloud-workers-go/internal/settlement/verifier.go
+apps/cloud-workers-go/internal/settlement/worker.go
+apps/cloud-workers-go/internal/settlement/worker_integration_test.go
+apps/cloud-workers-go/cmd/settlement-feedback-worker/main.go
+apps/cloud-workers-go/internal/anchor/worker.go
+evidence/v29/governance-preapprovals.md

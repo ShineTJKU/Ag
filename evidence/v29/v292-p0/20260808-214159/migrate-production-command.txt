@@ -1,0 +1,1 @@
+﻿go run ./cmd/migrate   (apply pending Go migrations incl. up78 to production aegisdrive@3307)

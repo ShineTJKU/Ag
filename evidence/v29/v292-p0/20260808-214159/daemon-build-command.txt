@@ -1,0 +1,1 @@
+﻿go build -o bin/settlement-feedback-worker.exe ./cmd/settlement-feedback-worker/

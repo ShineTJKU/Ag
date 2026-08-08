@@ -1,0 +1,17 @@
+﻿aegisdrive-cloud-api  Up 31 minutes (healthy)
+aegisdrive-besu-rpc  Up 2 hours (healthy)
+aegisdrive-console-web  Up 2 hours
+aegisdrive-gateway-cpp  Up 2 hours
+aegisdrive-cloud-ota-worker  Up 2 hours
+aegisdrive-cloud-digital-key-worker  Up 2 hours
+aegisdrive-cloud-v2x-worker  Up 2 hours
+aegisdrive-cloud-evidence-ingest-worker  Up 2 hours
+aegisdrive-cloud-anchor-worker  Up 2 hours
+aegisdrive-cloud-evidence-worker  Up 2 hours
+aegisdrive-cloud-telemetry-worker  Up 2 hours
+aegisdrive-vehicle-ingress  Up 2 hours (healthy)
+aegisdrive-mysql  Up 2 hours (healthy)
+aegisdrive-redis  Up 2 hours (healthy)
+aegisdrive-minio  Up 2 hours (healthy)
+aegisdrive-rm2-mysql  Up 43 hours (healthy)
+

@@ -1,0 +1,2 @@
+﻿base_commit=8c352c7a1d9f0eb7459cda56aa4f72aacccdd4a9
+candidate_commit=(worktree-uncommitted-P0-2)

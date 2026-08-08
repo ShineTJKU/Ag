@@ -1,0 +1,10 @@
+﻿go : 2026/08/08 21:44:29 [migrations] running 78_create_settlement_outbox_and_thread_settlement_fields
+At line:5 char:6
++ $o = go run ./cmd/migrate 2>&1 | Out-String; $ec=$LASTEXITCODE
++      ~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (2026/08/08 21:4...ttlement_fields:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+AegisDrive MySQL schema migration complete (Go RunMigrations)
+2026/08/08 21:44:29 [migrations] applied 78_create_settlement_outbox_and_thread_settlement_fields
+

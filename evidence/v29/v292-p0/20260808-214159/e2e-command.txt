@@ -1,0 +1,1 @@
+﻿python tools/e2e_no_vehicle_test.py  (run against live docker stack: cloud-api 8000 / besu 8545 / mysql 3307 / workers)

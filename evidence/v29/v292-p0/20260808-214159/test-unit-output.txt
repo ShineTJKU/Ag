@@ -1,0 +1,7 @@
+﻿?   	aegisdrive/cloud-workers-go/internal/settlement	[no test files]
+ok  	aegisdrive/cloud-workers-go/internal/anchor	1.153s
+ok  	aegisdrive/cloud-workers-go/internal/authorityruntime	(cached)
+ok  	aegisdrive/cloud-workers-go/internal/deposition	(cached)
+ok  	aegisdrive/cloud-workers-go/internal/evidence	(cached)
+ok  	aegisdrive/cloud-workers-go/internal/chain	(cached)
+
