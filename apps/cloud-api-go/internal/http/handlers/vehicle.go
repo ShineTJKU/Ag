@@ -876,6 +876,9 @@ func (h *Handlers) GetGatewayProfile(w http.ResponseWriter, r *http.Request) {
 				if err := dkRows.Scan(&authID, &keyID, &subjectID, &dkVehicle, &dkGateway, &dkStatus, &dkScopes, &validFrom, &validUntil, &revokedInt, &revokedAt, &revokedReason); err != nil {
 					continue
 				}
+				if h.dkLeaseSuppressesGrant(r.Context(), subjectID, keyID) {
+					continue
+				}
 				actions := []string{}
 				for _, s := range strings.Split(dkScopes, ",") {
 					s = strings.TrimSpace(s)
