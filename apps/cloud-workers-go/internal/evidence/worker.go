@@ -16,6 +16,7 @@ package evidence
 import (
 	"context"
 	"database/sql"
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"log"
@@ -30,14 +31,12 @@ import (
 
 // Batch represents a successfully created evidence batch.
 type Batch struct {
-	BatchID        string
-	BatchRoot      string // legacy linear concat-hash (deprecated, kept for audit compat)
-	MerkleRoot     string // true Merkle Tree root (set for new batches)
-	FirstEventID   string
-	LastEventID    string
-	EvidenceIDs    []string
-	EventCount     int
-	IsLegacyMerkle bool // true = merkle_root holds concat-hash (historical batch)
+	BatchID      string
+	MerkleRoot   string // true Merkle Tree root — the ONLY integrity root
+	FirstEventID string
+	LastEventID  string
+	EvidenceIDs  []string
+	EventCount   int
 }
 
 // Worker periodically claims unbatched evidence events and groups them into
@@ -92,8 +91,8 @@ func (w *Worker) Run(ctx context.Context) error {
 			}
 			w.log.Printf("evidence-worker claim_error=%v", err)
 		} else if batch != nil {
-			w.log.Printf("evidence-worker batched batch_id=%s event_count=%d batch_root=%s first=%s last=%s",
-				batch.BatchID, batch.EventCount, batch.BatchRoot, batch.FirstEventID, batch.LastEventID)
+			w.log.Printf("evidence-worker batched batch_id=%s event_count=%d merkle_root=%s first=%s last=%s",
+				batch.BatchID, batch.EventCount, batch.MerkleRoot, batch.FirstEventID, batch.LastEventID)
 		}
 
 		if w.cfg.Once {
@@ -106,6 +105,30 @@ func (w *Worker) Run(ctx context.Context) error {
 		case <-time.After(w.cfg.PollInterval):
 		}
 	}
+}
+
+// normalizeEventHash strips a single leading "0x"/"0X" prefix and, if the
+// remaining string is exactly 64 hex characters (a 32-byte SHA-256 output),
+// returns it with ok=true. Otherwise it returns ok=false — the caller should
+// SKIP the event rather than fail the whole batch. This makes ClaimBatch
+// robust to malformed event_hash rows that previously head-of-line-blocked all
+// evidence batching (GAP-3 / FIX-V292-V2X-01).
+func normalizeEventHash(raw string) (string, bool) {
+	s := raw
+	for _, pfx := range []string{"0x", "0X"} {
+		if strings.HasPrefix(s, pfx) {
+			s = s[len(pfx):]
+			break
+		}
+	}
+	if len(s) != 64 {
+		return "", false
+	}
+	b, err := hex.DecodeString(s)
+	if err != nil || len(b) != 32 {
+		return "", false
+	}
+	return strings.ToLower(s), true
 }
 
 // recoverStuckBatching finds events that a previous worker left in the
@@ -141,11 +164,9 @@ WHERE anchor_status = 'BATCHING'
 //	UPLOADED/PENDING/LOCAL_ONLY → BATCHING  (claim)
 //	BATCHING                    → BATCHED   (commit batch)
 //
-// The batch_root is computed via protocol.BatchRoot as
-// sha256_hex(join(sorted_by(sequence_number, event_hash), "|")). This is a
-// linear concat-hash, NOT a Merkle tree — the field is named batch_root for
-// backward compatibility with the evidence_batches table. A real Merkle tree
-// is PLANNED for a future protocol version.
+// The batch integrity root is computed via protocol.BuildMerkleTree (RFC 6962
+// domain-separated Merkle Tree). merkle_root is the ONLY integrity root —
+// there is no longer a batch_root column or a legacy concat-hash path.
 func (w *Worker) ClaimBatch(ctx context.Context, limit int) (*Batch, error) {
 	if limit <= 0 {
 		limit = 64
@@ -158,7 +179,7 @@ func (w *Worker) ClaimBatch(ctx context.Context, limit int) (*Batch, error) {
 	defer tx.Rollback()
 
 	// Step 1 – Lock and select unbatched events that are not already claimed.
-	// Select seq (sequence_number) so protocol.BatchRoot can sort by seq.
+	// Select seq (sequence_number) so BuildMerkleTree can sort by seq.
 	rows, err := tx.QueryContext(ctx, `
 SELECT evidence_id,
        COALESCE(NULLIF(current_hash, ''), NULLIF(event_hash, ''), evidence_id),
@@ -177,6 +198,7 @@ FOR UPDATE SKIP LOCKED
 
 	var evidenceIDs []string
 	var hashEntries []protocol.EventHashEntry
+	skippedInvalid := 0
 	for rows.Next() {
 		var evidenceID string
 		var hashValue string
@@ -184,33 +206,48 @@ FOR UPDATE SKIP LOCKED
 		if err := rows.Scan(&evidenceID, &hashValue, &seq); err != nil {
 			return nil, err
 		}
+		// GAP-3 (FIX-V292-V2X-01): a single row whose coalesced hash is NOT a
+		// valid 64-hex string (e.g. a "0x"-prefixed 66-char value, or a non-hex
+		// string) would make BuildMerkleTree fail, which head-of-line-blocks the
+		// ENTIRE batch and starves every later queued valid evidence (e.g. V2X
+		// trust events) from ever reaching the chain. We normalize a leading
+		// "0x"/"0X" prefix and validate the remainder is exactly 64 hex chars;
+		// only valid rows join the batch. Invalid rows are skipped (and logged)
+		// instead of failing the whole claim, so the queue stays self-driving
+		// for valid evidence regardless of earlier malformed rows.
+		norm, ok := normalizeEventHash(hashValue)
+		if !ok {
+			skippedInvalid++
+			w.log.Printf("evidence-worker skip_invalid_event_hash evidence_id=%s hash_len=%d", evidenceID, len(hashValue))
+			continue
+		}
 		evidenceIDs = append(evidenceIDs, evidenceID)
 		hashEntries = append(hashEntries, protocol.EventHashEntry{
 			SequenceNumber: seq,
-			EventHash:      hashValue,
+			EventHash:      norm,
 		})
 	}
 	if err := rows.Err(); err != nil {
 		return nil, err
 	}
-	// Step 2 – No unclaimed events; nothing to do.
+	// Step 2 – No unclaimed events (or none with a valid hash); nothing to do.
 	if len(evidenceIDs) == 0 {
+		if skippedInvalid > 0 {
+			w.log.Printf("evidence-worker skipped_invalid_count=%d (nothing batchable)", skippedInvalid)
+		}
 		return nil, nil
 	}
 
 	// Step 3 – Generate a unique batch ID scoped to this worker.
 	batchID := fmt.Sprintf("BATCH-%d-%s", time.Now().UTC().UnixNano(), w.cfg.WorkerName)
 
-	// Step 4 – Compute batch_root via protocol.BatchRoot (sorted by seq).
-	// batch_root is the LEGACY linear concat-hash, kept for backward
-	// compatibility with historical batches / audits / tests. New code MUST
-	// use merkleRoot (true Merkle Tree root) as the integrity proof root.
-	batchRoot := protocol.BatchRoot(hashEntries)
-
-	// Compute the true Merkle Tree root + per-leaf proofs. BuildMerkleTree
-	// sorts entries by SequenceNumber ASC, hashes leaves with domain separator
-	// 0x00, builds pairwise parents with 0x01, and applies duplicate-last for
-	// odd layers. See protocol/merkle.go for the full spec.
+	// Step 4 – Compute the true Merkle Tree root + per-leaf proofs.
+	// BuildMerkleTree sorts entries by SequenceNumber ASC, hashes leaves with
+	// domain separator 0x00, builds pairwise parents with 0x01, and applies
+	// duplicate-last for odd layers. See protocol/merkle.go for the full spec.
+	//
+	// merkle_root is the ONLY integrity root stored in evidence_batches.
+	// The legacy batch_root column and concat-hash path have been removed.
 	merkleRoot, merkleLevels, leafHashes, err := protocol.BuildMerkleTree(hashEntries)
 	if err != nil {
 		return nil, fmt.Errorf("build merkle tree: %w", err)
@@ -256,18 +293,16 @@ WHERE evidence_id IN (%s)
 	// Step 6 – Insert the batch record.  ON DUPLICATE KEY acts as a safety
 	// net in the (extremely unlikely) event of a batch_id collision.
 	//
-	// batch_root stores the legacy linear concat-hash (deprecated, kept for
-	// audit compat). merkle_root stores the TRUE Merkle Tree root — never
-	// write batchRoot into merkle_root. is_legacy_merkle=0 marks this batch
-	// as a new-protocol batch eligible for Merkle proof verification.
+	// merkle_root is the ONLY integrity root — the legacy batch_root column
+	// and is_legacy_merkle flag have been dropped (migrations up45).
 	result, err := tx.ExecContext(ctx, `
 INSERT INTO evidence_batches
-  (batch_id, batch_root, merkle_root, merkle_levels_json, is_legacy_merkle,
+  (batch_id, merkle_root, merkle_levels_json,
    event_count, first_event_id, last_event_id, status,
    worker_id, retry_count, created_at, updated_at)
-VALUES (?, ?, ?, ?, 0, ?, ?, ?, 'BATCHED', ?, 0, NOW(), NOW())
+VALUES (?, ?, ?, ?, ?, ?, 'BATCHED', ?, 0, NOW(), NOW())
 ON DUPLICATE KEY UPDATE updated_at = NOW()
-`, batchID, batchRoot, merkleRoot, string(levelsJSON), len(evidenceIDs),
+`, batchID, merkleRoot, string(levelsJSON), len(evidenceIDs),
 		firstEventID, lastEventID, w.cfg.WorkerName)
 	if err != nil {
 		return nil, err
@@ -333,13 +368,11 @@ VALUES ('evidence.batch.created', 'SUCCESS', 0, ?, 'evidence_batch', ?, NOW())
 	}
 
 	return &Batch{
-		BatchID:        batchID,
-		BatchRoot:      batchRoot,
-		MerkleRoot:     merkleRoot,
-		FirstEventID:   firstEventID,
-		LastEventID:    lastEventID,
-		EvidenceIDs:    evidenceIDs,
-		EventCount:     len(evidenceIDs),
-		IsLegacyMerkle: false,
+		BatchID:      batchID,
+		MerkleRoot:   merkleRoot,
+		FirstEventID: firstEventID,
+		LastEventID:  lastEventID,
+		EvidenceIDs:  evidenceIDs,
+		EventCount:   len(evidenceIDs),
 	}, nil
 }

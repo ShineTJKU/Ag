@@ -1,60 +1,11 @@
 package evidence
 
 import (
-	"crypto/sha256"
-	"encoding/hex"
 	"strings"
 	"testing"
 
 	"aegisdrive/cloud-workers-go/internal/protocol"
 )
-
-// TestBatchRootReproducibility verifies that batch_root is deterministic and reproducible.
-// Same hashes in same order MUST produce the same batch_root every time.
-func TestBatchRootReproducibility(t *testing.T) {
-	hashes := []string{
-		"abc123def456",
-		"789012345678",
-		"abcdefabcdef",
-	}
-
-	computeRoot := func(parts []string) string {
-		sum := sha256.Sum256([]byte(strings.Join(parts, "|")))
-		return hex.EncodeToString(sum[:])
-	}
-
-	root1 := computeRoot(hashes)
-	root2 := computeRoot(hashes)
-	root3 := computeRoot(hashes)
-
-	if root1 != root2 || root2 != root3 {
-		t.Fatalf("batch_root not reproducible: %s != %s != %s", root1, root2, root3)
-	}
-
-	// Different order MUST produce different root
-	reversed := []string{hashes[2], hashes[1], hashes[0]}
-	rootReversed := computeRoot(reversed)
-	if root1 == rootReversed {
-		t.Fatalf("batch_root should differ for different order")
-	}
-
-	t.Logf("batch_root reproducible: %s", root1)
-}
-
-// TestBatchRootWithEmptyHashes verifies edge case with empty hash list.
-func TestBatchRootWithEmptyHashes(t *testing.T) {
-	computeRoot := func(parts []string) string {
-		sum := sha256.Sum256([]byte(strings.Join(parts, "|")))
-		return hex.EncodeToString(sum[:])
-	}
-
-	// Empty list should produce a valid hash (hash of empty string)
-	root := computeRoot([]string{})
-	if root == "" {
-		t.Fatal("batch_root should not be empty for empty input")
-	}
-	t.Logf("empty batch_root: %s", root)
-}
 
 // TestBatchIDFormat verifies batch_id format is consistent.
 func TestBatchIDFormat(t *testing.T) {
@@ -94,7 +45,6 @@ func TestStateTransitions(t *testing.T) {
 func TestBatchFields(t *testing.T) {
 	requiredFields := []string{
 		"batch_id",
-		"batch_root",
 		"merkle_root",
 		"event_count",
 		"first_event_id",
@@ -119,63 +69,12 @@ func TestBatchFields(t *testing.T) {
 // Phase F3 — Merkle Tree worker integration tests
 //
 // These tests verify that the evidence worker's new-protocol path produces:
-//   - merkle_root != batch_root (proving they are no longer duplicates)
-//   - is_legacy_merkle=0 for new batches
 //   - per-event leaf_hash / merkle_index / merkle_proof that verify correctly
 //
 // They operate purely at the protocol layer (no DB) since the worker_test.go
 // suite is DB-free. End-to-end DB-backed verification is covered by Phase F5
 // (service_test.go) and by manual trigger via /evidence/batches/{id}/verify-integrity.
 // =============================================================================
-
-// TestNewBatchWritesRealMerkleRoot verifies that for a new batch the computed
-// merkle_root differs from the legacy batch_root (concat-hash). This is the
-// core invariant of the parallel-additive migration: merkle_root MUST NOT hold
-// a concat-hash for new batches.
-func TestNewBatchWritesRealMerkleRoot(t *testing.T) {
-	entries := []protocol.EventHashEntry{
-		{SequenceNumber: 1, EventHash: "aaaa1111bbbb2222cccc3333dddd4444eeee5555ffff6666aaaa1111bbbb2222"},
-		{SequenceNumber: 2, EventHash: "bbbb1111cccc2222dddd3333eeee4444ffff5555aaaa6666bbbb1111cccc2222"},
-		{SequenceNumber: 3, EventHash: "cccc1111dddd2222eeee3333ffff4444aaaa5555bbbb6666cccc1111dddd2222"},
-	}
-	merkleRoot, _, _, err := protocol.BuildMerkleTree(entries)
-	if err != nil {
-		t.Fatalf("BuildMerkleTree failed: %v", err)
-	}
-	batchRoot := protocol.BatchRoot(entries)
-	if merkleRoot == batchRoot {
-		t.Fatalf("merkle_root must differ from batch_root for new batches; both = %s", merkleRoot)
-	}
-	if protocol.IsLegacyBatch(merkleRoot, batchRoot) {
-		t.Fatalf("IsLegacyBatch must be false for new batches (merkle_root=%s, batch_root=%s)", merkleRoot, batchRoot)
-	}
-	t.Logf("new batch: merkle_root=%s batch_root=%s (distinct, OK)", merkleRoot, batchRoot)
-}
-
-// TestLegacyBatchDetection covers the IsLegacyBatch helper used by the worker
-// and the verification service to route batches to the correct audit path.
-func TestLegacyBatchDetection(t *testing.T) {
-	batchRoot := "deadbeef" + strings.Repeat("0", 56)
-	cases := []struct {
-		name       string
-		merkleRoot string
-		batchRoot  string
-		want       bool
-	}{
-		{"empty merkle_root", "", batchRoot, true},
-		{"merkle_root == batch_root", batchRoot, batchRoot, true},
-		{"merkle_root != batch_root", "abc123" + strings.Repeat("0", 58), batchRoot, false},
-		{"both empty", "", "", true},
-	}
-	for _, c := range cases {
-		t.Run(c.name, func(t *testing.T) {
-			got := protocol.IsLegacyBatch(c.merkleRoot, c.batchRoot)
-			if got != c.want {
-				t.Fatalf("IsLegacyBatch(%q, %q) = %v, want %v", c.merkleRoot, c.batchRoot, got, c.want)
-			}
-		})
-	}
-}
 
 // TestPerEventProofFields verifies that the per-event leaf_hash / merkle_index
 // / merkle_proof fields produced by the worker's ClaimBatch path are
@@ -219,19 +118,37 @@ func TestPerEventProofFields(t *testing.T) {
 	t.Logf("all %d events have valid leaf_hash + merkle_proof against merkle_root=%s", len(entries), merkleRoot)
 }
 
-// TestNewBatchIsLegacyMerkleFlagFalse documents that the worker's Batch struct
-// sets IsLegacyMerkle=false for new batches (Phase C1 invariant).
-func TestNewBatchIsLegacyMerkleFlagFalse(t *testing.T) {
-	b := Batch{
-		BatchID:        "BATCH-test-new",
-		BatchRoot:      "legacy" + strings.Repeat("0", 58),
-		MerkleRoot:     "realmerkle" + strings.Repeat("0", 54),
-		IsLegacyMerkle: false,
+
+// TestNormalizeEventHash covers the GAP-3 / FIX-V292-V2X-01 hardening: a single
+// malformed event_hash row must no longer head-of-line-block the whole batch.
+// normalizeEventHash strips a 0x/0X prefix and validates exactly-64-hex.
+func TestNormalizeEventHash(t *testing.T) {
+	// 64-hex valid hash
+	valid64 := "2ae6ab3244f87a4b004a5722fdc7dcd86fd0cffea52d8e4559610722de3ec79e"
+	// observed production defect row: "0x" + 64 hex = 66 chars
+	poisoned := "0x" + valid64
+	if got, ok := normalizeEventHash(poisoned); !ok {
+		t.Fatalf("normalizeEventHash(%q): ok=false, want normalized 64-hex", poisoned)
+	} else if got != valid64 {
+		t.Fatalf("normalizeEventHash(%q) = %q, want %q", poisoned, got, valid64)
 	}
-	if b.IsLegacyMerkle {
-		t.Fatal("new batch must have IsLegacyMerkle=false")
+	// bare 64-hex passes unchanged (normalized to lowercase)
+	if got, ok := normalizeEventHash(valid64); !ok || got != valid64 {
+		t.Fatalf("normalizeEventHash(%q): ok=%v got=%q, want ok=true got=%q", valid64, ok, got, valid64)
 	}
-	if b.MerkleRoot == b.BatchRoot {
-		t.Fatal("new batch merkle_root must differ from batch_root")
+	// uppercase 0X prefix also stripped, result lowercased
+	if got, ok := normalizeEventHash("0X" + strings.ToUpper(valid64)); !ok || got != valid64 {
+		t.Fatalf("normalizeEventHash(0X+UPPER): ok=%v got=%q, want %q", ok, got, valid64)
+	}
+	// invalid lengths must be rejected (ok=false)
+	for _, bad := range []string{"", "abc", "0x", "0x1234", strings.Repeat("ab", 33)} {
+		if _, ok := normalizeEventHash(bad); ok {
+			t.Fatalf("normalizeEventHash(%q): ok=true, want false", bad)
+		}
+	}
+	// non-hex-only 64-char string must be rejected
+	nonhex := strings.Repeat("g", 64)
+	if _, ok := normalizeEventHash(nonhex); ok {
+		t.Fatalf("normalizeEventHash(non-hex 64): ok=true, want false")
 	}
 }
