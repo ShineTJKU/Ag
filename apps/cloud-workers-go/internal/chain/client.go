@@ -187,7 +187,15 @@ func (c *Client) GetBatchOnChain(ctx context.Context, batchID string) (onChainMe
 		return "", "", fmt.Errorf("eth_call getBatch: %w", err)
 	}
 	if trim0x(resultHex) == "" {
-		return "", "", nil
+		// A genuine gateway (valid registry contract) always returns a full
+		// EvidenceBatch tuple for getBatch — a NOT-registered batch decodes to a
+		// zero-valued struct with empty string fields below (("","")), NOT an empty
+		// 0x result. An empty/0x eth_call result therefore means the resolved
+		// registry address has NO contract code on the configured chain (registry
+		// misconfiguration / wrong CHAIN_RPC_URL). Surface it loudly so the "fake
+		// root read-back" cannot silently masquerade as "batch not anchored"
+		// (A-AUDIT-2 / GAP-1 root cause: env override pointed at a no-code address).
+		return "", "", fmt.Errorf("getBatch returned empty (0x%x): registry address %s has no contract code at configured chain (check AEGIS_GATEWAY_EVIDENCE_ANCHOR_REGISTRY and CHAIN_RPC_URL)", resultHex, addr)
 	}
 	data2, err := hex.DecodeString(trim0x(resultHex))
 	if err != nil {
