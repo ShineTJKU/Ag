@@ -1,0 +1,1 @@
+commands: git archive HEAD closure build + runtime HTTP + e2e

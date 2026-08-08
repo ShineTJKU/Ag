@@ -1,0 +1,9 @@
+{
+  "date": "2026-08-08T23:5x+08:00",
+  "host": "windows11",
+  "python": "3.14.0",
+  "go": "go1.24.13 windows/amd64",
+  "branch": "main",
+  "head_at_run": "2505d6db63195763ccfb79bc0386e7151bacf1bc (wiring 9fc30bf is ancestor)",
+  "stack": "docker project 'docker' (16 containers up), besu chain_id 20261209, mysql 127.0.0.1:3307"
+}

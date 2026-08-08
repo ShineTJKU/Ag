@@ -1,0 +1,9 @@
+[1] login OK jwt_len=465
+[2] vehicle registered vehicle_id=VEH_P01E_4511 token_len=48
+[3] enroll gateway status=200 body={"success":true,"ok":true,"code":"OK","message":"ok","correlation_id":"","data":{"bind_block_number":null,"bind_tx_hash":null,"binding_status":"PENDING_RECEIPT","chain_status":"PENDING_CHAIN","enrolled_at":"2026-08-08T15:55:11Z","gateway_id":"GAT_P01E_4511","key_algorithm":"ECDH_P256","proof_of_possession":true,"public_key":"AEGIS-ECDH-P256:BLViqjYEBUeBA7TG5ig2Jhd+VeOB/sfhUQ7W0khwiB0DjvTJ6j2BT7AvE2A5orr80mg5iSXdigWsEc1ufjxIjAY=","public_key_fingerprint":"83554862e1fbff8d69507185161b419bcbdb5366b24a9b8bf802febf343886a0","trust_status":"VERIFIED","vehicle_id":"VEH_P01E_4511"},"request_id":"3d9394a0d8da2e9b","timestamp":"2026-08-08T15:55:11Z"}
+
+[4] evidence POST status=401 body={"success":false,"ok":false,"code":"GATEWAY_SIGNATURE_IDENTITY_NOT_ACTIVE","message":"gateway identity status is PENDING_RECEIPT, requires ACTIVE","correlation_id":"","request_id":"04bac8258ac7e8bc","timestamp":"2026-08-08T15:55:11Z"}
+
+[5] GET /operations/{id} status=404 body={"success":false,"ok":false,"code":"NOT_FOUND","message":"operation_id not found: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef","correlation_id":"","request_id":"dd632c63ea4db2c3","timestamp":"2026-08-08T15:55:11Z"}
+
+OPID=0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef

@@ -1,0 +1,1 @@
+git log --all -- handlers/operations.go -> 9fc30bf (non-empty)
