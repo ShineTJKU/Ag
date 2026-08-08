@@ -1,0 +1,18 @@
+﻿{
+  "task": "FIX-V292-SEC-01",
+  "role": "backend-dev",
+  "branch": "main",
+  "os": "Windows 11",
+  "pwsh": "7.x",
+  "go_version": "1.24.13 windows/amd64",
+  "base_commit": "f006b1a",
+  "head_before": "f006b1a",
+  "head_at_commit_time": "8b87548012612c76ca578b2e2dc14974ffd94b66 (concurrent chain-dev FIX-V292-TOOLS-01 commit; no path overlap)",
+  "containers": {
+    "cloud-api": "aegisdrive-cloud-api (recreated with rebuilt aegisdrive-cloud-api-go:latest = fixed code)",
+    "mysql_shared": "aegisdrive-mysql 127.0.0.1:3307 (production/dev shared DB; used for live curl probes)",
+    "mysql_rm2_test": "aegisdrive-rm2-mysql 127.0.0.1:33308 (isolated test DB)"
+  },
+  "database_migration": "none (PUBLIC CONTRACT CHANGE only; no schema change)",
+  "notes": "Live probes executed against reconstructed production stack (shared containers); REBUILD + RESTART of cloud-api service was required to verify the fix against the running API (QA-gate mandate). Enrolled dedicated test gateway SEC01-GW1 with a fixed P-256 key + active OTA grant + active DIGITAL_KEY authorization solely to prove the signed-path still returns the full profile."
+}

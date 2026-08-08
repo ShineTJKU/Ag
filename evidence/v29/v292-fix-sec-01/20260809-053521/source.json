@@ -1,0 +1,12 @@
+﻿{
+  "scope_source": "kanban task t_7b92dd95 (FIX-V292-SEC-01) + governance-preapproval A8 (supervisor 2026-08-09) + FINAL-V292-REAUDIT NEW-GAP-D (audit-report 20260809-045416 §3.7/§6)",
+  "authorization": "task card carries explicit development authorization to eliminate NEW-GAP-D (option a+b: bind profile read via GatewaySignature/proof-of-possession, and return minimal non-sensitive metadata for unauthenticated calls)",
+  "changed_files": [
+    "apps/cloud-api-go/internal/http/router.go",
+    "apps/cloud-api-go/internal/http/handlers/vehicle.go",
+    "apps/cloud-api-go/internal/http/middleware/optional_gateway_signature.go (new)",
+    "apps/cloud-api-go/internal/http/handlers/fix_v292_sec01_gate_test.go (new)",
+    "apps/cloud-api-go/internal/http/middleware/optional_gateway_signature_test.go (new)"
+  ],
+  "database_migration": "NONE (no schema change; PUBLIC CONTRACT CHANGE approved via A8)"
+}

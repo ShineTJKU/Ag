@@ -1,0 +1,20 @@
+﻿FIX-V292-SEC-01 evidence bundle (backend-dev):
+  changed-paths.txt
+  environment.json
+  source.json
+  commands.txt
+  artifacts/live-unauth-body.json      (PROBE 1: unauth profile -> AUTH_REQUIRED + empty grants)
+  artifacts/live-signed-body.json     (PROBE 2: signed profile -> ACTIVE + OTA_INSTALL + DIGITAL_KEY)
+  artifacts/git-diff-tracked.txt
+  artifacts/git-diff-new-mw.txt
+  artifacts/git-diff-new-mwtest.txt
+  artifacts/git-diff-new-test.txt
+  stdout/build.txt, stdout/build-exit.txt
+  stdout/test-http.txt, stdout/test-http-exit.txt
+  stdout/test-sec01-handlers-verbose.txt, stdout/test-sec01-handlers-exit.txt
+  stdout/test-sec01-middleware-verbose.txt, stdout/test-sec01-middleware-exit.txt
+  stdout/live-unauth-http.txt
+  stdout/live-signed-http.txt
+  timestamp.txt
+  go-version.txt
+  final-report.md

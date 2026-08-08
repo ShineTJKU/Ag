@@ -1,0 +1,5 @@
+﻿apps/cloud-api-go/internal/http/router.go
+apps/cloud-api-go/internal/http/handlers/vehicle.go
+apps/cloud-api-go/internal/http/middleware/optional_gateway_signature.go
+apps/cloud-api-go/internal/http/handlers/fix_v292_sec01_gate_test.go
+apps/cloud-api-go/internal/http/middleware/optional_gateway_signature_test.go
