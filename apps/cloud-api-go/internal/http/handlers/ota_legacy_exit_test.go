@@ -242,3 +242,30 @@ func TestCreateAccessGrantGatewayMismatchRejected(t *testing.T) {
 		t.Fatal("CreateAccessGrant must check vehicle-gateway binding by both ids (gateway mismatch rejected)")
 	}
 }
+
+
+// TestListReleaseChunksQueriesChunkSizeColumn guards the FIX-OTA-CHUNK fix:
+// the firmware_chunks schema column is chunk_size (migration up11), NOT size.
+// A query selecting `size` returns MySQL Error 1054 (Unknown column 'size')
+// => HTTP 500 on the GET /releases/{release_id}/chunks list behaviour.
+// This matches the existing source-level assertion style in this package.
+func TestListReleaseChunksQueriesChunkSizeColumn(t *testing.T) {
+	idx := strings.Index(otaExtraSource, "func (h *Handlers) ListReleaseChunks(")
+	if idx < 0 {
+		t.Fatal("ListReleaseChunks handler not found in ota_extra.go")
+	}
+	body := otaExtraSource[idx:]
+	end := strings.Index(body[1:], "\nfunc ")
+	if end >= 0 {
+		body = body[:end+1]
+	}
+
+	// The query MUST select the schema column chunk_size (migration up11).
+	if !strings.Contains(body, "SELECT chunk_index, chunk_hash, chunk_size FROM firmware_chunks") {
+		t.Fatal("ListReleaseChunks must SELECT ... chunk_size FROM firmware_chunks (schema column), got: " + body)
+	}
+	// It MUST NOT reference a non-existent `size` column (MySQL 500 defect).
+	if strings.Contains(body, "SELECT chunk_index, chunk_hash, size FROM firmware_chunks") {
+		t.Fatal("ListReleaseChunks must not SELECT a bare `size` column from firmware_chunks (mySQL Unknown column 'size')")
+	}
+}
