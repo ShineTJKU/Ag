@@ -740,7 +740,7 @@ func (h *Handlers) ListReleaseChunks(w http.ResponseWriter, r *http.Request) {
 	}
 
 	rows, err := h.DB.QueryContext(r.Context(),
-		`SELECT chunk_index, chunk_hash, size FROM firmware_chunks WHERE release_id = ? ORDER BY chunk_index`,
+		`SELECT chunk_index, chunk_hash, chunk_size FROM firmware_chunks WHERE release_id = ? ORDER BY chunk_index`,
 		releaseID)
 	if err != nil {
 		response.Error(w, r, http.StatusInternalServerError, "INTERNAL_ERROR", "failed to query chunks: "+err.Error())
