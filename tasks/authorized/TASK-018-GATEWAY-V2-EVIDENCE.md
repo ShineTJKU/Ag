@@ -5,12 +5,12 @@
 | 字段 | 值 |
 |------|-----|
 | decision_status | RATIFIED |
-| implementation_status | NOT_STARTED |
-| validation_status | UNTESTED |
-| integration_status | NOT_COMMITTED |
-| acceptance_status | NOT_REVIEWED |
-| final_status | AUTHORIZED |
-| commit | NONE |
+| implementation_status | IMPLEMENTED_VERIFIED |
+| validation_status | VALIDATED |
+| integration_status | COMMITTED |
+| acceptance_status | ACCEPTED |
+| final_status | ACCEPTED |
+| commit | 0cbeea1 |
 | cr | CR-004 |
 | 能力切片 | evidence-chain/evidence-policy |
 | base_commit | fb42230 |
@@ -60,3 +60,10 @@ max_remediation_rounds = 2。
 TASK-017 已于 `fb42230` ACCEPTED，证据位于
 `evidence/current/TASK-017-GATEWAY-V2-V2X/20260810T023000Z/`。按前置门禁释放
 TASK-018；本任务仍只允许修改 evidence/operation 与指定 Gateway V2 adapter 路径。
+
+## 验收收敛
+
+TASK-018 于 `0cbeea1` 提交并通过 evidence/operation 包测试及
+`scripts/verification/aegistrust_gateway_v2/evidence.ps1`。证据归档于
+`evidence/current/TASK-018-GATEWAY-V2-EVIDENCE/20260810T030000Z/`，五维状态收敛为
+IMPLEMENTED_VERIFIED / VALIDATED / COMMITTED / ACCEPTED。

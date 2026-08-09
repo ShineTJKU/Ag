@@ -1,0 +1,5 @@
+apps/aegistrust-gateway-go/internal/evidence/evidence.go
+apps/aegistrust-gateway-go/internal/evidence/evidence_test.go
+apps/aegistrust-gateway-go/internal/operation/operation.go
+apps/aegistrust-gateway-go/internal/operation/operation_test.go
+scripts/verification/aegistrust_gateway_v2/evidence.ps1

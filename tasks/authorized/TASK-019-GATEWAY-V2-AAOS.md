@@ -9,11 +9,11 @@
 | validation_status | UNTESTED |
 | integration_status | NOT_COMMITTED |
 | acceptance_status | NOT_REVIEWED |
-| final_status | BLOCKED |
+| final_status | AUTHORIZED |
 | commit | NONE |
 | cr | CR-004 |
 | 能力切片 | console/aaos-cockpit（待 CR 更新能力树） |
-| base_commit | TASK-018 accepted commit |
+| base_commit | 0cbeea1 |
 | max_remediation_rounds | 2 |
 
 ## 任务目标
@@ -53,3 +53,9 @@ powershell -File scripts/verification/aegistrust_gateway_v2/aaos.ps1
 ## 停止条件
 
 max_remediation_rounds = 2。
+
+## 释放记录
+
+TASK-018 已于 `0cbeea1` ACCEPTED，证据位于
+`evidence/current/TASK-018-GATEWAY-V2-EVIDENCE/20260810T030000Z/`。按前置门禁释放
+TASK-019；本任务仍只允许修改 Gateway V2 presentation/AAOS cockpit 路径和验收证据。

@@ -8,8 +8,8 @@
 | G1 | Foundation | G0 PASS | TASK-013 VALIDATED+COMMITTED+AUDIT_PASSED | NOT_RUN |
 | G2 | Authority Trust | G1 PASS | TASK-014 KERI/Permit/hard-gate 全 PASS | PASS (`988897c`) |
 | G3 | Domain Execution | G2 PASS | TASK-015/016/017 分别通过，不互相替代 | PASS (`fb42230`) |
-| G4 | Feedback Closure | G3 PASS | 三域均到真实 settlement/transition/next auth | IN_PROGRESS (evidence authorized) |
-| G5 | Presentation | G4 PASS | AAOS/VHAL/UX/状态真实性通过 | BLOCKED |
+| G4 | Feedback Closure | G3 PASS | 三域均到真实 settlement/transition/next auth | PASS (`0cbeea1`) |
+| G5 | Presentation | G4 PASS | AAOS/VHAL/UX/状态真实性通过 | IN_PROGRESS (AAOS authorized) |
 | G6 | System Acceptance | G5 PASS | fresh clone、攻击、崩溃、性能、独立审计通过 | BLOCKED |
 
 G0 的依据是 `GW-AUTH-20260809-001`。它只证明治理准备完成，不是产品验收证据。

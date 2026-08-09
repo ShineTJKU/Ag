@@ -15,7 +15,7 @@ Last reviewed: 2026-08-09
 | GW-R07 | OTA 三 Gate 在竞态下仍可能写 slot | Medium | Critical | Critical | 两个 revoke race + Gate C 原子边界测试 | G3 / Auditor | Closed (`de0a70d`) |
 | GW-R08 | 离线 DK 状态回滚/复制导致 slot 重用 | Medium | High | High | monotonic counter、checkpoint、事务、重启测试 | G3 / Auditor | Closed (`e385d71`) |
 | GW-R09 | V2X quorum 仍接受自报数量/信任 | Medium | High | High | observation 必须独立验签、去重、持久化 | G3 / Auditor | Closed (`fb42230`) |
-| GW-R10 | Evidence 上传成功被误当成链上终局 | High | High | Critical | 严格状态枚举与 receipt verification；UI 负向图 | G4/G5 / Auditor | Open |
+| GW-R10 | Evidence 上传成功被误当成链上终局 | High | High | Critical | 严格状态枚举与 receipt verification；UI 负向图 | G4/G5 / Auditor | Closed (`0cbeea1`) |
 | GW-R11 | AAOS 驾驶限制使目标界面不可用 | Medium | Medium | Medium | 行驶最小界面、驻车完整界面、早期 emulator spike | G5 / UI Owner | Open |
 | GW-R12 | 顺序任务导致 16 周关键路径延迟 | Medium | Medium | Medium | 每里程碑交付真实 demo 增量；范围冻结 | PM / Planner | Open |
 | GW-R13 | 外部依赖/版本变更扩大供应链风险 | Medium | High | High | CR 明列依赖、锁版本、SBOM、离线构建验证 | G1/G6 / Security | Open |

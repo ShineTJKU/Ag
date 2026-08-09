@@ -1,0 +1,11 @@
+go test -modfile=%TEMP%\aegis-gateway-authority-audit.mod -mod=mod ./apps/aegistrust-gateway-go/internal/evidence/... ./apps/aegistrust-gateway-go/internal/operation/... -count=1
+PASS: evidence and operation packages
+
+powershell -NoProfile -File scripts/verification/aegistrust_gateway_v2/evidence.ps1
+PASS: EVIDENCE_PASS
+
+go test -modfile=%TEMP%\aegis-gateway-authority-audit.mod -mod=mod ./apps/aegistrust-gateway-go/... -count=1
+PASS: cmd/gateway, authority, config, digitalkey, evidence, journal, operation, ota, service, v2x, vehicle
+
+git diff --cached --check
+PASS: no whitespace errors before implementation commit
