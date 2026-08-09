@@ -1,0 +1,6 @@
+=== RUN   TestSQLCapabilityAdapterRealDB
+--- PASS: TestSQLCapabilityAdapterRealDB (0.12s)
+=== RUN   TestSQLCapabilityAdapterRoundTrip
+--- PASS: TestSQLCapabilityAdapterRoundTrip (0.05s)
+PASS
+ok  	aegisdrive/cloud-api-go/internal/authorityruntime	1.685s

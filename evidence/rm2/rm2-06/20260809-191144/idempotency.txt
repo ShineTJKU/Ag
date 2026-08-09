@@ -1,0 +1,21 @@
+﻿=== RM2-06 idempotency evidence (duplicate settlement ALREADY_APPLIED, §48/§92/§93) ===
+Formal test: TestCapabilityEpochCASClosedLoop (real MySQL transitionexec, EXIT=PASS — see tests-workers.txt)
+
+Sequence executed against capability_epoch_records + capability_heads:
+  S1 (settle-cas-1) -> CAS epochs 0->1 SUSPENDED, head=1
+  duplicate S1 (settle-cas-1) -> ALREADY_APPLIED (Code=CASAlreadyApplied, Applied=false)
+       => head STAYS at epoch 1 SUSPENDED (never epochs 18->19)
+  S2 (settle-cas-2) -> CAS epochs 1->2 ACTIVE, head=2  (legitimate new settlement)
+  stale expected_epoch=1 (current=2) -> CONFLICT (Code=CASConflict, Applied=false)
+       => head STAYS at epoch 2 ACTIVE (never advance)
+
+Guarantors:
+  - UNIQUE(source_settlement_id, subject_id, domain, capability_type)
+    (uq_cap_epoch_consume_once) blocks a second record for one settlement per capability.
+  - DB unique (subject,domain,capability,epoch) (uq_cap_epoch_hist) blocks overwrite.
+  - TransitionRequirement §48 idempotency:
+    UNIQUE(settlement_id, target_domain, transition_type) (uq_transition_requirement_idem)
+    + worker ON DUPLICATE KEY UPDATE (settlement/worker.go persistTransitionRequirement).
+
+Migration-level proof: up85_integration_test.go step 4 asserts a duplicate source_settlement
+insert is rejected by uq_cap_epoch_consume_once (see tests-migration.txt).

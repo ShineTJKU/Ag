@@ -1,0 +1,3 @@
+ok  	aegisdrive/cloud-workers-go/internal/transitionexec	2.760s
+ok  	aegisdrive/cloud-workers-go/internal/settlement	2.871s
+ok  	aegisdrive/cloud-workers-go/internal/statefeedback	2.546s

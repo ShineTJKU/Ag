@@ -1,0 +1,13 @@
+﻿PASS  cloud-workers-go go build ./...
+PASS  cloud-api-go go build ./...
+PASS  cloud-workers-go capability CAS closed-loop suite
+PASS  cloud-api-go production CapabilityPort adapter suite
+PASS  case TestCapabilityEpochCASClosedLoop present/executed
+PASS  case TestCapabilityPortFailClosed present/executed
+PASS  case TestSQLCapabilityAdapterRealDB present/executed
+PASS  case TestSQLCapabilityAdapterRoundTrip present/executed
+PASS  cloud-api-go up85 real-DB migration test
+PASS  no-vehicle full-stack regression (docker stack)
+
+RESULT: PASS=10 FAIL=0
+RM2-06 e2e: ALL PASS

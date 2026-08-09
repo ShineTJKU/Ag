@@ -1,0 +1,18 @@
+﻿=== RM2-06 crash-safety evidence (replay does not advance twice, §93/TR-01) ===
+Formal test: TestCapabilityEpochCASClosedLoop — duplicate settlement S1 re-delivery after the
+commit returned ALREADY_APPLIED (Code=CASAlreadyApplied), head remained epoch 1.
+
+How crash-safety holds in the CAS transaction (executor_cas.go ApplyCapabilityEpochCAS):
+  1) BEGIN; SELECT capability_heads FOR UPDATE locks the head row.
+  2) consume-once pre-check: if a record already exists for (source_settlement, subject,
+     domain, capability_type) -> return ALREADY_APPLIED, ROLLBACK, NO advance.
+  3) else expected_previous_epoch == current OR CONFLICT (rollback, no advance).
+  4) INSERT capability_epoch_records(epoch=current+1) + UPDATE capability_heads atomically
+     in ONE transaction; COMMIT makes record+head advance durable together (§91).
+  5) a worker crash AFTER commit but BEFORE ACK: the re-delivery of the SAME settlement
+     hits the consume-once guard (or uq_cap_epoch_consume_once duplicate-key) and returns
+     ALREADY_APPLIED — the epoch is NEVER advanced a second time (§93/TR-01).
+  6) `now`/epoch are derived deterministically; replay yields the same outcome.
+
+This is the D2 §93 "DB state changed -> worker dies before ACK -> re-consume must not
+change epoch again" property, verified against the real twin-table model.

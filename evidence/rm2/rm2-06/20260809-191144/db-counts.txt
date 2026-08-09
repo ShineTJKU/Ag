@@ -1,0 +1,6 @@
+﻿
+capability_epoch_records	2
+capability_heads	2
+transition_requirements	0
+
+

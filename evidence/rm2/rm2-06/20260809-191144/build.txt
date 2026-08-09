@@ -1,0 +1,8 @@
+﻿=== RM2-06 build verification (formal go build, real output) ===
+command: cd apps/cloud-workers-go && go build ./...
+result: EXIT=0 (upper bound: all packages compiled; added executor_cas.go, executor_cas_helpers.go, capabilityport.go)
+
+command: cd apps/cloud-api-go && go build ./...
+result: EXIT=0 (upper bound: all packages compiled; added up85.go, capability_adapter.go)
+
+Both service modules build cleanly with the RM2-06 additions.

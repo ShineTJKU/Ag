@@ -1,0 +1,4 @@
+﻿=== RM2-06 DB snapshot: capability_epoch_records + capability_heads (real MySQL aegisdrive_rm2_test) ===
+(legacy-subj-85	ota	OTA_INSTALL	2	ACTIVE subj-85	ota	OTA_INSTALL	17	ACTIVE ---HEADS--- legacy-subj-85	ota	OTA_INSTALL	2	ACTIVE subj-85	ota	OTA_INSTALL	17	ACTIVE)
+=== transition_requirements ===
+currently 0 rows (idempotent guard verified structurally in migration test + executed by CAS/settlement integration suites).
