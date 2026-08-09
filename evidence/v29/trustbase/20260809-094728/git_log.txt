@@ -1,0 +1,12 @@
+98df5d7 2026-08-09 09:14:13 +0800 docs(evidence): G1-WORKTREE-HYGIENE final-report + seven-piece evidence (t_19fe3f953c169)
+7b78419 2026-08-09 08:58:02 +0800 chore(g1): HYGIENE-GENERATED untrack live-regen dashboard + final GENERATED gitignore rules
+5a03841 2026-08-09 08:57:28 +0800 docs(g1): HYGIENE-DOCS-EVIDENCE commit uncommitted project-history plan/audit docs + evidence deliverables
+8139bb3 2026-08-09 08:57:12 +0800 feat(console,ingress,infra): HYGIENE-NEW commit uncommitted console/ops/workflow views, ingress attack test, infra/scripts/tools, uv.lock
+1c4a7a6 2026-08-09 08:55:48 +0800 feat(config): HYGIENE-CONFIG commit uncommitted frontend/config/infra/scripts + GENERATED gitignore rules
+fc8c25c 2026-08-09 08:51:52 +0800 chore(g1): HYGIENE-LEGACY isolate _release_snapshot out of mainline (breaks Windows fresh clone)
+632c54b 2026-08-09 08:50:26 +0800 feat(auth): HYGIENE-AUTH commit uncommitted SEC-01 PoP auth + protocol/evidence hardening
+6f85e1f 2026-08-09 07:36:01 +0800 fix(tools): FIX-V292-DK01 sync dk canonical e2e to SEC-01 PoP auth model
+104f92c 2026-08-09 06:53:19 +0800 fix(chain): FIX-V292-TOOLS-04 eliminate GAP-AUD-2 - produce re-routed through deployed settlement-feedback-worker real-anchor pipeline; remove internal/ota direct persistSettlementRecord(SETTLED)
+75f752c 2026-08-09 06:24:34 +0800 docs(evidence): FIX-V292-TOOLS-03 seven-piece + final-report (PARTIAL: GAP-AUD-1/3/4 eliminated, /health healthy; GAP-AUD-2 produce BLOCKED)
+4ec9abd 2026-08-09 06:24:31 +0800 fix(infra): FIX-V292-TOOLS-03 persist cloud-api qbft-net topology in compose (GAP-AUD-1)
+a53775d 2026-08-09 06:05:22 +0800 docs(evidence): FIX-V292-SEC-02 seven-piece + final-report (PASS: GAP-1 binding/key state masked for unauth)

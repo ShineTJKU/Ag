@@ -1,0 +1,28 @@
+﻿========================================================================
+AegisTrust V2.9.2 P0-9 DigitalKey (SOFTWARE_BOUNDED) Canonical Acceptance E2E
+cloud-api=http://127.0.0.1:8000  vehicle=P08-V1  gateway=P08-GW1
+========================================================================
+  [PASS] 0 cloud-api /health  {"chain": {"block_number": "0x4d97", "chain_id": "20261209", "latency_ms": 2, "rpc_url": "http://qbft-validator-1:8545",
+  [PASS] 1 login JWT  {'success': True, 'ok': True, 'code': 'OK', 'message': 'ok', 'correlation_id': '
+  [PASS] 1b enroll canonical test gateway P-256 PoP key (gateway_identities)  gateway=P08-GW1 low-S ECDSA-P256 signer ready
+
+[NORMAL] server-authoritative Digital Key authorization + lease capability
+  [PASS] 2 create DK authorization  key_id=KEY-P09DK-091a61f8
+  [PASS] 3 NORMAL: DK grant emitted to gateway profile via PoP (no lease)  authorization_status=ACTIVE dk_grants=1 via_path=pop
+  [PASS] 3a NORMAL grant body  {"actions": ["unlock", "start"], "authorization_id": "DKA-P09DK-091a61f8", "chain_confirmed": true, "cloud_sourced": true, "domain": "digital_key", "gateway_id": "P08-GW1", "grant_
+  [PASS] 4 seed ACTIVE digital_key_lease (canonical binding key)  device_binding_id=9ec8857ca6d75e5f... status=ACTIVE
+  [PASS] 5 NORMAL: grant STILL emitted via PoP with ACTIVE lease (lease is allowed-state)  leases_active_does_not_suppress via_path=pop authorization_status=ACTIVE
+
+[REVERSE-GOVERNANCE] clone/double-use -> lease FROZEN -> next unlock DENY
+  [PASS] 6 freeze lease (transitionexec.ReplaceBinding outcome) -> FROZEN  readback_status=FROZEN
+  [PASS] 7 FROZEN -> DIGITAL_KEY grant suppressed from gateway profile via PoP (next unlock DENY)  dk_grants=0 authorization_status=ACTIVE via_path=pop
+
+[FAILCLOSED] attack / fail-closed (production ingress)
+  [PASS] 8 non-PoP read (admin JWT, no gateway signature) -> AUTH_REQUIRED, 0 grants (SEC-01 gate)  authorization_status=AUTH_REQUIRED dk_grants=0
+  [PASS] 9 partial X-Aegis header -> mandatory GatewaySignature 401 (no downgrade)  status=401 (partial header must not downgrade to partial read)
+  [PASS] 10 unauth create DK authorization rejected (JWT-protected admin route)  status=401 code=UNAUTHORIZED
+  [PASS] 11 GET /operations route reachable  status=404 code=NOT_FOUND
+
+========================================================================
+RESULT: PASS=14  FAIL=0  OBS=0
+========================================================================

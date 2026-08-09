@@ -1,0 +1,16 @@
+﻿# FRESH-CLONE-REPRO reproducible build (kanban t_19fe3f953c46b, run 141)
+1. fresh clone:   git clone --no-local C:\Users\29170\Desktop\AegisDrive C:\Temp\freshclone_repro_20260809-094728  => EXIT=0, porcelain=0, HEAD=98df5d7
+2. build cloud-api-go:  cd <fresh>\apps\cloud-api-go;  go build ./...   => EXIT=0
+3. build cloud-workers-go: cd <fresh>\apps\cloud-workers-go; go build ./... => EXIT=0
+4. unit tests cloud-api-go: cd <fresh>\apps\cloud-api-go; go test ./...  => EXIT=0 (all ok, 0 FAIL)
+5. unit tests cloud-workers-go: cd <fresh>\apps\cloud-workers-go; go test ./... => EXIT=0 (all ok, 0 FAIL)
+6. real-DB migrations (isolated TEST MySQL only): cd <fresh>\apps\cloud-api-go;  set AEGIS_TEST_MYSQL_DSN=aegis_rm2_test:rm2_test_pw_2026@tcp(127.0.0.1:33308)/aegisdrive_rm2_test?parseTime=true&multiStatements=true;  set AEGIS_BOOTSTRAP_ADMIN_PASSWORD=AegisDrive@123456;  go test -tags integration ./internal/infrastructure/migrations/  => PASS 44/44, ok 410.298s, up1..up79 applied, latest=79, reserved 60-63 unoccupied, no >=80
+7. health check:  GET http://127.0.0.1:8000/health  => HTTP 200, status healthy
+8. canonical E2E (live stack):  cd C:\Users\29170\Desktop\AegisDrive
+   python tools/e2e_dk_chain_test.py            => PASS=14 FAIL=0
+   python tools/e2e_ota_chain_test.py           => default GRANT_RPC=127.0.0.1:8545 gives PASS=15 FAIL=1 (check7 block=None, RPC-endpoint mismatch: cloud-api anchors OTA grants on QBFT chain qbft-validator-1:8545=host:8555, NOT aegisdrive-besu-rpc:8545); documented G1 GAP-A1, non-regression
+   set AEGIS_OTA_GRANT_RPC=http://127.0.0.1:8555; python tools/e2e_ota_chain_test.py => PASS=16 FAIL=0 (check7 grant anchored block=0x4d42)
+   python tools/e2e_v2x_chain_test.py           => PASS=15 FAIL=0 OBS=1 (OBS=design: single-CAM ACTIVE_WITH_MONITORING, emitTrustEvent=false not evidence)
+   set AEGIS_P11_MYSQL_DSN=aegisdrive_app:aegisdrive_local_dev_password@tcp(127.0.0.1:3307)/aegisdrive?parseTime=true&multiStatements=true; python tools/e2e_p11_auditbundle_test.py => PASS=35 FAIL=0 EXIT=0
+9. canonical aggregate P0 cross-check:  python tools/e2e_no_vehicle_test.py => PASS=19 FAIL=0 (matches G1 baseline)
+# FULL outputs: fresh_clone_build_test.txt, migration_real_db_test.txt, health_check.txt, e2e_dk/e2e_ota/e2e_v2x/p11_auditbundle/p0_e2e_no_vehicle .txt

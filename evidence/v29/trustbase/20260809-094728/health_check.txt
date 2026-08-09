@@ -1,0 +1,3 @@
+﻿cloud-api /health HTTP=200
+{"success":true,"ok":true,"code":"OK","message":"ok","correlation_id":"","data":{"chain_network":"AegisDrive Besu QBFT Permissioned Network","components":{"chain":{"block_number":"0x4dab","chain_id":"20261209","latency_ms":2,"rpc_url":"http://qbft-validator-1:8545","status":"healthy"},"database":{"latency_ms":0,"status":"healthy"},"storage":{"bucket":"aegisdrive-ota","latency_ms":1,"status":"healthy"}},"platform":"Blockchain-Anchored Vehicle Security Platform","project":"AegisDrive","service_name":"AegisDrive Go Cloud API","status":"healthy"},"request_id":"9e2715ace6016336","timestamp":"2026-08-09T02:04:18Z"}
+

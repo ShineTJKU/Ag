@@ -1,0 +1,32 @@
+﻿========================================================================
+AegisTrust V2.9.2 P0-10 V2X production chain Canonical Acceptance E2E
+cloud-api=http://127.0.0.1:8000  besu=http://127.0.0.1:8555  redis=127.0.0.1:6379  stream=vehicle.v2x.decision
+========================================================================
+  [PASS] 0 cloud-api /health  {"chain": {"block_number": "0x4d99", "chain_id": "20261209", "latency_ms": 2, "rpc_url": "http://qbft-validator-1:8545",
+
+[NORMAL] production V2X chain
+  [PASS] 1 NORMAL event ingested PROCESSED  status=PROCESSED type=CAM
+  [PASS] 2 NORMAL reputation 50 -> 50.5 (CAM +0.5)  score=50.500 status=ACTIVE_WITH_MONITORING
+  [PASS] 3 NORMAL decision recorded  decision=CANDIDATE
+  [OBS]  NORMAL-evidence  single CAM keeps status ACTIVE_WITH_MONITORING; emitTrustEvent=false -> no evidence (correct); evidence asserted on status-transition events below
+
+[REPLAY] same event_id redelivery -> idempotent
+  [PASS] 6 REPLAY single v2x_events row (idempotent)  rows=1
+  [PASS] 7 REPLAY no double score-deduct  before=50.5000 after=50.5000
+
+[ATTACK] forged payload identity (越权: payload source_id != envelope vehicle) rejected
+  [PASS] 8 ATTACK forged source_id not ingested/FAILED (fail-closed)  rows=0 status=none
+  [PASS] 9 ATTACK no foreign reputation created  created=False
+
+[REPUTATION TRANSITION] severe events drop score -> next evaluation uses changed weight
+  [PASS] 10 severe#1 50 -> 35 (LIMITED)  score=35.0 status=LIMITED
+  [PASS] 14 severe evidence emitted (status transition -> TrustEvent)  evidence_id=EVID-V2X-VEH-P10-T-2ee38580-TE-0fafe1dcd8036736
+  [PASS] 15 severe evidence_events entered anchor pipeline (UPLOADED/BATCHED/ANCHORED)  anchor_status=BATCHED
+  [PASS] 16 V2X evidence ANCHORED on live Besu (real receipt + finality)  tx=0x5602fa6eaaaf260050... block=0x4d9e db_block=19870 head=0x4d9f finality_depth=1
+  [PASS] 11 severe#2 35 -> 20 (LIMITED)  score=20.0 status=LIMITED
+  [PASS] 12 severe#3 20 -> 5 (ISOLATED)  score=5.0 status=ISOLATED
+  [PASS] 13 subsequent event evaluated on changed reputation (ISOLATED)  score=5.5 status=ISOLATED decision=DENY
+
+========================================================================
+RESULT: PASS=15  FAIL=0  OBS=1
+========================================================================

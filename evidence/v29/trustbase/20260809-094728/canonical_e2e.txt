@@ -1,0 +1,22 @@
+﻿# AegisDrive ISE-R FRESH-CLONE-REPRO canonical E2E 独立重跑（live 正式验收栈，HEAD 98df5d7）
+(dk/ota/v2x/p11 四域 canonical acceptance E2E；每项来自本卡 live 执行输出)
+#======================================================================
+## E2E-1 DigitalKey (e2e_dk_chain_test.py)
+RESULT: PASS=14  FAIL=0  OBS=0   (full output: e2e_dk_chain_test.txt)
+## E2E-2 OTA raw default (e2e_ota_chain_test.py, GRANT_RPC default=127.0.0.1:8545)
+RESULT: PASS=15  FAIL=1  OBS=0   (FAIL=7 grant anchored: on_chain_status=anchored tx present block=None)
+## E2E-2b OTA corrected RPC (AEGIS_OTA_GRANT_RPC=http://127.0.0.1:8555 = QBFT chain cloud-api anchors to)
+RESULT: PASS=16  FAIL=0  OBS=0   (7 grant anchored block=0x4d42)  [full output: e2e_ota_chain_test.txt]
+## E2E-3 V2X (e2e_v2x_chain_test.py, BESU=8555 QBFT)
+RESULT: PASS=15  FAIL=0  OBS=1   (full output: e2e_v2x_chain_test.txt)   (OBS=single-CAM ACTIVE_WITH_MONITORING, emitTrustEvent=false => 设计语义, 非瑕疵)
+## E2E-4 P11 AuditBundle (e2e_p11_auditbundle_test.py, AEGIS_P11_MYSQL_DSN -> aegisdrive@3307)
+# (p11 逐项见 p11_auditbundle_test.txt)  RESULT: PASS=35 FAIL=0  EXIT=0
+
+# NOTE on OTA default-RPC run (G1 GAP-A1, non-regression):
+#   e2e_ota_chain_test.py with DEFAULT GRANT_RPC=127.0.0.1:8545(aegisdrive-besu-rpc Clique node) gives
+#   PASS=15 FAIL=1 (check7 grant anchored: on_chain_status=anchored, tx present, block=None) because cloud-api
+#   anchors OTA access-grants on the QBFT chain (rpc_url=qbft-validator-1:8545 = host:8555), NOT :8545.
+#   => identical to亲卡/G1-AUDIT documented GAP-A1 (INFO, tool endpoint mismatch); product behavior proven
+#   correct via corrected-RPC rerun (16/0). E2E script NOT modified (硬边界: 不为消灭 GAP 修改合理设计).
+#   raw-default output preserved: e2e_ota_chain_test-RAW-default.txt
+#   canonical green output:       e2e_ota_chain_test.txt (AEGIS_OTA_GRANT_RPC=127.0.0.1:8555)

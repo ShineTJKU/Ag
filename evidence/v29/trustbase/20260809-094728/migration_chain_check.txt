@@ -1,0 +1,6 @@
+﻿# MIGRATION-CHAIN integrity check (source: apps/cloud-api-go/internal/infrastructure/migrations/migrations.go)
+versions defined: 1..59, 64..79 (75 distinct)
+min=1 max=79
+reserved 60/61/62/63 defined: False/False/False/False  (never occupied -> GOVERNANCE RESPECTED)
+version>=80: none
+latest=up79 (matches real-DB applied latest=79)

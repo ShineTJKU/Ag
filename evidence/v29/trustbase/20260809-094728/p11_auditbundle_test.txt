@@ -1,0 +1,58 @@
+﻿========================================================================
+AegisTrust V2.9.2 P0-11 AuditBundle responsibility-chain rebuild (canonical acceptance)
+cloud-api=http://127.0.0.1:8000  workers-dsn=tcp(127.0.0.1:3307)/aegisdrive?parseTime=true&multiStatements=true
+========================================================================
+  [PASS] 0 cloud-api /health
+  [PASS] 1 login JWT
+  [PASS] 2 GET /operations requires auth  status=401
+  [PASS] 3 unknown operation -> 404  status=404 code=NOT_FOUND
+
+[PRODUCE] drive deployed worker real-anchor pipeline (evidence->anchor->settle->COMPLETED) -> shared MySQL
+  [OBS]  produce scenario=NORMAL op=ccf763476d0fe1fb evidence=2e794d954e2ccb79 anchor_status=UPLOADED awaiting worker settlement
+  [OBS]  produce scenario=ATTACK_BINDING_REPLACED op=a19f4d28b7e4a281 evidence=f4bc044415c9bc54 anchor_status=UPLOADED awaiting worker settlement
+  [OBS]  produce scenario=FAILURE_RECEIPT_MISMATCH op=3c45a023480b9c4f evidence=9473f2d7ea139609 anchor_status=UPLOADED awaiting worker settlement
+  [OBS]  awaiting deployed worker pipeline (evidence->anchor->settle->COMPLETED)
+  [OBS]  still waiting: NORMAL=EXECUTED, ATTACK_BINDING_REPLACED=EXECUTED, FAILURE_RECEIPT_MISMATCH=EXECUTED
+  [OBS]  still waiting: NORMAL=EXECUTED, ATTACK_BINDING_REPLACED=EXECUTED, FAILURE_RECEIPT_MISMATCH=EXECUTED
+  [PASS] 4 worker real-anchor pipeline produced NORMAL/ATTACK/FAILURE operations  ops={"NORMAL": "ccf763476d0fe1fbb15de6c8d4ed639c578c8db986fb1249f8438c30dd2fdf12", "ATTACK_BINDING_REPLACED": "a19f4d28b7e4a281aaec08b3b40a5b0cc82b2b93e7188aafc9524ef18ffba913", "FAILURE_RECEIPT_MISMATCH": "3c45a023480b9c4f1b4d7c3c7046d4ef85d9e9f80cc26663daf5f0bdc3f64899"}
+
+[REBUILD] GET /operations/ccf763476d0fe1fb  (NORMAL)
+  [PASS] NORMAL: GET 200 + ledger row  status=200 op_status=COMPLETED
+  [PASS] NORMAL: resolved .chain present
+  [PASS] NORMAL: chain.operation_id == operation_id  chain_op=ccf763476d0fe1fbb15de6c8d4ed639c578c8db986fb1249f8438c30dd2fdf12
+  [PASS] NORMAL: Envelope rule (all stages -> one operation_id)  stages=7 mismatches=none
+  [PASS] NORMAL: evidence resolved  count=1
+  [PASS] NORMAL: anchor resolved
+  [PASS] NORMAL: settlement resolved  count=1
+  [PASS] NORMAL: authorization + execution resolved
+  [PASS] NORMAL: new-state digest resolved  status=COMPLETED
+  [PASS] NORMAL: transition stage matches scenario  got=0 expected=0
+
+[REBUILD] GET /operations/a19f4d28b7e4a281  (ATTACK_BINDING_REPLACED)
+  [PASS] ATTACK_BINDING_REPLACED: GET 200 + ledger row  status=200 op_status=COMPLETED
+  [PASS] ATTACK_BINDING_REPLACED: resolved .chain present
+  [PASS] ATTACK_BINDING_REPLACED: chain.operation_id == operation_id  chain_op=a19f4d28b7e4a281aaec08b3b40a5b0cc82b2b93e7188aafc9524ef18ffba913
+  [PASS] ATTACK_BINDING_REPLACED: Envelope rule (all stages -> one operation_id)  stages=8 mismatches=none
+  [PASS] ATTACK_BINDING_REPLACED: evidence resolved  count=1
+  [PASS] ATTACK_BINDING_REPLACED: anchor resolved
+  [PASS] ATTACK_BINDING_REPLACED: settlement resolved  count=1
+  [PASS] ATTACK_BINDING_REPLACED: authorization + execution resolved
+  [PASS] ATTACK_BINDING_REPLACED: new-state digest resolved  status=COMPLETED
+  [PASS] ATTACK_BINDING_REPLACED: transition stage matches scenario  got=1 expected=1
+
+[REBUILD] GET /operations/3c45a023480b9c4f  (FAILURE_RECEIPT_MISMATCH)
+  [PASS] FAILURE_RECEIPT_MISMATCH: GET 200 + ledger row  status=200 op_status=COMPLETED
+  [PASS] FAILURE_RECEIPT_MISMATCH: resolved .chain present
+  [PASS] FAILURE_RECEIPT_MISMATCH: chain.operation_id == operation_id  chain_op=3c45a023480b9c4f1b4d7c3c7046d4ef85d9e9f80cc26663daf5f0bdc3f64899
+  [PASS] FAILURE_RECEIPT_MISMATCH: Envelope rule (all stages -> one operation_id)  stages=8 mismatches=none
+  [PASS] FAILURE_RECEIPT_MISMATCH: evidence resolved  count=1
+  [PASS] FAILURE_RECEIPT_MISMATCH: anchor resolved
+  [PASS] FAILURE_RECEIPT_MISMATCH: settlement resolved  count=1
+  [PASS] FAILURE_RECEIPT_MISMATCH: authorization + execution resolved
+  [PASS] FAILURE_RECEIPT_MISMATCH: new-state digest resolved  status=COMPLETED
+  [PASS] FAILURE_RECEIPT_MISMATCH: transition stage matches scenario  got=1 expected=1
+
+========================================================================
+RESULT: PASS=35  FAIL=0  OBS=0
+========================================================================
+P11_EXIT=0

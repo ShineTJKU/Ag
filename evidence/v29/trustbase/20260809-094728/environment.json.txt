@@ -1,0 +1,8 @@
+﻿environment: Windows 11 / PowerShell 7 / go go1.24.13 windows/amd64 / python 3.14.0 (pymysql 1.4.6)
+host repo: C:\Users\29170\Desktop\AegisDrive (branch main, HEAD 98df5d7)
+fresh clone: C:\Temp\freshclone_repro_20260809-094728 (git clone --no-local from host repo, porcelain=0)
+live stack (docker): cloud-api:8000 healthy, aegisdrive-besu-rpc:8545, QBFT p07-besu-validator-1:8555(qbft-validator-1:8545), 
+  console-web:5173, gateway-cpp:8200, MinIO:9000, mysql:3307(aegisdrive), redis:6379, all workers up
+isolated test MySQL: aegisdrive-rm2-mysql 127.0.0.1:33308 (aegisdrive_rm2_test, TEST-ONLY aegis_rm2_test/rm2_test_pw_2026) -- used ONLY for real-DB migration test (fail-closed boundary)
+cloud-api /health: HTTP 200, status healthy, chain AegisDrive Besu QBFT Permissioned Network, chain_id 20261209, block 0x4dab
+timestamp: 2026-08-09 09:47Z start (ts_dir=20260809-094728)
