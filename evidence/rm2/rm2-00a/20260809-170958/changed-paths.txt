@@ -1,0 +1,30 @@
+﻿ M .gitignore
+ M apps/cloud-api-go/cmd/cloud-api/main.go
+ M apps/cloud-api-go/cmd/evidence-submit-tool/main.go
+ M apps/cloud-api-go/cmd/ota-verify-tool/main.go
+ M apps/cloud-api-go/internal/config/config.go
+D  configs/env/platform.local.env
+ M configs/env/platform.local.example.env
+ M infra/docker/docker-compose.aegisdrive-final.yml
+ M tools/e2e_dk_chain_test.py
+ M tools/e2e_no_vehicle_test.py
+ M tools/e2e_ota_chain_test.py
+ M tools/e2e_p11_auditbundle_test.py
+?? apps/cloud-api-go/internal/config/config_rm2_test.go
+?? apps/cloud-workers-go/internal/research/g8/g8-out/
+?? docs/project-history/2026-08-09_RM2_D2_design_and_implementation_baseline.md
+?? docs/project-history/RM2-00B_authority_model_protocol_state_machines.md
+?? docs/project-history/RM2-ADR-001_capability_epoch_and_keri.md
+?? docs/project-history/RM2-ROADMAP.md
+?? evidence/customer-acceptance/
+?? evidence/rm2/
+?? evidence/v29/supervisor/supervisor-report-20260809-0925.md
+?? evidence/v29/supervisor/supervisor-report-20260809-0935.md
+?? evidence/v29/supervisor/supervisor-report-20260809-0948.md
+?? evidence/v29/supervisor/supervisor-report-20260809-0951.md
+?? evidence/v29/supervisor/supervisor-report-20260809-1014.md
+?? evidence/v29/supervisor/supervisor-report-20260809-1022.md
+?? evidence/v29/supervisor/supervisor-report-20260809-1044.md
+?? evidence/v29/supervisor/supervisor-report-20260809-1052.md
+?? evidence/v29/supervisor/supervisor-report-20260809-1105.md
+?? evidence/v29/supervisor/supervisor-report-20260809-1113.md

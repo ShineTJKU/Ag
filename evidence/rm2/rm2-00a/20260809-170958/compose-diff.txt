@@ -1,0 +1,22 @@
+﻿diff --git a/infra/docker/docker-compose.aegisdrive-final.yml b/infra/docker/docker-compose.aegisdrive-final.yml
+index 6accc66..9b28f8e 100644
+--- a/infra/docker/docker-compose.aegisdrive-final.yml
++++ b/infra/docker/docker-compose.aegisdrive-final.yml
+@@ -56,10 +56,17 @@ services:
+       REPORTS_DIR: /app/reports
+       VEHICLE_INGRESS_ENABLED: "true"
+       LEGACY_GATEWAY_CLOUD_API_ENABLED: "false"
++      # RM2-00A (CA F-02): enable deployment-manifest fail-closed chain identity
++      # check. cloud-api verifies eth_chainId + genesis_hash + per-contract
++      # runtime_code_hash at startup; any mismatch is fatal (BLOCKED).
++      DEPLOYMENT_MANIFEST_PATH: /app/deploy/contracts/deployment-manifest.json
++      AEGIS_REQUIRE_CHAIN_MANIFEST: "true"
++      AEGIS_REQUIRE_CONTRACT_ADDRESSES: "true"
+     ports:
+       - "8000:8000"
+     volumes:
+       - ../../configs/chain:/app/configs/chain:ro
++      - ../../deploy/contracts:/app/deploy/contracts:ro
+       - ../../runtime:/app/runtime
+       - ../../reports/GO_FINAL:/app/reports:ro
+     networks:
