@@ -1,0 +1,6 @@
+services:
+  qbft-cloud-api:
+    image: aegisdrive/cloud-api:v24-drill
+    environment:
+      - JWT_SECRET=${JWT_SECRET:-change-me-local-demo}
+      - AEGIS_BOOTSTRAP_ADMIN_PASSWORD=${AEGIS_BOOTSTRAP_ADMIN_PASSWORD:-Admin123!}

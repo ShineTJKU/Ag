@@ -1,0 +1,23 @@
+FROM node:20-alpine
+
+WORKDIR /workspace/contracts
+
+COPY contracts/package.json contracts/package-lock.json ./
+RUN npm ci
+
+COPY contracts ./
+
+# Pre-compile contracts during image build so the Solidity compiler is
+# downloaded here (build machine has internet) and artifacts + compiler
+# cache are baked into the image. The runtime container must NOT need
+# network access to download solc. Retry up to 4 times to handle
+# transient network errors during compiler download.
+RUN npx hardhat compile \
+    || (echo "Retry 1 in 5s..." && sleep 5 && npx hardhat compile) \
+    || (echo "Retry 2 in 15s..." && sleep 15 && npx hardhat compile) \
+    || (echo "Retry 3 in 30s..." && sleep 30 && npx hardhat compile)
+
+COPY infra/docker/offline-chain-init.sh /usr/local/bin/offline-chain-init.sh
+RUN chmod +x /usr/local/bin/offline-chain-init.sh
+
+ENTRYPOINT ["/usr/local/bin/offline-chain-init.sh"]
