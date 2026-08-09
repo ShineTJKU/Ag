@@ -10,7 +10,7 @@
 | integration_status | COMMITTED |
 | acceptance_status | ACCEPTED |
 | final_status | ACCEPTED |
-| commit | ae89892 |
+| commit | 70ad164 |
 | cr | CR-004 |
 | 能力切片 | console/aaos-cockpit（待 CR 更新能力树） |
 | base_commit | 0cbeea1 |
@@ -62,8 +62,10 @@ TASK-019；本任务仍只允许修改 Gateway V2 presentation/AAOS cockpit 路�
 
 ## 验收收敛
 
-TASK-019 于 `ae89892` 提交并通过 Gateway presentation 测试及
-`scripts/verification/aegistrust_gateway_v2/aaos.ps1`。证据归档于
-`evidence/current/TASK-019-GATEWAY-V2-AAOS/20260810T033000Z/`，五维状态收敛为
-IMPLEMENTED_VERIFIED / VALIDATED / COMMITTED / ACCEPTED；Android Gradle
-assemble/lint 因环境缺少 wrapper 被明确记录为 SKIPPED_EXTERNAL_DEPENDENCY。
+TASK-019 的 presentation/AAOS 契约首次于 `ae89892` 提交；`70ad164` 补齐
+仓库内 Gradle 8.9 wrapper、Java 21 toolchain 与真实 Android 构建门禁。
+`go test`、`test lint assembleDebug` 及 `aaos.ps1` 均返回 0，证据归档于
+`evidence/current/TASK-019-GATEWAY-V2-AAOS/20260809T183340Z/`，五维状态保持
+IMPLEMENTED_VERIFIED / VALIDATED / COMMITTED / ACCEPTED。当前机器无 AVD 或
+连接设备，因此运行时 VHAL/多分辨率截图继续由 TASK-020 外部门禁承载，未伪造为
+构建通过。

@@ -1,0 +1,4 @@
+powershell -NoProfile -File scripts/verification/aegistrust_gateway_v2/system.ps1
+docker compose -f infra/docker/docker-compose.aegisdrive-final.yml --profile gateway-v2 config --quiet
+emulator -list-avds
+adb devices

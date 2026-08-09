@@ -1,0 +1,7 @@
+timestamp_utc=2026-08-09T18:33:40Z
+repo=C:\Users\29170\Desktop\AegisDrive
+commit=70ad164
+os=Windows 11 / PowerShell
+go=go1.24.13 windows/amd64
+android=Gradle wrapper/APK/lint PASS; no AVD or attached device
+docker=compose config PASS; live compose/build not completed

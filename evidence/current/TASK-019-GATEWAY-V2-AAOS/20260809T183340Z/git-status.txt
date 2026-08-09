@@ -1,0 +1,3 @@
+HEAD at verification: 70ad164 fix(gateway): make aaos build gate reproducible
+Worktree contains unrelated pre-existing user changes outside TASK-019 scope; they were not staged or modified.
+TASK-019 scoped paths were clean after commit 70ad164.

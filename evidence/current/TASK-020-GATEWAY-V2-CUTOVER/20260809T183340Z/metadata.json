@@ -1,0 +1,22 @@
+{
+  "task": "TASK-020-GATEWAY-V2-CUTOVER",
+  "cr": "CR-004",
+  "base_commit": "9e206c1",
+  "candidate_commit": "70ad164",
+  "result": "BLOCKED",
+  "started_at": "2026-08-10T02:45:00+08:00",
+  "completed_at": "2026-08-10T02:47:00+08:00",
+  "changed_paths": [
+    "scripts/verification/aegistrust_gateway_v2/system.ps1"
+  ],
+  "failed_checks": [
+    "AAOS emulator/VHAL screenshots unavailable: no AVD or attached device",
+    "live three-domain compose E2E and performance evidence not executed",
+    "Gateway V2 Docker image build remains timed out"
+  ],
+  "environment": {
+    "os": "Windows 11 / PowerShell",
+    "toolchain": "Go 1.24.13, Gradle 8.9, Docker Compose config",
+    "docker": "compose config available; live build not completed"
+  }
+}

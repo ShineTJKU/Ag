@@ -1,0 +1,4 @@
+emulator -list-avds: no configured AVDs
+adb devices: no attached devices
+app-debug.apk: produced under apps/aaos-cockpit/app/build/outputs/apk/debug/app-debug.apk (ignored build output)
+No emulator screenshots or live VHAL signal capture was performed in this host environment.

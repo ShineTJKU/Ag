@@ -1,0 +1,1 @@
+powershell -NoProfile -File scripts/verification/aegistrust_gateway_v2/aaos.ps1

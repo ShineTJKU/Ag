@@ -1,0 +1,26 @@
+{
+  "task": "TASK-019-GATEWAY-V2-AAOS",
+  "cr": "CR-004",
+  "base_commit": "2f30fba33f4b82d11b057d8b9c5e4ad112ca6fac",
+  "candidate_commit": "70ad164",
+  "result": "PASS",
+  "started_at": "2026-08-10T02:30:00+08:00",
+  "completed_at": "2026-08-10T02:42:00+08:00",
+  "changed_paths": [
+    "apps/aaos-cockpit/app/build.gradle.kts",
+    "apps/aaos-cockpit/gradle.properties",
+    "apps/aaos-cockpit/gradle/wrapper/gradle-wrapper.jar",
+    "apps/aaos-cockpit/gradle/wrapper/gradle-wrapper.properties",
+    "apps/aaos-cockpit/gradlew",
+    "apps/aaos-cockpit/gradlew.bat",
+    "scripts/verification/aegistrust_gateway_v2/aaos.ps1"
+  ],
+  "failed_checks": [],
+  "environment": {
+    "os": "Windows 11 / PowerShell",
+    "toolchain": "Gradle 8.9, Android Gradle Plugin 8.7.3, Kotlin 2.0.21, JDK 21.0.9",
+    "android_sdk": "C:/Users/29170/AppData/Local/Android/Sdk (platform-35, build-tools-34.0.0)",
+    "go": "go1.24.13 windows/amd64"
+  },
+  "scope_note": "This evidence covers the AAOS source and build gate. Runtime emulator/VHAL screenshots remain an external environment gate and are not claimed here."
+}

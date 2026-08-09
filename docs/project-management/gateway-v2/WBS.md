@@ -12,8 +12,8 @@
 | 4.0 | Digital Key 在线/离线 lease | TASK-016 | 3.0 | XL | ACCEPTED (`e385d71`) |
 | 5.0 | V2X pseudonym/candidate | TASK-017 | 4.0 | XL | ACCEPTED (`fb42230`) |
 | 6.0 | Evidence/Anchor/Settlement/Transition | TASK-018 | 5.0 | XL | ACCEPTED (`0cbeea1`) |
-| 7.0 | AAOS/VHAL/展示 | TASK-019 | 6.0 | L | ACCEPTED (`ae89892`; APK build skipped) |
-| 8.0 | 系统验收与切换建议 | TASK-020 | 7.0 | L | BLOCKED_FOR_CUTOVER (`9e206c1`) |
+| 7.0 | AAOS/VHAL/展示 | TASK-019 | 6.0 | L | ACCEPTED (`70ad164`; APK/lint/build PASS, emulator pending) |
+| 8.0 | 系统验收与切换建议 | TASK-020 | 7.0 | L | BLOCKED_FOR_CUTOVER (`70ad164`) |
 
 规模只表示相对复杂度，不表示完成状态：S≤3、M≈5、L≈8、XL≈13 个理想工程日。
 

@@ -1,0 +1,5 @@
+ok aegisdrive/aegistrust-gateway/internal/presentation 0.867s
+AAOS Gradle wrapper test lint assembleDebug: BUILD SUCCESSFUL
+AAOS_BUILD_PASS
+AAOS_PASS
+exit_code=0

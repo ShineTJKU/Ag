@@ -1,0 +1,7 @@
+apps/aaos-cockpit/app/build.gradle.kts
+apps/aaos-cockpit/gradle.properties
+apps/aaos-cockpit/gradle/wrapper/gradle-wrapper.jar
+apps/aaos-cockpit/gradle/wrapper/gradle-wrapper.properties
+apps/aaos-cockpit/gradlew
+apps/aaos-cockpit/gradlew.bat
+scripts/verification/aegistrust_gateway_v2/aaos.ps1

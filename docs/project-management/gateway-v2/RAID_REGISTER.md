@@ -16,7 +16,7 @@ Last reviewed: 2026-08-09
 | GW-R08 | 离线 DK 状态回滚/复制导致 slot 重用 | Medium | High | High | monotonic counter、checkpoint、事务、重启测试 | G3 / Auditor | Closed (`e385d71`) |
 | GW-R09 | V2X quorum 仍接受自报数量/信任 | Medium | High | High | observation 必须独立验签、去重、持久化 | G3 / Auditor | Closed (`fb42230`) |
 | GW-R10 | Evidence 上传成功被误当成链上终局 | High | High | Critical | 严格状态枚举与 receipt verification；UI 负向图 | G4/G5 / Auditor | Closed (`0cbeea1`) |
-| GW-R11 | AAOS 驾驶限制使目标界面不可用 | Medium | Medium | Medium | 行驶最小界面、驻车完整界面、早期 emulator spike | G5 / UI Owner | Mitigated (`ae89892`; emulator pending) |
+| GW-R11 | AAOS 驾驶限制使目标界面不可用 | Medium | Medium | Medium | 行驶最小界面、驻车完整界面、早期 emulator spike | G5 / UI Owner | Mitigated (`70ad164`; emulator pending) |
 | GW-R12 | 顺序任务导致 16 周关键路径延迟 | Medium | Medium | Medium | 每里程碑交付真实 demo 增量；范围冻结 | PM / Planner | Open |
 | GW-R13 | 外部依赖/版本变更扩大供应链风险 | Medium | High | High | CR 明列依赖、锁版本、SBOM、离线构建验证 | G1/G6 / Security | Open |
 | GW-R14 | 旧/新 Gateway 同时存在造成路由误接 | Medium | High | High | 独立端口/profile、服务身份、默认不启 legacy adapter | G1/G6 / Ops | Open |
@@ -39,7 +39,7 @@ Last reviewed: 2026-08-09
 | GW-I01 | CR-004 仅 SUBMITTED | TASK-013..020 BLOCKED | 已授权并记录 | Closed 2026-08-09 |
 | GW-I02 | Gateway 两份旧实现核心文件不一致 | 切换基线不清晰 | V2 并行，TASK-020 后另行收敛 | Open |
 | GW-I03 | AuthorityRuntime 的 envelope seq/epoch 解析存在固定值实现 | Permit 绑定可能失效 | TASK-014 已接入 envelope 字段并有固定零值守卫 | Closed (`988897c`) |
-| GW-I04 | AAOS/Android 工程尚不存在 | UI 依赖和环境未知 | G5 已建 Android Studio skeleton；Gradle wrapper 待环境补齐 | Mitigated (`ae89892`) |
+| GW-I04 | AAOS/Android 工程尚不存在 | UI 依赖和环境未知 | G5 已建 Android Studio 工程；Gradle 8.9 wrapper、APK、lint 已通过；运行时 AVD/VHAL 仍待环境补齐 | Mitigated (`70ad164`) |
 
 ## Dependencies
 

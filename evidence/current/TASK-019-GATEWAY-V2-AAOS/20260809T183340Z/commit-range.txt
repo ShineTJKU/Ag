@@ -1,0 +1,3 @@
+base_commit=2f30fba33f4b82d11b057d8b9c5e4ad112ca6fac
+candidate_commit=70ad164
+intent=make AAOS Gradle verification reproducible and enforce it in aaos.ps1

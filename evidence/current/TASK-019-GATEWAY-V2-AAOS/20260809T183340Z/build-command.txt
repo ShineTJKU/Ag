@@ -1,0 +1,2 @@
+cd apps/aaos-cockpit && .\gradlew.bat test lint assembleDebug --no-daemon --offline --console=plain
+Wrapper distribution: Gradle 8.9 pinned in gradle/wrapper/gradle-wrapper.properties.

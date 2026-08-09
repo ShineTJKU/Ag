@@ -1,0 +1,7 @@
+Gradle 8.9 --version: PASS
+Task :app:test: UP-TO-DATE (no JVM test sources)
+Task :app:lint: PASS
+Task :app:assembleDebug: PASS
+BUILD SUCCESSFUL in 43s
+66 actionable tasks: 5 executed, 61 up-to-date
+exit_code=0

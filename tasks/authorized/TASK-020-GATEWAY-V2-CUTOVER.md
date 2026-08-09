@@ -7,10 +7,10 @@
 | decision_status | RATIFIED |
 | implementation_status | IMPLEMENTED_VERIFIED |
 | validation_status | VALIDATED_WITH_EXTERNAL_SKIPS |
-| integration_status | NOT_COMMITTED |
+| integration_status | COMMITTED |
 | acceptance_status | BLOCKED |
 | final_status | BLOCKED |
-| commit | 9e206c1 |
+| commit | 70ad164 |
 | cr | CR-004 |
 | 能力切片 | gateway-runtime / ota / digital-key / v2x / evidence / console |
 | base_commit | ae89892 |
@@ -59,15 +59,16 @@ max_remediation_rounds = 2。
 
 ## 释放记录
 
-TASK-019 已于 `ae89892` ACCEPTED，证据位于
-`evidence/current/TASK-019-GATEWAY-V2-AAOS/20260810T033000Z/`。按前置门禁释放
-TASK-020；Android APK 构建环境限制已在 TASK-019 证据中保留，系统门禁不得将其
-改写为 PASS。
+TASK-019 已于 `70ad164` ACCEPTED，证据位于
+`evidence/current/TASK-019-GATEWAY-V2-AAOS/20260809T183340Z/`。按前置门禁释放
+TASK-020；Android Gradle build 已 PASS，但运行时 AAOS/VHAL 证据仍需独立环境，
+系统门禁不得将其改写为完整 PASS。
 
 ## 系统审计收敛
 
-TASK-020 的实现与系统脚本提交为 `9e206c1`。审计证据位于
-`evidence/current/TASK-020-GATEWAY-V2-CUTOVER/20260810T040000Z/`，结果为
-`AUDIT_PASSED_WITH_LIMITATIONS`：Go 域、攻击契约、fresh archive 和 compose
-config 通过；Android Gradle/emulator、live compose E2E、性能和 Docker build
-仍为外部环境 SKIPPED/TIMEOUT。因此不得更新为 ACCEPTED，不得切换或删除旧 Gateway。
+TASK-020 的系统脚本更新提交为 `70ad164`。新的审计证据位于
+`evidence/current/TASK-020-GATEWAY-V2-CUTOVER/20260809T183340Z/`，结果仍为
+`AUDIT_PASSED_WITH_LIMITATIONS`：Go 域、攻击契约、fresh archive、compose
+config 与 AAOS Gradle build 通过；AAOS emulator/VHAL、live compose E2E、性能
+和 Docker build 仍为外部环境 SKIPPED/TIMEOUT。因此不得更新为 ACCEPTED，不得
+切换或删除旧 Gateway。

@@ -40,11 +40,11 @@ TASK-018..020 继续等待前置任务接受。释放不改变 Cloud AuthorityRu
 `evidence/current/TASK-017-GATEWAY-V2-V2X/20260810T023000Z/`，据此释放 TASK-018。
 TASK-018 已以 `0cbeea1` ACCEPTED，证据位于
 `evidence/current/TASK-018-GATEWAY-V2-EVIDENCE/20260810T030000Z/`，据此释放 TASK-019。
-TASK-019 已以 `ae89892` ACCEPTED，证据位于
-`evidence/current/TASK-019-GATEWAY-V2-AAOS/20260810T033000Z/`，据此释放 TASK-020。
-TASK-020 已以 `9e206c1` 完成系统审计实现；证据位于
-`evidence/current/TASK-020-GATEWAY-V2-CUTOVER/20260810T040000Z/`。结果为
-`AUDIT_PASSED_WITH_LIMITATIONS`，未满足独立 `AUDIT_PASSED` 的外部门禁，故不切换旧 Gateway。
+TASK-019 已以 `70ad164` ACCEPTED，证据位于
+`evidence/current/TASK-019-GATEWAY-V2-AAOS/20260809T183340Z/`，据此释放 TASK-020。
+TASK-020 的系统门禁更新为 `70ad164`；证据位于
+`evidence/current/TASK-020-GATEWAY-V2-CUTOVER/20260809T183340Z/`。结果仍为
+`AUDIT_PASSED_WITH_LIMITATIONS`，未满足独立 `AUDIT_PASSED` 的运行时/部署外部门禁，故不切换旧 Gateway。
 
 ## 授权理由
 
