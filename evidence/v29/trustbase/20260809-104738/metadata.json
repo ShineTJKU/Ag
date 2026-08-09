@@ -12,7 +12,7 @@
                          "startup_pass_path":  "PASS (identity verified + server started)",
                          "cloudapi_unit_tests":  "PASS (22 pkgs ok)"
                      },
-    "candidate_commit":  "dffc1c119f62f8edc082b2d940e6f8b223e39793",
+    "candidate_commit":  "90db6640372a937c899eeca827add3ff30f4c12c",
     "started_at":  "2026-08-09T10:47:38+08:00",
     "base_commit":  "2d9b3ec",
     "changed_paths":  [
