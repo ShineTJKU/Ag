@@ -1,0 +1,10 @@
+== go test ./internal/controlstate/... (unit) -count=1 -v ==
+=== RUN   TestVerifierClientVerifyValid
+--- PASS: TestVerifierClientVerifyValid (0.00s)
+=== RUN   TestVerifierClientVerifyRejectedFailClosed
+--- PASS: TestVerifierClientVerifyRejectedFailClosed (0.00s)
+=== RUN   TestVerifierClientVerifyServerErrorStillRejected
+--- PASS: TestVerifierClientVerifyServerErrorStillRejected (0.00s)
+PASS
+ok  	aegisdrive/cloud-workers-go/internal/controlstate	2.650s
+rc=0

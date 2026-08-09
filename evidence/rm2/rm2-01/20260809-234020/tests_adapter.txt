@@ -1,0 +1,6 @@
+== Adapter integration (production chain) ==
+=== RUN   TestControlStateAdapter
+--- PASS: TestControlStateAdapter (0.37s)
+PASS
+ok  	aegisdrive/cloud-workers-go/internal/controlstate	3.738s
+rc=0

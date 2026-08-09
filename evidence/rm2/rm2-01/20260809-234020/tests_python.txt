@@ -1,0 +1,23 @@
+﻿============================= test session starts ==============================
+platform linux -- Python 3.12.13, pytest-9.1.1, pluggy-1.6.0 -- /usr/local/bin/python
+cachedir: .pytest_cache
+rootdir: /app
+collecting ... collected 15 items
+
+tests/test_kel_engine.py::test_inception_activates PASSED                [  6%]
+tests/test_kel_engine.py::test_rotation_seq_n_to_n_plus_1_old_key_deny_new_key_allow PASSED [ 13%]
+tests/test_kel_engine.py::test_rotation_wrong_prior_rejected PASSED      [ 20%]
+tests/test_kel_engine.py::test_sequence_gap_rejected PASSED              [ 26%]
+tests/test_kel_engine.py::test_tampered_event_digest_rejected PASSED     [ 33%]
+tests/test_kel_engine.py::test_signature_from_wrong_key_rejected PASSED  [ 40%]
+tests/test_kel_engine.py::test_fork_same_seq_conflicting_digest_frozen PASSED [ 46%]
+tests/test_kel_engine.py::test_next_commitment_enforced PASSED           [ 53%]
+tests/test_kel_engine.py::test_next_commitment_satisfied PASSED          [ 60%]
+tests/test_kel_engine.py::test_recovery_detected PASSED                  [ 66%]
+tests/test_kel_engine.py::test_http_verify_state_and_tamper PASSED       [ 73%]
+tests/test_kel_engine.py::TestWitnessReceiptProfile::test_valid_witness_receipt_accepted PASSED [ 80%]
+tests/test_kel_engine.py::TestWitnessReceiptProfile::test_tampered_receipt_digest_rejected PASSED [ 86%]
+tests/test_kel_engine.py::TestWitnessReceiptProfile::test_wrong_witness_signature_rejected PASSED [ 93%]
+tests/test_kel_engine.py::TestWitnessReceiptProfile::test_malformed_receipt_rejected PASSED [100%]
+
+============================== 15 passed in 8.96s ==============================

@@ -1,0 +1,15 @@
+﻿PASS  keri-verifier service reachable
+PASS  all keri-verifier pytest (Inception/Rotation/Fork/Recovery + witness/receipt)
+PASS  live_smoke: LIVE-SMOKE RESULT (PASS=17 FAIL=0)
+PASS  live_smoke: recovery to ACTIVE observed
+PASS  all generate KERI_CONTROL_EVENT_FIXTURE (real signed events)
+PASS  all up80 real-DB migration (control_states/control_events)
+PASS  all real-DB SQL store (idempotency + fork + fail-closed)
+PASS  all production chain (Gateway->HTTP->keripy->MySQL->Resolve)
+PASS  witness/receipt: valid receipt accepted (200, valid=true)
+PASS  witness/receipt: witness_state_digest recorded
+PASS  witness/receipt: tampered receipt digest rejected (valid=false)
+PASS  KERI-vector sample inception digest present
+
+RESULT: PASS=12 FAIL=0
+RM2-01 e2e: ALL PASS — KERI CONTROL STATE = PRODUCTION VERIFIED

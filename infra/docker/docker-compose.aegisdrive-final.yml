@@ -415,6 +415,22 @@ services:
       timeout: 5s
       retries: 20
 
+  keri-verifier:
+    image: aegisdrive-keri-verifier:${AEGIS_IMAGE_TAG:-latest}
+    container_name: aegisdrive-keri-verifier
+    build:
+      context: ../../services/keri-verifier
+      dockerfile: Dockerfile
+    ports:
+      - "127.0.0.1:8600:8600"
+    healthcheck:
+      test: ["CMD-SHELL", "python -c 'import urllib.request,sys; s=urllib.request.urlopen(\"http://127.0.0.1:8600/v1/aids/EBv\",timeout=3).status; sys.exit(0 if s==404 or s==400 else 1)' || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 8
+      start_period: 20s
+
+
   besu:
     image: hyperledger/besu:24.12.0
     container_name: aegisdrive-besu-rpc
@@ -450,4 +466,5 @@ networks:
   aegisdrive-qbft-net:
     name: docker_aegisdrive-qbft-net
     external: true
+
 

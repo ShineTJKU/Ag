@@ -1,0 +1,49 @@
+﻿*************************** 1. row ***************************
+       Table: control_states
+Create Table: CREATE TABLE `control_states` (
+  `subject_id` varchar(128) NOT NULL,
+  `aid` varchar(64) NOT NULL,
+  `sequence_number` bigint NOT NULL,
+  `latest_event_digest` varchar(64) NOT NULL,
+  `previous_event_digest` varchar(64) NOT NULL DEFAULT '',
+  `current_key_digest` varchar(64) NOT NULL,
+  `next_key_commitment` varchar(64) NOT NULL DEFAULT '',
+  `witness_state_digest` varchar(64) NOT NULL DEFAULT '',
+  `status` varchar(24) NOT NULL,
+  `verified_at` datetime NOT NULL,
+  `verification_source` varchar(64) NOT NULL DEFAULT 'keri-verifier',
+  `version` bigint NOT NULL DEFAULT '1',
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`subject_id`),
+  UNIQUE KEY `uq_control_states_aid` (`aid`),
+  KEY `idx_control_states_status` (`status`),
+  KEY `idx_control_states_seq` (`sequence_number`),
+  CONSTRAINT `chk_control_states_status` CHECK ((`status` in (_utf8mb4'ACTIVE',_utf8mb4'ROTATING',_utf8mb4'DISPUTED',_utf8mb4'FORKED',_utf8mb4'RECOVERY_REQUIRED',_utf8mb4'REVOKED',_utf8mb4'CLOSED')))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+*************************** 1. row ***************************
+       Table: control_events
+Create Table: CREATE TABLE `control_events` (
+  `id` bigint NOT NULL AUTO_INCREMENT,
+  `aid` varchar(64) NOT NULL,
+  `sequence_number` bigint NOT NULL,
+  `event_digest` varchar(64) NOT NULL,
+  `previous_event_digest` varchar(64) NOT NULL DEFAULT '',
+  `ilk` varchar(16) NOT NULL,
+  `keys_json` json NOT NULL,
+  `next_commitment_json` json NOT NULL,
+  `key_digest` varchar(64) NOT NULL,
+  `signatures_json` json DEFAULT NULL,
+  `receipts_json` json DEFAULT NULL,
+  `verified` tinyint(1) NOT NULL DEFAULT '1',
+  `verified_at` datetime NOT NULL,
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_control_events_aid_seq_digest` (`aid`,`sequence_number`,`event_digest`),
+  KEY `idx_control_events_aid_seq` (`aid`,`sequence_number`)
+) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+subject_id	aid	sequence_number	latest_event_digest	current_key_digest	status	verification_source
+subj-ok	EG	0	ED	EC	ACTIVE	keri-verifier
+aid	sequence_number	event_digest	ilk	key_digest	verified
+aid-1	1	KDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD	rot	KB	1
+aid-1	1	Kuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu	rot	KB	1

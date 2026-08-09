@@ -1,0 +1,35 @@
+﻿# keri-verifier runtime dependencies — pinned (Decision A: version lock, containerized).
+# Generated 2026-08-09 from python:3.12-slim + keri==1.3.6 (pip freeze), libsodium23 system pkg.
+apispec==6.10.0
+attrs==26.1.0
+blake3==1.0.9
+cbor2==6.1.4
+cffi==2.1.1
+cryptography==50.0.0
+falcon==4.3.1
+hio==0.6.19
+hjson==3.1.0
+http_sfv==0.9.9
+jsonschema==4.26.0
+jsonschema-specifications==2025.9.1
+keri==1.3.6
+lmdb==1.7.5
+mnemonic==0.21
+msgpack==1.2.1
+multicommand==1.0.0
+multidict==6.7.1
+ordered-set==4.1.0
+packaging==26.3
+prettytable==3.18.0
+pycparser==3.0
+pysodium==0.7.18
+PyYAML==6.0.3
+qrcode==8.2
+referencing==0.37.0
+rpds-py==2026.6.3
+semver==3.0.4
+typing_extensions==4.16.0
+wcwidth==0.8.2
+# web server for the verifier HTTP API
+waitress==3.0.2
+

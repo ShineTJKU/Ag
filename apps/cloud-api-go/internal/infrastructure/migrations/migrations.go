@@ -96,6 +96,7 @@ var migrations = []Migration{
 	{Version: 77, Name: "create_operations_table_and_thread_operation_id", Up: up77},
 	{Version: 78, Name: "create_settlement_outbox_and_thread_settlement_fields", Up: up78},
 	{Version: 79, Name: "create_settlement_anchor_finality_constraint", Up: up79},
+	{Version: 80, Name: "create_control_state_tables", Up: up80},
 	{Version: 82, Name: "create_eligibility_profiles", Up: up82},
 	{Version: 83, Name: "create_typed_authorization_core", Up: up83},
 	{Version: 84, Name: "create_contextual_risk_tables", Up: up84},
@@ -4492,3 +4493,4 @@ func up79(db *sql.DB) error {
 	}
 	return nil
 }
+

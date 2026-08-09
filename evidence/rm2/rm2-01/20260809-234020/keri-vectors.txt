@@ -1,0 +1,26 @@
+﻿PASS  INCEPTION -> HTTP 200
+PASS  INCEPTION -> valid+ACTIVE
+PASS  INCEPTION -> seq 0
+PASS  INCEPTION -> event_digest present
+PASS  INCEPTION -> current_key_digest present
+PASS  STATE -> 200 + aid
+PASS  STATE -> ACTIVE
+PASS  ROTATION -> HTTP 200
+PASS  ROTATION -> seq 1
+PASS  ROTATION -> new key digest
+PASS  OLD KEY DENY (key set rotated)
+PASS  FORK -> rejected (valid=false)
+PASS  FORK -> status FORKED
+PASS  RECOVERY -> 200
+PASS  RECOVERY -> seq 2 + ACTIVE
+PASS  WRONG-SIG -> rejected
+PASS  UNKNOWN-AID -> 404
+LIVE-SMOKE RESULT: PASS=17 FAIL=0
+KERI-VECTOR sample aid: DITGLhIK1e0ACInc…
+KERI-VECTOR sample inception digest: EKk4zqqcJwMGUcMCvviY6oarQozxi1FctxCnEcKCmaEX
+keri-verifier live smoke: ALL PASS
+
+--- standalone signed-event vector (real keri inception/rotation) ---
+fixture written: /app/tests/vector_fixture.json
+aid: DHtja__TGRMoOssFb1FOz5Xvk1io_S_XWA_D0gC-zvOe
+inception digest: EA2uNvfivXYKcLdTQECqZ8YJyoTdviE7Ik056D5HsyTN

@@ -1,0 +1,6 @@
+== SQL store real-DB ==
+=== RUN   TestControlStateSQLStore
+--- PASS: TestControlStateSQLStore (0.73s)
+PASS
+ok  	aegisdrive/cloud-workers-go/internal/controlstate	5.666s
+rc=0

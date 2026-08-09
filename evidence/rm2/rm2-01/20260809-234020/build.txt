@@ -1,0 +1,8 @@
+== cloud-workers-go go build ./... ==
+build rc=0
+== go vet ./internal/controlstate/... ==
+vet rc=0
+== cloud-api-go go build ./... ==
+build rc=0
+== cloud-api-go go vet ./internal/infrastructure/migrations/... ==
+vet rc=0
