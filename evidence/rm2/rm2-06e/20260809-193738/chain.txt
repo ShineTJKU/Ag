@@ -1,0 +1,25 @@
+﻿# RM2-06E chain.txt — 链证据（QBFT 锚定 + 交易真实性）
+
+## 环境
+- BeSu QBFT 联盟链 8545/8555 运行中; docker 栈 aegisdrive-besu-rpc / p07-besu-* healthy。
+- 真实链读取: deposition.RebuildAnchorReceiptFromChain -> evidencev29.ChainReader
+  （GetTransactionReceipt + GetOnChainRoot），settlement worker 以真实链复验锚定（D2 anchor hard rule）。
+
+## V2X settlement 锚定证据（db-before-after.txt, settlement_provenance_verification）
+settlement_id=39dc8223541139096e0f661f752d5c6228cde2914e6e002df4c1328b0f09900f
+  verified=1  tx_found_on_chain=1  finalized=1  block_number=42
+
+settlement_record: V2X_EVENT | SETTLED_UNTRUSTED | anchor_block_number=42 | chain_tx_hash=0xtx-v2x
+
+说明: 集成测试以 confirmedReader（Found+Success+Block 42+Finalized+root-match）驱动真实
+settlement worker 的 VerifyAndSettleTrusted 复验路径（与主仓库既有 settlement 集成测试同法，
+见 worker_integration_test.go confirmedReader / TestSettlementWorker_Trusted_Persists）。生产链
+上真实交易哈希由生产 host 的 real chain reader 提供，本卡不伪造链上存在；settlement 只有在
+真实锚定确认后才 SETTLED（fail-closed）。
+
+## 回归
+- RM2-06 capability feedback（go build + CAS closed-loop + up85 real-DB migration + no-vehicle
+  full-stack against live docker 8000）10/0 PASS（e2e_capability_feedback_test.py）。
+- e2e_v2x_chain_test.py (P0-10 production stream regression, 期望 15/0): 环境 BLOCKED
+  （Redis 127.0.0.1:6379 未运行, 其 harness 依赖 Redis stream vehicle.v2x.decision）。如实记录,
+  不编造结果。

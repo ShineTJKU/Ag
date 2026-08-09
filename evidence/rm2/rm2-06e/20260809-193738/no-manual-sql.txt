@@ -1,0 +1,22 @@
+﻿# RM2-06E no-manual-sql.txt — 验收脚本/集成测试对 v2x_reputation / trust_states 无手工 SQL 断言
+
+审计目标（RM2-D2 §119 禁止 status-only/fake authorization; 审计要求: 验收脚本无手工
+UPDATE v2x_reputation / trust_states；LOWER_TRUST 从 settlement 驱动（非直接写分））。
+
+## 证据
+1. 集成测试 worker_v2x_feedback_integration_test.go 中对 v2x_reputation 的唯一写是：
+   - 种子 INSERT（entity ACTIVE/80，被 onboarded 实体合法信任状态，非降级写）
+   降级（score 80->65, status ACTIVE->ACTIVE_WITH_MONITORING）只由 production 管线写：
+     settlement worker -> feedback adapter -> coordinator.Execute -> transitionexec.LowerTrust
+     （executor.go 内 UPDATE v2x_reputation SET score=? level=? service_status=? ...）。
+   测试本身不含任何 UPDATE v2x_reputation / UPDATE trust_states 语句。
+2. 匹配检查（本 evidence 目录）:
+   - tests-integration.txt 中 TestSettlementWorker_V2X_Feedback_LowerTrustNextEval PASS,
+     worker log 	ransition=LOWER_TRUST terminal=COMPLETED -- 降级经由 settlement 驱动。
+   - db-before-after.txt: settlement_record V2X_EVENT + v2x_reputation 65/ACTIVE_WITH_MONITORING
+     + transition_requirements LOWER_TRUST SATISFIED + provenance verified=1 block=42。
+   - 无 trust_states 表（整仓 CREATE TABLE 无 trust_states; 用 "等价权威状态" v2x_reputation）。
+
+## 结论
+LOWER_TRUST 由 V2X SETTLED_UNTRUSTED settlement 经生产反馈管线驱动，
+transitionexec.LowerTrust 是 v2x_reputation 唯一降级写者。验收无手工 SQL 直写。

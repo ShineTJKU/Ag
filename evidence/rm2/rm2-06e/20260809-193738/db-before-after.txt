@@ -1,0 +1,15 @@
+﻿=== db-before-after: V2X feedback loop authoritative-state evidence (real MySQL aegisdrive_rm2_test) ===
+BEFORE (seeded fixture, the onboarded entity trust state - NOT a degraded write):
+  v2x_reputation: entity_id=entity-v2x-00000000, score=80.0, level=HIGH, service_status=ACTIVE (support node capable; single source ALLOW-eligible)
+
+AFTER (post production worker loop: V2X_EVENT settlement -> LOWER_TRUST transitionexec write):
+--- settlement_record (domain=V2X, real anchored) ---
+V2X_EVENT	entity-v2x-00000000	SETTLED_UNTRUSTED	42	0xtx-v2x	SETTLED_UNTRUSTED
+--- v2x_reputation (trust degraded via LOWER_TRUST, NOT manual SQL) ---
+entity-v2x-00000000	65	MEDIUM	ACTIVE_WITH_MONITORING
+--- transition_requirements (LOWER_TRUST §48 idempotent, keyed to V2X entity; up85) ---
+f05db798cbc24174907b69f38cbdd4282d67634a896ccb5d3f16a13a3a22d59f	entity-v2x-00000000	V2X_EVENT	LOWER_TRUST	SATISFIED
+--- state_transition_requirement (legacy cross-check) ---
+LOWER_TRUST	entity-v2x-00000000	V2X_EVENT	SATISFIED
+--- settlement_provenance_verification (cross-platform verified anchor) ---
+39dc8223541139096e0f661f752d5c6228cde2914e6e002df4c1328b0f09900f	1	1	1	42

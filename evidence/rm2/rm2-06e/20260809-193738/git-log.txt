@@ -1,0 +1,8 @@
+5e23b30 chore(rm2-01): fail-closed gate evidence - RM2-01 P2 not authorized (no card, P1 G3 not passed) + PROPOSED scope draft
+3d8d03f chore(rm2-06): seven-piece evidence set (run 20260809-191144)
+43b0950 feat(rm2-06): CapabilityEpoch productionization + Settlement->Transition CAS engine
+d9cea45 docs(governance): complete legacy 63..67 reconciliation - 65/66 PARTIALLY_SUPERSEDED (quarantine missing), 67 PARTIALLY (attestation missing), up83 retroactive ratification clarified
+6d73386 docs(governance): RM2 migration line decision A+ - main sole authority, legacy frozen, migration 85 authorized for RM2-06
+8d4b7fe chore(rm2-03): fail-closed gate evidence - RM2-03 P2 not authorized (no card, P1 G3 not passed) + PROPOSED scope draft
+7bd6341 chore(rm2-04): e2e typed-auth driver + seven-piece evidence set (run 20260809-175549)
+2af04f3 feat(rm2-04): SignedOperationEnvelope RM2 extension fields (operation_key_id/key_state_sequence/capability_epoch)
