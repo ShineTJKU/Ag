@@ -15,10 +15,10 @@
 
 .PARAMETER Instances
     Comma-separated list of "VehicleId:GatewayId:GatewayPort" entries.
-    Default: "VEH-001:GW-001:8200,VEH-002:GW-002:8300"
+    Default: "VEH-001:GW-001:18200,VEH-002:GW-002:18300"
 
 .PARAMETER CloudApiUrl
-    Cloud API base URL. Default "http://127.0.0.1:8080".
+    Cloud API base URL. Default "http://127.0.0.1:8001".
 
 .PARAMETER RuntimeRoot
     Root directory for runtime data. Default "./runtime".
@@ -35,9 +35,9 @@
 #>
 [CmdletBinding()]
 param(
-    [string]$Instances = "VEH-001:GW-001:8200,VEH-002:GW-002:8300",
+    [string]$Instances = "VEH-001:GW-001:18200,VEH-002:GW-002:18300",
 
-    [string]$CloudApiUrl = "http://127.0.0.1:8080",
+    [string]$CloudApiUrl = "http://127.0.0.1:8001",
 
     [string]$RuntimeRoot = "./runtime",
 

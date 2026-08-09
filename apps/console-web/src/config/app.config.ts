@@ -67,5 +67,5 @@ export const STORAGE_KEYS = {
 export const ROUTE_CONFIG = {
   loginPath: '/login',
   dashboardPath: '/dashboard',
-  defaultRedirect: '/dashboard'
+  defaultRedirect: '/overview/health'
 } as const

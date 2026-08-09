@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-EXE="$ROOT/apps/gateway-cpp/build/Release/aegisdrive_gateway.exe"
+EXE="$ROOT/cockpit-runtime/gateway-cpp/build/Release/aegisdrive_gateway.exe"
 if [[ ! -f "$EXE" ]]; then
   "$ROOT/scripts/aegis-cpp-build.sh"
 fi

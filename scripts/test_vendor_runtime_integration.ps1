@@ -182,7 +182,7 @@ foreach ($key in $vendorDirs.Keys) {
 # Qt HMI vendor: explicitly mark as G2 (visual reference only, not imported by main UI)
 Write-Log ""
 Write-Log "--- Qt HMI Vendor Import Status ---"
-$qtVendorQml = Join-Path $script:BaseDir "apps\qt-cockpit\qml\vendor"
+$qtVendorQml = Join-Path $script:BaseDir "cockpit-runtime\qt-cockpit\qml\vendor"
 $qtVendorExists = Test-Path $qtVendorQml
 if ($qtVendorExists) {
     $vendorQmlFiles = Get-ChildItem -Path $qtVendorQml -Name -ErrorAction SilentlyContinue
@@ -197,7 +197,7 @@ $mainQmlFiles = @("Main.qml", "Dashboard.qml", "VehicleControlPanel.qml", "OtaPr
                    "V2XProcessPanel.qml", "DigitalKeyProcessPanel.qml", "GatewayDecisionPanel.qml",
                    "RuntimeTimelinePanel.qml", "TestConsoleWindow.qml")
 foreach ($mqf in $mainQmlFiles) {
-    $mqfPath = Join-Path $script:BaseDir "apps\qt-cockpit\qml\$mqf"
+    $mqfPath = Join-Path $script:BaseDir "cockpit-runtime\qt-cockpit\qml\$mqf"
     if (Test-Path $mqfPath) {
         $content = Get-Content $mqfPath -Raw -ErrorAction SilentlyContinue
         if ($content -match 'vendor/|vendor\\') {
@@ -217,7 +217,7 @@ Write-Log "  QT_HMI_VENDOR = G2_VISUAL_REFERENCE_ONLY (vendor copied but not imp
 Write-Banner "SECTION 2: Code-Level Import / Call Chain Checks"
 
 # 2a. Automotive-OTA imports in ota_runtime.py
-$otaRuntime = Join-Path $script:BaseDir "apps\vehicle-simulator\src\ota_runtime.py"
+$otaRuntime = Join-Path $script:BaseDir "cockpit-runtime\vehicle-simulator\src\ota_runtime.py"
 if (Test-Path $otaRuntime) {
     $otaContent = Get-Content $otaRuntime -Raw
     Write-Log ""
@@ -241,8 +241,8 @@ if (Test-Path $otaRuntime) {
 # 2b. Gateway → Simulator OTA call chain
 Write-Log ""
 Write-Log "--- Gateway OTA Call Chain ---"
-$gatewaySrc = Join-Path $script:BaseDir "apps\gateway-cpp\src"
-$gatewayInclude = Join-Path $script:BaseDir "apps\gateway-cpp\include"
+$gatewaySrc = Join-Path $script:BaseDir "cockpit-runtime\gateway-cpp\src"
+$gatewayInclude = Join-Path $script:BaseDir "cockpit-runtime\gateway-cpp\include"
 
 $gwCppMatch = Get-ChildItem -Path $gatewaySrc -Filter "*.cpp" -Recurse -ErrorAction SilentlyContinue | 
     Select-String -Pattern "ota_runtime_client" -SimpleMatch
@@ -276,7 +276,7 @@ Assert-True "Gateway has no fake/mock/dummy patterns" (-not $gwExplicitFake) "Ga
 # 2c. VSS signal bus chain
 Write-Log ""
 Write-Log "--- VSS Signal Bus Chain ---"
-$signalBus = Join-Path $script:BaseDir "apps\vehicle-simulator\src\signal_bus.py"
+$signalBus = Join-Path $script:BaseDir "cockpit-runtime\vehicle-simulator\src\signal_bus.py"
 if (Test-Path $signalBus) {
     $sbContent = Get-Content $signalBus -Raw
     $sbLoadsJson = $sbContent -match 'aegisdrive_vss_signals\.json'
@@ -286,7 +286,7 @@ if (Test-Path $signalBus) {
     Assert-True "signal_bus.py validates/rejects unknown signals" $sbValidates "Validation logic found"
 }
 
-$simMain = Join-Path $script:BaseDir "apps\vehicle-simulator\src\main.py"
+$simMain = Join-Path $script:BaseDir "cockpit-runtime\vehicle-simulator\src\main.py"
 if (Test-Path $simMain) {
     $smContent = Get-Content $simMain -Raw
     $smHasSignalsRoute = $smContent -match 'simulator/signals|signal_bus'
@@ -297,9 +297,9 @@ if (Test-Path $simMain) {
 Write-Log ""
 Write-Log "--- Qt Fake Success Audit ---"
 $qtPaths = @(
-    (Join-Path $script:BaseDir "apps\qt-cockpit\qml\*.qml"),
-    (Join-Path $script:BaseDir "apps\qt-cockpit\src\*.cpp"),
-    (Join-Path $script:BaseDir "apps\qt-cockpit\src\*.hpp")
+    (Join-Path $script:BaseDir "cockpit-runtime\qt-cockpit\qml\*.qml"),
+    (Join-Path $script:BaseDir "cockpit-runtime\qt-cockpit\src\*.cpp"),
+    (Join-Path $script:BaseDir "cockpit-runtime\qt-cockpit\src\*.hpp")
 )
 
 $qtFakeMatches = @()

@@ -12,7 +12,8 @@
     AegisDriveVehicleSimulator-Windows-x64.zip.
 
 .PARAMETER OutputDir
-    Directory where the package is produced. Default "./dist".
+    Directory where the cockpit runtime package is produced. Default
+    "./cockpit-runtime/dist".
 
 .PARAMETER QtPath
     Path to Qt binaries (for copying Qt DLLs). Default
@@ -26,7 +27,7 @@
 #>
 [CmdletBinding()]
 param(
-    [string]$OutputDir = "./dist",
+    [string]$OutputDir = "./cockpit-runtime/dist",
 
     [string]$QtPath = "D:\Qt\6.11.1\mingw_64\bin",
 
@@ -90,16 +91,16 @@ Write-Host ""
 # ---------------------------------------------------------------------------
 function Find-GatewayExe {
     $candidates = @(
-        (Join-Path $ProjectRoot "apps\gateway-cpp\build\aegisdrive_gateway.exe"),
-        (Join-Path $ProjectRoot "apps\gateway-cpp\build\Release\aegisdrive_gateway.exe"),
-        (Join-Path $ProjectRoot "apps\gateway-cpp\build\Debug\aegisdrive_gateway.exe"),
-        (Join-Path $ProjectRoot "apps\gateway-cpp\build-evidence\Release\aegisdrive_gateway.exe"),
-        (Join-Path $ProjectRoot "apps\gateway-cpp\build-evidence\Debug\aegisdrive_gateway.exe")
+        (Join-Path $ProjectRoot "cockpit-runtime\gateway-cpp\build\aegisdrive_gateway.exe"),
+        (Join-Path $ProjectRoot "cockpit-runtime\gateway-cpp\build\Release\aegisdrive_gateway.exe"),
+        (Join-Path $ProjectRoot "cockpit-runtime\gateway-cpp\build\Debug\aegisdrive_gateway.exe"),
+        (Join-Path $ProjectRoot "cockpit-runtime\gateway-cpp\build-evidence\Release\aegisdrive_gateway.exe"),
+        (Join-Path $ProjectRoot "cockpit-runtime\gateway-cpp\build-evidence\Debug\aegisdrive_gateway.exe")
     )
     foreach ($c in $candidates) {
         if (Test-Path $c) { return $c }
     }
-    $found = Get-ChildItem -Path (Join-Path $ProjectRoot "apps\gateway-cpp") -Filter "aegisdrive_gateway.exe" -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+    $found = Get-ChildItem -Path (Join-Path $ProjectRoot "cockpit-runtime\gateway-cpp") -Filter "aegisdrive_gateway.exe" -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
     if ($found) { return $found.FullName }
     return $null
 }
@@ -131,14 +132,14 @@ Write-Ok "Gateway executable: $gatewayExe"
 # ---------------------------------------------------------------------------
 function Find-QtExe {
     $candidates = @(
-        (Join-Path $ProjectRoot "apps\qt-cockpit\build\aegisdrive_qt_cockpit.exe"),
-        (Join-Path $ProjectRoot "apps\qt-cockpit\build\Release\aegisdrive_qt_cockpit.exe"),
-        (Join-Path $ProjectRoot "apps\qt-cockpit\build\Debug\aegisdrive_qt_cockpit.exe")
+        (Join-Path $ProjectRoot "cockpit-runtime\qt-cockpit\build\aegisdrive_qt_cockpit.exe"),
+        (Join-Path $ProjectRoot "cockpit-runtime\qt-cockpit\build\Release\aegisdrive_qt_cockpit.exe"),
+        (Join-Path $ProjectRoot "cockpit-runtime\qt-cockpit\build\Debug\aegisdrive_qt_cockpit.exe")
     )
     foreach ($c in $candidates) {
         if (Test-Path $c) { return $c }
     }
-    $found = Get-ChildItem -Path (Join-Path $ProjectRoot "apps\qt-cockpit") -Filter "aegisdrive_qt_cockpit.exe" -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+    $found = Get-ChildItem -Path (Join-Path $ProjectRoot "cockpit-runtime\qt-cockpit") -Filter "aegisdrive_qt_cockpit.exe" -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
     if ($found) { return $found.FullName }
     return $null
 }
@@ -146,7 +147,7 @@ function Find-QtExe {
 $qtExe = Find-QtExe
 if (-not $qtExe) {
     Write-Warn2 "Qt cockpit executable not found."
-    Write-Warn2 "Please build it manually first (e.g. via cmake in apps\qt-cockpit\)."
+    Write-Warn2 "Please build it manually first (e.g. via cmake in cockpit-runtime\qt-cockpit\)."
     Write-Warn2 "Continuing packaging but the cockpit launcher will need a built exe at runtime."
 } else {
     Write-Ok "Qt cockpit executable: $qtExe"
@@ -200,7 +201,7 @@ $protocolSimWrapper = Join-Path $binDir "aegisdrive-protocol-sim.ps1"
 $protocolSimBat = Join-Path $binDir "aegisdrive-protocol-sim.cmd"
 
 # Copy the vehicle-simulator app source if available (so the wrapper can run it)
-$simSrcDir = Join-Path $ProjectRoot "apps\vehicle-simulator"
+$simSrcDir = Join-Path $ProjectRoot "cockpit-runtime\vehicle-simulator"
 $simSrcOut = Join-Path $PackageRoot "simulator-src"
 if (Test-Path $simSrcDir) {
     Write-Step "Copying vehicle-simulator source -> simulator-src\"
@@ -225,7 +226,7 @@ $wrapperPs1 = @'
 [CmdletBinding()]
 param(
     [int]$Port = 8400,
-    [string]$GatewayUrl = "http://127.0.0.1:8200"
+    [string]$GatewayUrl = "http://127.0.0.1:18200"
 )
 $ErrorActionPreference = "Stop"
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -264,8 +265,8 @@ Write-Step "Writing default config files..."
 $vehicleLocal = [ordered]@{
     vehicle_id     = "VEH-001"
     gateway_id     = "GW-001"
-    gateway_port   = 8200
-    cloud_api_url  = "http://127.0.0.1:8080"
+    gateway_port   = 18200
+    cloud_api_url  = "http://127.0.0.1:8001"
 }
 $vehicleLocal | ConvertTo-Json -Depth 5 | Set-Content -Path (Join-Path $configDir "vehicle.local.json") -Encoding UTF8
 
@@ -276,7 +277,7 @@ $gatewayLocal = [ordered]@{
 $gatewayLocal | ConvertTo-Json -Depth 5 | Set-Content -Path (Join-Path $configDir "gateway.local.json") -Encoding UTF8
 
 $cloudLocal = [ordered]@{
-    api_url          = "http://127.0.0.1:8080"
+    api_url          = "http://127.0.0.1:8001"
     timeout_seconds  = 30
 }
 $cloudLocal | ConvertTo-Json -Depth 5 | Set-Content -Path (Join-Path $configDir "cloud.local.json") -Encoding UTF8
@@ -407,8 +408,8 @@ $gatewayPort  = [int]$cfg.gateway_port
 $cloudApiUrl  = $cfg.cloud_api_url
 if (-not $vehicleId)   { $vehicleId = "VEH-001" }
 if (-not $gatewayId)   { $gatewayId = "GW-001" }
-if (-not $gatewayPort) { $gatewayPort = 8200 }
-if (-not $cloudApiUrl) { $cloudApiUrl = "http://127.0.0.1:8080" }
+if (-not $gatewayPort) { $gatewayPort = 18200 }
+if (-not $cloudApiUrl) { $cloudApiUrl = "http://127.0.0.1:8001" }
 $simulatorPort = $gatewayPort + 200
 
 Write-Step "vehicle_id=$vehicleId  gateway_id=$gatewayId  gateway_port=$gatewayPort  simulator_port=$simulatorPort"

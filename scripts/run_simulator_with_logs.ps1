@@ -1,11 +1,11 @@
 param(
-    [int]$Port = 8400,
-    [string]$GatewayBaseUrl = "http://127.0.0.1:8200"
+    [int]$Port = 18400,
+    [string]$GatewayBaseUrl = "http://127.0.0.1:18200"
 )
 
 $ErrorActionPreference = "Stop"
 $root = Resolve-Path (Join-Path $PSScriptRoot "..")
-$simAppDir = Join-Path $root "apps\vehicle-simulator"
+$simAppDir = Join-Path $root "cockpit-runtime\vehicle-simulator"
 $logDir = Join-Path $root "logs"
 
 # Ensure log directory exists

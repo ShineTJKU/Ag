@@ -9,7 +9,7 @@ function Assert-Contains([string]$Path, [string[]]$Patterns) {
     }
 }
 
-$qtPath = Join-Path $PSScriptRoot '..\apps\qt-cockpit\qml\OtaProcessPanel.qml'
+$qtPath = Join-Path $PSScriptRoot '..\cockpit-runtime\qt-cockpit\qml\OtaProcessPanel.qml'
 $consolePath = Join-Path $PSScriptRoot '..\apps\console-web\src\views\gateway\GatewayManagementView.vue'
 
 Assert-Contains $qtPath @(

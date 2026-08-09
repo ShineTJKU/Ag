@@ -119,7 +119,7 @@ export function calculateAnchorRate(status: EvidenceStatus): number {
 /**
  * 校验批次 Merkle 完整性
  *
- * 重新计算 merkle_root 或 batch_root（legacy），验证 per-event proofs。
+ * 重新计算 merkle_root，验证 per-event proofs。
  * @param batchId - 批次唯一标识
  * @returns 完整性校验报告
  */

@@ -525,8 +525,8 @@ onBeforeUnmount(() => { window.removeEventListener('keydown', onKeyDown) })
 }
 
 // 阶段描述浮现动画
-.fade-slide-enter-active { transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
-.fade-slide-leave-active { transition: all 0.2s ease-in; }
+.fade-slide-enter-active { transition: opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1), transform 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
+.fade-slide-leave-active { transition: opacity 0.2s ease-in, transform 0.2s ease-in; }
 .fade-slide-enter-from { opacity: 0; transform: translateX(-50%) translateY(10px); }
 .fade-slide-leave-to { opacity: 0; transform: translateX(-50%) translateY(-6px); }
 </style>

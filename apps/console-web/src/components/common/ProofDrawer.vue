@@ -29,14 +29,14 @@
               <span>Loading proof...</span>
             </div>
 
-            <!-- Legacy Warning -->
+            <!-- Not Merkle-Enabled Warning -->
             <div
               v-else-if="legacyError"
               class="proof-drawer__legacy"
             >
               <span class="proof-drawer__legacy-icon">&#x26A0;</span>
               <div>
-                <span class="proof-drawer__legacy-label">Legacy Batch</span>
+                <span class="proof-drawer__legacy-label">Not Merkle-Enabled</span>
                 <p class="proof-drawer__legacy-msg">
                   {{ legacyError }}
                 </p>
@@ -187,14 +187,11 @@ async function loadProof() {
     proof.value = result
   } catch (err) {
     const failure = toApiFailure(err)
-    // Legacy batch: backend returns 404 with MERKLE_PROOF_NOT_FOUND or message about legacy
-    if (failure.code === 'MERKLE_PROOF_NOT_FOUND' || failure.code === 'BATCH_NOT_FOUND') {
-      const msg = failure.message || ''
-      if (msg.toLowerCase().includes('legacy')) {
-        legacyError.value = msg
-      } else {
-        legacyError.value = `Legacy batch has no Merkle proof (batch may not support Merkle verification)`
-      }
+    // Not-merkle-enabled batch: backend returns 409 with MERKLE_NOT_ENABLED
+    // (Merkle-only 迁移后旧 batch 无 proof，统一返回 409 而非 404)
+    if (failure.code === 'MERKLE_NOT_ENABLED' || failure.code === 'MERKLE_PROOF_NOT_FOUND' || failure.code === 'BATCH_NOT_FOUND') {
+      const msg = failure.message || 'batch is not merkle-enabled; reset/rebatch required'
+      legacyError.value = msg
     } else {
       error.value = failure
     }

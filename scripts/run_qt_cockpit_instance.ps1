@@ -22,10 +22,10 @@
     Required gateway identifier, e.g. "GW-001".
 
 .PARAMETER GatewayPort
-    Gateway HTTP port. Default 8200.
+    Gateway HTTP port. Default 18200.
 
 .PARAMETER CloudApiUrl
-    Cloud API base URL. Default "http://127.0.0.1:8080".
+    Cloud API base URL. Default "http://127.0.0.1:8001".
 
 .PARAMETER RuntimeRoot
     Root directory for runtime data. Default "./runtime".
@@ -47,9 +47,9 @@ param(
     [Parameter(Mandatory = $true)]
     [string]$GatewayId,
 
-    [int]$GatewayPort = 8200,
+    [int]$GatewayPort = 18200,
 
-    [string]$CloudApiUrl = "http://127.0.0.1:8080",
+    [string]$CloudApiUrl = "http://127.0.0.1:8001",
 
     [string]$RuntimeRoot = "./runtime",
 
@@ -235,18 +235,18 @@ if (Test-Path $MingwPath) {
 # 5. Locate and start the Gateway process
 # ---------------------------------------------------------------------------
 $gatewayExeCandidates = @(
-    (Join-Path $ProjectRoot "apps\gateway-cpp\build\aegisdrive_gateway.exe"),
-    (Join-Path $ProjectRoot "apps\gateway-cpp\build\Release\aegisdrive_gateway.exe"),
-    (Join-Path $ProjectRoot "apps\gateway-cpp\build\Debug\aegisdrive_gateway.exe"),
-    (Join-Path $ProjectRoot "apps\gateway-cpp\build-evidence\Release\aegisdrive_gateway.exe"),
-    (Join-Path $ProjectRoot "apps\gateway-cpp\build-evidence\Debug\aegisdrive_gateway.exe")
+    (Join-Path $ProjectRoot "cockpit-runtime\gateway-cpp\build\aegisdrive_gateway.exe"),
+    (Join-Path $ProjectRoot "cockpit-runtime\gateway-cpp\build\Release\aegisdrive_gateway.exe"),
+    (Join-Path $ProjectRoot "cockpit-runtime\gateway-cpp\build\Debug\aegisdrive_gateway.exe"),
+    (Join-Path $ProjectRoot "cockpit-runtime\gateway-cpp\build-evidence\Release\aegisdrive_gateway.exe"),
+    (Join-Path $ProjectRoot "cockpit-runtime\gateway-cpp\build-evidence\Debug\aegisdrive_gateway.exe")
 )
 $gatewayExe = $null
 foreach ($c in $gatewayExeCandidates) {
     if (Test-Path $c) { $gatewayExe = $c; break }
 }
 if (-not $gatewayExe) {
-    $found = Get-ChildItem -Path (Join-Path $ProjectRoot "apps\gateway-cpp") -Filter "aegisdrive_gateway.exe" -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+    $found = Get-ChildItem -Path (Join-Path $ProjectRoot "cockpit-runtime\gateway-cpp") -Filter "aegisdrive_gateway.exe" -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
     if ($found) { $gatewayExe = $found.FullName }
 }
 if (-not $gatewayExe) {
@@ -309,7 +309,7 @@ if (-not $gatewayHealthy) {
 # ---------------------------------------------------------------------------
 # 7. Start the Vehicle Simulator (port = GatewayPort + 200)
 # ---------------------------------------------------------------------------
-$simAppDir = Join-Path $ProjectRoot "apps\vehicle-simulator"
+$simAppDir = Join-Path $ProjectRoot "cockpit-runtime\vehicle-simulator"
 $simMainPy = Join-Path $simAppDir "src\main.py"
 if (-not (Test-Path $simMainPy)) {
     Write-Err2 "Vehicle simulator source not found: $simMainPy"
@@ -379,16 +379,16 @@ if (-not $simHealthy) {
 # 8. Start the Qt Cockpit process
 # ---------------------------------------------------------------------------
 $qtExeCandidates = @(
-    (Join-Path $ProjectRoot "apps\qt-cockpit\build\aegisdrive_qt_cockpit.exe"),
-    (Join-Path $ProjectRoot "apps\qt-cockpit\build\Release\aegisdrive_qt_cockpit.exe"),
-    (Join-Path $ProjectRoot "apps\qt-cockpit\build\Debug\aegisdrive_qt_cockpit.exe")
+    (Join-Path $ProjectRoot "cockpit-runtime\qt-cockpit\build\aegisdrive_qt_cockpit.exe"),
+    (Join-Path $ProjectRoot "cockpit-runtime\qt-cockpit\build\Release\aegisdrive_qt_cockpit.exe"),
+    (Join-Path $ProjectRoot "cockpit-runtime\qt-cockpit\build\Debug\aegisdrive_qt_cockpit.exe")
 )
 $qtExe = $null
 foreach ($c in $qtExeCandidates) {
     if (Test-Path $c) { $qtExe = $c; break }
 }
 if (-not $qtExe) {
-    $found = Get-ChildItem -Path (Join-Path $ProjectRoot "apps\qt-cockpit") -Filter "aegisdrive_qt_cockpit.exe" -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+    $found = Get-ChildItem -Path (Join-Path $ProjectRoot "cockpit-runtime\qt-cockpit") -Filter "aegisdrive_qt_cockpit.exe" -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
     if ($found) { $qtExe = $found.FullName }
 }
 if (-not $qtExe) {

@@ -7,10 +7,10 @@ services:
     ports: ["8000:8000"]
     environment:
       AEGIS_PROFILE: local
-      AEGIS_CHAIN_RPC_URL: ${AEGIS_CHAIN_RPC_URL:-http://qbft-rpc:8545}
-      CHAIN_RPC_URL: ${AEGIS_CHAIN_RPC_URL:-http://qbft-rpc:8545}
-      BESU_RPC_URL: ${AEGIS_CHAIN_RPC_URL:-http://qbft-rpc:8545}
-      CHAIN_MODE: ${CHAIN_MODE:-qbft}
+      AEGIS_CHAIN_RPC_URL: ${AEGIS_CHAIN_RPC_URL:-http://besu:8545}
+      CHAIN_RPC_URL: ${AEGIS_CHAIN_RPC_URL:-http://besu:8545}
+      BESU_RPC_URL: ${AEGIS_CHAIN_RPC_URL:-http://besu:8545}
+      CHAIN_MODE: ${CHAIN_MODE:-cloudchain}
       CHAIN_ID: ${CHAIN_ID:-20261209}
       AEGIS_CHAIN_ID: ${AEGIS_CHAIN_ID:-20261209}
       ANCHOR_PROVIDER: ${ANCHOR_PROVIDER:-besu-real}
@@ -20,14 +20,14 @@ services:
       MINIO_SECRET_KEY: aegisdrive_local_dev_password
       MINIO_BUCKET: aegisdrive-ota
       JWT_SECRET: change-me-local-demo
-      AEGIS_BOOTSTRAP_ADMIN_PASSWORD: AegisDrive@2026
+      AEGIS_BOOTSTRAP_ADMIN_PASSWORD: AegisDrive@123456
     env_file:
       - ../../.env.example
       - ../../configs/env/platform.qbft.local.env
     volumes:
       - ../../runtime:/app/runtime
       - ../../reports:/app/reports
-    networks: [aegis-net, docker_default, docker_aegisdrive-qbft-net]
+    networks: [aegis-net]
     healthcheck:
       test: ["CMD-SHELL", "curl -f http://127.0.0.1:8000/health || exit 1"]
       interval: 30s
@@ -73,13 +73,27 @@ services:
     image: hyperledger/besu:24.5.2
     container_name: aegisdrive-besu
     ports: ["8545:8545"]
-    environment:
-      BESU_OPTS: "--rpc-http-enabled=true"
     volumes:
       - besu-data:/opt/besu/data
       - ../besu/genesis.json:/config/genesis.json:ro
       - ../besu/config.toml:/config/config.toml:ro
+      - ../../runtime/besu/nodekey.hex:/config/nodekey.hex:ro
     networks: [aegis-net]
+    command:
+      - --genesis-file=/config/genesis.json
+      - --data-path=/opt/besu/data
+      - --node-private-key-file=/config/nodekey.hex
+      - --rpc-http-enabled=true
+      - --rpc-http-host=0.0.0.0
+      - --host-allowlist=*
+      - --rpc-http-api=ETH,NET,WEB3,CLIQUE,DEBUG,TXPOOL
+      - --rpc-http-cors-origins=*
+      - --miner-enabled=true
+      - --miner-coinbase=0xb415faf4139fa65032dff3482cfda7cabc42e15f
+      - --min-gas-price=0
+      - --sync-mode=FULL
+      - --metrics-enabled=false
+      - --logging=INFO
     healthcheck:
       test: ["CMD", "sh", "-c", "echo ok"]
       interval: 30s
@@ -88,10 +102,6 @@ services:
     restart: unless-stopped
 networks:
   aegis-net: {}
-  docker_default:
-    external: true
-  docker_aegisdrive-qbft-net:
-    external: true
 volumes:
   besu-data: {}
   cloud-runtime: {}

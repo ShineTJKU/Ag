@@ -1,6 +1,7 @@
 param(
     [string]$CloudBaseUrl = "http://127.0.0.1:8000",
-    [string]$ComposeFile = "infra/docker/docker-compose.aegisdrive-final.yml"
+    [string]$ComposeFile = "infra/docker/docker-compose.aegisdrive-final.yml",
+    [string]$ComposeProject = "docker"
 )
 
 . (Join-Path $PSScriptRoot "_aegisdrive_fullstack_common.ps1")
@@ -21,7 +22,7 @@ Write-AegisLog $mainLog "Compose file: $ComposeFile"
 Push-Location $root
 try {
     Write-AegisLog $mainLog "Starting Docker cloud-chain stack"
-    docker compose -f $ComposeFile up -d --build | Tee-Object -FilePath $consoleLog -Append | Out-Host
+    docker compose -p $ComposeProject -f $ComposeFile --profile demo up -d --build --remove-orphans | Tee-Object -FilePath $consoleLog -Append | Out-Host
 
     Write-AegisLog $mainLog "Starting Gateway with AEGIS_CLOUD_BASE_URL=$CloudBaseUrl"
     & python (Join-Path $root "scripts\start_gateway.py") 2>&1 | Tee-Object -FilePath $gatewayLog -Append | Out-Host

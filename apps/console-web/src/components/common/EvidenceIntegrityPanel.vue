@@ -1,16 +1,16 @@
 <template>
   <div class="evidence-integrity">
-    <!-- Legacy Warning -->
+    <!-- Not Merkle-Enabled Warning -->
     <div
       v-if="isLegacy"
       class="evidence-integrity__legacy"
     >
       <span class="evidence-integrity__legacy-icon">&#x26A0;</span>
       <div class="evidence-integrity__legacy-body">
-        <span class="evidence-integrity__legacy-label">LEGACY_CONCAT_HASH</span>
+        <span class="evidence-integrity__legacy-label">NOT_MERKLE_ENABLED</span>
         <span class="evidence-integrity__legacy-msg">
-          该批次为历史 concat-hash 审计批次，不提供 Merkle proof。batch_root
-          保留用于历史审计兼容，不代表真实 Merkle Tree root。
+          Not Merkle-enabled; reset/rebatch required. merkle_root 缺失或该批次
+          未启用 Merkle proof 能力，无法验证完整性。
         </span>
       </div>
     </div>
@@ -26,17 +26,6 @@
 
     <!-- Root hashes -->
     <div class="evidence-integrity__rows">
-      <div
-        v-if="batch.batch_root"
-        class="evidence-integrity__row"
-      >
-        <span class="evidence-integrity__tag">batch_root</span>
-        <HashText
-          :value="batch.batch_root"
-          :head="10"
-          :tail="8"
-        />
-      </div>
       <div
         v-if="batch.merkle_root"
         class="evidence-integrity__row"
@@ -68,7 +57,7 @@
       </div>
     </div>
 
-    <!-- Verify Integrity (only for non-legacy batches) -->
+    <!-- Verify Integrity (only for merkle-enabled batches) -->
     <div
       v-if="!isLegacy"
       class="evidence-integrity__actions"
@@ -105,17 +94,6 @@
             class="check-row__value"
             :class="report.off_chain_merkle_ok ? 'check-row__value--ok' : 'check-row__value--fail'"
           >{{ report.off_chain_merkle_ok }}</span>
-        </div>
-        <div class="check-row">
-          <span
-            class="check-row__icon"
-            :class="report.off_chain_legacy_ok ? 'check-row__icon--ok' : 'check-row__icon--fail'"
-          >{{ report.off_chain_legacy_ok ? '&#x2714;' : '&#x2717;' }}</span>
-          <span class="check-row__label">OffChainLegacyOK</span>
-          <span
-            class="check-row__value"
-            :class="report.off_chain_legacy_ok ? 'check-row__value--ok' : 'check-row__value--fail'"
-          >{{ report.off_chain_legacy_ok }}</span>
         </div>
         <div class="check-row">
           <span
@@ -207,14 +185,18 @@ const verifying = ref(false)
 const report = ref<BatchIntegrityReport | null>(null)
 const verifyError = ref<{ code: string; message: string; requestId?: string } | null>(null)
 
+/**
+ * Merkle-only: a batch is "not merkle-enabled" (legacy) if merkle_root is
+ * empty. The batch_root column and is_legacy_merkle flag have been dropped.
+ */
 const isLegacy = computed(() => {
   if (!props.batch) return false
-  return props.batch.is_legacy_merkle || props.batch.merkle_root === props.batch.batch_root || !props.batch.merkle_root
+  return !props.batch.merkle_root
 })
 
 const isTrueMerkle = computed(() => {
   if (!props.batch) return false
-  return !isLegacy.value && props.batch.merkle_root && props.batch.merkle_root !== props.batch.batch_root
+  return !isLegacy.value && !!props.batch.merkle_root
 })
 
 async function onVerifyIntegrity() {

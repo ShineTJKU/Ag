@@ -17,15 +17,15 @@ Ensure-AegisDir (Join-Path $packageRoot "scripts")
 Ensure-AegisDir (Join-Path $packageRoot "logs")
 Ensure-AegisDir (Join-Path $packageRoot "evidence")
 
-$qtExe = Get-Item (Join-Path $root "apps\qt-cockpit\build\aegisdrive_qt_cockpit.exe") -ErrorAction SilentlyContinue
+$qtExe = Get-Item (Join-Path $root "cockpit-runtime\qt-cockpit\build\aegisdrive_qt_cockpit.exe") -ErrorAction SilentlyContinue
 if ($qtExe) {
     Copy-Item $qtExe.FullName (Join-Path $packageRoot "AegisDriveVehicleCockpit.exe") -Force
 }
 
-Copy-Item (Join-Path $root "apps\gateway-cpp\build-evidence\Debug\aegisdrive_gateway.exe") (Join-Path $packageRoot "gateway\aegisdrive_gateway.exe") -Force
-Copy-Item (Join-Path $root "apps\vehicle-simulator\requirements.txt") (Join-Path $packageRoot "vehicle-simulator\requirements.txt") -Force
+Copy-Item (Join-Path $root "cockpit-runtime\gateway-cpp\build-evidence\Debug\aegisdrive_gateway.exe") (Join-Path $packageRoot "gateway\aegisdrive_gateway.exe") -Force
+Copy-Item (Join-Path $root "cockpit-runtime\vehicle-simulator\requirements.txt") (Join-Path $packageRoot "vehicle-simulator\requirements.txt") -Force
 Copy-Item (Join-Path $root "scripts\start_simulator.py") (Join-Path $packageRoot "vehicle-simulator\start_simulator.py") -Force
-Copy-Item (Join-Path $root "apps\vehicle-simulator\src\*") (Join-Path $packageRoot "vehicle-simulator\src") -Recurse -Force
+Copy-Item (Join-Path $root "cockpit-runtime\vehicle-simulator\src\*") (Join-Path $packageRoot "vehicle-simulator\src") -Recurse -Force
 
 @'
 {

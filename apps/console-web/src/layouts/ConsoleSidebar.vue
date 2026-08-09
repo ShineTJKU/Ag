@@ -1,6 +1,7 @@
 <template>
   <nav
     class="console-sidebar"
+    aria-label="主导航"
     @mouseleave="closeFlyout"
   >
     <!-- Icon Rail — 64px 宽 -->
@@ -8,7 +9,7 @@
       <!-- 品牌 Logo -->
       <div
         class="rail-brand"
-        @click="navigateTo('/dashboard')"
+        @click="navigateTo('/overview/dashboard')"
       >
         <svg
           viewBox="0 0 24 24"
@@ -40,6 +41,7 @@
         class="rail-icon"
         :class="{ 'is-active': isSectionActive(section), 'is-hovered': hoveredSection === section.id }"
         :title="section.label"
+        :aria-label="section.label"
         type="button"
         @click="toggleFlyout(section)"
         @mouseenter="openFlyout(section)"
@@ -64,6 +66,7 @@
       <button
         class="rail-icon rail-icon--search"
         title="搜索 (⌘K)"
+        aria-label="搜索 (⌘K)"
         type="button"
         @click="$emit('openCommand')"
       >
@@ -178,55 +181,58 @@ const sections: NavSection[] = [
   {
     id: 'overview',
     icon: 'layout-dashboard',
-    label: '总览',
+    label: '态势总览',
     items: [
-      { id: 'dashboard', icon: 'monitor', label: '安全态势总览', route: '/dashboard' },
+      { id: 'dashboard', icon: 'monitor', label: '安全态势总览', route: '/overview/dashboard' },
+      { id: 'health-summary', icon: 'heart-pulse', label: '运营健康', route: '/overview/health' },
     ],
     footer: 'AegisDrive v2.0'
   },
   {
-    id: 'fleet',
+    id: 'assets',
     icon: 'car',
-    label: '车辆',
+    label: '资产接入',
     items: [
-      { id: 'fleet-overview', icon: 'car', label: '车辆资产', route: '/fleet' },
-      { id: 'gateway-management', icon: 'shield', label: '网关管理', route: '/gateways' },
+      { id: 'fleet-overview', icon: 'car', label: '车辆资产', route: '/ops/fleet' },
+      { id: 'gateway-management', icon: 'shield', label: '网关实例', route: '/ops/gateways' },
     ],
   },
   {
-    id: 'security',
-    icon: 'shield-check',
-    label: '安全',
+    id: 'business',
+    icon: 'activity',
+    label: '业务运营',
     items: [
-      { id: 'ota', icon: 'cloud-download', label: '可信升级', route: '/ota/releases' },
-      { id: 'digital-key', icon: 'key', label: '数字钥匙', route: '/digital-key' },
-      { id: 'v2x', icon: 'activity', label: '车路协同', route: '/v2x' },
+      { id: 'ota', icon: 'cloud-download', label: 'OTA 可信升级', route: '/ops/ota/releases' },
+      { id: 'digital-key', icon: 'key', label: '数字钥匙', route: '/ops/digital-key' },
+      { id: 'v2x', icon: 'activity', label: 'V2X 信任处置', route: '/ops/v2x' },
     ],
   },
   {
-    id: 'evidence',
+    id: 'audit',
     icon: 'file-search',
-    label: '证据',
+    label: '证据与审计',
     items: [
-      { id: 'evidence', icon: 'file-search', label: '证据审计', route: '/evidence' },
-      { id: 'logs-center', icon: 'file-text', label: '日志与审计', route: '/logs' },
+      { id: 'evidence', icon: 'file-search', label: 'Evidence Timeline', route: '/audit/evidence' },
+      { id: 'unified-audit', icon: 'file-text', label: 'Unified Audit', route: '/audit/unified' },
+      { id: 'entity-panorama', icon: 'scan', label: 'Entity Panorama', route: '/audit/entity' },
+      { id: 'logs-center', icon: 'file-text', label: 'Merkle Verification', route: '/audit/logs' },
     ],
   },
   {
-    id: 'blockchain',
+    id: 'governance',
     icon: 'link',
-    label: '链上',
+    label: '链上治理',
     items: [
-      { id: 'besu', icon: 'server', label: 'Besu 节点', route: '/besu' },
-      { id: 'governance-chain', icon: 'shield', label: '链上治理', route: '/governance' },
+      { id: 'governance-chain', icon: 'shield', label: '业务实体信誉', route: '/infra/governance' },
+      { id: 'besu', icon: 'server', label: 'Besu 节点状态', route: '/infra/besu' },
     ],
   },
   {
-    id: 'system',
-    icon: 'server',
-    label: '系统',
+    id: 'settings',
+    icon: 'settings',
+    label: '系统设置',
     items: [
-      { id: 'admin', icon: 'users', label: '用户管理', route: '/admin/users' },
+      { id: 'admin', icon: 'users', label: '用户管理', route: '/infra/users' },
     ],
   },
 ]
@@ -241,7 +247,7 @@ function isSectionActive(section: NavSection): boolean {
 }
 
 function isItemActive(item: NavItem): boolean {
-  return route.path === item.route || (item.route !== '/dashboard' && route.path.startsWith(item.route))
+  return route.path === item.route || (item.route !== '/overview/dashboard' && route.path.startsWith(item.route))
 }
 
 function openFlyout(section: NavSection) {
@@ -333,7 +339,7 @@ function navigateTo(path: string) {
   border-radius: $radius-md;
   margin-bottom: 10px;
   cursor: pointer;
-  transition: all $transition-fast;
+  transition: color $transition-fast, background $transition-fast, border-color $transition-fast, box-shadow $transition-fast;
   box-shadow: 0 4px 14px $color-primary-glow;
 
   &:hover {
@@ -359,7 +365,7 @@ function navigateTo(path: string) {
   border-radius: $radius-md;
   color: $text-tertiary;
   cursor: pointer;
-  transition: all 200ms cubic-bezier(0.4, 0, 0.2, 1);
+  transition: color 200ms cubic-bezier(0.4, 0, 0.2, 1), background 200ms cubic-bezier(0.4, 0, 0.2, 1), border-color 200ms cubic-bezier(0.4, 0, 0.2, 1);
 
   &:hover {
     color: $text-primary;
@@ -439,7 +445,7 @@ function navigateTo(path: string) {
   font-weight: 700;
   margin-top: 10px;
   cursor: pointer;
-  transition: all $transition-fast;
+  transition: transform $transition-fast, box-shadow $transition-fast;
   box-shadow: 0 2px 10px $color-primary-glow;
 
   &:hover {
@@ -477,7 +483,7 @@ function navigateTo(path: string) {
   font-weight: 450;
   border-radius: $radius-sm;
   text-decoration: none;
-  transition: all 140ms ease;
+  transition: color 140ms ease, background 140ms ease;
   cursor: pointer;
   position: relative;
 
@@ -542,10 +548,10 @@ function navigateTo(path: string) {
 
 // Flyout 滑动过渡
 .flyout-slide-enter-active {
-  transition: all 220ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1), opacity 220ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 .flyout-slide-leave-active {
-  transition: all 160ms ease-in;
+  transition: transform 160ms ease-in, opacity 160ms ease-in;
 }
 .flyout-slide-enter-from {
   opacity: 0;

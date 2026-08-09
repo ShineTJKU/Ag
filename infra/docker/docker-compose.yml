@@ -39,7 +39,7 @@ services:
     restart: unless-stopped
   gateway-cpp:
     build:
-      context: ../../apps/gateway-cpp
+      context: ../../cockpit-runtime/gateway-cpp
       dockerfile: Dockerfile
     container_name: aegisdrive-gateway-cpp
     ports: ["8200:8200"]

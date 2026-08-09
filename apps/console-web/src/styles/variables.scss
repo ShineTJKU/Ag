@@ -32,6 +32,14 @@ $color-purple: #9F7AEA;
 $color-purple-muted: rgba(159, 122, 234, 0.12);
 $color-purple-glow: rgba(159, 122, 234, 0.25);
 
+// 业务域颜色 — 4 条业务链 + 辅助域（用于 FilterTabs / DomainTag / 标识）
+$domain-ota: $color-success;           // #26D969 — OTA 可信升级
+$domain-digital-key: $color-primary;   // #4D9FFF — 数字钥匙
+$domain-v2x: $color-warning;           // #F5A623 — V2X 信任
+$domain-governance: $color-purple;     // #9F7AEA — 实体治理
+$domain-evidence: $color-info;         // #7C8BA0 — 证据审计
+$domain-gateway: $color-danger;        // #F0475B — 网关
+
 // ========== 背景层次系统 ==========
 
 // 基础层 — 准黑色深底
@@ -128,6 +136,21 @@ $shadow-glow: $shadow-focus;
 $font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
   'PingFang SC', 'Microsoft YaHei', sans-serif;
 $font-family-mono: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
+
+// 字重
+$font-weight-normal: 400;
+$font-weight-medium: 450;
+$font-weight-semibold: 600;
+$font-weight-bold: 700;
+
+// 可访问性最小字号（所有可读文本不低于此值）
+$font-size-min-accessible: 11px;
+
+// 数字等宽排版（表格/统计/审计数字列）
+@mixin tabular-nums {
+  font-variant-numeric: tabular-nums;
+  font-family: $font-family-mono;
+}
 
 // ========== 动画 ==========
 

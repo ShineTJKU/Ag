@@ -39,7 +39,7 @@ EXCLUDE_FILE_PATTERNS = (
 CORE_COMPONENTS = [
     ("Go Cloud API", "apps/cloud-api-go", "云端控制面、OTA 发布、授权治理、证据审计、Besu/MinIO/MySQL 集成"),
     ("Console Web", "apps/console-web", "前端控制台与 3D 数字孪生展示"),
-    ("C++ Gateway", "apps/gateway-cpp", "车端唯一安全裁决核心、OTA/Signal/V2X/DigitalKey 策略"),
+    ("C++ Gateway", "cockpit-runtime/gateway-cpp", "车端唯一安全裁决核心、OTA/Signal/V2X/DigitalKey 策略"),
     ("Signal Hub", "apps/signal-hub", "VSS 信号目录、信号快照、CSV replay、适配器状态"),
     ("Vehicle Digital Twin", "apps/vehicle-digital-twin", "车辆仿真、ECU slot、OTA agent、fleet profile"),
     ("TestBench", "apps/testbench", "验收测试套件、反作弊审计和报告聚合"),
@@ -266,7 +266,7 @@ def scan_endpoints() -> list[Endpoint]:
     endpoints: list[Endpoint] = []
     sources = [
         ("Cloud API", ROOT / "apps/cloud-api-go/internal/http/router.go", re.compile(r"r\.(Get|Post|Put|Patch|Delete)\(\"([^\"]+)\"")),
-        ("Gateway C++", ROOT / "apps/gateway-cpp/src/gateway_api_routes.cpp", re.compile(r"server\.(Get|Post|Put|Patch|Delete)\(\"([^\"]+)\"")),
+        ("Gateway C++", ROOT / "cockpit-runtime/gateway-cpp/src/gateway_api_routes.cpp", re.compile(r"server\.(Get|Post|Put|Patch|Delete)\(\"([^\"]+)\"")),
     ]
     for service, path, regex in sources:
         if not path.exists():
@@ -332,7 +332,7 @@ def generate_api_docs(endpoints: list[Endpoint]) -> None:
         f"- 文档版本：0.1.0-audit-{STAMP}",
         f"- 生成时间：{NOW.isoformat(timespec='seconds')}",
         "- 适用项目：AegisDrive 基于区块链的智能网联汽车多域认证、可信升级与安全审计防护平台",
-        "- 生成方式：扫描 `apps/cloud-api-go/internal/http/router.go`、`apps/gateway-cpp/src/gateway_api_routes.cpp`、Signal Hub FastAPI、Vehicle Twin FastAPI 源码。",
+        "- 生成方式：扫描 `apps/cloud-api-go/internal/http/router.go`、`cockpit-runtime/gateway-cpp/src/gateway_api_routes.cpp`、Signal Hub FastAPI、Vehicle Twin FastAPI 源码。",
         "- 鉴权方式：Cloud API 管理接口使用 JWT Bearer Token 与 RBAC 权限；Gateway/Signal Hub/Vehicle Twin 在当前工程中主要按内网服务调用建模。",
         "",
         "## 2. 总体 API 规范",
@@ -873,7 +873,7 @@ def generate_shell_scripts() -> None:
         "scripts/k8s-up.ps1": "param([switch]$DryRun)\n$mode = if ($DryRun) { '--dry-run=server' } else { '' }\nkubectl apply -k infra/k8s $mode\n",
         "scripts/k8s-down.ps1": "kubectl delete -k infra/k8s --ignore-not-found\n",
         "scripts/k8s-check.ps1": "param([switch]$DryRun)\nif ($DryRun) { kubectl apply -k infra/k8s --dry-run=client; exit $LASTEXITCODE }\nkubectl get namespace aegisdrive\nkubectl -n aegisdrive get pods,svc,ingress\nkubectl -n aegisdrive exec deploy/besu-rpc -- wget -qO- http://127.0.0.1:8545/liveness\n",
-        "scripts/build-images.ps1": "$Version = if ($env:AEGISDRIVE_VERSION) { $env:AEGISDRIVE_VERSION } else { '0.1.0' }\ndocker build -t aegisdrive/cloud-api-go:$Version -f apps/cloud-api-go/Dockerfile apps/cloud-api-go\ndocker build -t aegisdrive/gateway-cpp:$Version -f apps/gateway-cpp/Dockerfile apps/gateway-cpp\ndocker build -t aegisdrive/signal-hub:$Version -f apps/signal-hub/Dockerfile apps/signal-hub\ndocker build -t aegisdrive/vehicle-digital-twin:$Version -f apps/vehicle-digital-twin/Dockerfile apps/vehicle-digital-twin\ndocker build -t aegisdrive/console-web:$Version -f infra/docker/Dockerfile.console-web .\n",
+        "scripts/build-images.ps1": "$Version = if ($env:AEGISDRIVE_VERSION) { $env:AEGISDRIVE_VERSION } else { '0.1.0' }\ndocker build -t aegisdrive/cloud-api-go:$Version -f apps/cloud-api-go/Dockerfile apps/cloud-api-go\ndocker build -t aegisdrive/gateway-cpp:$Version -f cockpit-runtime/gateway-cpp/Dockerfile cockpit-runtime/gateway-cpp\ndocker build -t aegisdrive/signal-hub:$Version -f apps/signal-hub/Dockerfile apps/signal-hub\ndocker build -t aegisdrive/vehicle-digital-twin:$Version -f apps/vehicle-digital-twin/Dockerfile apps/vehicle-digital-twin\ndocker build -t aegisdrive/console-web:$Version -f infra/docker/Dockerfile.console-web .\n",
         "scripts/save-images.ps1": "$Version = if ($env:AEGISDRIVE_VERSION) { $env:AEGISDRIVE_VERSION } else { '0.1.0' }\nNew-Item -ItemType Directory -Force dist | Out-Null\ndocker save aegisdrive/cloud-api-go:$Version aegisdrive/gateway-cpp:$Version aegisdrive/signal-hub:$Version aegisdrive/vehicle-digital-twin:$Version aegisdrive/console-web:$Version -o dist/aegisdrive-images-$Version.tar\n",
         "scripts/load-images.ps1": "$Version = if ($env:AEGISDRIVE_VERSION) { $env:AEGISDRIVE_VERSION } else { '0.1.0' }\ndocker load -i dist/aegisdrive-images-$Version.tar\n",
         "scripts/generate-api-docs.ps1": "python scripts/aegisdrive_delivery_generator.py --only-docs\n",
@@ -882,7 +882,7 @@ def generate_shell_scripts() -> None:
         "scripts/k8s-up.sh": "#!/usr/bin/env bash\nset -euo pipefail\nkubectl apply -k infra/k8s \"$@\"\n",
         "scripts/k8s-down.sh": "#!/usr/bin/env bash\nset -euo pipefail\nkubectl delete -k infra/k8s --ignore-not-found\n",
         "scripts/k8s-check.sh": "#!/usr/bin/env bash\nset -euo pipefail\nif [[ \"${1:-}\" == \"--dry-run\" ]]; then kubectl apply -k infra/k8s --dry-run=client; exit $?; fi\nkubectl get namespace aegisdrive\nkubectl -n aegisdrive get pods,svc,ingress\n",
-        "scripts/build-images.sh": "#!/usr/bin/env bash\nset -euo pipefail\nVERSION=${AEGISDRIVE_VERSION:-0.1.0}\ndocker build -t aegisdrive/cloud-api-go:$VERSION -f apps/cloud-api-go/Dockerfile apps/cloud-api-go\ndocker build -t aegisdrive/gateway-cpp:$VERSION -f apps/gateway-cpp/Dockerfile apps/gateway-cpp\ndocker build -t aegisdrive/signal-hub:$VERSION -f apps/signal-hub/Dockerfile apps/signal-hub\ndocker build -t aegisdrive/vehicle-digital-twin:$VERSION -f apps/vehicle-digital-twin/Dockerfile apps/vehicle-digital-twin\ndocker build -t aegisdrive/console-web:$VERSION -f infra/docker/Dockerfile.console-web .\n",
+        "scripts/build-images.sh": "#!/usr/bin/env bash\nset -euo pipefail\nVERSION=${AEGISDRIVE_VERSION:-0.1.0}\ndocker build -t aegisdrive/cloud-api-go:$VERSION -f apps/cloud-api-go/Dockerfile apps/cloud-api-go\ndocker build -t aegisdrive/gateway-cpp:$VERSION -f cockpit-runtime/gateway-cpp/Dockerfile cockpit-runtime/gateway-cpp\ndocker build -t aegisdrive/signal-hub:$VERSION -f apps/signal-hub/Dockerfile apps/signal-hub\ndocker build -t aegisdrive/vehicle-digital-twin:$VERSION -f apps/vehicle-digital-twin/Dockerfile apps/vehicle-digital-twin\ndocker build -t aegisdrive/console-web:$VERSION -f infra/docker/Dockerfile.console-web .\n",
         "scripts/save-images.sh": "#!/usr/bin/env bash\nset -euo pipefail\nVERSION=${AEGISDRIVE_VERSION:-0.1.0}\nmkdir -p dist\ndocker save aegisdrive/cloud-api-go:$VERSION aegisdrive/gateway-cpp:$VERSION aegisdrive/signal-hub:$VERSION aegisdrive/vehicle-digital-twin:$VERSION aegisdrive/console-web:$VERSION -o dist/aegisdrive-images-$VERSION.tar\n",
         "scripts/load-images.sh": "#!/usr/bin/env bash\nset -euo pipefail\nVERSION=${AEGISDRIVE_VERSION:-0.1.0}\ndocker load -i dist/aegisdrive-images-$VERSION.tar\n",
         "scripts/generate-api-docs.sh": "#!/usr/bin/env bash\nset -euo pipefail\npython scripts/aegisdrive_delivery_generator.py --only-docs\n",
@@ -1029,7 +1029,7 @@ def generate_audit_reports(endpoints: list[Endpoint], findings: list[dict[str, o
         "gateway_cpp_audit.md": [
             "# C++ Gateway 审计报告",
             "",
-            "- 扫描路径：`apps/gateway-cpp`。",
+            "- 扫描路径：`cockpit-runtime/gateway-cpp`。",
             "- 已发现模块：safe_json、ota policy、signal policy、v2x policy、digital key policy、evidence、offline recovery、cross-domain checker。",
             "- 结论：源码结构符合车端裁决核心定位；运行态策略覆盖率需结合 C++ 单元测试与 TestBench 进一步确认。",
         ],

@@ -502,9 +502,9 @@
                   <span
                     v-if="isBatchLegacy(batch)"
                     class="batch-list__legacy-tag"
-                  >LEGACY</span>
+                  >NOT MERKLE-ENABLED</span>
                   <span
-                    v-else-if="batch.merkle_root && batch.merkle_root !== batch.batch_root"
+                    v-else
                     class="batch-list__merkle-tag"
                   >TRUE MERKLE</span>
                   <span
@@ -522,23 +522,17 @@
                 <span class="batch-list__value batch-list__value--mono">{{ formatNumber(batch.event_count) }}</span>
               </div>
               <div class="batch-list__row">
-                <span class="batch-list__label">batch_root</span>
-                <HashText
-                  :value="batch.batch_root"
-                  :head="10"
-                  :tail="8"
-                />
-              </div>
-              <div
-                v-if="batch.merkle_root && batch.merkle_root !== batch.batch_root"
-                class="batch-list__row"
-              >
                 <span class="batch-list__label">merkle_root</span>
                 <HashText
+                  v-if="batch.merkle_root"
                   :value="batch.merkle_root"
                   :head="10"
                   :tail="8"
                 />
+                <span
+                  v-else
+                  class="batch-list__value batch-list__value--mono"
+                >--</span>
               </div>
               <div class="batch-list__row">
                 <span class="batch-list__label">交易哈希</span>
@@ -733,8 +727,12 @@ function toggleBatchExpand(batchId: string) {
   expandedBatchId.value = expandedBatchId.value === batchId ? null : batchId
 }
 
-function isBatchLegacy(batch: { is_legacy_merkle: boolean; merkle_root: string; batch_root: string }): boolean {
-  return batch.is_legacy_merkle || batch.merkle_root === batch.batch_root || !batch.merkle_root
+/**
+ * Merkle-only: a batch is "not merkle-enabled" (legacy) if merkle_root is
+ * empty. The batch_root column and is_legacy_merkle flag have been dropped.
+ */
+function isBatchLegacy(batch: { merkle_root: string }): boolean {
+  return !batch.merkle_root
 }
 
 /**

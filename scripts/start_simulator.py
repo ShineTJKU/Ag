@@ -1,14 +1,18 @@
 import subprocess
 import os
 import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
 
 # Set environment variables
 env = os.environ.copy()
-env['PYTHONPATH'] = r'C:\Users\29170\Desktop\AegisDrive'
+env['PYTHONPATH'] = str(ROOT)
 env['AEGIS_GATEWAY_URL'] = 'http://127.0.0.1:8200'
 
-sim_dir = r'C:\Users\29170\Desktop\AegisDrive\apps\vehicle-simulator'
-python_exe = os.path.join(sim_dir, '.venv', 'Scripts', 'python.exe')
+sim_dir = ROOT / 'cockpit-runtime' / 'vehicle-simulator'
+venv_python = sim_dir / '.venv' / 'Scripts' / 'python.exe'
+python_exe = str(venv_python if venv_python.exists() else Path(sys.executable))
 
 # Start uvicorn
 cmd = [python_exe, '-m', 'uvicorn', 'src.main:app', '--host', '0.0.0.0', '--port', '8400', '--log-level', 'warning']
@@ -18,7 +22,7 @@ print(f"Working directory: {sim_dir}")
 
 proc = subprocess.Popen(
     cmd,
-    cwd=sim_dir,
+    cwd=str(sim_dir),
     env=env,
     stdout=subprocess.PIPE,
     stderr=subprocess.STDOUT,

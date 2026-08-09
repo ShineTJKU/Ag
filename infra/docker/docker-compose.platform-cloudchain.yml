@@ -18,10 +18,14 @@ services:
       dockerfile: Dockerfile
     environment:
       VITE_API_BASE_URL: /api/v1
+      PROXY_API_TARGET: http://cloud-api:8000
+      PROXY_GATEWAY_TARGET: http://host.docker.internal:8200
+      PROXY_SIMULATOR_TARGET: http://host.docker.internal:8400
     ports:
       - "5173:5173"
     depends_on:
-      - cloud-api
+      cloud-api:
+        condition: service_healthy
 
   # Now Go runtime (migrated from Python/FastAPI)
   cloud-api:
@@ -34,6 +38,7 @@ services:
       - ../../configs/env/platform.local.env
     environment:
       - REPORTS_DIR=/app/reports
+      - AEGIS_BOOTSTRAP_ADMIN_PASSWORD=AegisDrive@123456
     ports:
       - "8000:8000"
     volumes:

@@ -5,7 +5,7 @@ param(
 
 $ErrorActionPreference = "Stop"
 $root = Resolve-Path (Join-Path $PSScriptRoot "..")
-$app = Join-Path $root "apps\vehicle-simulator"
+$app = Join-Path $root "cockpit-runtime\vehicle-simulator"
 $env:AEGIS_GATEWAY_URL = $GatewayUrl
 Push-Location $app
 try {

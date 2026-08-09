@@ -3,9 +3,9 @@
     <header class="network-graph__header">
       <div>
         <span>permissioned topology</span>
-        <strong>Besu QBFT 四节点联盟链</strong>
+        <strong>{{ overview.validatorSetAvailable ? 'Besu QBFT 四节点联盟链' : 'Besu CloudChain 单节点演示链' }}</strong>
       </div>
-      <small>{{ overview.onlineValidators }} / {{ overview.validatorCount }} validators online</small>
+      <small>{{ validatorSummary }}</small>
     </header>
 
     <svg
@@ -112,6 +112,12 @@ const nodes = computed(() =>
     x: POSITIONS[index]?.x ?? 490,
     y: POSITIONS[index]?.y ?? 162
   }))
+)
+
+const validatorSummary = computed(() =>
+  props.overview.validatorSetAvailable
+    ? `${props.overview.onlineValidators} / ${props.overview.validatorCount} validators online`
+    : 'RPC online · validator set not enabled in this demo stack'
 )
 
 const NODE_STATUS_TEXT: Record<BesuNodeStatus, string> = {

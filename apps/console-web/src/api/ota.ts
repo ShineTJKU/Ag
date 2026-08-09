@@ -11,7 +11,12 @@ import type {
   FirmwareChunk,
   AnchorResult,
   AccessGrant,
-  OtaCampaign
+  OtaCampaign,
+  ListCampaignTasksQuery,
+  ListCampaignTasksResponse,
+  CampaignOpsDetailResponse,
+  CampaignActionRequest,
+  CampaignActionResponse
 } from '@/types/api/ota'
 
 /**
@@ -278,5 +283,70 @@ export function revokeCampaign(campaignId: string): Promise<OtaCampaign> {
   return request<OtaCampaign>({
     method: 'POST',
     url: `/ota/campaigns/${campaignId}/revoke`
+  })
+}
+
+// ---------------------------------------------------------------------------
+// OTA install task APIs — Campaign Monitor aggregation.
+//
+// These three endpoints replace the previous 501 stubs and are backed by the
+// ota_install_tasks table (migration up46). The Campaign Monitor view calls
+// them directly — the frontend no longer self-assembles campaign progress.
+//
+// Honesty contract:
+//   - If the backend returns 501 NOT_IMPLEMENTED (table missing), the caller
+//     MUST surface BACKEND_REQUIRED — never fake task data.
+//   - ANCHORED is only reported when both tx_hash is non-empty AND
+//     block_number > 0; otherwise the server downgrades to PENDING_RECEIPT.
+//   - REVOKE requires a non-empty reason. RETRY_FAILED only acts on
+//     INSTALL_FAILED tasks. CLOSE requires all tasks to be terminal.
+// ---------------------------------------------------------------------------
+
+/**
+ * GET /ota/campaigns/{campaignId}/tasks — paged install task list.
+ *
+ * Returns 501 NOT_IMPLEMENTED when ota_install_tasks table is missing — the
+ * caller MUST surface BACKEND_REQUIRED in that case (no fake data).
+ */
+export function listCampaignTasks(
+  campaignId: string,
+  query: ListCampaignTasksQuery = {}
+): Promise<ListCampaignTasksResponse> {
+  return request<ListCampaignTasksResponse>({
+    method: 'GET',
+    url: `/ota/campaigns/${encodeURIComponent(campaignId)}/tasks`,
+    params: query
+  })
+}
+
+/**
+ * GET /ota/campaigns/{campaignId}/ops-detail — aggregated campaign ops view.
+ *
+ * Returns 501 NOT_IMPLEMENTED when ota_install_tasks table is missing — the
+ * caller MUST surface BACKEND_REQUIRED in that case.
+ */
+export function getCampaignOpsDetail(campaignId: string): Promise<CampaignOpsDetailResponse> {
+  return request<CampaignOpsDetailResponse>({
+    method: 'GET',
+    url: `/ota/campaigns/${encodeURIComponent(campaignId)}/ops-detail`
+  })
+}
+
+/**
+ * POST /ota/campaigns/{campaignId}/actions — START / PAUSE / RESUME /
+ * RETRY_FAILED / REVOKE / CLOSE.
+ *
+ * REVOKE requires a non-empty reason (400 otherwise). RETRY_FAILED only acts
+ * on INSTALL_FAILED tasks (409 otherwise). CLOSE requires all tasks to be
+ * terminal (409 otherwise).
+ */
+export function postCampaignAction(
+  campaignId: string,
+  body: CampaignActionRequest
+): Promise<CampaignActionResponse> {
+  return request<CampaignActionResponse>({
+    method: 'POST',
+    url: `/ota/campaigns/${encodeURIComponent(campaignId)}/actions`,
+    data: body
   })
 }

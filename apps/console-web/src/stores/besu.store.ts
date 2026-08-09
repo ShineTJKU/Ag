@@ -111,10 +111,14 @@ export const useBesuStore = defineStore('besu', () => {
   )
 
   const overview = computed<BesuNetworkOverview>(() => ({
-    networkName: 'AegisDrive Besu QBFT Permissioned Network',
+    networkName: chainStatus.value?.mode === 'cloudchain'
+      ? 'AegisDrive Besu CloudChain Local Network'
+      : 'AegisDrive Besu QBFT Permissioned Network',
     consensus: chainStatus.value?.consensus?.toUpperCase?.() || 'QBFT',
     validatorCount: BESU_VALIDATOR_IDENTITIES.length,
     onlineValidators: onlineValidators.value,
+    validatorSetAvailable: rawValidators.value.length > 0,
+    topologyMode: chainStatus.value?.mode === 'cloudchain' ? 'cloudchain' : 'qbft-final',
     currentBlockHeight: currentBlockHeight.value,
     latestAnchorEvidence: newestAnchoredRecord.value?.batchId || newestAnchoredRecord.value?.evidenceId,
     latestTxHash: newestAnchoredRecord.value?.txHash,
@@ -168,6 +172,7 @@ export const useBesuStore = defineStore('besu', () => {
   function resolveValidatorStatus(validator?: Validator): BesuValidatorNode['status'] {
     if (!chainStatus.value) return 'unknown'
     if (!chainStatus.value.connected) return 'offline'
+    if (chainStatus.value.mode === 'cloudchain') return 'online'
     if (!rawValidators.value.length) return 'unknown'
     if (!validator) return 'syncing'
     return validator.active ? 'online' : 'offline'
@@ -176,6 +181,7 @@ export const useBesuStore = defineStore('besu', () => {
   function resolveNetworkHealth(): BesuNetworkHealth {
     if (!chainStatus.value) return 'unknown'
     if (!chainStatus.value.connected) return 'offline'
+    if (chainStatus.value.mode === 'cloudchain' && currentBlockHeight.value != null) return 'healthy'
     if (onlineValidators.value === BESU_VALIDATOR_IDENTITIES.length) return 'healthy'
     return 'degraded'
   }

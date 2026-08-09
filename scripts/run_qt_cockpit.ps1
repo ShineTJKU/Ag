@@ -1,23 +1,37 @@
 # AegisDrive Qt Cockpit Launcher
 # Auto-locates exe, checks dependencies, sets environment, starts Qt Cockpit
 
+param(
+    [int]$GatewayPort = 18200,
+    [int]$SimulatorPort = 18400,
+    [string]$GatewayBaseUrl = "",
+    [string]$SimulatorBaseUrl = ""
+)
+
 $ErrorActionPreference = "Continue"
+
+if ([string]::IsNullOrWhiteSpace($GatewayBaseUrl)) {
+    $GatewayBaseUrl = "http://127.0.0.1:$GatewayPort"
+}
+if ([string]::IsNullOrWhiteSpace($SimulatorBaseUrl)) {
+    $SimulatorBaseUrl = "http://127.0.0.1:$SimulatorPort"
+}
 
 Write-Host "=== AegisDrive Qt Cockpit Launcher ===" -ForegroundColor Cyan
 
 # ---- 1. Locate exe ----
 $projectRoot = Split-Path -Parent $PSScriptRoot
 $exeCandidates = @(
-    "$projectRoot\apps\qt-cockpit\build\aegisdrive_qt_cockpit.exe",
-    "$projectRoot\apps\qt-cockpit\build\Debug\aegisdrive_qt_cockpit.exe",
-    "$projectRoot\apps\qt-cockpit\build\Release\aegisdrive_qt_cockpit.exe"
+    "$projectRoot\cockpit-runtime\qt-cockpit\build\aegisdrive_qt_cockpit.exe",
+    "$projectRoot\cockpit-runtime\qt-cockpit\build\Debug\aegisdrive_qt_cockpit.exe",
+    "$projectRoot\cockpit-runtime\qt-cockpit\build\Release\aegisdrive_qt_cockpit.exe"
 )
 $exePath = $null
 foreach ($c in $exeCandidates) {
     if (Test-Path $c) { $exePath = $c; break }
 }
 if (-not $exePath) {
-    $found = Get-ChildItem -Path "$projectRoot\apps\qt-cockpit\build" -Filter "aegisdrive_qt_cockpit.exe" -Recurse
+    $found = Get-ChildItem -Path "$projectRoot\cockpit-runtime\qt-cockpit\build" -Filter "aegisdrive_qt_cockpit.exe" -Recurse
     if ($found) { $exePath = $found[0].FullName }
 }
 if (-not $exePath) {
@@ -26,20 +40,20 @@ if (-not $exePath) {
 }
 Write-Host "[EXE] $exePath" -ForegroundColor Green
 
-# ---- 2. Check Gateway 8200 ----
+# ---- 2. Check Gateway ----
 try {
-    $gw = Invoke-WebRequest -Uri "http://127.0.0.1:8200/gateway/health" -TimeoutSec 3 -UseBasicParsing -ErrorAction Stop
-    Write-Host "[GATEWAY:8200] ONLINE" -ForegroundColor Green
+    $gw = Invoke-WebRequest -Uri "$GatewayBaseUrl/gateway/health" -TimeoutSec 3 -UseBasicParsing -ErrorAction Stop
+    Write-Host "[GATEWAY:$GatewayPort] ONLINE" -ForegroundColor Green
 } catch {
-    Write-Host "[GATEWAY:8200] OFFLINE — Please start Gateway first!" -ForegroundColor Yellow
+    Write-Host "[GATEWAY:$GatewayPort] OFFLINE - Please start cockpit Gateway first!" -ForegroundColor Yellow
 }
 
-# ---- 3. Check Simulator 8400 ----
+# ---- 3. Check Simulator ----
 try {
-    $sim = Invoke-WebRequest -Uri "http://127.0.0.1:8400/simulator/health" -TimeoutSec 3 -UseBasicParsing -ErrorAction Stop
-    Write-Host "[SIMULATOR:8400] ONLINE" -ForegroundColor Green
+    $sim = Invoke-WebRequest -Uri "$SimulatorBaseUrl/simulator/health" -TimeoutSec 3 -UseBasicParsing -ErrorAction Stop
+    Write-Host "[SIMULATOR:$SimulatorPort] ONLINE" -ForegroundColor Green
 } catch {
-    Write-Host "[SIMULATOR:8400] OFFLINE — Please start Simulator first!" -ForegroundColor Yellow
+    Write-Host "[SIMULATOR:$SimulatorPort] OFFLINE - Please start cockpit Simulator first!" -ForegroundColor Yellow
 }
 
 # ---- 4. Set environment ----
@@ -52,8 +66,10 @@ if (Test-Path $qtBinDir) {
     Write-Host "[PATH] Qt binary directories added" -ForegroundColor Green
 }
 
-$env:AEGIS_SIMULATOR_URL = if ($env:AEGIS_SIMULATOR_URL) { $env:AEGIS_SIMULATOR_URL } else { "http://127.0.0.1:8400" }
-$env:AEGIS_GATEWAY_URL = if ($env:AEGIS_GATEWAY_URL) { $env:AEGIS_GATEWAY_URL } else { "http://127.0.0.1:8200" }
+$env:AEGIS_SIMULATOR_URL = if ($env:AEGIS_SIMULATOR_URL) { $env:AEGIS_SIMULATOR_URL } else { $SimulatorBaseUrl }
+$env:AEGIS_GATEWAY_URL = if ($env:AEGIS_GATEWAY_URL) { $env:AEGIS_GATEWAY_URL } else { $GatewayBaseUrl }
+Write-Host "[ENV] AEGIS_GATEWAY_URL=$($env:AEGIS_GATEWAY_URL)" -ForegroundColor Green
+Write-Host "[ENV] AEGIS_SIMULATOR_URL=$($env:AEGIS_SIMULATOR_URL)" -ForegroundColor Green
 
 # ---- 5. Launch Qt Cockpit ----
 Write-Host "[LAUNCH] Starting Qt Cockpit..." -ForegroundColor Cyan

@@ -20,9 +20,9 @@
         <small>Permissioned validator set</small>
       </div>
       <div class="metric">
-        <span>Validator 在线</span>
-        <strong>{{ overview.onlineValidators }} / {{ overview.validatorCount }}</strong>
-        <small>四节点联盟链</small>
+        <span>{{ overview.topologyMode === 'cloudchain' ? '本地链节点' : 'Validator 在线' }}</span>
+        <strong>{{ validatorMetric }}</strong>
+        <small>{{ overview.validatorSetAvailable ? '四节点联盟链' : '当前为单节点演示链' }}</small>
       </div>
       <div class="metric">
         <span>当前区块高度</span>
@@ -64,6 +64,11 @@ const HEALTH_TEXT: Record<BesuNetworkOverview['networkHealth'], string> = {
 }
 
 const healthText = computed(() => HEALTH_TEXT[props.overview.networkHealth])
+const validatorMetric = computed(() =>
+  props.overview.validatorSetAvailable
+    ? `${props.overview.onlineValidators} / ${props.overview.validatorCount}`
+    : 'RPC online'
+)
 
 function formatMaybeNumber(value?: number): string {
   return typeof value === 'number' ? formatNumber(value) : '--'

@@ -57,12 +57,8 @@ export interface EvidenceBatch {
   batch_id: string
   /** 批次包含事件数 */
   event_count: number
-  /** Legacy concat-hash 根（历史审计兼容） */
-  batch_root: string
-  /** Merkle 根哈希（新批次），legacy 批次可能与 batch_root 相同 */
+  /** RFC 6962 真 Merkle root（唯一完整性根） */
   merkle_root: string
-  /** 是否为历史 concat-hash 批次（is_legacy_merkle=true 时不提供 Merkle proof） */
-  is_legacy_merkle: boolean
   /** 链上交易哈希，带 0x 前缀 */
   tx_hash: string | null
   /** 区块号 */
@@ -89,6 +85,7 @@ export interface MerkleProofResponse {
   leaf_index: number
   proof: ProofNode[]
   merkle_root: string
+  /** true = 该批次未启用 Merkle（已 reset 的旧批次） */
   is_legacy: boolean
 }
 
@@ -97,18 +94,26 @@ export interface VerifyProofResponse {
   verified: boolean
 }
 
-/** 批次完整性校验报告（POST /evidence/batches/{batchId}/verify-integrity） */
+/**
+ * 批次完整性校验报告（POST /evidence/batches/{batchId}/verify-integrity）
+ *
+ * Merkle-only 迁移后，所有 batch 都按 true Merkle Tree 验证。
+ * 旧 batch（无 proof）返回 is_legacy=true / off_chain_merkle_ok=false /
+ * proofs_ok=false / failed_events=["batch is not merkle-enabled; reset/rebatch required"]。
+ */
 export interface BatchIntegrityReport {
   batch_id: string
+  /** true = not merkle-enabled（失败状态，不是正常 legacy 路径） */
   is_legacy: boolean
+  /** 重算 merkle_root 与 DB 比对 */
   off_chain_merkle_ok: boolean
-  off_chain_legacy_ok: boolean
+  /** 逐事件 proof 验证 */
   proofs_ok: boolean
+  /** ANCHORED 批次链上比对（handler 未注入 viewer 时为 false） */
   on_chain_root_match: boolean
   on_chain_checked: boolean
   event_count: number
   recomputed_merkle_root: string
-  recomputed_batch_root: string
   on_chain_merkle_root: string
   failed_events: string[]
 }

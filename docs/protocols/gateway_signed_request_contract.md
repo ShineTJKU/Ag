@@ -76,18 +76,25 @@ with SHA-256 as the hash function.** The algorithm identifier string is
 
 ## 4. Signing Base Format (AEGIS-SIGN-V1)
 
-The canonical signing base is a UTF-8 string composed of eight fields joined by `\n`
-(newline, `0x0A`). There is no trailing newline. The fields, in order, are:
+The canonical signing base is a UTF-8 string composed of eight fields joined by `|`
+(pipe, `0x7C`). There is no trailing separator. The fields, in order, are:
 
 ```
-method + "\n" + path + "\n" + body_hash + "\n" + vehicle_id + "\n" + gateway_id + "\n" + identity_id + "\n" + timestamp + "\n" + nonce
+method + "|" + path + "|" + body_hash + "|" + vehicle_id + "|" + gateway_id + "|" + identity_id + "|" + timestamp + "|" + nonce
 ```
 
 That is, the string is:
 
 ```
-{method}\n{path}\n{body_hash}\n{vehicle_id}\n{gateway_id}\n{identity_id}\n{timestamp}\n{nonce}
+{method}|{path}|{body_hash}|{vehicle_id}|{gateway_id}|{identity_id}|{timestamp}|{nonce}
 ```
+
+> **Implementation note:** The Go (`cloud-api-go/internal/protocol`) and C++
+> (`gateway-cpp/src/protocol/protocol_contract.cpp`) implementations both use
+> the pipe `|` delimiter. Earlier drafts of this document specified `\n`; the
+> delimiter was changed to `|` to avoid ambiguity when fields contain newlines
+> and to simplify cross-language string construction. The `\n` form is no longer
+> valid.
 
 ### 4.1 Field definitions
 
@@ -411,34 +418,36 @@ The historical bug "expected 8 arguments, got 7" in the audit-row INSERT on sign
 failure is fixed. The fix is normative: any INSERT into `operator_audit_logs` for a
 signature-verification failure MUST satisfy **placeholder count == argument count**.
 
-The canonical INSERT writes 10 columns, with 10 placeholders, and 10 arguments:
+The canonical INSERT writes 11 columns, with 11 placeholders, and 11 arguments:
 
-| # | Column          | Placeholder | Argument source                                  |
-|---|-----------------|-------------|--------------------------------------------------|
-| 1 | `status`        | `?`         | literal `'FAILURE'`                              |
-| 2 | `action`        | `?`         | literal `'gateway_signature_verify'`             |
-| 3 | `gateway_id`    | `?`         | `X-Aegis-Gateway-Id` header (or NULL)            |
-| 4 | `vehicle_id`    | `?`         | `X-Aegis-Vehicle-Id` header (or NULL)            |
-| 5 | `identity_id`   | `?`         | `X-Aegis-Identity-Id` header (or NULL)           |
-| 6 | `error_code`    | `?`         | one of the Section 10 codes                      |
-| 7 | `path`          | `?`         | request path                                     |
-| 8 | `method`        | `?`         | request method                                   |
-| 9 | `ts`            | `?`         | server-side timestamp (unix seconds)             |
-| 10| `detail`        | `?`         | free-text failure reason                         |
+| # | Column            | Placeholder | Argument source                                  |
+|---|-------------------|-------------|--------------------------------------------------|
+| 1 | `action`          | `?`         | literal `'gateway_signature_verify'`             |
+| 2 | `status`          | `?`         | literal `'FAILURE'`                              |
+| 3 | `gateway_id`      | `?`         | `X-Aegis-Gateway-Id` header (or NULL)            |
+| 4 | `vehicle_id`      | `?`         | `X-Aegis-Vehicle-Id` header (or NULL)            |
+| 5 | `identity_id`     | `?`         | `X-Aegis-Identity-Id` header (or NULL)           |
+| 6 | `error_code`      | `?`         | one of the Section 10 codes                      |
+| 7 | `reason`          | `?`         | free-text failure reason                         |
+| 8 | `request_method`  | `?`         | request method                                   |
+| 9 | `request_path`    | `?`         | request path                                     |
+| 10| `request_ip`      | `?`         | request remote address                           |
+| 11| `created_at`      | `NOW()`     | server-side timestamp                            |
 
 The SQL statement is therefore:
 
 ```sql
 INSERT INTO operator_audit_logs
-    (status, action, gateway_id, vehicle_id, identity_id, error_code, path, method, ts, detail)
+    (action, status, gateway_id, vehicle_id, identity_id, error_code,
+     reason, request_method, request_path, request_ip, created_at)
 VALUES
-    (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+    (?, 'FAILURE', ?, ?, ?, ?, ?, ?, ?, ?, NOW());
 ```
 
-Ten columns. Ten placeholders. Ten arguments. Any code path that writes a different
-number of columns, placeholders, or arguments for this row is a regression and a P0
-bug. The prior bug (8 columns / 8 placeholders / 7 args, or any other mismatch) is
-forbidden.
+Eleven columns. Ten placeholders (plus `NOW()`). Ten arguments. Any code path that
+writes a different number of columns, placeholders, or arguments for this row is a
+regression and a P0 bug. The `gateway_id`, `vehicle_id`, `identity_id`, and
+`error_code` columns are added by migration up51.
 
 A unit test MUST exist that asserts the placeholder count equals the argument count
 for this INSERT. The test SHOULD also assert that the column count equals the

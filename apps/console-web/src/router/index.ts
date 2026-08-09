@@ -16,6 +16,111 @@ const routes: RouteRecordRaw[] = [
     component: () => import('@/views/auth/LoginView.vue'),
     meta: { layout: 'blank', title: '登录' }
   },
+  // ── New grouped routes ──────────────────────────────────
+  {
+    path: '/overview/dashboard',
+    name: 'OverviewDashboard',
+    component: () => import('@/views/dashboard/DashboardView.vue'),
+    meta: { layout: 'console', title: projectBranding.consoleTitle, requiresAuth: true }
+  },
+  {
+    path: '/overview/health',
+    name: 'HealthSummary',
+    component: () => import(/* webpackChunkName: "overview-health" */ '@/views/overview/HealthSummaryView.vue'),
+    meta: { layout: 'console', title: '系统健康总览', requiresAuth: true }
+  },
+  {
+    path: '/ops/fleet',
+    name: 'OpsFleetOverview',
+    component: () => import('@/views/fleet/FleetOverviewView.vue'),
+    meta: { layout: 'console', title: '车队总览', requiresAuth: true }
+  },
+  {
+    path: '/ops/fleet/:vin',
+    name: 'OpsFleetDetail',
+    component: () => import('@/views/fleet/FleetDetailView.vue'),
+    meta: { layout: 'dashboard', title: '车辆详情', requiresAuth: true }
+  },
+  {
+    path: '/ops/gateways',
+    name: 'OpsGatewayManagement',
+    component: () => import('@/views/gateway/GatewayManagementView.vue'),
+    meta: { layout: 'dashboard', title: 'Gateway 管理', requiresAuth: true }
+  },
+  {
+    path: '/ops/ota/releases',
+    name: 'OpsOtaReleases',
+    component: () => import('@/views/ota/OtaReleaseView.vue'),
+    meta: { layout: 'dashboard', title: 'OTA 固件管理', requiresAuth: true }
+  },
+  {
+    path: '/ops/ota/campaign/:campaignId',
+    name: 'OpsOtaCampaign',
+    component: () => import('@/views/ota/OtaCampaignView.vue'),
+    meta: { layout: 'dashboard', title: 'OTA 活动详情', requiresAuth: true }
+  },
+  {
+    path: '/ops/digital-key',
+    name: 'OpsDigitalKey',
+    component: () => import('@/views/digital-key/DigitalKeyView.vue'),
+    meta: { layout: 'dashboard', title: '数字钥匙状态', requiresAuth: true }
+  },
+  {
+    path: '/ops/v2x',
+    name: 'OpsV2X',
+    component: () => import('@/views/v2x/V2xView.vue'),
+    meta: { layout: 'dashboard', title: 'V2X 候选池', requiresAuth: true }
+  },
+  {
+    path: '/audit/evidence',
+    name: 'AuditEvidence',
+    component: () => import('@/views/evidence/EvidenceView.vue'),
+    meta: { layout: 'dashboard', title: '证据链视图', requiresAuth: true }
+  },
+  {
+    path: '/audit/logs',
+    name: 'AuditLogs',
+    component: () => import('@/views/logs/LogsCenterView.vue'),
+    meta: { layout: 'dashboard', title: '日志与审计中心', requiresAuth: true }
+  },
+  {
+    // :id 可选 —— 直接访问 /audit/entity 时显示实体搜索入口页，
+    // 不再被路由判定为"页面不存在"。
+    path: '/audit/entity/:id?',
+    name: 'AuditEntityPanorama',
+    component: () => import(/* webpackChunkName: "audit-entity" */ '@/views/audit/EntityPanoramaView.vue'),
+    meta: { layout: 'dashboard', title: '实体全景', requiresAuth: true }
+  },
+  // 旧路径兼容：显式重定向到规范路径，避免外部书签失效
+  {
+    path: '/audit/entity',
+    redirect: { name: 'AuditEntityPanorama' }
+  },
+  {
+    path: '/audit/unified',
+    name: 'AuditUnified',
+    component: () => import(/* webpackChunkName: "audit-unified" */ '@/views/audit/UnifiedAuditView.vue'),
+    meta: { layout: 'dashboard', title: '统一审计日志', requiresAuth: true }
+  },
+  {
+    path: '/infra/besu',
+    name: 'InfraBesuNetwork',
+    component: () => import('@/views/besu/BesuNetworkConsole.vue'),
+    meta: { layout: 'dashboard', title: 'Besu 四节点联盟链管理', requiresAuth: true }
+  },
+  {
+    path: '/infra/governance',
+    name: 'InfraGovernance',
+    component: () => import('@/views/governance/GovernanceView.vue'),
+    meta: { layout: 'dashboard', title: '链治理视图', requiresAuth: true }
+  },
+  {
+    path: '/infra/users',
+    name: 'InfraUserManagement',
+    component: () => import('@/views/admin/UserManagementView.vue'),
+    meta: { layout: 'dashboard', title: '用户管理', requiresAuth: true }
+  },
+  // ── Legacy routes (kept for backward compatibility) ─────
   {
     path: '/dashboard',
     name: 'Dashboard',
@@ -93,18 +198,6 @@ const routes: RouteRecordRaw[] = [
     meta: { layout: 'dashboard', title: '数字钥匙状态', requiresAuth: true }
   },
   {
-    path: '/dev/reports',
-    name: 'Reports',
-    component: () => import('@/views/reports/ReportsView.vue'),
-    meta: { layout: 'dashboard', title: '开发测试报告', requiresAuth: true }
-  },
-  {
-    path: '/dev/protocol',
-    name: 'ApiCenter',
-    component: () => import('@/views/api/ApiCenterView.vue'),
-    meta: { layout: 'dashboard', title: '开发接口注册表', requiresAuth: true }
-  },
-  {
     path: '/logs',
     name: 'LogsCenter',
     component: () => import('@/views/logs/LogsCenterView.vue'),
@@ -114,24 +207,8 @@ const routes: RouteRecordRaw[] = [
     path: '/settings',
     redirect: '/admin/users'
   },
-  {
-    path: '/dev/diagnostics',
-    name: 'Deployment',
-    component: () => import('@/views/deployment/DeploymentView.vue'),
-    meta: { layout: 'dashboard', title: '开发部署诊断', requiresAuth: true }
-  },
-  {
-    path: '/reports',
-    redirect: '/dev/reports'
-  },
-  {
-    path: '/api-center',
-    redirect: '/dev/protocol'
-  },
-  {
-    path: '/deployment',
-    redirect: '/dev/diagnostics'
-  },
+  // 验收部署 / 接口管理路由已移除（不属于运维控制台功能）
+  // /reports, /api-center, /deployment, /dev/reports, /dev/protocol, /dev/diagnostics 不再可访问
   {
     path: '/:pathMatch(.*)*',
     name: 'NotFound',

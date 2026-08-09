@@ -15,6 +15,16 @@ import type { BesuAnchorRecord } from '@/types/api/besu'
 
 const BESU_READ_TIMEOUT_MS = 6000
 
+type BesuPeersResponse = RawPeer[] | {
+  connected?: boolean
+  peer_count?: number
+  peers?: RawPeer[]
+}
+
+type BesuValidatorsResponse = RawValidator[] | {
+  validators?: RawValidator[]
+}
+
 export function getBesuChainStatus(): Promise<ChainStatus> {
   return request<RawChainStatus>({
     method: 'GET',
@@ -58,19 +68,25 @@ export async function getBesuLatestTransactions(): Promise<Transaction[]> {
 }
 
 export function getBesuPeers(): Promise<Peer[]> {
-  return request<RawPeer[]>({
+  return request<BesuPeersResponse>({
     method: 'GET',
     url: '/besu/peers',
     timeout: BESU_READ_TIMEOUT_MS
-  }).then(list => list.map(mapPeer))
+  }).then(payload => {
+    const list = Array.isArray(payload) ? payload : (payload.peers ?? [])
+    return list.map(mapPeer)
+  })
 }
 
 export function getBesuValidators(): Promise<Validator[]> {
-  return request<RawValidator[]>({
+  return request<BesuValidatorsResponse>({
     method: 'GET',
     url: '/besu/validators',
     timeout: BESU_READ_TIMEOUT_MS
-  }).then(list => list.map(mapValidator))
+  }).then(payload => {
+    const list = Array.isArray(payload) ? payload : (payload.validators ?? [])
+    return list.map(mapValidator)
+  })
 }
 
 export async function getValidatorDetail(validatorId: string): Promise<Validator | null> {

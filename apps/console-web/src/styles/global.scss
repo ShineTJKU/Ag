@@ -80,3 +80,21 @@ select {
   outline: 2px solid $color-primary;
   outline-offset: 2px;
 }
+
+/* 防止滚动穿透 */
+html,
+body {
+  overscroll-behavior: contain;
+}
+
+/* 尊重用户动画偏好 */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

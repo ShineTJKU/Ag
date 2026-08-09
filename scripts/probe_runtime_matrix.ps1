@@ -182,7 +182,7 @@ Write-Host ""
 # AUTH – Login to get Bearer token
 # ---------------------------------------------------------------------------
 $LoginUrl = "http://127.0.0.1:8000/api/v1/auth/login"
-$LoginBody = '{"username":"admin","password":"aegisdrive_admin_2025"}'
+$LoginBody = '{"username":"admin","password":"AegisDrive@123456"}'
 
 Write-Host "  Authenticating at $LoginUrl ..." -ForegroundColor DarkGray
 

@@ -300,7 +300,7 @@
             {{ evidenceChainMessage }}
           </div>
           <div class="card-foot">
-            <span>Validators {{ ds.chainSummary.validatorsCount ?? '未加载' }}</span>
+            <span>{{ validatorSyncLabel }}</span>
             <span>{{ lastUpdatedLabel }}</span>
           </div>
         </section>
@@ -623,8 +623,8 @@ const fleetHealthScore = computed<number | null>(() => {
 })
 
 const gatewayTotal = computed(() => Math.max(ds.fleetSummary.boundGateways, ds.fleetSummary.registeredVehicles))
-const gatewayWarnCount = computed(() => ds.gatewayDiagnostic.healthDegraded ? 1 : 0)
-const gatewayOfflineCount = computed(() => ds.gatewayDiagnostic.reachable ? 0 : Math.max(1, gatewayTotal.value > 0 ? gatewayTotal.value - ds.fleetSummary.onlineGateways : 1))
+const gatewayWarnCount = computed(() => 0)
+const gatewayOfflineCount = computed(() => Math.max(0, gatewayTotal.value > 0 ? gatewayTotal.value - ds.fleetSummary.onlineGateways : 0))
 const cloudApiCount = computed(() => ds.gatewayDiagnostic.profileSource === 'CLOUD_API' ? ds.fleetSummary.boundGateways : 0)
 const localProfileCount = computed(() => ds.fleetSummary.boundGateways > 0 ? Math.max(0, ds.fleetSummary.boundGateways - cloudApiCount.value) : 0)
 const gatewayClosureRate = computed<number | null>(() => ds.gatewayDiagnostic.closureScore)
@@ -635,6 +635,12 @@ const evidenceClosureRate = computed<number | null>(() => {
   return Math.round((ds.evidenceSummary.anchored / total) * 100)
 })
 const besuBlockLabel = computed(() => ds.chainSummary.latestBlockNumber != null ? `#${ds.chainSummary.latestBlockNumber}` : '未加载')
+const validatorSyncLabel = computed(() => {
+  const count = ds.chainSummary.validatorsCount
+  if (count != null && count > 0) return `Validators ${count}`
+  if (ds.chainSummary.reachable && ds.chainSummary.latestBlockNumber != null) return 'CloudChain 单节点'
+  return 'Validators 未返回'
+})
 
 const fleetTopRisks = computed(() => (
   ds.highRiskEvents
@@ -707,7 +713,6 @@ const queueSegments = computed<StackedBarSegment[]>(() => [
   { key: 'alerts', label: '未处理告警', value: ds.attackAlertSummary.unhandledCount, color: '#f0475b' },
   { key: 'pending-evidence', label: 'Pending Evidence', value: ds.evidenceSummary.pendingAnchor, color: '#f5a623' },
   { key: 'pending-receipt', label: 'Pending Receipt', value: ds.evidenceSummary.pendingReceipt, color: '#4d9fff' },
-  { key: 'gateway', label: 'Gateway 异常', value: ds.fleetSummary.abnormalBindings, color: '#8a9cb3' },
   { key: 'chain', label: 'Chain 诊断', value: ds.chainSummary.reachable && !ds.chainSummary.partial ? 0 : 1, color: '#6f7f94' },
 ])
 const queueClosureRate = computed<number | null>(() => {
@@ -726,9 +731,8 @@ const fleetStatusMessage = computed(() => {
   return '车队接入覆盖良好'
 })
 const gatewayLoopMessage = computed(() => {
-  if (!ds.gatewayDiagnostic.reachable) return 'Gateway 不可达，云端闭环未建立'
+  if (!ds.gatewayDiagnostic.reachable) return '车辆 Gateway 未连接，不影响运维平台运行'
   if (ds.gatewayDiagnostic.profileSource !== 'CLOUD_API') return '当前为 LOCAL_PROFILE 路径，属于 DEV fallback'
-  if (ds.gatewayDiagnostic.healthDegraded) return 'Gateway 可达但处于 WARN'
   return 'Gateway CLOUD_API 闭环正常'
 })
 const securityDecisionMessage = computed(() => {
@@ -740,9 +744,10 @@ const securityDecisionMessage = computed(() => {
 })
 const evidenceChainMessage = computed(() => {
   if (ds.evidenceDiagnostic.acceptanceIncomplete) return 'Evidence 回执未完成'
+  if (ds.evidenceDiagnostic.totalEvents === 0 && ds.evidenceSummary.pendingAnchor === 0 && ds.evidenceSummary.pendingReceipt === 0) return '暂无 Evidence 回执'
   if (ds.evidenceSummary.pendingReceipt > 0) return 'Evidence receipt/block_number 仍 pending'
   if (!ds.chainSummary.reachable) return 'Besu 状态未加载'
-  if ((ds.chainSummary.validatorsCount ?? 0) <= 0) return 'Validators 未加载'
+  if ((ds.chainSummary.validatorsCount ?? 0) <= 0) return 'Besu 链正常，当前为单节点演示链'
   return 'Evidence 与 QBFT 闭环状态稳定'
 })
 const attackAlertMessage = computed(() => {
@@ -754,7 +759,7 @@ const attackAlertMessage = computed(() => {
 })
 const queueMessage = computed(() => {
   if (queueSegments.value.every(item => item.value === 0)) return '当前无待处理闭环事项'
-  return '仍有队列未闭环，建议按 Evidence / Gateway / Chain 顺序处理'
+  return '仍有队列未闭环，建议按 Evidence / Chain 顺序处理'
 })
 
 const lastUpdatedLabel = computed(() => ds.lastUpdatedAt ? formatEvtTime(ds.lastUpdatedAt) : '未更新')

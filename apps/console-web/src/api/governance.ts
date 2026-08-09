@@ -262,3 +262,44 @@ export function revokeAuthorization(grantId: string, reason: string): Promise<Au
     data: { reason }
   })
 }
+
+export interface TrustEvent {
+  event_id: string
+  subject_id: string
+  event_type: string
+  domain: string
+  score_impact: number
+  reason_code: string
+  detail: string | null
+  evidence_id: string | null
+  anchor_status: string | null
+  timestamp: string
+}
+
+/**
+ * 获取信任事件列表
+ *
+ * 对应后端路由 GET /api/v1/governance/trust-events
+ */
+export function getTrustEvents(params?: { limit?: number; domain?: string }): Promise<TrustEvent[]> {
+  const query = new URLSearchParams()
+  if (params?.limit) query.set('limit', String(params.limit))
+  if (params?.domain) query.set('domain', params.domain)
+  const qs = query.toString()
+  return request<TrustEvent[]>({
+    method: 'GET',
+    url: `/governance/trust-events${qs ? `?${qs}` : ''}`
+  })
+}
+
+/**
+ * 获取指定主体的信任事件
+ *
+ * 对应后端路由 GET /api/v1/governance/trust-events/{subject_id}
+ */
+export function getTrustEventsBySubject(subjectId: string): Promise<TrustEvent[]> {
+  return request<TrustEvent[]>({
+    method: 'GET',
+    url: `/governance/trust-events/${subjectId}`
+  })
+}

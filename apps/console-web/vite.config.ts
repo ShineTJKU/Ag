@@ -30,15 +30,15 @@ export default defineConfig({
     port: 5173,
     proxy: {
       '/api': {
-        target: process.env.PROXY_API_TARGET || 'http://127.0.0.1:8000',
+        target: process.env.VITE_API_PROXY_TARGET || process.env.PROXY_API_TARGET || 'http://127.0.0.1:8000',
         changeOrigin: true,
       },
       '/gateway': {
-        target: process.env.PROXY_GATEWAY_TARGET || 'http://127.0.0.1:8200',
+        target: process.env.VITE_GATEWAY_PROXY_TARGET || process.env.PROXY_GATEWAY_TARGET || 'http://127.0.0.1:8200',
         changeOrigin: true,
       },
       '/simulator': {
-        target: process.env.PROXY_SIMULATOR_TARGET || 'http://127.0.0.1:8400',
+        target: process.env.VITE_SIMULATOR_PROXY_TARGET || process.env.PROXY_SIMULATOR_TARGET || 'http://127.0.0.1:8400',
         changeOrigin: true,
       },
     },

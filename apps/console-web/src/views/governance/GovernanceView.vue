@@ -23,532 +23,1214 @@
           </button>
         </div>
 
-        <PanelCard
-          title="治理概览"
-          :extra="loading ? '加载中' : '实时'"
-        >
-          <div
-            v-if="loading"
-            class="skeleton-box"
+        <!-- Tab switcher at top of left panel -->
+        <div class="gov-tabs">
+          <button
+            class="gov-tabs__btn"
+            :class="{ 'is-active': activeTab === 'business' }"
+            @click="activeTab = 'business'"
           >
-            <div class="skeleton skeleton--line" />
-            <div class="skeleton skeleton--line" />
-            <div class="skeleton skeleton--line" />
-            <div class="skeleton skeleton--line" />
-          </div>
-          <div
-            v-else
-            class="summary-grid"
+            业务治理 (Business)
+          </button>
+          <button
+            class="gov-tabs__btn"
+            :class="{ 'is-active': activeTab === 'chain' }"
+            @click="activeTab = 'chain'"
           >
-            <div class="summary-item">
-              <span class="summary-item__label">治理实体</span>
-              <span class="summary-item__value">{{ formatNumber(entities.length) }}</span>
-            </div>
-            <div class="summary-item">
-              <span class="summary-item__label">活跃实体</span>
-              <span class="summary-item__value summary-item__value--success">{{ formatNumber(activeEntityCount) }}</span>
-            </div>
-            <div class="summary-item">
-              <span class="summary-item__label">授权总数</span>
-              <span class="summary-item__value">{{ formatNumber(authorizations.length) }}</span>
-            </div>
-            <div class="summary-item">
-              <span class="summary-item__label">即将过期</span>
-              <span class="summary-item__value summary-item__value--warning">{{ formatNumber(expiringAuthorizations.length) }}</span>
-            </div>
-          </div>
-        </PanelCard>
+            链治理 (Chain)
+          </button>
+        </div>
 
-        <PanelCard title="治理闭环">
-          <div class="closure-list">
-            <button
-              v-for="item in governanceClosureItems"
-              :key="item.key"
-              type="button"
-              class="closure-item"
-              :class="`is-${item.tone}`"
-              @click="item.action"
-            >
-              <span class="closure-item__label">{{ item.label }}</span>
-              <strong>{{ item.value }}</strong>
-              <small>{{ item.source }}</small>
-            </button>
-          </div>
-        </PanelCard>
+        <!-- ════════════════════════════════════════════════════════
+             BUSINESS GOVERNANCE TAB (default)
+             ════════════════════════════════════════════════════════ -->
+        <template v-if="activeTab === 'business'">
+          <!-- Panel: Entity Reputation -->
+          <PanelCard
+            title="业务实体信誉（非 Besu validator 信誉）"
+            :extra="'独立状态机'"
+          >
+            <BackendRequiredNotice
+              v-if="repBackendRequired"
+              message="信誉服务后端未配置，无法查询业务实体信誉"
+              code="BACKEND_REQUIRED"
+            />
 
-        <PanelCard
-          title="写操作"
-          :extra="'治理管理'"
-        >
-          <div class="write-ops">
-            <div class="write-ops__section">
-              <span class="write-ops__title">注册治理实体</span>
-              <input
-                v-model="registerForm.entity_id"
-                class="form-input"
-                placeholder="实体 ID"
+            <template v-else-if="repError">
+              <div class="rep-error">
+                <span class="rep-error__icon">&#x26A0;</span>
+                <span>{{ repError.message }}</span>
+              </div>
+            </template>
+
+            <template v-else>
+              <div class="rep-search">
+                <input
+                  v-model="repSubjectInput"
+                  class="form-input"
+                  placeholder="输入 subject_id 查询"
+                  @keyup.enter="onLoadReputation"
+                >
+                <button
+                  class="action-btn action-btn--submit"
+                  :disabled="repLoading"
+                  @click="onLoadReputation"
+                >
+                  {{ repLoading ? '查询中' : '查询' }}
+                </button>
+              </div>
+
+              <div
+                v-if="repLoading"
+                class="skeleton-box"
               >
-              <select
-                v-model="registerForm.entity_type"
-                class="form-input"
+                <div class="skeleton skeleton--line" />
+                <div class="skeleton skeleton--line" />
+                <div class="skeleton skeleton--line" />
+              </div>
+
+              <div
+                v-else-if="repState"
+                class="rep-detail"
               >
-                <option value="publisher">
-                  发布者
-                </option>
-                <option value="vehicle">
-                  车辆
-                </option>
-                <option value="gateway">
-                  网关
-                </option>
-              </select>
+                <div class="rep-detail__header">
+                  <span class="rep-detail__subject cell-mono">{{ repState.subject_id }}</span>
+                  <span class="rep-detail__type">({{ repState.subject_type }})</span>
+                </div>
+
+                <!-- Use dedicated ReputationScoreBar component -->
+                <ReputationScoreBar
+                  :score="repState.score"
+                  :trust-level="repState.trust_level"
+                  :risk-level="repState.risk_level"
+                  :positive-count="repState.positive_count"
+                  :negative-count="repState.negative_count"
+                />
+
+                <div class="rep-detail__row">
+                  <span>service_status</span>
+                  <StatusPill :status="repState.service_status" />
+                </div>
+
+                <div
+                  v-if="repState.last_reason_code"
+                  class="rep-detail__row"
+                >
+                  <span>last_reason_code</span>
+                  <ReasonCodeTag :code="repState.last_reason_code" />
+                </div>
+
+                <div class="rep-detail__row">
+                  <span>last_updated_at</span>
+                  <strong class="cell-mono">{{ formatTime(repState.last_updated_at) || '--' }}</strong>
+                </div>
+
+                <!-- chain_checkpoint_status: always NOT_CONFIGURED -->
+                <div class="rep-detail__row">
+                  <span>chain_checkpoint_status</span>
+                  <span
+                    class="badge"
+                    style="color: #94A3B8; border-color: rgba(148,163,184,0.25);"
+                  >NOT_CONFIGURED</span>
+                </div>
+
+                <div class="rep-detail__hint">
+                  <span class="rep-detail__hint-tag">业务信誉</span>
+                  <span>此为 vehicle / gateway / publisher / v2x source 的业务信誉分，<strong>不是</strong> Besu / QBFT 链节点评分。</span>
+                </div>
+
+                <!-- Recent events from the lookup response -->
+                <div
+                  v-if="repRecentEvents.length"
+                  class="rep-events"
+                >
+                  <div class="rep-events__title">
+                    最近 Reputation Events ({{ repRecentEvents.length }})
+                  </div>
+                  <div
+                    v-for="ev in repRecentEvents.slice(0, 5)"
+                    :key="ev.reputation_event_id"
+                    class="rep-event"
+                  >
+                    <div class="rep-event__header">
+                      <span class="rep-event__type">{{ ev.event_type }}</span>
+                      <ReasonCodeTag
+                        v-if="ev.reason_code"
+                        :code="ev.reason_code"
+                      />
+                      <span class="rep-event__time">{{ formatTime(ev.created_at) || '--' }}</span>
+                    </div>
+                    <div class="rep-event__score">
+                      {{ ev.score_before.toFixed(2) }} → {{ ev.score_after.toFixed(2) }}
+                      ({{ ev.score_delta > 0 ? '+' : '' }}{{ ev.score_delta.toFixed(2) }})
+                    </div>
+                    <div class="rep-event__anchor">
+                      <span class="rep-event__anchor-label">evidence anchor:</span>
+                      <AnchorStatusCell
+                        :anchor-status="ev.anchor_status"
+                        :tx-hash="ev.tx_hash"
+                        :block-number="ev.block_number"
+                        :evidence-id="ev.evidence_id"
+                        size="sm"
+                      />
+                    </div>
+                    <div
+                      v-if="ev.evidence_id"
+                      class="rep-event__evidence"
+                    >
+                      <EvidenceLink :evidence-id="ev.evidence_id" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div
+                v-else
+                class="placeholder"
+              >
+                输入 subject_id 查询业务信誉
+              </div>
+            </template>
+          </PanelCard>
+
+          <!-- Panel: Reputation Events (full table) -->
+          <PanelCard
+            title="Reputation Events"
+            :extra="`${formatNumber(repEventsPage.total)} 条`"
+          >
+            <div class="rep-search">
               <input
-                v-model="registerForm.public_key"
+                v-model="repEventsSubjectInput"
                 class="form-input"
-                placeholder="公钥 (0x...)"
+                placeholder="subject_id 过滤"
+                @keyup.enter="onLoadReputationEvents"
               >
               <button
                 class="action-btn action-btn--submit"
-                :disabled="acting"
-                @click="onRegisterEntity"
+                :disabled="repEventsLoading"
+                @click="onLoadReputationEvents"
               >
-                {{ acting ? '注册中...' : '注册实体' }}
+                {{ repEventsLoading ? '加载中' : '加载' }}
               </button>
             </div>
-            <div class="write-ops__section">
-              <span class="write-ops__title">授权发布者</span>
-              <input
-                v-model="authForm.entity_id"
-                class="form-input"
-                placeholder="实体 ID"
-              >
-              <input
-                v-model="authForm.domain"
-                class="form-input"
-                placeholder="授权域 (如 ota)"
-              >
-              <button
-                class="action-btn action-btn--submit"
-                :disabled="acting"
-                @click="onAuthorize('publisher')"
-              >
-                授权发布者
-              </button>
-              <button
-                class="action-btn action-btn--submit"
-                :disabled="acting"
-                @click="onAuthorize('vehicle')"
-              >
-                授权车辆
-              </button>
-            </div>
-          </div>
 
-          <transition name="op-result-fade">
             <div
-              v-if="opResult"
-              class="op-result"
-              :class="`op-result--${opResult.type}`"
+              v-if="repEventsLoading"
+              class="skeleton-box"
             >
-              <span class="op-result__icon">{{ opResult.type === 'success' ? '✓' : '✕' }}</span>
-              <span>{{ opResult.msg }}</span>
+              <div class="skeleton skeleton--line" />
+              <div class="skeleton skeleton--line" />
+            </div>
+            <div
+              v-else-if="repEventsPage.items.length"
+              class="rep-events-table"
+            >
+              <div class="rep-events-table__head">
+                <span class="rep-events-table__col rep-events-table__col--event">event_id</span>
+                <span class="rep-events-table__col rep-events-table__col--subject">subject</span>
+                <span class="rep-events-table__col rep-events-table__col--domain">domain</span>
+                <span class="rep-events-table__col rep-events-table__col--type">type</span>
+                <span class="rep-events-table__col rep-events-table__col--scores">score</span>
+                <span class="rep-events-table__col rep-events-table__col--after">after</span>
+                <span class="rep-events-table__col rep-events-table__col--reason">reason</span>
+                <span class="rep-events-table__col rep-events-table__col--anchor">anchor</span>
+                <span class="rep-events-table__col rep-events-table__col--time">created_at</span>
+              </div>
+              <div class="rep-events-table__body">
+                <div
+                  v-for="ev in repEventsPage.items"
+                  :key="ev.reputation_event_id"
+                  class="rep-events-table__row"
+                >
+                  <span
+                    class="rep-events-table__col rep-events-table__col--event cell-mono"
+                    :title="ev.reputation_event_id"
+                  >{{ truncateHash(ev.reputation_event_id) }}</span>
+                  <span
+                    class="rep-events-table__col rep-events-table__col--subject cell-mono"
+                    :title="ev.subject_id"
+                  >{{ truncateHash(ev.subject_id) }}</span>
+                  <span class="rep-events-table__col rep-events-table__col--domain">{{ ev.domain }}</span>
+                  <span class="rep-events-table__col rep-events-table__col--type">{{ ev.event_type }}</span>
+                  <span class="rep-events-table__col rep-events-table__col--scores cell-mono">
+                    {{ ev.score_before.toFixed(2) }} {{ ev.score_delta > 0 ? '+' : '' }}{{ ev.score_delta.toFixed(2) }}
+                  </span>
+                  <span class="rep-events-table__col rep-events-table__col--after">
+                    {{ ev.trust_level_after }} / {{ ev.service_status_after }}
+                  </span>
+                  <span class="rep-events-table__col rep-events-table__col--reason">
+                    <ReasonCodeTag :code="ev.reason_code" />
+                  </span>
+                  <span class="rep-events-table__col rep-events-table__col--anchor">
+                    <AnchorStatusCell
+                      :anchor-status="ev.anchor_status"
+                      :tx-hash="ev.tx_hash"
+                      :block-number="ev.block_number"
+                      :evidence-id="ev.evidence_id"
+                      size="sm"
+                    />
+                  </span>
+                  <span class="rep-events-table__col rep-events-table__col--time cell-mono">
+                    {{ formatTime(ev.created_at) || '--' }}
+                  </span>
+                </div>
+              </div>
+            </div>
+            <div
+              v-else
+              class="placeholder"
+            >
+              输入 subject_id 加载 Reputation Events
+            </div>
+          </PanelCard>
+
+          <!-- Panel: Checkpoints -->
+          <PanelCard
+            title="Checkpoints"
+            :extra="'evidence Merkle anchor'"
+          >
+            <div class="rep-search">
               <button
-                class="op-result__close"
-                @click="opResult = null"
+                class="action-btn action-btn--submit"
+                :disabled="repLoading || !repState"
+                @click="onCreateCheckpoint"
               >
-                ×
+                {{ repLoading ? '创建中' : '创建 Checkpoint' }}
               </button>
             </div>
-          </transition>
-        </PanelCard>
 
-        <PanelCard
-          title="即将过期授权"
-          :extra="`${formatNumber(expiringAuthorizations.length)} 项`"
-        >
-          <div
-            v-if="loading"
-            class="skeleton-box"
-          >
-            <div class="skeleton skeleton--line" />
-            <div class="skeleton skeleton--line" />
-          </div>
-          <div
-            v-else-if="expiringAuthorizations.length"
-            class="expiring-list"
-          >
+            <BackendRequiredNotice
+              v-if="repBackendRequired"
+              message="信誉服务后端未配置，无法创建 Checkpoint"
+              code="BACKEND_REQUIRED"
+            />
+
             <div
-              v-for="auth in expiringAuthorizations"
-              :key="auth.grant_id"
-              class="expiring-list__item"
+              v-else-if="checkpointResult"
+              class="checkpoint-info"
             >
-              <div class="expiring-list__header">
+              <div class="checkpoint-info__row">
+                <span>checkpoint_id</span>
+                <strong class="cell-mono">{{ truncateHash(checkpointResult.checkpoint_id) }}</strong>
+              </div>
+              <div class="checkpoint-info__row">
+                <span>score</span>
+                <strong class="cell-mono">{{ checkpointResult.score.toFixed(2) }}</strong>
+              </div>
+              <div class="checkpoint-info__row">
+                <span>trust_level</span>
+                <strong>{{ checkpointResult.trust_level }}</strong>
+              </div>
+              <div class="checkpoint-info__row">
+                <span>events_root</span>
+                <strong class="cell-mono">{{ truncateHash(checkpointResult.events_root) }}</strong>
+              </div>
+              <div class="checkpoint-info__row">
+                <span>merkle_root</span>
+                <strong class="cell-mono">{{ truncateHash(checkpointResult.merkle_root) }}</strong>
+              </div>
+              <div class="checkpoint-info__row">
+                <span>evidence anchor</span>
+                <AnchorStatusCell
+                  :anchor-status="checkpointResult.anchor_status"
+                  :tx-hash="checkpointResult.tx_hash"
+                  :block-number="checkpointResult.block_number"
+                  size="sm"
+                />
+              </div>
+              <div class="checkpoint-info__row">
+                <span>on_chain_checked</span>
+                <strong :style="{ color: '#EF4444' }">false</strong>
+              </div>
+              <div class="checkpoint-info__row">
+                <span>chain_checkpoint_status</span>
                 <span
-                  class="expiring-list__entity"
-                  :title="auth.entity_id"
-                >{{ auth.entity_id }}</span>
-                <span class="badge badge--warning">{{ auth.domain }}</span>
+                  class="badge"
+                  style="color: #94A3B8; border-color: rgba(148,163,184,0.25);"
+                >NOT_CONFIGURED</span>
               </div>
-              <div class="expiring-list__footer">
-                <span class="expiring-list__label">过期时间</span>
-                <span class="expiring-list__time">{{ formatTime(auth.expires_at) || '--' }}</span>
+              <div class="checkpoint-info__hint">
+                Checkpoint 使用 evidence Merkle anchor 锚定证据，但 <strong>不</strong>等于链上合约级 checkpoint PASS。链上 checkpoint 合约未部署，chain_checkpoint_status 始终为 NOT_CONFIGURED。
               </div>
             </div>
-          </div>
-          <div
-            v-else
-            class="placeholder"
+
+            <div
+              v-else-if="!repState"
+              class="placeholder"
+            >
+              查询业务信誉后可创建 Checkpoint
+            </div>
+          </PanelCard>
+
+          <!-- Panel: Trust Events -->
+          <PanelCard
+            title="Trust Events"
+            :extra="`${formatNumber(trustEventsPage.total)} 条`"
           >
-            暂无即将过期授权
-          </div>
-        </PanelCard>
+            <div class="rep-search">
+              <input
+                v-model="trustEventsFilter"
+                class="form-input"
+                placeholder="subject_id 过滤（可选）"
+                @keyup.enter="onLoadTrustEvents"
+              >
+              <button
+                class="action-btn action-btn--submit"
+                :disabled="trustEventsLoading"
+                @click="onLoadTrustEvents"
+              >
+                {{ trustEventsLoading ? '加载中' : '加载' }}
+              </button>
+            </div>
+
+            <div
+              v-if="trustEventsLoading"
+              class="skeleton-box"
+            >
+              <div class="skeleton skeleton--line" />
+              <div class="skeleton skeleton--line" />
+            </div>
+            <div
+              v-else-if="trustEventsPage.items.length"
+              class="trust-events-list"
+            >
+              <div
+                v-for="(item, i) in trustEventsPage.items"
+                :key="i"
+                class="trust-events-list__item"
+              >
+                <div class="trust-events-list__header">
+                  <span
+                    v-if="item.domain"
+                    class="badge badge--warning"
+                  >{{ item.domain }}</span>
+                  <span class="trust-events-list__type">{{ item.event_type || '--' }}</span>
+                  <span
+                    v-if="item.subject_id"
+                    class="trust-events-list__subject cell-mono"
+                    :title="item.subject_id"
+                  >{{ truncateHash(item.subject_id) }}</span>
+                </div>
+              </div>
+            </div>
+            <div
+              v-else
+              class="placeholder"
+            >
+              点击加载 Trust Events
+            </div>
+          </PanelCard>
+        </template>
+
+        <!-- ════════════════════════════════════════════════════════
+             CHAIN GOVERNANCE TAB
+             ════════════════════════════════════════════════════════ -->
+        <template v-if="activeTab === 'chain'">
+          <PanelCard
+            title="治理概览"
+            :extra="loading ? '加载中' : '实时'"
+          >
+            <div
+              v-if="loading"
+              class="skeleton-box"
+            >
+              <div class="skeleton skeleton--line" />
+              <div class="skeleton skeleton--line" />
+              <div class="skeleton skeleton--line" />
+              <div class="skeleton skeleton--line" />
+            </div>
+            <div
+              v-else
+              class="summary-grid"
+            >
+              <div class="summary-item">
+                <span class="summary-item__label">治理实体</span>
+                <span class="summary-item__value">{{ formatNumber(entities.length) }}</span>
+              </div>
+              <div class="summary-item">
+                <span class="summary-item__label">活跃实体</span>
+                <span class="summary-item__value summary-item__value--success">{{ formatNumber(activeEntityCount) }}</span>
+              </div>
+              <div class="summary-item">
+                <span class="summary-item__label">授权总数</span>
+                <span class="summary-item__value">{{ formatNumber(authorizations.length) }}</span>
+              </div>
+              <div class="summary-item">
+                <span class="summary-item__label">即将过期</span>
+                <span class="summary-item__value summary-item__value--warning">{{ formatNumber(expiringAuthorizations.length) }}</span>
+              </div>
+            </div>
+          </PanelCard>
+
+          <PanelCard title="治理闭环">
+            <div class="closure-list">
+              <button
+                v-for="item in governanceClosureItems"
+                :key="item.key"
+                type="button"
+                class="closure-item"
+                :class="`is-${item.tone}`"
+                @click="item.action"
+              >
+                <span class="closure-item__label">{{ item.label }}</span>
+                <strong>{{ item.value }}</strong>
+                <small>{{ item.source }}</small>
+              </button>
+            </div>
+          </PanelCard>
+
+          <PanelCard
+            title="写操作"
+            :extra="'治理管理'"
+          >
+            <div class="write-ops">
+              <div class="write-ops__section">
+                <span class="write-ops__title">注册治理实体</span>
+                <input
+                  v-model="registerForm.entity_id"
+                  class="form-input"
+                  placeholder="实体 ID"
+                >
+                <select
+                  v-model="registerForm.entity_type"
+                  class="form-input"
+                >
+                  <option value="publisher">
+                    发布者
+                  </option>
+                  <option value="vehicle">
+                    车辆
+                  </option>
+                  <option value="gateway">
+                    网关
+                  </option>
+                </select>
+                <input
+                  v-model="registerForm.public_key"
+                  class="form-input"
+                  placeholder="公钥 (0x...)"
+                >
+                <button
+                  class="action-btn action-btn--submit"
+                  :disabled="acting"
+                  @click="onRegisterEntity"
+                >
+                  {{ acting ? '注册中...' : '注册实体' }}
+                </button>
+              </div>
+              <div class="write-ops__section">
+                <span class="write-ops__title">授权发布者</span>
+                <input
+                  v-model="authForm.entity_id"
+                  class="form-input"
+                  placeholder="实体 ID"
+                >
+                <input
+                  v-model="authForm.domain"
+                  class="form-input"
+                  placeholder="授权域 (如 ota)"
+                >
+                <button
+                  class="action-btn action-btn--submit"
+                  :disabled="acting"
+                  @click="onAuthorize('publisher')"
+                >
+                  授权发布者
+                </button>
+                <button
+                  class="action-btn action-btn--submit"
+                  :disabled="acting"
+                  @click="onAuthorize('vehicle')"
+                >
+                  授权车辆
+                </button>
+              </div>
+            </div>
+
+            <transition name="op-result-fade">
+              <div
+                v-if="opResult"
+                class="op-result"
+                :class="`op-result--${opResult.type}`"
+              >
+                <span class="op-result__icon">{{ opResult.type === 'success' ? '✓' : '✕' }}</span>
+                <span>{{ opResult.msg }}</span>
+                <button
+                  class="op-result__close"
+                  @click="opResult = null"
+                >
+                  ×
+                </button>
+              </div>
+            </transition>
+          </PanelCard>
+
+          <PanelCard
+            title="即将过期授权"
+            :extra="`${formatNumber(expiringAuthorizations.length)} 项`"
+          >
+            <div
+              v-if="loading"
+              class="skeleton-box"
+            >
+              <div class="skeleton skeleton--line" />
+              <div class="skeleton skeleton--line" />
+            </div>
+            <div
+              v-else-if="expiringAuthorizations.length"
+              class="expiring-list"
+            >
+              <div
+                v-for="auth in expiringAuthorizations"
+                :key="auth.grant_id"
+                class="expiring-list__item"
+              >
+                <div class="expiring-list__header">
+                  <span
+                    class="expiring-list__entity"
+                    :title="auth.entity_id"
+                  >{{ auth.entity_id }}</span>
+                  <span class="badge badge--warning">{{ auth.domain }}</span>
+                </div>
+                <div class="expiring-list__footer">
+                  <span class="expiring-list__label">过期时间</span>
+                  <span class="expiring-list__time">{{ formatTime(auth.expires_at) || '--' }}</span>
+                </div>
+              </div>
+            </div>
+            <div
+              v-else
+              class="placeholder"
+            >
+              暂无即将过期授权
+            </div>
+          </PanelCard>
+        </template>
       </div>
     </template>
 
     <template #center>
       <div class="governance__center">
-        <PanelCard
-          title="治理实体"
-          :extra="`${formatNumber(filteredEntities.length)} 个`"
-        >
-          <div class="filter-row">
-            <button
-              v-for="tab in entityTabs"
-              :key="tab.value"
-              class="filter-tab"
-              :class="{ 'is-active': activeFilter === tab.value }"
-              @click="activeFilter = tab.value"
+        <!-- ── Business tab: entity reputation + recent events ── -->
+        <template v-if="activeTab === 'business'">
+          <PanelCard
+            title="业务实体信誉查询结果"
+            :extra="repState ? repState.subject_id : '--'"
+          >
+            <div
+              v-if="repState"
+              class="rep-center-detail"
             >
-              {{ tab.label }}
-            </button>
-          </div>
+              <ReputationScoreBar
+                :score="repState.score"
+                :trust-level="repState.trust_level"
+                :risk-level="repState.risk_level"
+                :positive-count="repState.positive_count"
+                :negative-count="repState.negative_count"
+              />
 
-          <div
-            v-if="loading"
-            class="skeleton-box"
-          >
-            <div class="skeleton skeleton--line" />
-            <div class="skeleton skeleton--line" />
-            <div class="skeleton skeleton--line" />
-            <div class="skeleton skeleton--line" />
-          </div>
-          <div
-            v-else-if="filteredEntities.length"
-            class="entity-table"
-          >
-            <div class="entity-table__head">
-              <span class="entity-table__col entity-table__col--id">实体 ID</span>
-              <span class="entity-table__col entity-table__col--type">类型</span>
-              <span class="entity-table__col entity-table__col--name">主体名称</span>
-              <span class="entity-table__col entity-table__col--addr">链上地址</span>
-              <span class="entity-table__col entity-table__col--status">状态</span>
-              <span class="entity-table__col entity-table__col--tx">最近交易</span>
-              <span class="entity-table__col entity-table__col--action">操作</span>
-            </div>
-            <div class="entity-table__body">
-              <div
-                v-for="entity in filteredEntities"
-                :key="entity.entity_id"
-                class="entity-table__row"
-              >
-                <span
-                  class="entity-table__col entity-table__col--id"
-                  :title="entity.entity_id"
-                >{{ entity.entity_id }}</span>
-                <span class="entity-table__col entity-table__col--type">
+              <div class="rep-center-fields">
+                <div class="rep-center-fields__row">
+                  <span>service_status</span>
+                  <StatusPill :status="repState.service_status" />
+                </div>
+                <div class="rep-center-fields__row">
+                  <span>last_reason_code</span>
+                  <ReasonCodeTag :code="repState.last_reason_code" />
+                </div>
+                <div class="rep-center-fields__row">
+                  <span>chain_checkpoint_status</span>
                   <span
-                    class="type-badge"
-                    :style="{ color: entityTypeColor(entity.entity_type), borderColor: entityTypeColor(entity.entity_type) }"
-                  >{{ entityTypeLabel(entity.entity_type) }}</span>
-                </span>
-                <span
-                  class="entity-table__col entity-table__col--name"
-                  :title="entity.subject_name"
-                >{{ entity.subject_name || '--' }}</span>
-                <span
-                  class="entity-table__col entity-table__col--addr entity-table__col--mono"
-                  :title="entity.chain_address"
-                >{{ truncateAddress(entity.chain_address) }}</span>
-                <span class="entity-table__col entity-table__col--status">
-                  <span
-                    class="status-badge"
-                    :style="{ color: entityStatusColor(entity.status), borderColor: entityStatusColor(entity.status) }"
-                  >{{ entityStatusLabel(entity.status) }}</span>
-                </span>
-                <span
-                  class="entity-table__col entity-table__col--tx entity-table__col--mono"
-                  :title="entity.latest_tx_hash || ''"
-                >{{ entity.latest_tx_hash ? truncateHash(entity.latest_tx_hash) : '--' }}</span>
-                <span class="entity-table__col entity-table__col--action">
-                  <button
-                    v-if="entity.status === 'ACTIVE'"
-                    class="mini-btn mini-btn--danger"
-                    :disabled="acting"
-                    @click="onRevokeEntity(entity.entity_id)"
-                  >撤销</button>
-                </span>
+                    class="badge"
+                    style="color: #94A3B8; border-color: rgba(148,163,184,0.25);"
+                  >NOT_CONFIGURED</span>
+                </div>
+                <div class="rep-center-fields__row">
+                  <span>last_updated_at</span>
+                  <strong class="cell-mono">{{ formatTime(repState.last_updated_at) || '--' }}</strong>
+                </div>
               </div>
             </div>
-          </div>
-          <div
-            v-else
-            class="placeholder"
-          >
-            暂无治理实体
-          </div>
-        </PanelCard>
-
-        <PanelCard
-          title="授权列表"
-          :extra="`${formatNumber(authorizations.length)} 项`"
-        >
-          <div
-            v-if="loading"
-            class="skeleton-box"
-          >
-            <div class="skeleton skeleton--line" />
-            <div class="skeleton skeleton--line" />
-          </div>
-          <div
-            v-else-if="authorizations.length"
-            class="auth-table"
-          >
-            <div class="auth-table__head">
-              <span class="auth-table__col auth-table__col--grant">授权 ID</span>
-              <span class="auth-table__col auth-table__col--entity">实体</span>
-              <span class="auth-table__col auth-table__col--domain">域</span>
-              <span class="auth-table__col auth-table__col--status">状态</span>
-              <span class="auth-table__col auth-table__col--expires">过期时间</span>
-              <span class="auth-table__col auth-table__col--action">操作</span>
+            <div
+              v-else
+              class="placeholder"
+            >
+              在左侧面板查询 subject_id 后显示信誉详情
             </div>
-            <div class="auth-table__body">
-              <div
-                v-for="auth in authorizations"
-                :key="auth.grant_id"
-                class="auth-table__row"
-              >
-                <span
-                  class="auth-table__col auth-table__col--grant"
-                  :title="auth.grant_id"
-                >{{ auth.grant_id }}</span>
-                <span
-                  class="auth-table__col auth-table__col--entity"
-                  :title="auth.entity_id"
-                >{{ auth.entity_id }}</span>
-                <span class="auth-table__col auth-table__col--domain">{{ auth.domain }}</span>
-                <span class="auth-table__col auth-table__col--status">
+          </PanelCard>
+
+          <PanelCard
+            title="Reputation Events 表格"
+            :extra="`${formatNumber(repEventsPage.total)} 条`"
+          >
+            <div
+              v-if="repEventsPage.items.length"
+              class="rep-events-table rep-events-table--full"
+            >
+              <div class="rep-events-table__head">
+                <span class="rep-events-table__col rep-events-table__col--event">reputation_event_id</span>
+                <span class="rep-events-table__col rep-events-table__col--subject">subject_id</span>
+                <span class="rep-events-table__col rep-events-table__col--domain">domain</span>
+                <span class="rep-events-table__col rep-events-table__col--type">event_type</span>
+                <span class="rep-events-table__col rep-events-table__col--scores">score_before</span>
+                <span class="rep-events-table__col rep-events-table__col--scores">score_delta</span>
+                <span class="rep-events-table__col rep-events-table__col--scores">score_after</span>
+                <span class="rep-events-table__col rep-events-table__col--after">trust_level_after</span>
+                <span class="rep-events-table__col rep-events-table__col--after">service_status_after</span>
+                <span class="rep-events-table__col rep-events-table__col--reason">reason_code</span>
+                <span class="rep-events-table__col rep-events-table__col--evidence">evidence_id</span>
+                <span class="rep-events-table__col rep-events-table__col--anchor">anchor_status</span>
+                <span class="rep-events-table__col rep-events-table__col--chain">tx_hash</span>
+                <span class="rep-events-table__col rep-events-table__col--chain">block_number</span>
+                <span class="rep-events-table__col rep-events-table__col--time">created_at</span>
+              </div>
+              <div class="rep-events-table__body">
+                <div
+                  v-for="ev in repEventsPage.items"
+                  :key="ev.reputation_event_id"
+                  class="rep-events-table__row"
+                >
                   <span
-                    class="status-badge"
-                    :style="{ color: authStatusColor(auth.status), borderColor: authStatusColor(auth.status) }"
-                  >{{ authStatusLabel(auth.status) }}</span>
-                </span>
-                <span class="auth-table__col auth-table__col--expires">{{ formatTime(auth.expires_at) || '--' }}</span>
-                <span class="auth-table__col auth-table__col--action">
-                  <button
-                    v-if="auth.status === 'ACTIVE'"
-                    class="mini-btn mini-btn--warn"
-                    :disabled="acting"
-                    @click="onRevokeAuth(auth.grant_id)"
-                  >吊销</button>
-                </span>
+                    class="rep-events-table__col rep-events-table__col--event cell-mono"
+                    :title="ev.reputation_event_id"
+                  >{{ truncateHash(ev.reputation_event_id) }}</span>
+                  <span
+                    class="rep-events-table__col rep-events-table__col--subject cell-mono"
+                    :title="ev.subject_id"
+                  >{{ truncateHash(ev.subject_id) }}</span>
+                  <span class="rep-events-table__col rep-events-table__col--domain">{{ ev.domain }}</span>
+                  <span class="rep-events-table__col rep-events-table__col--type">{{ ev.event_type }}</span>
+                  <span class="rep-events-table__col rep-events-table__col--scores cell-mono">{{ ev.score_before.toFixed(2) }}</span>
+                  <span class="rep-events-table__col rep-events-table__col--scores cell-mono">{{ ev.score_delta > 0 ? '+' : '' }}{{ ev.score_delta.toFixed(2) }}</span>
+                  <span class="rep-events-table__col rep-events-table__col--scores cell-mono">{{ ev.score_after.toFixed(2) }}</span>
+                  <span class="rep-events-table__col rep-events-table__col--after">{{ ev.trust_level_after }}</span>
+                  <span class="rep-events-table__col rep-events-table__col--after">{{ ev.service_status_after }}</span>
+                  <span class="rep-events-table__col rep-events-table__col--reason">
+                    <ReasonCodeTag :code="ev.reason_code" />
+                  </span>
+                  <span class="rep-events-table__col rep-events-table__col--evidence">
+                    <EvidenceLink
+                      v-if="ev.evidence_id"
+                      :evidence-id="ev.evidence_id"
+                    />
+                    <span v-else>--</span>
+                  </span>
+                  <span class="rep-events-table__col rep-events-table__col--anchor">
+                    <AnchorStatusCell
+                      :anchor-status="ev.anchor_status"
+                      :tx-hash="ev.tx_hash"
+                      :block-number="ev.block_number"
+                      size="sm"
+                    />
+                  </span>
+                  <span
+                    class="rep-events-table__col rep-events-table__col--chain cell-mono"
+                    :title="ev.tx_hash || ''"
+                  >{{ ev.tx_hash ? truncateHash(ev.tx_hash) : '--' }}</span>
+                  <span class="rep-events-table__col rep-events-table__col--chain cell-mono">
+                    {{ ev.block_number || '--' }}
+                  </span>
+                  <span class="rep-events-table__col rep-events-table__col--time cell-mono">
+                    {{ formatTime(ev.created_at) || '--' }}
+                  </span>
+                </div>
               </div>
             </div>
-          </div>
-          <div
-            v-else
-            class="placeholder"
+            <div
+              v-else
+              class="placeholder"
+            >
+              在左侧面板输入 subject_id 加载 Reputation Events
+            </div>
+          </PanelCard>
+        </template>
+
+        <!-- ── Chain tab: entities + authorizations ── -->
+        <template v-if="activeTab === 'chain'">
+          <PanelCard
+            title="治理实体"
+            :extra="`${formatNumber(filteredEntities.length)} 个`"
           >
-            暂无授权
-          </div>
-        </PanelCard>
+            <div class="filter-row">
+              <button
+                v-for="tab in entityTabs"
+                :key="tab.value"
+                class="filter-tab"
+                :class="{ 'is-active': activeFilter === tab.value }"
+                @click="activeFilter = tab.value"
+              >
+                {{ tab.label }}
+              </button>
+            </div>
+
+            <div
+              v-if="loading"
+              class="skeleton-box"
+            >
+              <div class="skeleton skeleton--line" />
+              <div class="skeleton skeleton--line" />
+              <div class="skeleton skeleton--line" />
+              <div class="skeleton skeleton--line" />
+            </div>
+            <div
+              v-else-if="filteredEntities.length"
+              class="entity-table"
+            >
+              <div class="entity-table__head">
+                <span class="entity-table__col entity-table__col--id">实体 ID</span>
+                <span class="entity-table__col entity-table__col--type">类型</span>
+                <span class="entity-table__col entity-table__col--name">主体名称</span>
+                <span class="entity-table__col entity-table__col--addr">链上地址</span>
+                <span class="entity-table__col entity-table__col--status">状态</span>
+                <span class="entity-table__col entity-table__col--tx">最近交易</span>
+                <span class="entity-table__col entity-table__col--action">操作</span>
+              </div>
+              <div class="entity-table__body">
+                <div
+                  v-for="entity in filteredEntities"
+                  :key="entity.entity_id"
+                  class="entity-table__row"
+                >
+                  <span
+                    class="entity-table__col entity-table__col--id"
+                    :title="entity.entity_id"
+                  >{{ entity.entity_id }}</span>
+                  <span class="entity-table__col entity-table__col--type">
+                    <span
+                      class="type-badge"
+                      :style="{ color: entityTypeColor(entity.entity_type), borderColor: entityTypeColor(entity.entity_type) }"
+                    >{{ entityTypeLabel(entity.entity_type) }}</span>
+                  </span>
+                  <span
+                    class="entity-table__col entity-table__col--name"
+                    :title="entity.subject_name"
+                  >{{ entity.subject_name || '--' }}</span>
+                  <span
+                    class="entity-table__col entity-table__col--addr entity-table__col--mono"
+                    :title="entity.chain_address"
+                  >{{ truncateAddress(entity.chain_address) }}</span>
+                  <span class="entity-table__col entity-table__col--status">
+                    <span
+                      class="status-badge"
+                      :style="{ color: entityStatusColor(entity.status), borderColor: entityStatusColor(entity.status) }"
+                    >{{ entityStatusLabel(entity.status) }}</span>
+                  </span>
+                  <span
+                    class="entity-table__col entity-table__col--tx entity-table__col--mono"
+                    :title="entity.latest_tx_hash || ''"
+                  >{{ entity.latest_tx_hash ? truncateHash(entity.latest_tx_hash) : '--' }}</span>
+                  <span class="entity-table__col entity-table__col--action">
+                    <button
+                      v-if="entity.status === 'ACTIVE'"
+                      class="mini-btn mini-btn--danger"
+                      :disabled="acting"
+                      @click="onRevokeEntity(entity.entity_id)"
+                    >撤销</button>
+                  </span>
+                </div>
+              </div>
+            </div>
+            <div
+              v-else
+              class="placeholder"
+            >
+              暂无治理实体
+            </div>
+          </PanelCard>
+
+          <PanelCard
+            title="授权列表"
+            :extra="`${formatNumber(authorizations.length)} 项`"
+          >
+            <div
+              v-if="loading"
+              class="skeleton-box"
+            >
+              <div class="skeleton skeleton--line" />
+              <div class="skeleton skeleton--line" />
+            </div>
+            <div
+              v-else-if="authorizations.length"
+              class="auth-table"
+            >
+              <div class="auth-table__head">
+                <span class="auth-table__col auth-table__col--grant">授权 ID</span>
+                <span class="auth-table__col auth-table__col--entity">实体</span>
+                <span class="auth-table__col auth-table__col--domain">域</span>
+                <span class="auth-table__col auth-table__col--status">状态</span>
+                <span class="auth-table__col auth-table__col--expires">过期时间</span>
+                <span class="auth-table__col auth-table__col--action">操作</span>
+              </div>
+              <div class="auth-table__body">
+                <div
+                  v-for="auth in authorizations"
+                  :key="auth.grant_id"
+                  class="auth-table__row"
+                >
+                  <span
+                    class="auth-table__col auth-table__col--grant"
+                    :title="auth.grant_id"
+                  >{{ auth.grant_id }}</span>
+                  <span
+                    class="auth-table__col auth-table__col--entity"
+                    :title="auth.entity_id"
+                  >{{ auth.entity_id }}</span>
+                  <span class="auth-table__col auth-table__col--domain">{{ auth.domain }}</span>
+                  <span class="auth-table__col auth-table__col--status">
+                    <span
+                      class="status-badge"
+                      :style="{ color: authStatusColor(auth.status), borderColor: authStatusColor(auth.status) }"
+                    >{{ authStatusLabel(auth.status) }}</span>
+                  </span>
+                  <span class="auth-table__col auth-table__col--expires">{{ formatTime(auth.expires_at) || '--' }}</span>
+                  <span class="auth-table__col auth-table__col--action">
+                    <button
+                      v-if="auth.status === 'ACTIVE'"
+                      class="mini-btn mini-btn--warn"
+                      :disabled="acting"
+                      @click="onRevokeAuth(auth.grant_id)"
+                    >吊销</button>
+                  </span>
+                </div>
+              </div>
+            </div>
+            <div
+              v-else
+              class="placeholder"
+            >
+              暂无授权
+            </div>
+          </PanelCard>
+        </template>
       </div>
     </template>
 
     <template #right>
       <div class="governance__right">
-        <PanelCard
-          title="信任视图"
-          :extra="`${formatNumber(trustView.length)} 项`"
-        >
-          <div
-            v-if="loading"
-            class="skeleton-box"
-          >
-            <div class="skeleton skeleton--line" />
-            <div class="skeleton skeleton--line" />
-            <div class="skeleton skeleton--line" />
-          </div>
-          <div
-            v-else-if="trustView.length"
-            class="trust-list"
+        <!-- ── Business tab: right sidebar ── -->
+        <template v-if="activeTab === 'business'">
+          <PanelCard
+            title="Chain Checkpoint 状态"
+            :extra="'低频 anchor'"
           >
             <div
-              v-for="item in trustView"
-              :key="item.entity_id"
-              class="trust-list__item"
+              v-if="repState"
+              class="checkpoint-info"
             >
-              <div class="trust-list__header">
-                <span
-                  class="trust-list__entity"
-                  :title="item.entity_id"
-                >{{ item.entity_id }}</span>
-                <span
-                  class="trust-badge"
-                  :style="{ color: trustLevelColor(item.trust_level), borderColor: trustLevelColor(item.trust_level) }"
-                >{{ trustLevelLabel(item.trust_level) }}</span>
+              <div class="checkpoint-info__row">
+                <span>on_chain_checked</span>
+                <strong :style="{ color: '#EF4444' }">false</strong>
               </div>
-              <div class="trust-list__reputation">
-                <div class="trust-list__reputation-header">
-                  <span class="trust-list__reputation-label">信誉分数</span>
-                  <span
-                    class="trust-list__reputation-value"
-                    :style="{ color: trustLevelColor(item.trust_level) }"
-                  >{{ formatNumber(item.reputation) }}</span>
+              <div class="checkpoint-info__row">
+                <span>on_chain_root_match</span>
+                <strong :style="{ color: '#EF4444' }">false</strong>
+              </div>
+              <div class="checkpoint-info__row">
+                <span>chain_checkpoint_status</span>
+                <span
+                  class="badge"
+                  style="color: #94A3B8; border-color: rgba(148,163,184,0.25);"
+                >NOT_CONFIGURED</span>
+              </div>
+              <div class="checkpoint-info__hint">
+                链上 checkpoint 合约未部署。当前信誉事件走 evidence Merkle anchor。
+                <strong>不</strong>显示链上 PASS。tx_hash / block_number 缺失时 <strong>不</strong>显示 ANCHORED。
+              </div>
+            </div>
+            <div
+              v-else
+              class="placeholder"
+            >
+              查询业务信誉后显示 checkpoint 状态
+            </div>
+          </PanelCard>
+
+          <PanelCard
+            title="最近 Reputation Events"
+            :extra="`${formatNumber(repRecentEvents.length)} 条`"
+          >
+            <div
+              v-if="repRecentEvents.length"
+              class="rep-events"
+            >
+              <div
+                v-for="ev in repRecentEvents.slice(0, 10)"
+                :key="ev.reputation_event_id"
+                class="rep-event"
+              >
+                <div class="rep-event__header">
+                  <span class="rep-event__type">{{ ev.event_type }}</span>
+                  <ReasonCodeTag
+                    v-if="ev.reason_code"
+                    :code="ev.reason_code"
+                  />
+                  <span class="rep-event__time">{{ formatTime(ev.created_at) || '--' }}</span>
                 </div>
-                <div class="progress-bar">
-                  <div
-                    class="progress-bar__fill"
-                    :style="{ width: `${reputationPercent(item.reputation)}%`, background: trustLevelColor(item.trust_level) }"
+                <div class="rep-event__score">
+                  {{ ev.score_before.toFixed(2) }} → {{ ev.score_after.toFixed(2) }}
+                  ({{ ev.score_delta > 0 ? '+' : '' }}{{ ev.score_delta.toFixed(2) }})
+                </div>
+                <div class="rep-event__anchor">
+                  <span class="rep-event__anchor-label">evidence anchor:</span>
+                  <AnchorStatusCell
+                    :anchor-status="ev.anchor_status"
+                    :tx-hash="ev.tx_hash"
+                    :block-number="ev.block_number"
+                    :evidence-id="ev.evidence_id"
+                    size="sm"
                   />
                 </div>
-              </div>
-              <div class="trust-list__footer">
-                <span class="trust-list__meta">
-                  <span class="trust-list__meta-label">风险惩罚</span>
-                  <span
-                    class="trust-list__meta-value"
-                    :style="{ color: item.risk_penalty > 0 ? '#F59E0B' : '#22C55E' }"
-                  >{{ formatNumber(item.risk_penalty) }}</span>
-                </span>
-                <span class="trust-list__meta">
-                  <span class="trust-list__meta-label">更新时间</span>
-                  <span class="trust-list__meta-value trust-list__meta-value--mono">{{ formatTime(item.last_updated) || '--' }}</span>
-                </span>
+                <div
+                  v-if="ev.evidence_id"
+                  class="rep-event__evidence"
+                >
+                  <EvidenceLink :evidence-id="ev.evidence_id" />
+                </div>
               </div>
             </div>
-          </div>
-          <div
-            v-else
-            class="placeholder"
-          >
-            暂无信任视图
-          </div>
-        </PanelCard>
-
-        <PanelCard
-          title="可信节点"
-          :extra="`${trustedNodes.length} 个`"
-        >
-          <div
-            v-if="loading"
-            class="skeleton-box"
-          >
-            <div class="skeleton skeleton--line" />
-          </div>
-          <div
-            v-else-if="trustedNodes.length"
-            class="node-list"
-          >
             <div
-              v-for="node in trustedNodes"
-              :key="node.gateway_id || node.entity_id"
-              class="node-list__item"
+              v-else
+              class="placeholder"
             >
-              <span
-                class="node-list__id"
-                :title="node.gateway_id || node.entity_id"
-              >{{ node.gateway_id || node.entity_id }}</span>
-              <span
-                class="mini-badge"
-                style="color: #22C55E; border-color: rgba(34,197,94,0.4)"
-              >{{ node.trust_status || 'TRUSTED' }}</span>
+              查询 subject_id 后显示最近事件
             </div>
-          </div>
-          <div
-            v-else
-            class="placeholder"
-          >
-            暂无可信节点
-          </div>
-        </PanelCard>
+          </PanelCard>
 
-        <PanelCard
-          title="撤销记录"
-          :extra="`${revocations.length} 条`"
-        >
-          <div
-            v-if="loading"
-            class="skeleton-box"
+          <PanelCard
+            v-if="checkpointResult"
+            title="最新 Checkpoint 详情"
           >
-            <div class="skeleton skeleton--line" />
-          </div>
-          <div
-            v-else-if="revocations.length"
-            class="revoke-list"
-          >
-            <div
-              v-for="(rev, i) in revocations"
-              :key="i"
-              class="revoke-list__item"
-            >
-              <span
-                class="revoke-list__action"
-                :title="rev.action || ''"
-              >{{ rev.action || '--' }}</span>
-              <span class="revoke-list__time">{{ formatTime(rev.created_at) || '--' }}</span>
-            </div>
-          </div>
-          <div
-            v-else
-            class="placeholder"
-          >
-            暂无撤销记录
-          </div>
-        </PanelCard>
-
-        <PanelCard
-          title="审计日志"
-          :extra="`${auditLogs.length} 条`"
-        >
-          <div
-            v-if="loading"
-            class="skeleton-box"
-          >
-            <div class="skeleton skeleton--line" />
-            <div class="skeleton skeleton--line" />
-          </div>
-          <div
-            v-else-if="auditLogs.length"
-            class="audit-list"
-          >
-            <div
-              v-for="(log, i) in auditLogs"
-              :key="i"
-              class="audit-list__item"
-            >
-              <div class="audit-list__header">
+            <div class="checkpoint-info">
+              <div class="checkpoint-info__row">
+                <span>checkpoint_id</span>
+                <strong class="cell-mono">{{ truncateHash(checkpointResult.checkpoint_id) }}</strong>
+              </div>
+              <div class="checkpoint-info__row">
+                <span>score</span>
+                <strong class="cell-mono">{{ checkpointResult.score.toFixed(2) }}</strong>
+              </div>
+              <div class="checkpoint-info__row">
+                <span>trust_level</span>
+                <strong>{{ checkpointResult.trust_level }}</strong>
+              </div>
+              <div class="checkpoint-info__row">
+                <span>events_root</span>
+                <strong class="cell-mono">{{ truncateHash(checkpointResult.events_root) }}</strong>
+              </div>
+              <div class="checkpoint-info__row">
+                <span>merkle_root</span>
+                <strong class="cell-mono">{{ truncateHash(checkpointResult.merkle_root) }}</strong>
+              </div>
+              <div class="checkpoint-info__row">
+                <span>evidence anchor</span>
+                <AnchorStatusCell
+                  :anchor-status="checkpointResult.anchor_status"
+                  :tx-hash="checkpointResult.tx_hash"
+                  :block-number="checkpointResult.block_number"
+                  size="sm"
+                />
+              </div>
+              <div class="checkpoint-info__row">
+                <span>on_chain_checked</span>
+                <strong :style="{ color: '#EF4444' }">false</strong>
+              </div>
+              <div class="checkpoint-info__row">
+                <span>chain_checkpoint_status</span>
                 <span
-                  class="audit-list__action"
-                  :title="log.action || ''"
-                >{{ log.action || '--' }}</span>
+                  class="badge"
+                  style="color: #94A3B8; border-color: rgba(148,163,184,0.25);"
+                >NOT_CONFIGURED</span>
+              </div>
+            </div>
+          </PanelCard>
+        </template>
+
+        <!-- ── Chain tab: right sidebar ── -->
+        <template v-if="activeTab === 'chain'">
+          <PanelCard
+            title="可信节点"
+            :extra="`${trustedNodes.length} 个`"
+          >
+            <div
+              v-if="loading"
+              class="skeleton-box"
+            >
+              <div class="skeleton skeleton--line" />
+            </div>
+            <div
+              v-else-if="trustedNodes.length"
+              class="node-list"
+            >
+              <div
+                v-for="node in trustedNodes"
+                :key="node.gateway_id || node.entity_id"
+                class="node-list__item"
+              >
+                <span
+                  class="node-list__id"
+                  :title="node.gateway_id || node.entity_id"
+                >{{ node.gateway_id || node.entity_id }}</span>
                 <span
                   class="mini-badge"
-                  :style="{ color: log.status === 'success' ? '#22C55E' : '#EF4444', borderColor: log.status === 'success' ? 'rgba(34,197,94,0.4)' : 'rgba(239,68,68,0.4)' }"
-                >{{ log.status || '--' }}</span>
-              </div>
-              <div class="audit-list__meta">
-                <span>{{ log.target_type || '' }}: {{ log.target_id || '--' }}</span>
-                <span>{{ formatTime(log.created_at) || '--' }}</span>
+                  style="color: #22C55E; border-color: rgba(34,197,94,0.4)"
+                >{{ node.trust_status || 'TRUSTED' }}</span>
               </div>
             </div>
-          </div>
-          <div
-            v-else
-            class="placeholder"
+            <div
+              v-else
+              class="placeholder"
+            >
+              暂无可信节点
+            </div>
+          </PanelCard>
+
+          <PanelCard
+            title="信任视图 (legacy trust-view)"
+            :extra="`${formatNumber(trustView.length)} 项`"
           >
-            暂无审计日志
-          </div>
-        </PanelCard>
+            <div
+              v-if="loading"
+              class="skeleton-box"
+            >
+              <div class="skeleton skeleton--line" />
+              <div class="skeleton skeleton--line" />
+              <div class="skeleton skeleton--line" />
+            </div>
+            <div
+              v-else-if="trustView.length"
+              class="trust-list"
+            >
+              <div
+                v-for="item in trustView"
+                :key="item.entity_id"
+                class="trust-list__item"
+              >
+                <div class="trust-list__header">
+                  <span
+                    class="trust-list__entity"
+                    :title="item.entity_id"
+                  >{{ item.entity_id }}</span>
+                  <span
+                    class="trust-badge"
+                    :style="{ color: trustLevelColor(item.trust_level), borderColor: trustLevelColor(item.trust_level) }"
+                  >{{ trustLevelLabel(item.trust_level) }}</span>
+                </div>
+                <div class="trust-list__reputation">
+                  <div class="trust-list__reputation-header">
+                    <span class="trust-list__reputation-label">信誉分数</span>
+                    <span
+                      class="trust-list__reputation-value"
+                      :style="{ color: trustLevelColor(item.trust_level) }"
+                    >{{ formatNumber(item.reputation) }}</span>
+                  </div>
+                  <div class="progress-bar">
+                    <div
+                      class="progress-bar__fill"
+                      :style="{ width: `${reputationPercent(item.reputation)}%`, background: trustLevelColor(item.trust_level) }"
+                    />
+                  </div>
+                </div>
+                <div class="trust-list__footer">
+                  <span class="trust-list__meta">
+                    <span class="trust-list__meta-label">风险惩罚</span>
+                    <span
+                      class="trust-list__meta-value"
+                      :style="{ color: item.risk_penalty > 0 ? '#F59E0B' : '#22C55E' }"
+                    >{{ formatNumber(item.risk_penalty) }}</span>
+                  </span>
+                  <span class="trust-list__meta">
+                    <span class="trust-list__meta-label">更新时间</span>
+                    <span class="trust-list__meta-value trust-list__meta-value--mono">{{ formatTime(item.last_updated) || '--' }}</span>
+                  </span>
+                </div>
+              </div>
+            </div>
+            <div
+              v-else
+              class="placeholder"
+            >
+              暂无信任视图
+            </div>
+          </PanelCard>
+
+          <PanelCard
+            title="撤销记录"
+            :extra="`${revocations.length} 条`"
+          >
+            <div
+              v-if="loading"
+              class="skeleton-box"
+            >
+              <div class="skeleton skeleton--line" />
+            </div>
+            <div
+              v-else-if="revocations.length"
+              class="revoke-list"
+            >
+              <div
+                v-for="(rev, i) in revocations"
+                :key="i"
+                class="revoke-list__item"
+              >
+                <span
+                  class="revoke-list__action"
+                  :title="rev.action || ''"
+                >{{ rev.action || '--' }}</span>
+                <span class="revoke-list__time">{{ formatTime(rev.created_at) || '--' }}</span>
+              </div>
+            </div>
+            <div
+              v-else
+              class="placeholder"
+            >
+              暂无撤销记录
+            </div>
+          </PanelCard>
+
+          <PanelCard
+            title="审计日志"
+            :extra="`${auditLogs.length} 条`"
+          >
+            <div
+              v-if="loading"
+              class="skeleton-box"
+            >
+              <div class="skeleton skeleton--line" />
+              <div class="skeleton skeleton--line" />
+            </div>
+            <div
+              v-else-if="auditLogs.length"
+              class="audit-list"
+            >
+              <div
+                v-for="(log, i) in auditLogs"
+                :key="i"
+                class="audit-list__item"
+              >
+                <div class="audit-list__header">
+                  <span
+                    class="audit-list__action"
+                    :title="log.action || ''"
+                  >{{ log.action || '--' }}</span>
+                  <span
+                    class="mini-badge"
+                    :style="{ color: log.status === 'success' ? '#22C55E' : '#EF4444', borderColor: log.status === 'success' ? 'rgba(34,197,94,0.4)' : 'rgba(239,68,68,0.4)' }"
+                  >{{ log.status || '--' }}</span>
+                </div>
+                <div class="audit-list__meta">
+                  <span>{{ log.target_type || '' }}: {{ log.target_id || '--' }}</span>
+                  <span>{{ formatTime(log.created_at) || '--' }}</span>
+                </div>
+              </div>
+            </div>
+            <div
+              v-else
+              class="placeholder"
+            >
+              暂无审计日志
+            </div>
+          </PanelCard>
+        </template>
       </div>
     </template>
   </DashboardLayout>
@@ -559,10 +1241,31 @@ import { computed, onMounted, ref, reactive } from 'vue'
 import { useRouter } from 'vue-router'
 import DashboardLayout from '@/layouts/DashboardLayout.vue'
 import PanelCard from '@/components/panel/PanelCard.vue'
+import StatusPill from '@/components/runtime/StatusPill.vue'
+import AnchorStatusCell from '@/components/workflow/AnchorStatusCell.vue'
+import EvidenceLink from '@/components/workflow/EvidenceLink.vue'
+import ReasonCodeTag from '@/components/workflow/ReasonCodeTag.vue'
+import ReputationScoreBar from '@/components/workflow/ReputationScoreBar.vue'
+import BackendRequiredNotice from '@/components/workflow/BackendRequiredNotice.vue'
 import { useGovernanceStore } from '@/stores/governance.store'
 import * as governanceApi from '@/api/governance'
+import {
+  getGovernanceReputation,
+  listGovernanceReputationEvents,
+  createGovernanceReputationCheckpoint,
+  listGovernanceOpsTrustEvents,
+  isBackendRequired,
+  type EntityReputationState,
+  type ReputationEventRecord,
+  type ReputationCheckpoint,
+} from '@/api/opsBusiness'
+import { toApiFailure, type ApiFailureView } from '@/api/http'
 import { formatTime, formatNumber } from '@/utils/format'
 import type { EntityType, GovernanceEntityStatus, TrustLevel, AuthorizationStatus } from '@/types/api/governance'
+
+// ── Tab control ──
+type GovTab = 'business' | 'chain'
+const activeTab = ref<GovTab>('business')
 
 const router = useRouter()
 const governanceStore = useGovernanceStore()
@@ -581,6 +1284,27 @@ const revocations = ref<any[]>([])
 
 const registerForm = reactive({ entity_id: '', entity_type: 'vehicle' as EntityType, public_key: '' })
 const authForm = reactive({ entity_id: '', domain: 'ota' })
+
+// ── Business Reputation state (independent from Besu trusted nodes) ──
+const repSubjectInput = ref('')
+const repLoading = ref(false)
+const repError = ref<ApiFailureView | null>(null)
+const repBackendRequired = ref(false)
+const repState = ref<EntityReputationState | null>(null)
+const repRecentEvents = ref<ReputationEventRecord[]>([])
+
+// ── Reputation Events page state ──
+const repEventsSubjectInput = ref('')
+const repEventsLoading = ref(false)
+const repEventsPage = ref<{ total: number; items: ReputationEventRecord[] }>({ total: 0, items: [] })
+
+// ── Checkpoint result ──
+const checkpointResult = ref<ReputationCheckpoint | null>(null)
+
+// ── Trust Events page state ──
+const trustEventsFilter = ref('')
+const trustEventsLoading = ref(false)
+const trustEventsPage = ref<{ total: number; items: any[] }>({ total: 0, items: [] })
 
 const entities = computed(() => governanceStore.entities)
 const authorizations = computed(() => governanceStore.authorizations)
@@ -770,6 +1494,95 @@ async function onRevokeAuth(grantId: string): Promise<void> {
   }
 }
 
+// ── Business Reputation loaders ──
+// Loads entity reputation state and recent events for the queried subject.
+// This is the new ops business reputation (vehicle / gateway / publisher /
+// v2x source), NOT Besu trusted-node consensus reputation.
+async function onLoadReputation(): Promise<void> {
+  if (!repSubjectInput.value.trim()) return
+  repLoading.value = true
+  repError.value = null
+  repBackendRequired.value = false
+  try {
+    const resp = await getGovernanceReputation(repSubjectInput.value.trim(), { event_limit: 20 })
+    repState.value = {
+      subject_id: resp.subject_id,
+      subject_type: resp.subject_type,
+      score: resp.score,
+      trust_level: resp.trust_level,
+      service_status: resp.service_status,
+      risk_level: resp.risk_level,
+      positive_count: resp.positive_count,
+      negative_count: resp.negative_count,
+      last_event_id: resp.last_event_id,
+      last_reason_code: resp.last_reason_code,
+      last_updated_at: resp.last_updated_at,
+      version: resp.version,
+    }
+    repRecentEvents.value = resp.recent_events ?? []
+
+    // Auto-populate the events table filter with the same subject
+    repEventsSubjectInput.value = repSubjectInput.value.trim()
+    await onLoadReputationEvents()
+  } catch (e) {
+    repError.value = toApiFailure(e)
+    if (isBackendRequired(e)) repBackendRequired.value = true
+    repState.value = null
+    repRecentEvents.value = []
+  } finally {
+    repLoading.value = false
+  }
+}
+
+async function onLoadReputationEvents(): Promise<void> {
+  const subjectId = repEventsSubjectInput.value.trim()
+  if (!subjectId) return
+  repEventsLoading.value = true
+  try {
+    const result = await listGovernanceReputationEvents({ subject_id: subjectId, limit: 50 })
+    repEventsPage.value = result
+  } catch (e) {
+    console.error('Failed to load reputation events:', e)
+    repEventsPage.value = { total: 0, items: [] }
+  } finally {
+    repEventsLoading.value = false
+  }
+}
+
+async function onCreateCheckpoint(): Promise<void> {
+  if (!repState.value) return
+  repLoading.value = true
+  opResult.value = null
+  try {
+    const cp = await createGovernanceReputationCheckpoint(repState.value.subject_id)
+    checkpointResult.value = cp
+    opResult.value = { type: 'success', msg: 'Checkpoint 已创建（走 evidence anchor）' }
+    // Reload to refresh state
+    await onLoadReputation()
+  } catch (e) {
+    const failure = toApiFailure(e)
+    opResult.value = { type: 'error', msg: `Checkpoint 创建失败: ${failure.code} ${failure.message}` }
+  } finally {
+    repLoading.value = false
+  }
+}
+
+async function onLoadTrustEvents(): Promise<void> {
+  trustEventsLoading.value = true
+  try {
+    const params: { limit: number; subject_id?: string } = { limit: 50 }
+    const filter = trustEventsFilter.value.trim()
+    if (filter) params.subject_id = filter
+    const result = await listGovernanceOpsTrustEvents(params)
+    trustEventsPage.value = result as { total: number; items: any[] }
+  } catch (e) {
+    console.error('Failed to load trust events:', e)
+    trustEventsPage.value = { total: 0, items: [] }
+  } finally {
+    trustEventsLoading.value = false
+  }
+}
+
 onMounted(async () => {
   loading.value = true
   try { await loadAll() } finally { loading.value = false }
@@ -787,6 +1600,38 @@ onMounted(async () => {
     overflow-y: auto; @include custom-scrollbar;
   }
   &__center { gap: $spacing-md; }
+}
+
+// ── Tab switcher ──
+.gov-tabs {
+  @include flex(row, flex-start, center);
+  gap: $spacing-xs;
+  padding-bottom: $spacing-sm;
+  border-bottom: 1px solid $border-color;
+
+  &__btn {
+    padding: $spacing-xs $spacing-md;
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid $border-color;
+    border-radius: $radius-sm;
+    color: $text-tertiary;
+    font-size: $font-size-xs;
+    cursor: pointer;
+    transition: $transition-base;
+    white-space: nowrap;
+
+    &:hover {
+      color: $color-primary;
+      border-color: $border-color-active;
+    }
+
+    &.is-active {
+      color: $color-primary;
+      border-color: $color-primary;
+      background: rgba($color-primary, 0.1);
+      font-weight: 600;
+    }
+  }
 }
 
 .topbar { @include flex(row, space-between, center); gap: $spacing-sm; }
@@ -1034,6 +1879,227 @@ onMounted(async () => {
   background-size: 200% 100%; animation: skeleton-shimmer 1.4s ease-in-out infinite;
   &--line { width: 100%; }
 }
+
+// ── Business Reputation (independent state machine, NOT Besu trusted nodes) ──
+.rep-search {
+  @include flex(row, flex-start, center);
+  gap: $spacing-xs;
+  margin-bottom: $spacing-sm;
+  .form-input { flex: 1; min-width: 0; }
+}
+
+.rep-error {
+  @include flex(row, flex-start, center);
+  gap: $spacing-xs; padding: $spacing-xs $spacing-sm;
+  border-radius: $radius-sm;
+  background: rgba($color-danger, 0.08);
+  border: 1px solid rgba($color-danger, 0.3);
+  color: $color-danger; font-size: $font-size-xs;
+  &__icon { flex-shrink: 0; }
+}
+
+.rep-detail {
+  @include flex(column, flex-start, stretch);
+  gap: $spacing-xs;
+  &__header { @include flex(row, flex-start, center); gap: $spacing-xs; }
+  &__subject { font-family: $font-family-mono; font-size: $font-size-sm; color: $text-primary; word-break: break-all; }
+  &__type { color: $text-tertiary; font-size: $font-size-xs; }
+  &__score-row { @include flex(row, flex-start, center); gap: $spacing-sm; }
+  &__label { color: $text-tertiary; font-size: $font-size-xs; min-width: 50px; }
+  &__score { font-family: $font-family-mono; font-size: $font-size-xl; font-weight: 600; }
+  &__progress {
+    flex: 1; height: 6px; border-radius: $radius-full;
+    background: rgba(255,255,255,0.06); overflow: hidden;
+    &-fill { display: block; height: 100%; border-radius: $radius-full; transition: width 0.4s ease; }
+  }
+  &__row {
+    @include flex(row, space-between, center);
+    font-size: $font-size-xs;
+    span { color: $text-tertiary; }
+    strong { color: $text-primary; font-family: $font-family-mono; }
+  }
+  &__hint {
+    @include flex(row, flex-start, flex-start);
+    gap: $spacing-xs;
+    padding: $spacing-xs;
+    border-radius: $radius-sm;
+    background: rgba($color-warning, 0.06);
+    border: 1px dashed rgba($color-warning, 0.32);
+    color: $color-warning;
+    font-size: 10px; line-height: 1.5;
+    strong { color: $color-warning; font-weight: 600; }
+  }
+  &__hint-tag {
+    padding: 2px 6px; border-radius: $radius-full;
+    background: rgba($color-warning, 0.18); color: $color-warning;
+    font-size: 9px; font-family: $font-family-mono; letter-spacing: 0.04em;
+    flex-shrink: 0;
+  }
+}
+
+// ── Center column reputation detail ──
+.rep-center-detail {
+  @include flex(column, flex-start, stretch);
+  gap: $spacing-sm;
+}
+
+.rep-center-fields {
+  @include flex(column, flex-start, stretch);
+  gap: $spacing-xs;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  padding-top: $spacing-sm;
+  &__row {
+    @include flex(row, space-between, center);
+    font-size: $font-size-xs;
+    span { color: $text-tertiary; }
+    strong { color: $text-primary; font-family: $font-family-mono; }
+  }
+}
+
+.rep-events {
+  margin-top: $spacing-sm;
+  padding-top: $spacing-sm;
+  border-top: 1px solid rgba(255,255,255,0.06);
+  &__title {
+    font-size: $font-size-xs; color: $color-primary;
+    margin-bottom: $spacing-xs;
+  }
+}
+
+.rep-event {
+  @include flex(column, flex-start, stretch);
+  gap: 4px;
+  padding: $spacing-xs $spacing-sm;
+  border-radius: $radius-sm;
+  border-left: 2px solid rgba($color-primary, 0.4);
+  background: rgba(255,255,255,0.02);
+  margin-bottom: 4px;
+  &__header { @include flex(row, flex-start, center); gap: $spacing-xs; }
+  &__type { font-family: $font-family-mono; font-size: $font-size-xs; color: $color-primary; font-weight: 600; }
+  &__time { margin-left: auto; font-family: $font-family-mono; font-size: 10px; color: $text-tertiary; }
+  &__score { font-family: $font-family-mono; font-size: 11px; color: $text-secondary; }
+  &__status { font-family: $font-family-mono; font-size: 10px; color: $text-tertiary; }
+  &__anchor { @include flex(row, flex-start, center); gap: 4px; }
+  &__anchor-label { color: $text-muted; font-size: 10px; font-family: $font-family-mono; }
+  &__evidence { font-size: 10px; color: $text-muted; word-break: break-all; }
+}
+
+// ── Reputation Events table (used in both left and center) ──
+.rep-events-table {
+  @include flex(column, flex-start, stretch); gap: 2px;
+
+  &__head {
+    @include flex(row, flex-start, center); gap: $spacing-xs;
+    padding: $spacing-xs $spacing-sm; background: rgba($color-primary, 0.08);
+    border-radius: $radius-sm; border-left: 2px solid $color-primary;
+    font-size: $font-size-xs; color: $color-primary; font-weight: 600;
+  }
+
+  &__body {
+    @include flex(column, flex-start, stretch); gap: 2px;
+    max-height: 400px; overflow-y: auto; @include custom-scrollbar;
+  }
+
+  &__row {
+    @include flex(row, flex-start, center); gap: $spacing-xs;
+    padding: $spacing-xs $spacing-sm; background: rgba(255, 255, 255, 0.02);
+    border-radius: $radius-sm; border-left: 2px solid $border-color;
+    transition: $transition-base;
+    &:hover { background: rgba($color-primary, 0.05); border-left-color: $color-primary; }
+  }
+
+  &__col {
+    @include text-ellipsis(1); font-size: $font-size-xs; color: $text-secondary; min-width: 0;
+
+    &--event { flex: 1.2; }
+    &--subject { flex: 1; }
+    &--domain { flex: 0.6; }
+    &--type { flex: 0.8; }
+    &--scores { flex: 0.7; }
+    &--after { flex: 0.8; }
+    &--reason { flex: 0.8; }
+    &--evidence { flex: 0.9; }
+    &--anchor { flex: 1; }
+    &--chain { flex: 0.9; }
+    &--time { flex: 0.9; }
+  }
+
+  // Full-width variant for center column (15-column table)
+  &--full {
+    .rep-events-table__head,
+    .rep-events-table__row {
+      font-size: 10px;
+    }
+    .rep-events-table__col {
+      &--event { flex: 1.4; }
+      &--subject { flex: 0.9; }
+      &--domain { flex: 0.5; }
+      &--type { flex: 0.6; }
+      &--scores { flex: 0.5; }
+      &--after { flex: 0.6; }
+      &--reason { flex: 0.6; }
+      &--evidence { flex: 0.8; }
+      &--anchor { flex: 0.9; }
+      &--chain { flex: 0.8; }
+      &--time { flex: 0.8; }
+    }
+  }
+}
+
+// ── Trust Events list ──
+.trust-events-list {
+  @include flex(column, flex-start, stretch); gap: $spacing-xs;
+
+  &__item {
+    @include flex(column, flex-start, stretch); gap: $spacing-xs;
+    padding: $spacing-xs $spacing-sm;
+    background: rgba(255, 255, 255, 0.02);
+    border-radius: $radius-sm;
+    border-left: 2px solid $border-color;
+  }
+
+  &__header {
+    @include flex(row, flex-start, center); gap: $spacing-xs;
+  }
+
+  &__type {
+    font-family: $font-family-mono;
+    font-size: $font-size-xs;
+    color: $color-primary;
+    font-weight: 600;
+  }
+
+  &__subject {
+    margin-left: auto;
+    font-size: $font-size-xs;
+    color: $text-tertiary;
+    @include text-ellipsis(1);
+    min-width: 0;
+  }
+}
+
+.checkpoint-info {
+  @include flex(column, flex-start, stretch);
+  gap: $spacing-xs;
+  &__row {
+    @include flex(row, space-between, center);
+    font-size: $font-size-xs;
+    span { color: $text-tertiary; }
+    strong { font-family: $font-family-mono; }
+  }
+  &__hint {
+    margin-top: $spacing-xs;
+    padding: $spacing-xs;
+    border-radius: $radius-sm;
+    background: rgba($color-warning, 0.06);
+    border: 1px dashed rgba($color-warning, 0.32);
+    color: $color-warning;
+    font-size: 10px; line-height: 1.5;
+    strong { color: $color-warning; font-weight: 600; }
+  }
+}
+
+.cell-mono { font-family: $font-family-mono; }
 
 @keyframes skeleton-shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
 @keyframes spin { to { transform: rotate(360deg); } }

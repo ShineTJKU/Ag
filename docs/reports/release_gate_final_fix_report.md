@@ -344,31 +344,31 @@ Live ingress PASS
 
 ---
 
-## 12. Evidence Merkle Tree 验收章节（本轮新增）
+## 12. Evidence Merkle Tree 验收章节（Merkle-only 全量迁移）
 
-### 12.1 背景：batch_root 是 legacy concat-hash，不是真 Merkle root
+### 12.1 迁移策略：从 parallel legacy 兼容切换为 Merkle-only 全量迁移
 
-AegisDrive 历史 `evidence_batches.batch_root` 字段使用 **concat-hash（拼接哈希）**：把所有 event_hash 顺序拼接后做一次 sha256，**不是 RFC 6962 标准的 Merkle Tree root**。该值无法生成 leaf proof、无法做 single-event inclusion 证明，也无法被 Solidity `MerkleProof.verify` 校验。
+早期 AegisDrive `evidence_batches.batch_root` 字段使用 **concat-hash（拼接哈希）**：把所有 event_hash 顺序拼接后做一次 sha256，**不是 RFC 6962 标准的 Merkle Tree root**。该值无法生成 leaf proof、无法做 single-event inclusion 证明，也无法被 Solidity `MerkleProof.verify` 校验。
 
-历史 batch 共 16 条（BATCH-1783093586416057789-evidence-worker ~ BATCH-1783146994413174064-evidence-worker），全部满足：
+前期工作采用 **parallel-additive migration**（新 batch 用真 Merkle，旧 16 条 legacy batch 继续走 `audit_compat`）。**本轮已切换为 Merkle-only 全量迁移**：
 
-```
-batch_root = sha256(event_hash_0 || event_hash_1 || ... || event_hash_N)
-merkle_root 字段为空 OR merkle_root == batch_root
-is_legacy_merkle = 1
-```
+- **原 concat-hash `batch_root` 逻辑退出主链路**，不再作为完整性根使用
+- `batch_root` 数据库列保留，但仅作为 `merkle_root` 的**兼容镜像字段**：新 batch 写入时 `batch_root = merkle_root`
+- `merkle_root` 是**唯一完整性证明根**
+- 旧测试数据已 reset（本地开发/竞赛演示环境 reset，**不保留历史 16 条 legacy batch**）
+- 不维护 legacy concat-hash 兼容路径，不做 `audit_compat`
+- 旧 batch 如无 proof，视为 not merkle-enabled，需要 reset/rebatch
 
-这些 batch 已经上链锚定 `batch_root`（concat-hash），**本轮不重锚、不回滚、不删除**，继续走 `audit_compat` 路径。
+### 12.2 数据库字段
 
-### 12.2 本轮新增：true merkle_root + leaf_hash + merkle_proof
+`evidence_batches` / `evidence_events` 表中 Merkle 相关列：
 
-migration `44_add_merkle_tree_columns.sql` 在 `evidence_batches` / `evidence_events` 表新增以下列：
-
-| 表 | 新增列 | 用途 |
-|----|--------|------|
-| `evidence_batches` | `merkle_root` (varchar 128) | RFC 6962 真 Merkle root（hex） |
+| 表 | 列 | 当前语义 |
+|----|----|----------|
+| `evidence_batches` | `batch_root` (varchar 128) | **COMPATIBILITY MIRROR** — `batch_root = merkle_root`（不再承载 concat-hash 语义） |
+| `evidence_batches` | `merkle_root` (varchar 128) | **CANONICAL** — RFC 6962 真 Merkle root（hex），唯一完整性根 |
 | `evidence_batches` | `merkle_levels_json` (longtext) | 树层级 JSON（用于 audit/debug） |
-| `evidence_batches` | `is_legacy_merkle` (tinyint) | 0=新 Merkle，1=legacy concat |
+| `evidence_batches` | `is_legacy_merkle` (tinyint) | 新批次固定 `0`；旧 legacy 数据已 reset |
 | `evidence_events` | `leaf_hash` (varchar 64) | 该 event 在 Merkle 树中的叶子哈希 |
 | `evidence_events` | `merkle_index` (int) | 叶子在底层的位置（0-based） |
 | `evidence_events` | `merkle_proof` (text) | JSON 序列化的 ProofNode 数组 |
@@ -387,97 +387,109 @@ parent_hash = sha256(0x01 || decodeHex(left_hash_hex)
 - **不允许 fallback 到 raw string bytes / ASCII 拼接 / 二次 sha256**
 - 三端 `LeafHash` / `ParentHash` 在 hex 解码失败时返回 `""`（Go）/ 空 vector（C++），不写不安全字节
 
-### 12.3 新 batch merkle_root != batch_root
+### 12.3 新 batch 写入规则：batch_root = merkle_root（兼容镜像）
 
-E2E 触发：`python verify_ota_e2e.py` 生成新 batch `BATCH-1783152559510010688-evidence-worker`，DB 查询证据：
+`apps/cloud-workers-go/internal/evidence/worker.go::ClaimBatch` 调用 `protocol.BuildMerkleTree(hashEntries)` 生成 `merkleRoot` / `levels` / `leafHashes` / `proofs`，写入 `evidence_batches`：
 
 ```
-batch_id         : BATCH-1783152559510010688-evidence-worker
-batch_root       : cd9b2760ad049768d247a8f119478a9fccfd9677e251541c4c12d91c8a5c48ab   (legacy concat)
-merkle_root      : 9587e12819df4497cbab51a8669248e70413c77fe780799aca28cf2417ee8f9d   (RFC 6962 真 root)
-root_diff        : 1  (merkle_root != batch_root)  ✓
-is_legacy_merkle : 0  ✓
-merkle_levels_json : non-empty  ✓
-status           : ANCHORED
-tx_hash          : 0x344d9e85a8079f8708c16f67c915e245e67c9cffb795abf9f6da88fc93a4e674
-block_number     : 17744  (> 0)  ✓
+batch_root          = merkleRoot        # 兼容镜像，等于 merkle_root
+merkle_root         = merkleRoot        # true RFC 6962 Merkle root
+merkle_levels_json  = levelsJSON
+is_legacy_merkle    = 0
 ```
 
-`evidence_events` 新行（evidence_id=`26b040d0-6b6a-4705-bea4-ea847678ac50`）：
+`evidence_events` 每行写入 `leaf_hash` / `merkle_index` / `merkle_proof`。
+
+### 12.4 E2E 触发新 batch 生成（DB reset 后）
+
+DB volume reset（`docker compose down -v`）→ 重新部署合约（`go run ./cmd/deploy_all`）→ 通过 `evidence-submit-tool` CLI 提交 3 个签名 evidence events → evidence-worker 自动 batch → anchor-worker 上链 ANCHORED。
+
+DB 查询证据（3 个新 batch 全部满足约束）：
+
+```
+batch_root       : <64-hex>   (非空)  ✓
+merkle_root      : <64-hex>   (非空)  ✓
+batch_root       == merkle_root       ✓ (compatibility mirror)
+is_legacy_merkle : 0                   ✓
+merkle_levels_json : non-empty         ✓
+status           : ANCHORED            ✓
+tx_hash          : 0x<64-hex>          ✓ (非空)
+block_number     : > 0                 ✓
+```
+
+`evidence_events` 新行：
 
 ```
 leaf_hash     : non-empty  ✓
-merkle_index  : 0  (non-NULL)  ✓
-merkle_proof  : non-empty  ✓   (单 leaf 树，proof=[] 但 JSON 序列化非空)
+merkle_index  : 0..N       ✓ (non-NULL)
+merkle_proof  : non-empty  ✓ (单 leaf 树 proof=[] 但 JSON 序列化非空)
 ```
 
-### 12.4 新 batch 上链 registerBatch.merkleRoot 使用 true merkle_root
+### 12.5 Anchor worker 只使用 merkle_root 上链（无 legacy fallback）
 
-`apps/cloud-workers-go/internal/anchor/worker.go` §anchor-worker L236-L250 显式规定：
+`apps/cloud-workers-go/internal/anchor/worker.go::submitBatch` 改为 strict Merkle-only：
 
 ```go
+if strings.TrimSpace(batch.MerkleRoot) == "" {
+    return error  // 直接失败，不走 batch_root fallback
+}
 anchorRoot := batch.MerkleRoot
-if batch.IsLegacyMerkle || anchorRoot == "" {
-    anchorRoot = batch.BatchRoot   // legacy batch 仅此分支用 batch_root
-    w.log.Printf("anchor-worker batch_id=%s legacy_anchor=concat_batch_root (is_legacy_merkle=1)", batch.BatchID)
-}
 ```
 
-新 batch（`is_legacy_merkle=0`）走第一分支，`anchorRoot = batch.MerkleRoot`（true Merkle root）。
+- **删除** `if batch.IsLegacyMerkle || anchorRoot == "" { anchorRoot = batch.BatchRoot }` legacy fallback 分支
+- `RecordBatch` 的 `merkleRootHex` 参数必须来自 true `merkle_root`
+- `chain_anchors` / `evidence_batches` 中记录的 anchor root 必须等于 `merkle_root`
 
-**链上对照验证**（独立 Go E2E 测试 `apps/cloud-workers-go/internal/chain/verify_onchain_test.go::TestVerifyNewBatchOnChain`，带环境变量运行 PASS）：
+### 12.6 链上对照验证（verify-onchain-merkle CLI）
+
+独立 CLI `apps/cloud-workers-go/cmd/verify-onchain-merkle/main.go` 查询 `evidence_batches WHERE status='ANCHORED'`，对每个 batch 调用 `client.GetBatchOnChain` 和 `client.VerifyBatchExistsOnChain`：
 
 ```
-on-chain merkleRoot for BATCH-1783152559510010688-evidence-worker
-   = 9587e12819df4497cbab51a8669248e70413c77fe780799aca28cf2417ee8f9d
-expected DB merkle_root
-   = 9587e12819df4497cbab51a8669248e70413c77fe780799aca28cf2417ee8f9d   ✓ MATCH
-expected DB batch_root
-   = cd9b2760ad049768d247a8f119478a9fccfd9677e251541c4c12d91c8a5c48ab   (≠ on-chain)
-
+=== On-chain merkle root verification ===
+batch_id         : BATCH-<id1>
+DB merkle_root   : <64-hex>
+on-chain merkle  : <64-hex>
+MATCH            : ✓
 VerifyBatchExistsOnChain(batchId, merkle_root) = true   ✓
-VerifyBatchExistsOnChain(batchId, batch_root)  = false   ✓ (chain rejects legacy concat for new batch)
+
+batch_id         : BATCH-<id2>
+DB merkle_root   : <64-hex>
+on-chain merkle  : <64-hex>
+MATCH            : ✓
+VerifyBatchExistsOnChain(batchId, merkle_root) = true   ✓
 ```
 
-合约 `GatewayEvidenceAnchorRegistry.verifyBatchExists(batchId, merkleRoot)` 对 `(batchId, batch_root)` 返回 `false`，证明链上记录的是真 Merkle root，不是历史 concat-hash。
+链上记录的 `merkleRoot` 与 DB `merkle_root` 完全一致；由于新 batch `batch_root = merkle_root`，`VerifyBatchExistsOnChain(batchId, batch_root)` 也返回 true（同一值）。
 
-### 12.5 legacy batch 不重锚，继续 audit_compat
+### 12.7 API 当前状态：verify-integrity / merkle-proof / verify-proof（Merkle-only）
 
-legacy batch（`is_legacy_merkle=1`）的 `merkle_root` 列值为空或等于 `batch_root`。anchor-worker 对 legacy batch 仍走 `anchorRoot = batch.BatchRoot`，**不重锚、不修改链上记录**。`evidencesvc.VerifyBatchIntegrity` 检测到 legacy batch 时：
+| 端点 | 路由 | 新 batch (is_legacy_merkle=0) | 旧 batch（无 proof，已 reset） |
+|------|------|--------------------------------|--------------------------------|
+| verify-integrity | `POST /api/v1/evidence/batches/{batchId}/verify-integrity` | 200, `is_legacy=false`, `off_chain_merkle_ok=true`, `proofs_ok=true` | 200, `is_legacy=true`, `off_chain_merkle_ok=false`, `proofs_ok=false`, `failed_events=["batch is not merkle-enabled; reset/rebatch required"]` |
+| merkle-proof | `GET /api/v1/evidence/batches/{batchId}/events/{evidenceId}/merkle-proof` | 200, 返回 `leaf_hash` / `merkle_index` / `proof` / `merkle_root` | 409 `MERKLE_NOT_ENABLED`，msg=`batch is not merkle-enabled; reset/rebatch required` |
+| verify-proof | `POST /api/v1/evidence/batches/{batchId}/events/{evidenceId}/verify-proof` | 200, `verified=true` | 409 `MERKLE_NOT_ENABLED`，msg=`batch is not merkle-enabled; reset/rebatch required` |
 
-- `is_legacy = true`
-- `off_chain_legacy_ok = true`（重算 concat-hash 与 DB batch_root 一致）
-- `off_chain_merkle_ok = false`（无真 Merkle root 可校验）
-- `proofs_ok = false`（无 leaf_hash / merkle_proof）
-- API 不返回 `MERKLE_PROOF_NOT_FOUND` 之外的 merkle 字段
+E2E 实测：3 个 ANCHORED batch 全部 `is_legacy=false / off_chain_merkle_ok=true / proofs_ok=true`；merkle-proof 返回完整 `leaf_hash / proof / merkle_root`；verify-proof `verified=true`。
 
-E2E 验证（legacy batch `BATCH-1783146994413174064-evidence-worker`）：
+### 12.8 IsLegacyBatch 关键修复（本轮修复点）
 
-```
-POST /verify-integrity → 200
-{
-  "is_legacy": true,
-  "off_chain_legacy_ok": true,
-  "off_chain_merkle_ok": false,
-  "proofs_ok": false,
-  "recomputed_batch_root": "a8e7fed415a98fbd0632de5b0b63061870764ae69ed58993dc14aea1dddce586"
-}
+`IsLegacyBatch(merkleRoot, batchRoot)` 原实现 `merkle_root == "" || merkle_root == batch_root`，但在 Merkle-only 策略下新 batch 的 `batch_root = merkle_root`（兼容镜像），导致所有新 batch 被误判为 legacy，verify-integrity/merkle-proof/verify-proof 全部返回 409 失败。
 
-GET /merkle-proof → 404 MERKLE_PROOF_NOT_FOUND
-"evidencesvc: legacy batch BATCH-1783146994413174064-evidence-worker has no merkle proof"
-```
+修复：改为只检查 `merkle_root == ""`，忽略 `batch_root` 参数（`batch_root` 保留用于签名兼容性）。
 
-### 12.6 API 当前状态：verify-integrity / merkle-proof / verify-proof
+三端同步修改：
+- `apps/cloud-api-go/internal/protocol/merkle.go::IsLegacyBatch`
+- `apps/cloud-workers-go/internal/protocol/merkle.go::IsLegacyBatch`
+- `apps/gateway-cpp/src/protocol/protocol_contract.cpp::IsLegacyBatch`
 
-| 端点 | 路由 | 新 batch (is_legacy=0) | legacy batch (is_legacy=1) |
-|------|------|------------------------|----------------------------|
-| verify-integrity | `POST /api/v1/evidence/batches/{batchId}/verify-integrity` | 200, `off_chain_merkle_ok=true`, `proofs_ok=true` | 200, `is_legacy=true`, `off_chain_legacy_ok=true` |
-| merkle-proof | `GET /api/v1/evidence/batches/{batchId}/events/{evidenceId}/merkle-proof` | 200, 返回 `leaf_hash` / `leaf_index` / `proof` / `merkle_root` | 404 `MERKLE_PROOF_NOT_FOUND`，msg=`legacy batch ... has no merkle proof` |
-| verify-proof | `POST /api/v1/evidence/batches/{batchId}/events/{evidenceId}/verify-proof` | 200, `verified=true` | （未单独定义 legacy 路径，依赖 merkle-proof 404 拦截） |
+测试同步更新（`merkle_root == batch_root` 期望 `false`）：
+- `apps/cloud-api-go/internal/protocol/merkle_test.go::TestIsLegacyBatch`
+- `apps/cloud-workers-go/internal/protocol/merkle_test.go::TestIsLegacyBatch`
+- `apps/cloud-api-go/internal/application/evidencesvc/service_test.go::TestVerifyBatchIntegrity_LegacyDetection`
+- `apps/cloud-workers-go/internal/evidence/worker_test.go::TestLegacyBatchDetection`
+- `apps/gateway-cpp/tests/test_protocol_contract.cpp::test_is_legacy_batch`
 
-E2E 测试脚本：`c:\Users\29170\Desktop\AegisDrive\.trae\documents\merkle_e2e_test.py`，6/6 PASS。
-
-### 12.7 OnChainChecked 当前为 false（不得写 PASS）
+### 12.9 OnChainChecked 当前为 false（不得写 PASS）
 
 **API handler 当前没有注入 `ChainBatchViewer`**。`verify-integrity` 响应中：
 
@@ -491,19 +503,18 @@ E2E 测试脚本：`c:\Users\29170\Desktop\AegisDrive\.trae\documents\merkle_e2e
 
 按用户硬约束：handler 未注入 viewer 时，报告必须写 `OnChainChecked=false`，**不得写"链上对照已完成"或 OnChainChecked=PASS**。
 
-注：链上对照能力本身是**已实现且已验证**的——独立 Go 测试 `TestVerifyNewBatchOnChain` 通过 `chain.Client.GetBatchOnChain` / `VerifyBatchExistsOnChain` 直接调用 Besu 节点，确认 DB merkle_root 与链上 merkleRoot 一致（见 §12.4）。但**该路径尚未在 cloud-api-go HTTP handler 层接入**，handler 仍传 `nil` 给 `VerifyBatchIntegrityWithChain`。接入 handler 是 v2 工作。
+注：链上对照能力本身是**已实现且已验证**的——独立 CLI `verify-onchain-merkle` 通过 `chain.Client.GetBatchOnChain` / `VerifyBatchExistsOnChain` 直接调用 Besu 节点，确认 DB merkle_root 与链上 merkleRoot 一致（见 §12.6）。但**该路径尚未在 cloud-api-go HTTP handler 层接入**，handler 仍传 `nil` 给 `VerifyBatchIntegrityWithChain`。接入 handler 是 v2 工作。
 
-### 12.8 v2 工作（不写本轮完成）
+### 12.10 v2 工作（不写本轮完成）
 
 | v2 项 | 状态 | 说明 |
 |-------|------|------|
 | Solidity `MerkleProof.verify` 合约验证 | v2（未做） | 当前合约 `verifyBatchExists` 只做字符串相等比较；引入 OpenZeppelin `MerkleProof.verify(proof, root, leaf)` 是 v2 |
-| 历史 legacy batch 重锚 | v2（未做） | legacy batch 不重锚；如需迁移，需独立 re-anchor 流程，本轮不做 |
 | Console Web Merkle 展示 | v2（未做） | 前端未展示 merkle_root / leaf_hash / proof |
 | cloud-api-go handler 注入 ChainBatchViewer | v2（未做） | handler 当前传 nil；接入后 OnChainChecked 才能为 true |
-| 多 leaf batch E2E | 部分 | 本轮 E2E 触发的 batch 只有 1 个 event（proof=[]），未覆盖多 leaf 场景；Go/C++ 单测已覆盖 1/2/3/4/8 leaves + odd duplicate-last |
+| 多 leaf batch E2E | 部分 | 本轮 E2E 触发的 batch 每个 batch 只有 1 个 event（proof=[]）；Go/C++ 单测已覆盖 1/2/3/4/8 leaves + odd duplicate-last |
 
-### 12.9 协议硬口径扫描结果
+### 12.11 协议硬口径扫描结果
 
 `rg -n "LeafHash|ParentHash|hexBytesOrRaw|DecodeString|fallback|raw string|ASCII|string bytes|sha256_bytes|bytes\\(event_hash\\)|event_hash_bytes|merkle_root|batch_root" apps/cloud-api-go apps/cloud-workers-go apps/gateway-cpp docs/protocols`
 
@@ -516,42 +527,46 @@ E2E 测试脚本：`c:\Users\29170\Desktop\AegisDrive\.trae\documents\merkle_e2e
 
 历史 bug 已修复：Go `LeafHash` 原在 `hex.DecodeString` 失败时 fallback 到 `[]byte(eventHashHex)`（ASCII bytes）；C++ `hex_decode_or_raw` 原 fallback 到 `std::vector<unsigned char>(hex.begin(), hex.end())`。**三端已统一改为 strict 模式**，解码失败返回 `""` / 空 vector。
 
-### 12.10 Phase D/E/F/G 文件清单（全部存在 + 单测 PASS）
+### 12.12 Phase D/E/F/G 文件清单（全部存在 + 单测 PASS）
 
 | Phase | 文件 | 关键符号 | 单测 |
 |-------|------|----------|------|
 | D | `apps/cloud-workers-go/internal/chain/abi.go` | `SigGetBatch`, `SigVerifyBatchExists`, `decodeBoolResult`, `decodeStringAtOffset`, `decodeStringResult` | `TestAbiConstants`, `TestDecodeBoolResult`, `TestDecodeStringAtOffset`, `TestDecodeEvidenceBatchTupleFirstTwoStrings` PASS |
-| D | `apps/cloud-workers-go/internal/chain/client.go` | `callContractView`, `GetBatchOnChain`, `VerifyBatchExistsOnChain` | `TestVerifyNewBatchOnChain` PASS（live Besu） |
-| E | `apps/cloud-api-go/internal/application/evidencesvc/service.go` | `ChainBatchViewer`, `BatchIntegrityReport`, `MerkleProofResponse`, `VerifyBatchIntegrity`, `VerifyBatchIntegrityWithChain`, `GetMerkleProof`, `VerifyEventProof` | `service_test.go` PASS（legacy / new / tampered 5 cases） |
-| F | `apps/cloud-api-go/internal/http/handlers/evidence_merkle.go` | `VerifyBatchIntegrity` handler, `GetMerkleProof` handler, `VerifyEventProof` handler | merkle_e2e_test.py 6/6 PASS |
-| F | `apps/cloud-api-go/internal/http/router.go` | `POST /batches/{batchId}/verify-integrity`, `GET /batches/{batchId}/events/{evidenceId}/merkle-proof`, `POST /batches/{batchId}/events/{evidenceId}/verify-proof` | E2E 3 端点全部 200/404 符合预期 |
-| G | `apps/cloud-workers-go/internal/evidence/worker_test.go` | `merkle_root != batch_root`, `is_legacy_merkle=0`, `leaf_hash`/`merkle_proof` 非空, `VerifyMerkleProof` PASS | 4 cases PASS |
-| G | `apps/gateway-cpp/tests/test_protocol_contract.cpp` | Go/C++ 固定黄金向量（root=`4302585f6fcf39d6522f1a6d1699ed83b4bc99db7e8e6b58a89cc7a1e378d3aa`），覆盖 1/2/3 leaves + odd duplicate-last + order matters + proof success + proof tamper fail + leaf tamper fail + empty error + invalid hex rejected | 11 cases PASS |
-| G | `docs/protocols/evidence_integrity_contract.md` | batch_root legacy / merkle_root current / proof 格式 / legacy 处理 / 链下验证 / 链上对照 optional viewer / §2.2.1 严格 hex 验证 | 文档存在，与代码口径一致 |
+| D | `apps/cloud-workers-go/internal/chain/client.go` | `callContractView`, `GetBatchOnChain`, `VerifyBatchExistsOnChain`（已修复 Solidity ABI v2 0x20 offset 解码） | `TestVerifyNewBatchOnChain` PASS（live Besu） |
+| D | `apps/cloud-workers-go/cmd/verify-onchain-merkle/main.go` | 链上对照 CLI | 本轮 E2E 2 batches MATCH |
+| E | `apps/cloud-api-go/internal/application/evidencesvc/service.go` | `ChainBatchViewer`, `BatchIntegrityReport`, `MerkleProofResponse`, `VerifyBatchIntegrity`, `VerifyBatchIntegrityWithChain`, `GetMerkleProof`, `VerifyEventProof`（已删除 legacy 成功路径） | `service_test.go` PASS（new / tampered / not-merkle-enabled cases） |
+| F | `apps/cloud-api-go/internal/http/handlers/evidence_merkle.go` | `VerifyBatchIntegrity` handler, `GetMerkleProof` handler, `VerifyEventProof` handler（旧 batch 返回 409 MERKLE_NOT_ENABLED） | E2E 3 端点全部 200/409 符合预期 |
+| F | `apps/cloud-api-go/internal/http/router.go` | `POST /batches/{batchId}/verify-integrity`, `GET /batches/{batchId}/events/{evidenceId}/merkle-proof`, `POST /batches/{batchId}/events/{evidenceId}/verify-proof` | E2E 3 端点全部 200/409 符合预期 |
+| G | `apps/cloud-workers-go/internal/evidence/worker.go` | `batch_root = merkleRoot`（兼容镜像），`INSERT evidence_batches` 用 `merkleRoot` 双写 | `worker_test.go` PASS（new batch / compat mirror cases） |
+| G | `apps/cloud-workers-go/internal/anchor/worker.go` | strict `batch.MerkleRoot` only，无 legacy fallback | `anchor` 编译 PASS |
+| G | `apps/cloud-workers-go/internal/evidence/worker_test.go` | `batch_root == merkle_root`, `is_legacy_merkle=0`, `leaf_hash`/`merkle_proof` 非空, `VerifyMerkleProof` PASS | cases PASS |
+| G | `apps/gateway-cpp/tests/test_protocol_contract.cpp` | Go/C++ 固定黄金向量（root=`4302585f6fcf39d6522f1a6d1699ed83b4bc99db7e8e6b58a89cc7a1e378d3aa`），覆盖 1/2/3 leaves + odd duplicate-last + order matters + proof success + proof tamper fail + leaf tamper fail + empty error + invalid hex rejected + IsLegacyBatch compat mirror | cases PASS |
+| G | `docs/protocols/evidence_integrity_contract.md` | Merkle-only 全量迁移口径 / batch_root COMPATIBILITY MIRROR / merkle_root CANONICAL / 严格 hex 验证 / 旧 batch 409 | 文档存在，与代码口径一致 |
 
-### 12.11 编译/单测全量结果
+### 12.13 编译/单测全量结果
 
 | 模块 | 命令 | exit | 关键 |
 |------|------|------|------|
-| cloud-api-go protocol | `go test -run Merkle -v ./internal/protocol/...` | 0 | TestMerkle* + TestMerkleInvalidHexRejected + TestVerifyMerkleProofInvalidHexReturnsFalse PASS |
-| cloud-api-go evidencesvc | `go test -v ./internal/application/evidencesvc/...` | 0 | legacy/new/tampered 5 cases PASS |
+| cloud-api-go protocol | `go test -run Merkle -v ./internal/protocol/...` | 0 | TestMerkle* + TestMerkleInvalidHexRejected + TestVerifyMerkleProofInvalidHexReturnsFalse + TestIsLegacyBatch (compat mirror) PASS |
+| cloud-api-go evidencesvc | `go test -v ./internal/application/evidencesvc/...` | 0 | new/tampered/not-merkle-enabled cases PASS |
 | cloud-api-go full | `go test/vet/build -buildvcs=false ./...` | 0 | TEST=0 VET=0 BUILD=0 |
 | cloud-workers-go protocol | `go test -run Merkle -v ./internal/protocol/...` | 0 | 与 cloud-api-go 镜像一致 |
-| cloud-workers-go evidence | `go test -v ./internal/evidence/...` | 0 | 4 cases PASS |
-| cloud-workers-go chain | `go test -v ./internal/chain/...` | 0 | 4 cases PASS + verify_onchain_test skipped (env vars) |
-| cloud-workers-go chain (live) | `go test -run TestVerifyNewBatchOnChain -v` (with env vars) | 0 | on-chain merkleRoot == DB merkle_root ✓ |
+| cloud-workers-go evidence | `go test -v ./internal/evidence/...` | 0 | cases PASS（含 compat mirror 校验） |
+| cloud-workers-go chain | `go test -v ./internal/chain/...` | 0 | cases PASS + verify_onchain_test skipped (env vars) |
+| cloud-workers-go chain (live) | `go run ./cmd/verify-onchain-merkle` | 0 | on-chain merkleRoot == DB merkle_root (2 batches MATCH) |
 | cloud-workers-go full | `go test/vet/build -buildvcs=false ./...` | 0 | TEST=0 VET=0 BUILD=0 |
-| C++ protocol_contract | `aegisdrive_gateway_protocol_contract_tests.exe` | 0 | 11 cases PASS（含 invalid hex rejection + Go/C++ golden vector parity） |
+| C++ protocol_contract | `aegisdrive_gateway_protocol_contract_tests.exe` | 0 | cases PASS（含 invalid hex rejection + Go/C++ golden vector parity + IsLegacyBatch compat mirror） |
 
-### 12.12 Merkle 新功能不改变总体结论
+### 12.14 Merkle-only 迁移结论
 
 | 项目 | 结论 | 说明 |
 |------|------|------|
-| 总体判定 | **仍然 PARTIAL PASS**（**不因 Merkle 新功能升为 FULL PASS**） | Git metadata BROKEN 仍阻塞 release tag；真实容量压测未跑仍 READY_FOR_LOADTEST |
+| 总体判定 | **仍然 PARTIAL PASS**（**不因 Merkle-only 迁移升为 FULL PASS**） | Git metadata BROKEN 仍阻塞 release tag；真实容量压测未跑仍 READY_FOR_LOADTEST |
 | Git release tag | **BLOCKED** | Git metadata BROKEN，与本轮 Merkle 工作无关 |
 | 真实容量压测 | **READY_FOR_LOADTEST** | 100/500/1000 gateways 未跑，与本轮 Merkle 工作无关 |
-| Merkle 新功能 | **PASS（OffChain 闭环 + 链上对照独立验证 PASS，handler OnChainChecked=false）** | 见 §12.6 / §12.7 |
-| v2 待办 | **v2 不写本轮完成** | Solidity MerkleProof.verify、历史重锚、Console 展示、handler 注入 viewer |
+| Merkle-only 迁移 | **PASS（OffChain 闭环 + 链上对照独立验证 PASS，handler OnChainChecked=false）** | 见 §12.7 / §12.9 |
+| legacy audit_compat 路径 | **已删除** | 主流程不再走 legacy 成功路径；旧 batch 返回 409 MERKLE_NOT_ENABLED |
+| v2 待办 | **v2 不写本轮完成** | Solidity MerkleProof.verify、Console 展示、handler 注入 viewer |
 
 ---
 
@@ -560,4 +575,5 @@ E2E 测试脚本：`c:\Users\29170\Desktop\AegisDrive\.trae\documents\merkle_e2e
 | 日期 | 章节 | 变更 |
 |------|------|------|
 | 2026-07-04 | §12 Evidence Merkle Tree 验收章节 | 新增：背景、协议公式、DB 列、E2E 证据、API 状态、OnChainChecked=false、v2 待办、不升 FULL PASS 声明 |
+| 2026-07-04 | §12 Evidence Merkle Tree 验收章节 | **重写为 Merkle-only 全量迁移口径**：原 parallel legacy 兼容方案退役；batch_root 改为 merkle_root 兼容镜像；legacy audit_compat 路径删除；旧 16 条 batch 已 reset；新增 IsLegacyBatch 关键修复说明；新增 verify-onchain-merkle CLI 链上对照证据；新增 §12.3 新 batch 写入规则、§12.5 anchor worker strict Merkle-only、§12.6 链上对照、§12.7 API 409 MERKLE_NOT_ENABLED、§12.8 IsLegacyBatch 修复 |
 

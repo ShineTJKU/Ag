@@ -113,10 +113,7 @@ function Get-AegisAdminToken {
     $candidates += @(
         $env:AEGIS_BOOTSTRAP_ADMIN_PASSWORD,
         $env:ADMIN_BOOTSTRAP_PASSWORD,
-        "password",
-        "admin123",
-        "AegisDrive@123456",
-        "aegisdrive_admin_2025"
+        "AegisDrive@123456"
     ) | Where-Object { -not [string]::IsNullOrWhiteSpace($_) } | Select-Object -Unique
 
     for ($attempt = 1; $attempt -le $MaxAttempts; $attempt++) {

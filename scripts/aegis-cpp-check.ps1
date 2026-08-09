@@ -2,7 +2,7 @@ param([string]$Configuration="Release")
 
 # P2-2: aegis-cpp-check.ps1 must be a real verification gate, not a silent pass.
 # Previous issues fixed here:
-#   1. Single hardcoded binary path (apps\gateway-cpp\build\Release\...) did not
+#   1. Single hardcoded binary path (cockpit-runtime\gateway-cpp\build\Release\...) did not
 #      match CMake multi-config output layouts. Now we probe candidate paths.
 #   2. Start-Process failure was swallowed, leaving $proc null, and the
 #      `finally` block called `Stop-Process -Id $null`, which is a no-op that
@@ -17,12 +17,12 @@ Set-StrictMode -Version Latest
 $root = Split-Path -Parent $PSScriptRoot
 
 $candidates = @(
-    (Join-Path $root "apps\gateway-cpp\build\$Configuration\aegisdrive_gateway.exe"),
-    (Join-Path $root "apps\gateway-cpp\build\aegisdrive_gateway.exe"),
-    (Join-Path $root "apps\gateway-cpp\build\Release\aegisdrive_gateway.exe"),
-    (Join-Path $root "apps\gateway-cpp\build\Debug\aegisdrive_gateway.exe"),
-    (Join-Path $root "apps\gateway-cpp\out\build\$Configuration\aegisdrive_gateway.exe"),
-    (Join-Path $root "apps\gateway-cpp\out\build\Release\aegisdrive_gateway.exe")
+    (Join-Path $root "cockpit-runtime\gateway-cpp\build\$Configuration\aegisdrive_gateway.exe"),
+    (Join-Path $root "cockpit-runtime\gateway-cpp\build\aegisdrive_gateway.exe"),
+    (Join-Path $root "cockpit-runtime\gateway-cpp\build\Release\aegisdrive_gateway.exe"),
+    (Join-Path $root "cockpit-runtime\gateway-cpp\build\Debug\aegisdrive_gateway.exe"),
+    (Join-Path $root "cockpit-runtime\gateway-cpp\out\build\$Configuration\aegisdrive_gateway.exe"),
+    (Join-Path $root "cockpit-runtime\gateway-cpp\out\build\Release\aegisdrive_gateway.exe")
 )
 
 $exe = $null

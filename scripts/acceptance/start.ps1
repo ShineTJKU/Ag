@@ -19,7 +19,7 @@ $env:MINIO_ENDPOINT = "127.0.0.1:9000"
 $env:MINIO_ACCESS_KEY = "minioadmin"
 $env:MINIO_SECRET_KEY = "minioadmin"
 $env:MINIO_BUCKET = "aegisdrive"
-$env:AEGIS_BOOTSTRAP_ADMIN_PASSWORD = "admin123"
+$env:AEGIS_BOOTSTRAP_ADMIN_PASSWORD = "AegisDrive@123456"
 $env:ENVIRONMENT = "development"
 
 go run -buildvcs=false ./cmd/cloud-api

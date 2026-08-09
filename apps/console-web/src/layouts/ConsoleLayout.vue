@@ -92,28 +92,27 @@ const systemStatusClass = computed(() => ({
 }))
 
 const gwTone = computed(() => {
-  if (!ds.gatewayDiagnostic.reachable) return 'danger'
-  if (ds.gatewayDiagnostic.healthDegraded) return 'warning'
+  if (!ds.gatewayDiagnostic.reachable) return 'neutral'
   return 'success'
 })
 const gwDisplay = computed(() => {
   const diagnostic = ds.gatewayDiagnostic
-  if (!diagnostic.reachable) return 'OFFLINE'
-  if (diagnostic.healthDegraded) return `${diagnostic.profileSource || 'ONLINE'} · WARN`
-  return diagnostic.profileSource || 'ONLINE'
+  if (!diagnostic.reachable) return '车辆未连接'
+  const source = (diagnostic.profileSource || '').toUpperCase()
+  if (source === 'CLOUD_API' || source === 'FLEET_API' || diagnostic.bindingStatus === 'ACTIVE') return '车辆已连接'
+  return '车辆待同步'
 })
 
 const chainTone = computed(() => {
   const summary = ds.chainSummary
   if (!summary.reachable) return 'danger'
-  if (summary.partial || !summary.validatorsHealthy) return 'warning'
   return 'success'
 })
 const chainDisplay = computed(() => {
   const summary = ds.chainSummary
   if (!summary.reachable) return 'BESU OFFLINE'
   if (summary.latestBlockNumber && (summary.validatorsCount ?? 0) > 0) return `QBFT ${summary.validatorsCount}`
-  if (summary.latestBlockNumber) return 'Validators 未加载'
+  if (summary.latestBlockNumber) return '链同步中'
   return '区块未加载'
 })
 const besuBlockDisplay = computed(() => {
@@ -141,7 +140,7 @@ async function handleLogout() {
 }
 
 onMounted(() => {
-  if (isDashboard.value && !ds.lastUpdatedAt) {
+  if (!ds.lastUpdatedAt) {
     ds.refresh()
   }
 })

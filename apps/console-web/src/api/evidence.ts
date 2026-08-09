@@ -108,9 +108,7 @@ export interface RawEvidenceBatch {
   id?: number
   batch_id: string
   event_count?: number
-  batch_root?: string
   merkle_root?: string
-  is_legacy_merkle?: boolean | number
   tx_hash?: string | null
   block_number?: number | null
   status?: string
@@ -136,13 +134,10 @@ export function mapEvidenceBatch(raw: RawEvidenceBatch): EvidenceBatch {
   if (status === 'ANCHORED' && !(typeof raw.block_number === 'number' && raw.block_number > 0)) {
     status = raw.tx_hash ? 'PENDING_RECEIPT' : 'BATCHED'
   }
-  const rawLegacy = raw.is_legacy_merkle === true || raw.is_legacy_merkle === 1
   return {
     batch_id: raw.batch_id || '',
     event_count: raw.event_count || 0,
-    batch_root: raw.batch_root || '',
     merkle_root: raw.merkle_root || '',
-    is_legacy_merkle: rawLegacy,
     tx_hash: raw.tx_hash || null,
     block_number: raw.block_number ?? null,
     status,
@@ -360,8 +355,10 @@ export function batchAnchor(): Promise<EvidenceBatch> {
 /**
  * 校验批次 Merkle 完整性
  *
- * 重新计算 merkle_root 或 batch_root（legacy），验证 per-event Merkle proofs，
- * 返回 BatchIntegrityReport。
+ * Merkle-only 迁移后，所有 batch 都按 true Merkle Tree 验证：
+ * 重算 merkle_root 与 DB 比对，逐事件验证 Merkle proofs，返回 BatchIntegrityReport。
+ * 旧 batch（无 proof）返回 is_legacy=true / off_chain_merkle_ok=false /
+ * failed_events=["batch is not merkle-enabled; reset/rebatch required"]。
  * - 接口：POST /evidence/batches/{batchId}/verify-integrity
  * - 权限：需登录
  * @param batchId - 批次唯一标识
@@ -378,7 +375,7 @@ export function verifyBatchIntegrity(batchId: string): Promise<BatchIntegrityRep
  * 获取单事件 Merkle 证明路径
  *
  * 返回 leaf_hash + proof path（sibling_hash / is_left）。
- * Legacy 批次返回 404 (MERKLE_PROOF_NOT_FOUND)。
+ * 旧 batch（未启用 Merkle）返回 409 (MERKLE_NOT_ENABLED)。
  * - 接口：GET /evidence/batches/{batchId}/events/{evidenceId}/merkle-proof
  * - 权限：需登录
  * @param batchId - 批次唯一标识
@@ -396,7 +393,7 @@ export function getMerkleProof(batchId: string, evidenceId: string): Promise<Mer
  * 验证单事件 Merkle 证明
  *
  * 本地验证事件的存储 proof 是否匹配 batch 的 merkle_root。
- * Legacy 批次返回 404 (MERKLE_PROOF_NOT_FOUND)。
+ * 旧 batch（未启用 Merkle）返回 409 (MERKLE_NOT_ENABLED)。
  * - 接口：POST /evidence/batches/{batchId}/events/{evidenceId}/verify-proof
  * - 权限：需登录
  * @param batchId - 批次唯一标识

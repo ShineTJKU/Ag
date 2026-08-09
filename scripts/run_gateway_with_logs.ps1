@@ -1,14 +1,34 @@
 param(
-    [int]$Port = 8200,
-    [string]$CloudBaseUrl = "http://127.0.0.1:8000",
-    [string]$SimulatorUrl = "http://127.0.0.1:8400"
+    [int]$Port = 18200,
+    [string]$CloudBaseUrl = "http://127.0.0.1:8001",
+    [string]$SimulatorUrl = "http://127.0.0.1:18400",
+    [string]$VehicleId = "",
+    [string]$GatewayId = ""
 )
 
 $ErrorActionPreference = "Stop"
 $root = Resolve-Path (Join-Path $PSScriptRoot "..")
-$gatewayExe = Join-Path $root "apps\gateway-cpp\build-evidence\Debug\aegisdrive_gateway.exe"
+$gatewayExeCandidates = @(
+    (Join-Path $root "cockpit-runtime\gateway-cpp\build\Release\aegisdrive_gateway.exe"),
+    (Join-Path $root "cockpit-runtime\gateway-cpp\build\Debug\aegisdrive_gateway.exe"),
+    (Join-Path $root "cockpit-runtime\gateway-cpp\build-evidence\Debug\aegisdrive_gateway.exe")
+)
+$gatewayExe = $gatewayExeCandidates | Where-Object { Test-Path $_ } | Select-Object -First 1
 $profilePath = Join-Path $root "configs\deployment\cloud_profile.json"
 $logDir = Join-Path $root "logs"
+$vehicleConfigPath = Join-Path $root "cockpit-runtime\dist\AegisDriveVehicleSimulator\config\vehicle.local.json"
+
+if (([string]::IsNullOrWhiteSpace($VehicleId) -or [string]::IsNullOrWhiteSpace($GatewayId)) -and (Test-Path $vehicleConfigPath)) {
+    $vehicleConfig = Get-Content -LiteralPath $vehicleConfigPath -Raw | ConvertFrom-Json
+    if ([string]::IsNullOrWhiteSpace($VehicleId) -and $vehicleConfig.vehicle_id) {
+        $VehicleId = [string]$vehicleConfig.vehicle_id
+    }
+    if ([string]::IsNullOrWhiteSpace($GatewayId) -and $vehicleConfig.gateway_id) {
+        $GatewayId = [string]$vehicleConfig.gateway_id
+    }
+}
+if ([string]::IsNullOrWhiteSpace($VehicleId)) { $VehicleId = "VH-FLEET-001" }
+if ([string]::IsNullOrWhiteSpace($GatewayId)) { $GatewayId = "GW-FLEET-001" }
 
 # Ensure log directory exists
 if (-not (Test-Path $logDir)) {
@@ -27,6 +47,8 @@ function Write-Log {
 
 Write-Log "=== AegisDrive Gateway Startup ==="
 Write-Log "Start Time : $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')"
+Write-Log "Vehicle ID : $VehicleId"
+Write-Log "Gateway ID : $GatewayId"
 
 # Step 1: Kill old gateway processes
 Write-Log "Stopping existing aegisdrive_gateway processes..."
@@ -40,7 +62,7 @@ if ($oldProcs) {
 }
 Write-Log "Old gateway processes cleared."
 
-# Step 2: Ensure port 8200 is free
+# Step 2: Ensure gateway port is free
 Write-Log "Checking port $Port ..."
 $portOccupant = Get-NetTCPConnection -LocalPort $Port -ErrorAction SilentlyContinue | Where-Object { $_.State -eq "Listen" }
 if ($portOccupant) {
@@ -91,6 +113,10 @@ if (-not (Test-Path $pythonExe)) {
 $pyEnv = @{
     AEGIS_CLOUD_BASE_URL = $CloudBaseUrl
     AEGIS_GATEWAY_VEHICLE_SIMULATOR_URL = $SimulatorUrl
+    AEGIS_GATEWAY_PORT = "$Port"
+    AEGIS_VEHICLE_ID = $VehicleId
+    AEGIS_GATEWAY_VEHICLE_ID = $VehicleId
+    AEGIS_GATEWAY_ID = $GatewayId
 }
 $envBlock = ""
 foreach ($key in $pyEnv.Keys) {
@@ -105,6 +131,10 @@ $psi.UseShellExecute = $false
 $psi.WorkingDirectory = $root
 $psi.EnvironmentVariables["AEGIS_CLOUD_BASE_URL"] = $CloudBaseUrl
 $psi.EnvironmentVariables["AEGIS_GATEWAY_VEHICLE_SIMULATOR_URL"] = $SimulatorUrl
+$psi.EnvironmentVariables["AEGIS_GATEWAY_PORT"] = "$Port"
+$psi.EnvironmentVariables["AEGIS_VEHICLE_ID"] = $VehicleId
+$psi.EnvironmentVariables["AEGIS_GATEWAY_VEHICLE_ID"] = $VehicleId
+$psi.EnvironmentVariables["AEGIS_GATEWAY_ID"] = $GatewayId
 $psi.CreateNoWindow = $true
 
 $proc = [System.Diagnostics.Process]::Start($psi)
@@ -151,7 +181,7 @@ for ($i = 1; $i -le $maxRetries; $i++) {
 $profileSource = "UNKNOWN"
 if ($healthy) {
     try {
-        $profileResp = Invoke-RestMethod -Uri "http://127.0.0.1:${Port}/gateway/profile" -Method Post -Body "{}" -ContentType "application/json" -TimeoutSec 5
+        $profileResp = Invoke-RestMethod -Uri "http://127.0.0.1:${Port}/gateway/profile" -Method Get -TimeoutSec 5
         $profileSource = $profileResp.profile_source
         Write-Log "Profile Source: $profileSource"
     } catch {

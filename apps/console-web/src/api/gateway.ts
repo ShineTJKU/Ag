@@ -78,6 +78,20 @@ export async function getGatewayRisks(limit = 50): Promise<GatewayRiskEntry[]> {
   return Array.isArray(body.risks) ? body.risks : []
 }
 
+/**
+ * 获取 Gateway 运行时详情
+ *
+ * 对应后端路由 GET /api/v1/gateways/{gateway_id}/runtime
+ * @param gatewayId - Gateway 唯一标识
+ */
+export async function getGatewayRuntime(gatewayId: string): Promise<Record<string, unknown>> {
+  const res = await fetch(`/api/v1/gateways/${gatewayId}/runtime`)
+  if (!res.ok) {
+    throw new Error(`gateway_runtime_http_${res.status}`)
+  }
+  return await res.json() as Record<string, unknown>
+}
+
 export async function getSimulatorCockpitState(): Promise<SimulatorCockpitState | null> {
   const res = await fetch('/simulator/cockpit/state')
   if (!res.ok) {

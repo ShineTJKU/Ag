@@ -66,7 +66,18 @@ function captureRuntimeApiError(category: ApiErrorCategory, payload: {
 
 // 请求拦截器：注入 JWT（Cookie + Bearer 双通道）
 http.interceptors.request.use((config: InternalAxiosRequestConfig) => {
-  // 从 localStorage 读取 token，注入 Authorization Header（Cookie 自动携带）
+  // 登录/登出接口严禁携带旧 token —— 否则后端可能因 Bearer 头校验失败而 401，
+  // 进而触发响应拦截器跳回 /login，形成"永远登不进去"的死循环。
+  // 典型场景：Docker 重建后 token 失效，用户在 /login 输正确密码也登不进。
+  const url = config.url || ''
+  const isAuthEndpoint = url.includes('/auth/login') || url.includes('/auth/logout')
+  if (isAuthEndpoint) {
+    if (config.headers) {
+      delete config.headers.Authorization
+    }
+    return config
+  }
+  // 其他接口从 localStorage 读取 token，注入 Authorization Header（Cookie 自动携带）
   const token = localStorage.getItem('aegisdrive_3d_token')
   if (token && config.headers) {
     config.headers.Authorization = `Bearer ${token}`
@@ -124,8 +135,17 @@ http.interceptors.response.use((response: AxiosResponse<ApiResponse>) => {
     })
     if (status === 401) {
       // 未认证，清除 token，跳转登录
-      localStorage.removeItem('aegisdrive_3d_token')
-      window.location.href = '/login'
+      // 但豁免 /auth/login 本身 —— 否则用户输错密码（401）也会触发跳转，
+      // 把刚输入的表单状态清掉，看起来像"登不进去"。
+      const errUrl = error.config?.url || ''
+      const isAuthEndpoint = errUrl.includes('/auth/login') || errUrl.includes('/auth/logout')
+      if (!isAuthEndpoint) {
+        localStorage.removeItem('aegisdrive_3d_token')
+        // 用 replace 而不是 href，避免在历史栈留下死页
+        if (window.location.pathname !== '/login') {
+          window.location.replace('/login')
+        }
+      }
     }
     return Promise.reject(new ApiError(
       apiResp?.code || `HTTP_${status}`,

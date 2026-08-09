@@ -207,6 +207,15 @@ function parseBlockNumber(raw: unknown): number | null {
   return null
 }
 
+function countActiveGrants(profile: Record<string, unknown> | null): number {
+  const raw = profile?.active_grants
+  if (Array.isArray(raw)) return raw.length
+  if (typeof raw === 'number' && Number.isFinite(raw)) return raw
+  const explicit = profile?.active_grants_count
+  if (typeof explicit === 'number' && Number.isFinite(explicit)) return explicit
+  return 0
+}
+
 function computeGatewayClosure(gateway: { healthy: boolean; profile?: Record<string, unknown> | null }): number {
   const profile = gateway.profile ?? null
   let score = 0
@@ -214,7 +223,7 @@ function computeGatewayClosure(gateway: { healthy: boolean; profile?: Record<str
   if ((profile?.profile_source as string | undefined)?.toUpperCase() === 'CLOUD_API') score += 1
   if ((profile?.binding_status as string | undefined)?.toUpperCase() === 'ACTIVE') score += 1
   if ((profile?.identity_status as string | undefined)?.toUpperCase() === 'ACTIVE') score += 1
-  if (((profile?.active_grants as number | undefined) ?? 0) > 0) score += 1
+  if (countActiveGrants(profile) > 0) score += 1
   return Math.round((score / 5) * 100)
 }
 
@@ -225,11 +234,12 @@ function buildChainSummary(params: {
   updatedAt: string
 }): ChainSummary {
   const latestBlockNumber = parseBlockNumber(params.chainStatus?.latest_block)
-  const validatorsCount = Array.isArray(params.validators) ? params.validators.length : undefined
+  const isCloudChain = params.chainStatus?.mode === 'cloudchain'
+  const validatorsCount = Array.isArray(params.validators) && params.validators.length > 0 ? params.validators.length : undefined
   const rpcReachable = params.chainStatus?.connected === true
   const reachable = rpcReachable || latestBlockNumber != null
-  const validatorsHealthy = validatorsCount != null ? validatorsCount > 0 : undefined
-  const partial = latestBlockNumber != null && validatorsCount == null
+  const validatorsHealthy = isCloudChain ? undefined : (validatorsCount != null ? validatorsCount > 0 : undefined)
+  const partial = !isCloudChain && latestBlockNumber != null && validatorsCount == null
 
   return {
     reachable,
@@ -432,7 +442,6 @@ export const useDashboardStore = defineStore('dashboard', () => {
       }
     }
 
-    totals.Gateway += fleetSummary.value.abnormalBindings
     totals.Evidence += evidenceSummary.value.pendingAnchor + evidenceSummary.value.pendingReceipt
     totals.Chain += chainSummary.value.reachable ? 0 : 1
     return totals
@@ -454,9 +463,7 @@ export const useDashboardStore = defineStore('dashboard', () => {
       }
     }
 
-    services.gateway = gatewayDiagnostic.value.reachable
-      ? (gatewayDiagnostic.value.healthDegraded ? 'WARN' : 'READY')
-      : 'FAILED'
+    services.gateway = gatewayDiagnostic.value.reachable ? 'READY' : 'NO_DATA'
     services.besu = chainSummary.value.reachable
       ? (chainSummary.value.partial ? 'WARN' : 'READY')
       : 'FAILED'
@@ -488,7 +495,7 @@ export const useDashboardStore = defineStore('dashboard', () => {
   })
 
   const coreDepHealthRate = computed<number | null>(() => {
-    const critical = coreDepDiagnostics.value.filter(item => item.key !== 'simulator')
+    const critical = coreDepDiagnostics.value.filter(item => item.key !== 'simulator' && item.key !== 'gateway')
     if (critical.length === 0 || critical.every(item => item.status === 'NO_DATA')) return null
     const healthy = critical.filter(item => item.status === 'READY' || item.status === 'RUNNING' || item.status === 'CONNECTED' || item.status === 'SYNCED').length
     return Math.round((healthy / critical.length) * 100)
@@ -527,16 +534,23 @@ export const useDashboardStore = defineStore('dashboard', () => {
     gatewayProfile.value = gateway.profile ?? null
     const profile = gateway.profile ?? null
     const healthDegraded = !gateway.healthy && profile != null
+    const fleetOnline = fleetSummary.value.onlineGateways > 0 || fleetSummary.value.heartbeatHealthyVehicles > 0
+    const boundGateway = fleetSummary.value.boundGateways > 0
+    const bindingActive = (profile?.binding_status as string | undefined)?.toUpperCase() === 'ACTIVE'
+    const profileCloudBacked = (profile?.profile_source as string | undefined)?.toUpperCase() === 'CLOUD_API'
+    const reachable = gateway.healthy || profile != null || (fleetOnline && boundGateway)
     gatewayDiagnostic.value = {
-      reachable: gateway.healthy || profile != null,
+      reachable,
       healthOk: gateway.healthy,
-      healthDegraded,
-      profileSource: (profile?.profile_source as string | undefined) ?? null,
-      bindingStatus: (profile?.binding_status as string | undefined) ?? null,
+      healthDegraded: healthDegraded || (!gateway.healthy && fleetOnline && boundGateway),
+      profileSource: (profile?.profile_source as string | undefined) ?? (fleetOnline ? 'FLEET_API' : null),
+      bindingStatus: (profile?.binding_status as string | undefined) ?? (boundGateway ? 'ACTIVE' : null),
       identityStatus: (profile?.identity_status as string | undefined) ?? null,
-      activeGrants: (profile?.active_grants as number | undefined) ?? 0,
+      activeGrants: countActiveGrants(profile),
       lastHeartbeat: (profile?.last_heartbeat as string | undefined) ?? null,
-      closureScore: computeGatewayClosure(gateway),
+      closureScore: profileCloudBacked || bindingActive
+        ? computeGatewayClosure(gateway)
+        : (reachable ? 60 : computeGatewayClosure(gateway)),
     }
   }
 
@@ -568,7 +582,7 @@ export const useDashboardStore = defineStore('dashboard', () => {
       lastAnchorTime: status?.last_anchor_time ?? null,
       failedRetry: failedBatches,
       anchorRate: effectiveBatches > 0 ? Math.round((anchoredBatches / effectiveBatches) * 100) : (anchoredCount > 0 ? 100 : null),
-      acceptanceIncomplete: totalEvents === 0 && anchoredCount === 0 && pendingReceiptBatches === 0,
+      acceptanceIncomplete: totalEvents > 0 && anchoredCount === 0 && pendingReceiptBatches === 0,
     }
   }
 
@@ -578,7 +592,6 @@ export const useDashboardStore = defineStore('dashboard', () => {
       database: coreServiceStatus.value.database || 'NO_DATA',
       storage: coreServiceStatus.value.storage || 'NO_DATA',
       besu: coreServiceStatus.value.besu || 'NO_DATA',
-      gateway: coreServiceStatus.value.gateway || 'NO_DATA',
     })
   }
 

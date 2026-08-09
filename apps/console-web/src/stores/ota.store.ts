@@ -8,7 +8,14 @@ import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import * as otaService from '@/services/ota.service'
 import { campaignService } from '@/services/ota.service'
-import type { FirmwareRelease, OtaCampaign, CampaignProgress } from '@/types/api/ota'
+import { postCampaignAction, getCampaignOpsDetail } from '@/api/ota'
+import type {
+  FirmwareRelease,
+  OtaCampaign,
+  CampaignProgress,
+  CampaignActionResponse,
+  CampaignOpsDetailResponse
+} from '@/types/api/ota'
 
 export const useOtaStore = defineStore('ota', () => {
   const releases = ref<FirmwareRelease[]>([])
@@ -74,9 +81,69 @@ export const useOtaStore = defineStore('ota', () => {
     currentCampaign.value = await campaignService.pause(campaignId)
   }
 
+  /**
+   * 恢复 Campaign（RESUME）
+   *
+   * 仅对 PAUSED 状态的活动有效。成功后刷新 currentCampaign。
+   * 失败时抛出 ApiError，由调用方处理 reason_code。
+   */
+  async function resumeCampaign(campaignId: string): Promise<CampaignActionResponse> {
+    const resp = await postCampaignAction(campaignId, { action: 'RESUME' })
+    await loadCampaignDetail(campaignId)
+    return resp
+  }
+
+  /**
+   * 撤销 Campaign（REVOKE）
+   *
+   * 必须提供非空 reason（后端 400 校验）。成功后刷新 currentCampaign。
+   * 失败时抛出 ApiError，由调用方处理 reason_code。
+   */
+  async function revokeCampaign(campaignId: string, reason: string): Promise<CampaignActionResponse> {
+    const resp = await postCampaignAction(campaignId, { action: 'REVOKE', reason })
+    await loadCampaignDetail(campaignId)
+    return resp
+  }
+
+  /**
+   * 重试所有失败任务（RETRY_FAILED）
+   *
+   * 仅对存在 INSTALL_FAILED 任务的活动有效（后端 409 校验）。成功后刷新 currentCampaign。
+   * 失败时抛出 ApiError，由调用方处理 reason_code。
+   */
+  async function retryFailedTasks(campaignId: string): Promise<CampaignActionResponse> {
+    const resp = await postCampaignAction(campaignId, { action: 'RETRY_FAILED' })
+    await loadCampaignDetail(campaignId)
+    return resp
+  }
+
+  /**
+   * 关闭 Campaign（CLOSE）
+   *
+   * 要求所有任务已处于终态（后端 409 校验）。成功后刷新 currentCampaign。
+   * 失败时抛出 ApiError，由调用方处理 reason_code。
+   */
+  async function closeCampaign(campaignId: string): Promise<CampaignActionResponse> {
+    const resp = await postCampaignAction(campaignId, { action: 'CLOSE' })
+    await loadCampaignDetail(campaignId)
+    return resp
+  }
+
+  /**
+   * 导出 Campaign 报告
+   *
+   * 拉取 ops-detail 聚合数据并以 JSON 形式返回，调用方可将其转为 Blob 下载。
+   * 失败时抛出 ApiError，由调用方处理 reason_code。
+   */
+  async function exportCampaignReport(campaignId: string): Promise<CampaignOpsDetailResponse> {
+    return await getCampaignOpsDetail(campaignId)
+  }
+
   return {
     releases, campaigns, currentCampaign, upgradeProgress, isLoading, error,
     activeCampaigns, overallProgress,
-    loadReleases, loadCampaigns, loadCampaignDetail, refreshProgress, startCampaign, pauseCampaign
+    loadReleases, loadCampaigns, loadCampaignDetail, refreshProgress,
+    startCampaign, pauseCampaign,
+    resumeCampaign, revokeCampaign, retryFailedTasks, closeCampaign, exportCampaignReport
   }
 })

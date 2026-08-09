@@ -10,7 +10,7 @@ $ErrorActionPreference = "Stop"
 $BASE = "http://127.0.0.1:8099"
 
 # Login
-$loginBody = '{"username":"admin","password":"admin123"}'
+$loginBody = '{"username":"admin","password":"AegisDrive@123456"}'
 $loginResp = Invoke-RestMethod -Uri "$BASE/api/v1/auth/login" -Method POST -ContentType "application/json" -Body $loginBody
 $token = $loginResp.data.access_token.ToString()
 Write-Host "=== LOGIN: OK ==="

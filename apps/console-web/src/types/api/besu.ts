@@ -43,6 +43,8 @@ export interface BesuNetworkOverview {
   consensus: string
   validatorCount: number
   onlineValidators: number
+  validatorSetAvailable: boolean
+  topologyMode: 'cloudchain' | 'qbft-final'
   currentBlockHeight?: number
   latestAnchorEvidence?: string
   latestTxHash?: string

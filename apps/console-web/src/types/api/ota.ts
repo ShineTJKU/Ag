@@ -179,3 +179,167 @@ export interface RevokeFirmwareRequest {
   /** 吊销原因 */
   reason?: string
 }
+
+// ---------------------------------------------------------------------------
+// OTA install task types — back GET /ota/campaigns/{id}/tasks,
+// GET /ota/campaigns/{id}/ops-detail, POST /ota/campaigns/{id}/actions.
+// These are the per-vehicle install lifecycle records persisted in the
+// ota_install_tasks table (migration up46). The Campaign Monitor view
+// consumes these types directly — the frontend no longer self-assembles
+// campaign progress from the legacy /ota/campaigns/{id} response.
+// ---------------------------------------------------------------------------
+
+/** Install task status enum (matches cloud-api-go otainstalltaskssvc). */
+export type InstallTaskStatus =
+  | 'PENDING'
+  | 'PRECHECKING'
+  | 'READY'
+  | 'RUNNING'
+  | 'INSTALL_SUCCESS'
+  | 'INSTALL_FAILED'
+  | 'SKIPPED'
+  | 'REVOKED'
+
+/** Install task phase enum. */
+export type InstallTaskPhase =
+  | 'PENDING'
+  | 'PRECHECKING'
+  | 'MANIFEST_PULLING'
+  | 'CHUNK_DOWNLOADING'
+  | 'KEY_GRANT_REQUESTING'
+  | 'DECRYPTING'
+  | 'HASH_VERIFYING'
+  | 'INSTALLING'
+  | 'INSTALL_SUCCESS'
+  | 'INSTALL_FAILED'
+  | 'EVIDENCE_PENDING'
+  | 'EVIDENCE_ANCHORED'
+
+/** Campaign action enum. */
+export type CampaignAction =
+  | 'START'
+  | 'PAUSE'
+  | 'RESUME'
+  | 'RETRY_FAILED'
+  | 'REVOKE'
+  | 'CLOSE'
+
+/** Single install task row (API projection; ANCHORED honesty already enforced server-side). */
+export interface InstallTaskItem {
+  task_id: string
+  campaign_id: string
+  release_id: string
+  vehicle_id: string
+  gateway_id: string
+  current_version: string
+  target_version: string
+  phase: InstallTaskPhase | string
+  status: InstallTaskStatus | string
+  progress: number
+  reason_code: string | null
+  error_message: string | null
+  evidence_id: string | null
+  batch_id: string | null
+  merkle_root: string | null
+  /** Anchor status — server-side downgrades ANCHORED with empty tx_hash / block_number<=0 to PENDING_RECEIPT. */
+  anchor_status: string | null
+  tx_hash: string | null
+  block_number: number | null
+  updated_at: string
+}
+
+/** Task counts by status bucket. */
+export interface InstallTaskSummary {
+  pending: number
+  running: number
+  success: number
+  failed: number
+  skipped: number
+  revoked: number
+}
+
+/** Query params for ListCampaignTasks. */
+export interface ListCampaignTasksQuery {
+  status?: string
+  phase?: string
+  vehicle_id?: string
+  gateway_id?: string
+  limit?: number
+  offset?: number
+}
+
+/** GET /ota/campaigns/{id}/tasks response. */
+export interface ListCampaignTasksResponse {
+  campaign_id: string
+  total: number
+  limit: number
+  offset: number
+  summary: InstallTaskSummary
+  items: InstallTaskItem[]
+}
+
+/** Release info inside ops-detail. */
+export interface OpsDetailRelease {
+  release_id: string
+  version: string
+  status: string
+  package_hash: string
+  manifest_hash: string
+}
+
+/** Target eligibility summary. */
+export interface OpsDetailTargets {
+  total: number
+  eligible: number
+  blocked: number
+}
+
+/** Evidence summary. */
+export interface OpsDetailEvidence {
+  events: number
+  anchored: number
+  pending_receipt: number
+  latest_batch_id: string
+  latest_merkle_root: string
+}
+
+/** Failure grouped by reason_code. */
+export interface OpsDetailFailure {
+  reason_code: string
+  count: number
+}
+
+/** Timeline event. */
+export interface OpsDetailEvent {
+  timestamp: string
+  action: string
+  detail: string
+}
+
+/** GET /ota/campaigns/{id}/ops-detail response. */
+export interface CampaignOpsDetailResponse {
+  campaign_id: string
+  status: string
+  release: OpsDetailRelease
+  targets: OpsDetailTargets
+  tasks: InstallTaskSummary
+  evidence: OpsDetailEvidence
+  failures: OpsDetailFailure[]
+  timeline: OpsDetailEvent[]
+}
+
+/** POST /ota/campaigns/{id}/actions request body. */
+export interface CampaignActionRequest {
+  action: CampaignAction
+  target_task_ids?: string[]
+  reason?: string
+}
+
+/** POST /ota/campaigns/{id}/actions response. */
+export interface CampaignActionResponse {
+  campaign_id: string
+  action: CampaignAction
+  status: string
+  affected: number
+  reason?: string
+}

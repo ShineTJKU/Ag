@@ -58,8 +58,10 @@
 - `load-images.ps1` / `load-images.sh` — 加载镜像
 - `package-release.ps1` / `package-release.sh` — 发布打包
 - `package_aegisdrive_release.ps1` — AegisDrive 发布打包
-- `package_aegisdrive_local_cockpit.ps1` — 本地驾驶舱打包
-- `package_vehicle_simulator_windows.ps1` — 车辆模拟器（Windows）打包
+- `cockpit.ps1` — Qt 座舱统一入口（start/dev/status/package-zip/package-exe/clean-cache）
+- `package_aegisdrive_single_exe.ps1` — Qt 座舱单 EXE 自解压启动器打包
+- `package_vehicle_simulator_windows.ps1` — Qt 座舱/车辆模拟器（Windows）便携运行包打包
+- `package_aegisdrive_local_cockpit.ps1` — 旧本地驾驶舱打包入口（legacy，优先使用 `cockpit.ps1 package-zip/package-exe`）
 - `_do_docker_package.py` — Docker 打包辅助（production 辅助）
 
 ### 云链 / QBFT 生命周期
@@ -88,9 +90,12 @@
 ### 运行时组件启动
 - `start_gateway.py` — 启动网关服务
 - `start_simulator.py` — 启动车辆模拟器
-- `run_qt_cockpit.ps1` — 启动 QT 驾驶舱
-- `run_qt_cockpit_instance.ps1` — 启动单个 QT 驾驶舱实例
-- `run_multi_qt_cockpits.ps1` — 启动多个 QT 驾驶舱
+- `cockpit.ps1 start` — 推荐的 Qt 座舱单 EXE 启动入口
+- `cockpit.ps1 dev` — Qt 座舱源码树开发启动入口
+- `cockpit.ps1 status` — 推荐的 Qt 座舱运行状态检查入口
+- `run_qt_cockpit.ps1` — 启动 QT 驾驶舱（legacy wrapper，被 `cockpit.ps1 start` 调用）
+- `run_qt_cockpit_instance.ps1` — 启动单个 QT 驾驶舱实例（高级/多实例）
+- `run_multi_qt_cockpits.ps1` — 启动多个 QT 驾驶舱（高级/多实例）
 - `run_vehicle_simulator.ps1` — 运行车辆模拟器
 - `run_gateway_with_logs.ps1` — 带日志启动网关
 - `run_simulator_with_logs.ps1` — 带日志启动模拟器
