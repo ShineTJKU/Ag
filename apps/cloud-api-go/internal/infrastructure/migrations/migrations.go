@@ -1,4 +1,4 @@
-package migrations
+﻿package migrations
 
 import (
 	"database/sql"
@@ -96,6 +96,7 @@ var migrations = []Migration{
 	{Version: 77, Name: "create_operations_table_and_thread_operation_id", Up: up77},
 	{Version: 78, Name: "create_settlement_outbox_and_thread_settlement_fields", Up: up78},
 	{Version: 79, Name: "create_settlement_anchor_finality_constraint", Up: up79},
+	{Version: 83, Name: "create_typed_authorization_core", Up: up83},
 }
 
 // RunMigrations executes all pending migrations in order.
