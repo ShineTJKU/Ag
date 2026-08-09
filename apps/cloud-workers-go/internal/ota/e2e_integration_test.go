@@ -194,6 +194,26 @@ func (f *fakeTransitionExecutor) RotateUseKey(_ context.Context, plan evidencev2
 	}, nil
 }
 
+// LowerTrust completes the evidencev29.TransitionExecutor interface (added by
+// RM2-06E V2X). The OTA orchestrator never requests LOWER_TRUST, so a fail-closed
+// no-op is the honest stub for the OTA feedback leg.
+func (f *fakeTransitionExecutor) LowerTrust(
+	_ context.Context, plan evidencev29.TrustLoweringPlan) (evidencev29.TrustLoweringResult, error) {
+	return evidencev29.TrustLoweringResult{
+		NewTrustEpochID: otaIdx(hexID("trust-lower", plan.AffectedObjectID)), NewScore: plan.TargetScore,
+		NewLevel: "LOW", NewStatus: "LOWERED", OldStatus: "HIGH", ReadBackBlock: 0,
+	}, nil
+}
+
+// RestoreTrust completes the evidencev29.TransitionExecutor interface.
+func (f *fakeTransitionExecutor) RestoreTrust(
+	_ context.Context, plan evidencev29.TrustRestorePlan) (evidencev29.TrustRestoreResult, error) {
+	return evidencev29.TrustRestoreResult{
+		NewTrustEpochID: otaIdx(hexID("trust-restore", plan.AffectedObjectID)), NewScore: plan.RestoreScore,
+		NewLevel: "HIGH", NewStatus: "ACTIVE", OldStatus: "LOW", ReadBackBlock: 0,
+	}, nil
+}
+
 // TestOTAE2E runs the three G7-E2E paths against the real MySQL.
 func TestOTAE2E(t *testing.T) {
 	db := openE2EDB(t)

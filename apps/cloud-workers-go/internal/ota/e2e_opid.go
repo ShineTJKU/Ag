@@ -27,8 +27,9 @@ import (
 // state machine exactly as settlement/store.go enforces it, so a worker and the
 // OTA chain cannot disagree on what a legal forward transition is.
 var operationStateOrder = []string{
-	"REQUESTED", "AUTHORIZED", "EXECUTING", "EXECUTED",
-	"EVIDENCED", "ANCHORED", "SETTLED", "TRANSITIONED", "COMPLETED",
+	"RECEIVED", "AUTHORIZING", "AUTHORIZED", "DENIED", "EXECUTING", "EXECUTED",
+	"EVIDENCED", "ANCHOR_PENDING", "ANCHORED", "SETTLEMENT_PENDING", "SETTLED",
+	"TRANSITION_PENDING", "TRANSITIONED", "COMPLETED", "BLOCKED", "FAILED",
 }
 
 func opCanAdvance(from, to string) bool {
@@ -44,7 +45,8 @@ func opCanAdvance(from, to string) bool {
 	return fi >= 0 && ti > fi
 }
 
-// createOperation opens the operations-ledger row (REQUESTED) for the OTA chain.
+// createOperation opens the operations-ledger row (RECEIVED, the up83 16-state
+// machine initial status) for the OTA chain.
 // Idempotent: re-creating an existing operation is a no-op (ON DUPLICATE).
 func (p *e2ePersistence) createOperation(ctx context.Context, operationID, subjectID string) error {
 	if p == nil || p.db == nil {
@@ -52,7 +54,7 @@ func (p *e2ePersistence) createOperation(ctx context.Context, operationID, subje
 	}
 	_, err := p.db.ExecContext(ctx, `
 INSERT INTO operations (operation_id, business_type, subject_id, status, created_at, terminal_at)
-VALUES (?, 'OTA', ?, 'REQUESTED', NOW(), NULL)
+VALUES (?, 'OTA', ?, 'RECEIVED', NOW(), NULL)
 ON DUPLICATE KEY UPDATE operation_id = operation_id`, operationID, subjectID)
 	if err != nil {
 		return fmt.Errorf("ota-e2e: create operation ledger row: %w", err)

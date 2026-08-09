@@ -37,6 +37,7 @@ import (
 
 	"aegisdrive/cloud-workers-go/internal/authorityruntime"
 	"aegisdrive/cloud-workers-go/internal/statefeedback"
+	"aegisdrive/cloud-workers-go/internal/transitionexec"
 	"aegisdrive/evidencev29"
 	"aegisdrive/otaupgrade"
 	"aegisdrive/trust"
@@ -62,6 +63,7 @@ type E2EConfig struct {
 	ReleaseID         string
 	CampaignID        string
 	VehicleID         string
+	GatewayID         string
 	GatewayBindingID  string
 	ManifestHash      string
 	PackageSHA256     string
@@ -108,9 +110,21 @@ type E2EOrchestrator struct {
 	feedback           authorityruntime.FeedbackPort
 	persist            *e2ePersistence
 	transitionExecutor evidencev29.TransitionExecutor
+	casClosure         *OTAFeedbackCASClosure
 	stateReader        *statefeedback.Reader
 	stateFeedbackReady bool
 	chainReader        evidencev29.ChainReader
+}
+
+// WithOTAProductionCAS binds the RM2-06C-B production write-side closure that
+// advances the ADR-001 twin-table OTA_KEY_GRANT head N -> N+1 SUSPENDED on an
+// untrusted OTA settlement (so the RM2-04P host reads N+1 and DENYs Op B). A
+// nil executor leaves the closure unbound (fail-closed: no fabricated write).
+func (o *E2EOrchestrator) WithOTAProductionCAS(exec *transitionexec.Executor) *E2EOrchestrator {
+	if exec != nil {
+		o.casClosure = NewOTAFeedbackCASClosure(exec)
+	}
+	return o
 }
 
 // WithChainReader binds the chain reader used to confirm anchors. A nil reader
@@ -252,6 +266,23 @@ func (o *E2EOrchestrator) Run(ctx context.Context, cfg E2EConfig, scenario E2ESc
 		transitionResult = tev.ExecuteResult
 		res.TransitionRequirementStatus = transitionStatus
 		res.TransitionResult = transitionResult
+
+		// RM2-06C-B production write-side closure: an untrusted OTA settlement
+		// must ALSO advance the ADR-001 twin-table OTA_KEY_GRANT head N -> N+1
+		// SUSPENDED (via the production transitionexec CAS engine), so the
+		// RM2-04P AuthorizationHost read (SQLCapabilityAdapter -> capability_heads)
+		// DENYs Operation B with CAPABILITY_SUSPENDED. No manual SQL: the advance is
+		// the atomic CAS executor keyed to the gateway actor / domain "ota".
+		if o.casClosure != nil {
+			adv, cerr := o.casClosure.AdvanceSuspendsOTAKeyGrant(ctx, cfg.GatewayID, settled.SettlementID, int64(cfg.PolicyVersion))
+			if cerr != nil {
+				return nil, fmt.Errorf("ota-e2e: RM2-06C-B twin-table CAS advance: %w", cerr)
+			}
+			if !adv.Applied && !adv.AlreadyApplied {
+				return nil, fmt.Errorf("ota-e2e: RM2-06C-B twin-table CAS advance did not form SUSPENDED (applied=%v already=%v)", adv.Applied, adv.AlreadyApplied)
+			}
+			res.TransitionResult = fmt.Sprintf("%s|twin-table-epoch=%d(%s)", transitionResult, adv.NewEpoch, adv.NewStatus)
+		}
 		if o.persist != nil {
 			if err := o.persist.persistTransitionRequirement(ctx, cfg.OperationID, req); err != nil {
 				return nil, fmt.Errorf("ota-e2e: persist transition requirement: %w", err)
