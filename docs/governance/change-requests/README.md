@@ -23,6 +23,7 @@ DRAFTED → SUBMITTED → AUTHORIZED → IMPLEMENTED → VERIFIED → CLOSED
 | CR-001 | Evidence Merkle 全量迁移 | 证据格式 / 链上锚定 | CLOSED | — | `docs/reports/evidence_merkle_full_migration_report.md` |
 | CR-002 | 治理框架落地（基线/能力/任务/证据五层） | 仓库治理 / 文档结构 | AUTHORIZED | TASK-001 | `docs/audit/2026-08-06_governance_framework_audit.md` |
 | CR-003 | 根目录工作树分类（WS1 延续） | 仓库结构 / Git 状态 | SUBMITTED | TASK-002 | 待审计 |
+| CR-004 | AegisTrust Gateway V2 重建 | Gateway / 协议 / 安全边界 / AAOS | AUTHORIZED | TASK-013..020（逐级释放） | 2026-08-09 授权；实现未开始 |
 
 ## 历史变更回溯登记（2026-08-06）
 

@@ -1,6 +1,6 @@
 # AegisDrive Project Status
 
-Last updated: 2026-08-06
+Last updated: 2026-08-09
 
 ## Executive Summary
 
@@ -24,8 +24,9 @@ gate evidence, runtime validation, frontend/backend closure, and packaging.
 | Release gate | BLOCKED | `docs/verification/release_gate_checklist.md` defines mandatory gates; current evidence must be refreshed before release (TASK-003). |
 | Capacity stress test | NOT_DONE | High-concurrency code may be ready, but 100 / 500 / 1000 gateway capacity runs are not recorded as PASS. |
 | Command worker | PLANNED | AUD-09, AUD-10, AUD-11 remain PLANNED and must not be reported as PASS/CLOSED. |
-| Capability acceptance | 0 / 27 ACCEPTED | All 27 capability slices are IMPLEMENTED/INTEGRATED but none have dated independent acceptance evidence (see `capabilities.yaml`). |
+| Capability acceptance | 0 / 27 ACCEPTED | All 27 capability slices are only CLAIMED_IMPLEMENTED; none are VALIDATED or ACCEPTED with dated independent evidence (see `capabilities.yaml`). |
 | Documentation | PARTIAL | Many reports exist, but project-control docs were missing before this folder. |
+| Gateway V2 proposal | GOVERNANCE_AUTHORIZED | CR-004 was authorized on 2026-08-09; implementation remains NOT_STARTED; only TASK-013 may be released after its base commit is frozen. |
 
 ## Active Workstreams
 
@@ -37,6 +38,7 @@ gate evidence, runtime validation, frontend/backend closure, and packaging.
 | WS4 Frontend/Backend Closure | Ensure console pages match backend APIs and workflow states. | Multiple refactor/acceptance reports exist. | Typecheck/build/test pass and API contracts are validated. |
 | WS5 Capacity Validation | Run real load tests and publish capacity evidence. | Marked READY_FOR_LOADTEST in release checklist. | 100 / 500 / 1000 gateway runs completed, results archived, limits documented. |
 | WS6 Packaging And Delivery | Produce reproducible source/runtime deliverables. | Packaging scripts and archive snapshots exist. | Package command succeeds from a controlled tree; manifest and checksums are generated. |
+| WS7 AegisTrust Gateway V2 | Build a parallel fail-closed Gateway and AAOS presentation path. | G0 PASS; CR-004 AUTHORIZED; TASK-013 release pending; no production implementation. | TASK-013..020 independently validated; TASK-020 audit decides cutover. |
 
 ## Immediate Blockers
 

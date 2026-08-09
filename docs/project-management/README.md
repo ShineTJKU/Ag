@@ -1,6 +1,6 @@
 # AegisDrive Project Management
 
-Last updated: 2026-07-13
+Last updated: 2026-08-09
 
 This folder is the project-control layer for AegisDrive. It turns engineering
 reports, release gates, repository cleanup, and open risks into one manageable
@@ -15,6 +15,7 @@ set of operating documents.
 | `BACKLOG.md` | Prioritized work items with owners, evidence, and exit criteria. |
 | `RISK_REGISTER.md` | Active project risks and mitigation plans. |
 | `DECISION_LOG.md` | Architecture and project-management decisions that should not be rediscovered. |
+| `gateway-v2/` | AegisTrust Gateway V2 子项目章程、范围、WBS、RTM、门禁、RAID 与状态。 |
 
 ## Weekly Operating Loop
 

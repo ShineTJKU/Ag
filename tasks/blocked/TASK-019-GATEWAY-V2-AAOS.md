@@ -1,0 +1,55 @@
+# TASK: TASK-019 Gateway V2 AAOS 展示契约与车机接入
+
+## 状态（五维分离）
+
+| 字段 | 值 |
+|------|-----|
+| decision_status | RATIFIED |
+| implementation_status | NOT_STARTED |
+| validation_status | UNTESTED |
+| integration_status | NOT_COMMITTED |
+| acceptance_status | NOT_REVIEWED |
+| final_status | BLOCKED |
+| commit | NONE |
+| cr | CR-004 |
+| 能力切片 | console/aaos-cockpit（待 CR 更新能力树） |
+| base_commit | TASK-018 accepted commit |
+| max_remediation_rounds | 2 |
+
+## 任务目标
+
+实现 Gateway Presentation Snapshot/Event 与 AAOS 客户端；VHAL 提供标准车辆信号，AegisTrust 状态只从
+Gateway 读取；行驶中限制交互，驻车显示完整安全实验与 operation 时间线。
+
+## 允许修改
+
+```text
+apps/aegistrust-gateway-go/internal/presentation/**
+apps/aaos-cockpit/**
+scripts/verification/aegistrust_gateway_v2/aaos.ps1
+evidence/current/TASK-019-GATEWAY-V2-AAOS/**
+```
+
+## 禁止修改
+
+旧 Qt、旧 Gateway、Cloud 业务状态、基线/政策、AAOS 直接调用 Simulator/Cloud 的写路径。
+
+## 验收命令
+
+```text
+go test ./apps/aegistrust-gateway-go/internal/presentation/... -count=1
+cd apps/aaos-cockpit && gradlew test lint assembleDebug
+powershell -File scripts/verification/aegistrust_gateway_v2/aaos.ps1
+```
+
+## 必须产生的证据
+
+多分辨率截图、VHAL speed/gear/battery、驾驶限制、三域时间线、stale/offline、无假绿色终态、manifest.sha256。
+
+## 审计要求
+
+确认 AAOS 不持有 Cloud token/CEK/Gateway private key，不自行推断 success/anchor。
+
+## 停止条件
+
+max_remediation_rounds = 2。

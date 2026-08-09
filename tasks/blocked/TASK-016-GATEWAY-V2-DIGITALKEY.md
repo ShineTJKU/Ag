@@ -1,0 +1,55 @@
+# TASK: TASK-016 Gateway V2 Digital Key 在线/离线流程
+
+## 状态（五维分离）
+
+| 字段 | 值 |
+|------|-----|
+| decision_status | RATIFIED |
+| implementation_status | NOT_STARTED |
+| validation_status | UNTESTED |
+| integration_status | NOT_COMMITTED |
+| acceptance_status | NOT_REVIEWED |
+| final_status | BLOCKED |
+| commit | NONE |
+| cr | CR-004 |
+| 能力切片 | identity-authz/digital-key |
+| base_commit | TASK-015 accepted commit |
+| max_remediation_rounds | 2 |
+
+## 任务目标
+
+实现在线 lease Permit、离线 lease/use-slot、nonce/counter、双回执与 reconcile；Settlement 冻结 lease 后下一次
+unlock 必须 DENY。
+
+## 允许修改
+
+```text
+apps/aegistrust-gateway-go/internal/digitalkey/**
+apps/aegistrust-gateway-go/internal/vehicle/lock_adapter*
+apps/cloud-api-go/internal/http/handlers/gateway_v2_digitalkey.go
+scripts/verification/aegistrust_gateway_v2/digitalkey.ps1
+evidence/current/TASK-016-GATEWAY-V2-DIGITALKEY/**
+```
+
+## 禁止修改
+
+OTA、V2X、旧 Gateway、基线/政策。
+
+## 验收命令
+
+```text
+go test ./apps/aegistrust-gateway-go/internal/digitalkey/... -count=1
+powershell -File scripts/verification/aegistrust_gateway_v2/digitalkey.ps1
+```
+
+## 必须产生的证据
+
+在线正向、offline slot 正向、replay/rollback/conflict/expiry、双回执 DISPUTED、lease FROZEN→DENY、manifest.sha256。
+
+## 审计要求
+
+确认离线状态事务持久化，重启不重用 slot；无无限 TTL 或默认 lease。
+
+## 停止条件
+
+max_remediation_rounds = 2。

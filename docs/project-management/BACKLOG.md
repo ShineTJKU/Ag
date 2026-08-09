@@ -1,6 +1,6 @@
 # AegisDrive Backlog
 
-Last updated: 2026-08-06
+Last updated: 2026-08-09
 
 Priority scale:
 - P0: blocks release or project control.
@@ -23,6 +23,7 @@ this backlog is the planning view over those packages.
 | PM-004 | Run capacity load tests | TODO | TBD | Release checklist says capacity is READY_FOR_LOADTEST, not PASS. | 100/500/1000 gateway results are archived and summarized. |
 | PM-005 | Keep AUD-09/10/11 reporting accurate | TODO | TBD | Release checklist §6 | Command worker items remain PLANNED in all release/status docs. |
 | PM-006 | Governance framework rollout | DONE | TBD | CR-002 + audit report | Baseline/governance/tasks/evidence layers exist; PROJECT.yaml and capabilities.yaml live. Task: TASK-001-GOVFRAMEWORK. |
+| PM-007 | Gateway V2 project planning and authorization | DONE | Planner / Product Owner | CR-004, TASK-021, GW-AUTH-20260809-001 | Planning package established; CR-004 authorized; TASK-013 released separately after base commit freeze. |
 
 ## P1
 
@@ -50,3 +51,4 @@ this backlog is the planning view over those packages.
 |----|-------|-----------|----------|
 | PM-000 | Create project-management control folder | 2026-07-13 | `docs/project-management/` |
 | PM-006 | Governance framework rollout | 2026-08-06 | CR-002、`docs/governance/`、`tasks/`、`evidence/`、`docs/audit/2026-08-06_governance_framework_audit.md` |
+| PM-007 | Gateway V2 project planning and authorization | 2026-08-09 | CR-004、`docs/project-management/gateway-v2/`、GW-AUTH-20260809-001 |

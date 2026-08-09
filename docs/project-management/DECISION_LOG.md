@@ -1,6 +1,6 @@
 # AegisDrive Decision Log
 
-Last updated: 2026-07-13
+Last updated: 2026-08-09
 
 Use this file for decisions that affect release scope, architecture, repository
 organization, or project reporting.
@@ -15,3 +15,5 @@ organization, or project reporting.
 | D-006 | 2026-08-06 | Adopt the six-layer governance framework (baseline / status / change / task / evidence / gates). | Multi-agent development needs fixed boundaries, closed task packages, and replayable acceptance. | New authoritative rules live under `docs/governance/`; agents must read them first (AGENTS.md). |
 | D-007 | 2026-08-06 | Track capability progress in machine-readable files, not prose. | `IMPLEMENTED` was being conflated with acceptance. | `PROJECT.yaml` + `capabilities.yaml` are the single source; 0 capabilities are ACCEPTED until dated evidence exists. |
 | D-008 | 2026-08-06 | Put task packages in `tasks/` and acceptance evidence in `evidence/` at the repository root. | Closed task packages and replayable evidence are the unit of agent work. | See `tasks/README.md` and `docs/governance/policies/acceptance-evidence.md`. |
+| D-009 | 2026-08-09 | Manage the proposed AegisTrust Gateway V2 as a separate controlled subproject. | The proposed Gateway changes public protocols, data, topology, dependencies, security boundaries, and AAOS presentation. | `docs/project-management/gateway-v2/` is the planning view; CR-004 remains the authorization boundary and TASK-013..020 remain BLOCKED until approved. |
+| D-010 | 2026-08-09 | Authorize CR-004 and release Gateway V2 work sequentially. | Product Owner delegated planning and authorization; sequential release preserves evidence gates and prevents approval from being confused with implementation. | GW-AUTH-20260809-001 ratifies TASK-013..020 scope; only TASK-013 is released after base commit freeze. |

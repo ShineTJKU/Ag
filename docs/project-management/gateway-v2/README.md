@@ -1,0 +1,67 @@
+# AegisTrust Gateway V2 项目控制中心
+
+Last updated: 2026-08-09
+
+本目录管理 Gateway V2 子项目。它是规划与控制视图，不替代受控基线、CR、任务包、代码或验收证据。
+
+## 当前结论
+
+| 项目 | 状态 |
+|------|------|
+| 产品方向 | 用户已要求基于 AegisTrust 重建 Gateway |
+| 设计 | APPROVED UNDER CR-004 |
+| CR-004 | AUTHORIZED（2026-08-09） |
+| TASK-013 | 待冻结 base commit 后进入 AUTHORIZED |
+| TASK-014..020 | RATIFIED / BLOCKED_BY_PREDECESSOR |
+| TASK-021 规划文档 | COMPLETED / 待独立审阅 |
+| 生产实现 | NOT_STARTED |
+| 验收 | UNTESTED |
+| 旧 Gateway | 保留；未批准删除或切流 |
+
+## 文档地图
+
+| 文档 | 用途 | 更新触发 |
+|------|------|----------|
+| `PROJECT_CHARTER.md` | 目标、成功标准、治理边界 | 产品目标或授权变化 |
+| `SCOPE_AND_DELIVERABLES.md` | 范围、非范围、交付物定义 | CR 变更 |
+| `WBS.md` | 工作分解、依赖、产物 | 任务拆分变化 |
+| `ROADMAP.md` | 相对周次、里程碑、演示增量 | 里程碑评审 |
+| `RTM.md` | 需求→设计→任务→测试→证据 | 需求/任务/测试变化 |
+| `GATES_AND_DOD.md` | 进入/退出门禁与完成定义 | 验收规则变化（需 CR） |
+| `RAID_REGISTER.md` | 风险、假设、问题、依赖 | 每周评审 |
+| `RACI.md` | 责任分工与审批权 | 团队分工变化 |
+| `DECISIONS.md` | 子项目决策与待决问题 | 决策产生时 |
+| `AUTHORIZATION_RECORD.md` | 授权依据、范围、条件和理由 | 授权或授权条件变化 |
+| `STATUS.md` | 当前状态、下一动作、阻塞项 | 每次周评/门禁变化 |
+| `WEEKLY_REVIEW.md` | 周会输入输出模板 | 每周使用 |
+
+## 权威优先级
+
+```text
+docs/baseline/**
+→ 已授权 CR / 已批准 ADR
+→ 治理政策
+→ 当前任务包
+→ 协议/API 契约
+→ 测试与证据
+→ 本目录管理视图
+```
+
+本目录与上级权威冲突时必须修正本目录，不得反向覆盖权威事实。
+
+## 关联对象
+
+- CR：`docs/governance/change-requests/CR-004-aegistrust-gateway-v2.md`
+- 架构：`docs/architecture/aegistrust_gateway_v2_design.md`
+- 实现任务：TASK-013..020
+- 当前规划任务：TASK-021
+- 当前授权任务：TASK-022
+- 设计依据：RM2-D2、RM2-00B Authority Model、RM2-ADR-001
+
+## 维护规则
+
+1. 状态只从任务和证据聚合，不手工宣称 PASS。
+2. 每项需求必须有 RTM ID；每个任务必须有验收与证据位置。
+3. CR-004 已 AUTHORIZED，但生产实现只允许按 TASK-013→020 顺序逐级启动。
+4. 任务状态变化后，同一评审周期内更新 `STATUS.md`、`WBS.md`、`RTM.md`。
+5. 任何新增公共 API、数据模型、依赖或安全边界先修改 CR，不直接进入任务。
