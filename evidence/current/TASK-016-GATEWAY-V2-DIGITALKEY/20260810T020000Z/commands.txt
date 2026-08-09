@@ -1,0 +1,11 @@
+go test -modfile=%TEMP%\aegis-gateway-authority-audit.mod -mod=mod ./apps/aegistrust-gateway-go/internal/digitalkey/... -count=1
+PASS: ok aegisdrive/aegistrust-gateway/internal/digitalkey
+
+powershell -NoProfile -File scripts/verification/aegistrust_gateway_v2/digitalkey.ps1
+PASS: DIGITALKEY_PASS
+
+go test -modfile=%TEMP%\aegis-gateway-authority-audit.mod -mod=mod ./apps/aegistrust-gateway-go/... -count=1
+PASS: cmd/gateway, authority, config, digitalkey, journal, ota, service, vehicle
+
+git diff --cached --check
+PASS: no whitespace errors before implementation commit

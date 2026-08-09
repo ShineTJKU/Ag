@@ -1,0 +1,4 @@
+apps/aegistrust-gateway-go/internal/digitalkey/digitalkey.go
+apps/aegistrust-gateway-go/internal/digitalkey/digitalkey_test.go
+apps/aegistrust-gateway-go/internal/vehicle/lock_adapter.go
+scripts/verification/aegistrust_gateway_v2/digitalkey.ps1
