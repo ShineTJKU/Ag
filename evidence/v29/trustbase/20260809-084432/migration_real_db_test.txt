@@ -1,0 +1,9 @@
+cmd: cd apps/cloud-api-go; env:AEGIS_BOOTSTRAP_ADMIN_PASSWORD=AegisDrive@123456; go test -tags integration ./internal/infrastructure/migrations/ -count=1
+
+output (real):
+[2026/08/09 09:04:43] [migrations] running 69_create_legitimacy_governance_tables
+... (up69..up79 all applied cleanly up through: 2026/08/09 09:04:47 [migrations] applied 79_create_settlement_anchor_finality_constraint)
+
+RESULT: ok  aegisdrive/cloud-api-go/internal/infrastructure/migrations  379.565s
+EXIT=0 (before setting env, TestUp68RealDB failed: up22 AEGIS_BOOTSTRAP_ADMIN_PASSWORD must be set -- env-config, not code)
+Note: 首次无 env 运行迁移 up1..up79 全部 applied 但断言 up22 需 AEGIS_BOOTSTRAP_ADMIN_PASSWORD；设置后全套通过。

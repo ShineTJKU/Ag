@@ -1,0 +1,6 @@
+environment: Windows 11 / PowerShell 7 / go1.24.13 windows/amd64 / python 3.12 / docker stack running
+host: C:\Users\29170\Desktop\AegisDrive (branch main)
+isolated test MySQL: aegisdrive-rm2-mysql 127.0.0.1:33308 (aegisdrive_rm2_test)
+live stack: cloud-api:8000, aegisdrive-besu-rpc:8545, QBFT qbft-live:8555, console-web:5173, gateway-cpp:8200, MinIO:9000, workers 全部 up
+timestamp: 2026-08-09 08:44Z start, 09:05Z 完成
+ts_dir: evidence/v29/trustbase/20260809-084432

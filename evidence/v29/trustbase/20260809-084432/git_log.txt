@@ -1,0 +1,8 @@
+7b78419 chore(g1): HYGIENE-GENERATED untrack live-regen dashboard + final GENERATED gitignore rules
+5a03841 docs(g1): HYGIENE-DOCS-EVIDENCE commit uncommitted project-history plan/audit docs + evidence deliverables
+8139bb3 feat(console,ingress,infra): HYGIENE-NEW commit uncommitted console/ops/workflow views, ingress attack test, infra/scripts/tools, uv.lock
+1c4a7a6 feat(config): HYGIENE-CONFIG commit uncommitted frontend/config/infra/scripts + GENERATED gitignore rules
+fc8c25c chore(g1): HYGIENE-LEGACY isolate _release_snapshot out of mainline (breaks Windows fresh clone)
+632c54b feat(auth): HYGIENE-AUTH commit uncommitted SEC-01 PoP auth + protocol/evidence hardening
+6f85e1f fix(tools): FIX-V292-DK01 sync dk canonical e2e to SEC-01 PoP auth model
+

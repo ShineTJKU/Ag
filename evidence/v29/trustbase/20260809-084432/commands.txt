@@ -1,0 +1,9 @@
+git status --porcelain | Measure-Object  => 0 (clean)
+git rev-parse HEAD  => 7b78419e86956a1ef5b3bc76abcbd38e2932dc4e
+git clone <repo> <fresh>  => EXIT=0, porcelain 0 (fresh clone 可构建)
+cd fresh/apps/cloud-api-go; go build ./...  => EXIT=0; go test ./...  => EXIT=0, 0 FAIL
+cd fresh/apps/cloud-workers-go; go build ./...  => EXIT=0; go test ./...  => EXIT=0, 0 FAIL
+python tools/e2e_no_vehicle_test.py  => PASS=19 FAIL=0 (canonical P0 E2E)
+cd apps/cloud-api-go; AEGIS_BOOTSTRAP_ADMIN_PASSWORD=AegisDrive@123456 go test -tags integration ./internal/infrastructure/migrations/  => ok, EXIT=0 (real-DB DDL up1..up79)
+本文件对 fixed 认证路径: go test -tags integration ./internal/infrastructure/migrations/ 在 fresh HEAD 亦过
+python tools/e2e_ota_chain_test.py  => PASS=15 FAIL=1 (step7 block=None: E2E 工具 BESU=:8545 指向旧 aegisdrive-besu-rpc 网络，而 cloud-api CHAIN_RPC_URL=qbft-validator-1:8545(QBFT :8555)；两端点不匹配 = 既有环境/工具差异，非 G1 引入的代码回归；canonical P0 E2E e2e_no_vehicle_test 全绿)
