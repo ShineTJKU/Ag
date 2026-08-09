@@ -25,4 +25,4 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'gateway-v2 compose config failed' }
 } finally { Pop-Location }
 
-Write-Output 'SYSTEM_PASS_WITH_EXTERNAL_AAOS_BUILD_SKIP'
+Write-Output 'SYSTEM_PASS_WITH_EXTERNAL_LIVE_E2E_SKIP'

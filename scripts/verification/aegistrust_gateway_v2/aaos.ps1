@@ -13,9 +13,12 @@ $cockpit = Join-Path $repo 'apps\aaos-cockpit'
 $client = Get-Content (Join-Path $cockpit 'app\src\main\java\com\aegisdrive\cockpit\GatewayClient.kt') -Raw
 if ($client -match 'Bearer|Authorization:|privateKey|CEK|cloud-api|simulator') { throw 'AAOS client contains forbidden authority/write credentials' }
 if (-not (Test-Path (Join-Path $cockpit 'app\src\main\AndroidManifest.xml'))) { throw 'AAOS manifest missing' }
-if (Test-Path (Join-Path $cockpit 'gradlew.bat')) {
-    Write-Output 'AAOS_BUILD_EXTERNAL_WRAPPER_PRESENT'
-} else {
-    Write-Output 'AAOS_BUILD_SKIPPED_EXTERNAL_DEPENDENCY'
-}
+$wrapper = Join-Path $cockpit 'gradlew.bat'
+if (-not (Test-Path $wrapper)) { throw 'AAOS Gradle wrapper missing' }
+Push-Location $cockpit
+try {
+    & $wrapper test lint assembleDebug --no-daemon --console=plain
+    if ($LASTEXITCODE -ne 0) { throw "AAOS Gradle verification failed (exit $LASTEXITCODE)" }
+} finally { Pop-Location }
+Write-Output 'AAOS_BUILD_PASS'
 Write-Output 'AAOS_PASS'
