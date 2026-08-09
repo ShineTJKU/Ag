@@ -1,4 +1,4 @@
-﻿package migrations
+package migrations
 
 import (
 	"database/sql"
@@ -97,6 +97,7 @@ var migrations = []Migration{
 	{Version: 78, Name: "create_settlement_outbox_and_thread_settlement_fields", Up: up78},
 	{Version: 79, Name: "create_settlement_anchor_finality_constraint", Up: up79},
 	{Version: 83, Name: "create_typed_authorization_core", Up: up83},
+	{Version: 84, Name: "create_contextual_risk_tables", Up: up84},
 {Version: 85, Name: "create_capability_epoch_dual_table", Up: up85},
 }
 
