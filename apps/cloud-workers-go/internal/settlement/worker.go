@@ -378,6 +378,21 @@ ON DUPLICATE KEY UPDATE
 	); err != nil {
 		return fmt.Errorf("settlement: persist transition requirement: %w", err)
 	}
+
+	// RM2-06 (§48): also persist to the canonical transition_requirements table whose
+	// UNIQUE(settlement_id, target_domain, transition_type) (up85 uq_transition_requirement_idem)
+	// guard makes a duplicate settlement delivery idempotent. The legacy
+	// state_transition_requirement row above is retained for backward-compatible reads.
+	if _, err := w.db.ExecContext(ctx, `
+INSERT INTO transition_requirements
+	(requirement_id, settlement_id, target_subject, target_domain, transition_type,
+	 expected_previous_epoch, payload_json, status, created_at, updated_at)
+VALUES (?, ?, ?, ?, ?, 0, NULL, ?, NOW(), NOW())
+ON DUPLICATE KEY UPDATE status = VALUES(status), updated_at = NOW()`,
+		reqID, req.SourceSettlementID, req.AffectedObjectID, req.AffectedDomain,
+		string(req.Type), string(req.Status)); err != nil {
+		return fmt.Errorf("settlement: persist RM2 transition requirement: %w", err)
+	}
 	_ = block // block provenance recorded via evidence digest (P0-11 reachable by operation_id)
 	return nil
 }
