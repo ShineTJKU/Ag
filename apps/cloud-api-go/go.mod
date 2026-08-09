@@ -3,6 +3,7 @@ module aegisdrive/cloud-api-go
 go 1.24
 
 require (
+	aegisdrive/canonical v0.0.0
 	github.com/go-chi/chi/v5 v5.2.1
 	github.com/go-sql-driver/mysql v1.9.2
 	github.com/golang-jwt/jwt/v5 v5.2.2
@@ -28,3 +29,5 @@ require (
 	golang.org/x/text v0.24.0 // indirect
 	gopkg.in/yaml.v3 v3.0.1 // indirect
 )
+
+replace aegisdrive/canonical => ../../packages/canonical
