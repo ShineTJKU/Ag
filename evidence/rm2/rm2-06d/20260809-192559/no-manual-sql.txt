@@ -1,0 +1,17 @@
+NO-MANUAL-SQL grep evidence (RM2-D2 2 ?? C)
+rule: the authoritative DK feedback path must NEVER issue a script-level
+  UPDATE digital_key_lease SET status='FROZEN'; only the production executor
+  (transitionexec.ReplaceBinding, driven by the settlement worker) writes FROZEN.
+
+FILE: apps\cloud-workers-go\internal\settlement\worker_dk_feedback_integration_test.go
+  HIT 32: // `UPDATE digital_key_lease SET status='FROZEN'`; the FROZEN write below is made (comment? True)
+FILE: tools\e2e_dk_feedback_test.py
+  HIT 18: NEVER issue `UPDATE digital_key_lease SET status='FROZEN'` script-wise (comment? False)
+  HIT 110: #    contain a script-level `UPDATE digital_key_lease SET status='FROZEN'`. (comment? False)
+  HIT 120: if "UPDATE digital_key_lease" in stripped and "FROZEN" in stripped: (comment? False)
+
+--- broader scan: any manual UPDATE FROZEN in tools/*.py (non-comment) ---
+  FOUND e2e_dk_chain_test.py:255 (manual FROZEN write present)
+  FOUND e2e_dk_feedback_test.py:18 (manual FROZEN write present)
+  FOUND e2e_dk_feedback_test.py:120 (manual FROZEN write present)
+(end)

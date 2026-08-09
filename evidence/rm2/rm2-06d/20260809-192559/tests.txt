@@ -1,0 +1,11 @@
+=== go test -tags=integration (RM2-06D cases) EXIT=0 ===
+=== RUN   TestSettlementWorker_DigitalKey_Feedback_FreezeDeny
+2026/08/09 19:28:11 settlement-worker msg=6 operation=0000000000000000000000000000000000000000000046b666565646261636b6 state=SETTLED_UNTRUSTED result=SETTLED_UNTRUSTED transition=REBIND_DEVICE terminal=COMPLETED
+--- PASS: TestSettlementWorker_DigitalKey_Feedback_FreezeDeny (0.43s)
+PASS
+ok  	aegisdrive/cloud-workers-go/internal/settlement	2.176s
+=== RUN   TestTransitionExecutor_DigitalKey_LeaseFrozen
+--- PASS: TestTransitionExecutor_DigitalKey_LeaseFrozen (0.09s)
+PASS
+ok  	aegisdrive/cloud-workers-go/internal/transitionexec	1.682s
+

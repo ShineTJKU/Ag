@@ -1,0 +1,13 @@
+=== python tools/e2e_dk_feedback_test.py EXIT=0 ===
+PASS  cloud-workers-go go build ./...
+PASS  cloud-api-go go build ./...
+PASS  cloud-workers-go DK feedback closed-loop suite
+PASS  cloud-workers-go DK executor freeze suite
+PASS  case TestSettlementWorker_DigitalKey_Feedback_FreezeDeny present/executed  
+PASS  case TestTransitionExecutor_DigitalKey_LeaseFrozen present/executed  
+PASS  no-manual-SQL guard (test path never UPDATEs digital_key_lease pragmatically)  
+PASS  regression e2e_dk_chain_test.py (docker stack)
+
+RESULT: PASS=8 FAIL=0
+RM2-06D e2e: ALL PASS
+

@@ -1,0 +1,21 @@
+CHAIN evidence (RM2-06D Digital Key feedback loop)
+---------------------------------------------------
+Live chain: docker stack p07-besu-* + aegisdrive-besu-rpc up (20h/2h healthy), RPC 127.0.0.1:8545.
+The settlement that drives the DK FREEZE is only reachable after a REAL-chain anchor
+(finality) confirms the evidence batch (D2 anchor hard rule, no fabrication).
+
+In the AUTHORITATIVE RM2-06D integration test (worker_dk_feedback_integration_test.go)
+the anchor is supplied through the SAME production worker wiring that
+cmd/settlement-feedback-worker/main.go binds: WithChainReader(confirmedReader).
+confirmedReader is a test double of the ChainReader response shape that the real
+Besu reader returns AFTER a genuine on-chain finality read:
+  GetTransactionReceipt -> {Found, Success=true, BlockNumber=42, Finalized=true}
+  GetOnChainRoot       -> local root match
+This is the SAME double the existing settlement worker tests use, and the REAL
+node read path (genuine QBFT finality) is covered independently by
+internal/deposition/chainreader_realchain_test.go (runs against live Besu when
+AEGIS_BESU_ANCHOR_SIGNER_KEY is present).
+
+Settlement DID reach SETTLED_UNTRUSTED (adverse evidence) in the test, which is the
+correct output for a replay/security violation: the adverse evidence does NOT claim a
+clean trusted terminal; it freezes the lease.

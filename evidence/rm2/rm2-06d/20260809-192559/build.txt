@@ -1,0 +1,14 @@
+=== cloud-workers-go go build ./... ===
+EXIT=1
+go : # aegisdrive/evidencev29
+At line:2 char:81
++ ... Set-Location apps\cloud-workers-go; $ob = go build ./... 2>&1 | Out-S ...
++                                               ~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (# aegisdrive/evidencev29:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+vendor\aegisdrive\evidencev29\coordinator.go:347:9: undefined: digestOf
+
+=== cloud-api-go go build ./... ===
+EXIT=0
+

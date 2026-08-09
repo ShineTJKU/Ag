@@ -1,0 +1,6 @@
+=== python tools/e2e_dk_chain_test.py (regression) ===
+
+RESULT: PASS=14  FAIL=0  OBS=0
+
+
+
