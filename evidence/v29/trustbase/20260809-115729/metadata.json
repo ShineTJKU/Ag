@@ -1,0 +1,34 @@
+﻿{
+  "task": "t_19fe3f953c570",
+  "plan_step": "7. V2X ingress adapter boundary",
+  "role": "chain-dev",
+  "candidate_commit": "d24d72c84e3a3dfae827ca175cfe4030df4f9585",
+  "result": "PASS",
+  "started_at": "2026-08-09T11:56:00+08:00",
+  "completed_at": "2026-08-09T11:58:34+08:00",
+  "changed_paths": [
+    "apps/cloud-workers-go/internal/v2x/ingress/BOUNDARY.md",
+    "apps/cloud-workers-go/internal/v2x/ingress/http_adapter.go",
+    "apps/cloud-workers-go/internal/v2x/ingress/http_adapter_test.go",
+    "apps/cloud-workers-go/internal/v2x/ingress/ingress_integration_test.go",
+    "apps/cloud-workers-go/internal/v2x/ingress/pc5_adapter.go",
+    "apps/cloud-workers-go/internal/v2x/ingress/pc5_adapter_test.go",
+    "apps/cloud-workers-go/internal/v2x/ingress/port.go",
+    "apps/cloud-workers-go/internal/v2x/ingress/port_test.go",
+    "apps/cloud-workers-go/internal/v2x/ingress/replay_adapter.go",
+    "apps/cloud-workers-go/internal/v2x/ingress/replay_adapter_test.go",
+    "apps/cloud-workers-go/internal/v2x/ingress/testutil_test.go",
+    "apps/cloud-workers-go/internal/v2x/ingress/trace.go",
+    "apps/cloud-workers-go/internal/v2x/ingress/trace_test.go"
+],
+  "failed_checks": [],
+  "environment": {
+    "os": "Windows",
+    "toolchain": "go",
+    "go": "1.24.13",
+    "redis": "redis://127.0.0.1:6379/0",
+    "docker": "29.5.3",
+    "branch": "main"
+  }
+}
+

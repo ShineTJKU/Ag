@@ -1,0 +1,8 @@
+{
+    "redis":  "redis://127.0.0.1:6379/0 (aegisdrive-redis docker)",
+    "docker":  "29.5.3",
+    "branch":  "main",
+    "user":  "chain-dev",
+    "go":  "go version go1.24.13 windows/amd64",
+    "os":  "Microsoft Windows 10.0.26200 "
+}

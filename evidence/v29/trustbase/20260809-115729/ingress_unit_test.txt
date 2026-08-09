@@ -1,0 +1,61 @@
+=== RUN   TestHttpAdapterVerified
+--- PASS: TestHttpAdapterVerified (0.00s)
+=== RUN   TestHttpAdapterRejectsMissingFields
+--- PASS: TestHttpAdapterRejectsMissingFields (0.00s)
+=== RUN   TestHttpAdapterVerifiedRequiresSignature
+--- PASS: TestHttpAdapterVerifiedRequiresSignature (0.00s)
+=== RUN   TestHttpAdapterNilPort
+--- PASS: TestHttpAdapterNilPort (0.00s)
+=== RUN   TestFuturePC5AdapterFailClosed
+--- PASS: TestFuturePC5AdapterFailClosed (0.00s)
+=== RUN   TestNormalizeRules
+--- PASS: TestNormalizeRules (0.00s)
+=== RUN   TestToStreamMessageCanonicalShape
+--- PASS: TestToStreamMessageCanonicalShape (0.00s)
+=== RUN   TestWorkerParseEquivalence
+--- PASS: TestWorkerParseEquivalence (0.00s)
+=== RUN   TestGenericIngesterPublishes
+--- PASS: TestGenericIngesterPublishes (0.00s)
+=== RUN   TestGenericIngesterFailClosed
+--- PASS: TestGenericIngesterFailClosed (0.00s)
+=== RUN   TestReplayAdapterReplays
+--- PASS: TestReplayAdapterReplays (0.00s)
+=== RUN   TestReplayAdapterFailClosed
+--- PASS: TestReplayAdapterFailClosed (0.00s)
+=== RUN   TestReplayAdapterNilPortFailClosed
+--- PASS: TestReplayAdapterNilPortFailClosed (0.00s)
+=== RUN   TestReplayAdapterCarriesTraceThroughToWire
+--- PASS: TestReplayAdapterCarriesTraceThroughToWire (0.00s)
+=== RUN   TestTraceDecodeValid
+--- PASS: TestTraceDecodeValid (0.00s)
+=== RUN   TestTraceDecodeRejectsMalformed
+=== RUN   TestTraceDecodeRejectsMalformed/empty_input
+=== RUN   TestTraceDecodeRejectsMalformed/not_json
+=== RUN   TestTraceDecodeRejectsMalformed/empty_array
+=== RUN   TestTraceDecodeRejectsMalformed/entry_missing_timestamp
+=== RUN   TestTraceDecodeRejectsMalformed/entry_missing_sender_id
+=== RUN   TestTraceDecodeRejectsMalformed/entry_missing_message_type
+=== RUN   TestTraceDecodeRejectsMalformed/entry_missing_payload
+=== RUN   TestTraceDecodeRejectsMalformed/entry_missing_vehicle_id
+=== RUN   TestTraceDecodeRejectsMalformed/entry_missing_gateway_id
+=== RUN   TestTraceDecodeRejectsMalformed/timestamp_zero
+=== RUN   TestTraceDecodeRejectsMalformed/sender_differs_from_vehicle_(P0-1)
+--- PASS: TestTraceDecodeRejectsMalformed (0.00s)
+    --- PASS: TestTraceDecodeRejectsMalformed/empty_input (0.00s)
+    --- PASS: TestTraceDecodeRejectsMalformed/not_json (0.00s)
+    --- PASS: TestTraceDecodeRejectsMalformed/empty_array (0.00s)
+    --- PASS: TestTraceDecodeRejectsMalformed/entry_missing_timestamp (0.00s)
+    --- PASS: TestTraceDecodeRejectsMalformed/entry_missing_sender_id (0.00s)
+    --- PASS: TestTraceDecodeRejectsMalformed/entry_missing_message_type (0.00s)
+    --- PASS: TestTraceDecodeRejectsMalformed/entry_missing_payload (0.00s)
+    --- PASS: TestTraceDecodeRejectsMalformed/entry_missing_vehicle_id (0.00s)
+    --- PASS: TestTraceDecodeRejectsMalformed/entry_missing_gateway_id (0.00s)
+    --- PASS: TestTraceDecodeRejectsMalformed/timestamp_zero (0.00s)
+    --- PASS: TestTraceDecodeRejectsMalformed/sender_differs_from_vehicle_(P0-1) (0.00s)
+=== RUN   TestTraceRejectsNonArray
+--- PASS: TestTraceRejectsNonArray (0.00s)
+=== RUN   TestEntryToV2XMessage
+--- PASS: TestEntryToV2XMessage (0.00s)
+PASS
+ok  	aegisdrive/cloud-workers-go/internal/v2x/ingress	0.994s
+

@@ -1,0 +1,7 @@
+=== RUN   TestIngressReplayRealRedis
+    ingress_integration_test.go:109: verified stream record msg_id=1786247867553-0 message_type=BSM source=veh-live
+    ingress_integration_test.go:109: verified stream record msg_id=1786247867555-0 message_type=SPAT source=veh-live-2
+--- PASS: TestIngressReplayRealRedis (0.01s)
+PASS
+ok  	aegisdrive/cloud-workers-go/internal/v2x/ingress	1.088s
+

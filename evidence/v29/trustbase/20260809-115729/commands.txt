@@ -1,0 +1,8 @@
+go build ./...  (apps/cloud-workers-go)
+go vet ./internal/v2x/ingress/
+go vet -tags=integration ./internal/v2x/ingress/
+go test -count=1 -v ./internal/v2x/ingress/
+AEGIS_TEST_REDIS_URL=redis://127.0.0.1:6379/0 go test -tags=integration -v -run TestIngressReplayRealRedis ./internal/v2x/ingress/
+go test -count=1 ./internal/v2x/...
+go test -count=1 ./...  (full module regression, 0 FAIL)
+gofmt -l internal/v2x/ingress/  (empty = clean)

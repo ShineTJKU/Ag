@@ -1,0 +1,39 @@
+?   	aegisdrive/cloud-workers-go/cmd/anchor-worker	[no test files]
+?   	aegisdrive/cloud-workers-go/cmd/command-worker	[no test files]
+?   	aegisdrive/cloud-workers-go/cmd/deploy_all	[no test files]
+?   	aegisdrive/cloud-workers-go/cmd/deploy_anchor_registry	[no test files]
+?   	aegisdrive/cloud-workers-go/cmd/digital-key-worker	[no test files]
+?   	aegisdrive/cloud-workers-go/cmd/evidence-ingest-worker	[no test files]
+?   	aegisdrive/cloud-workers-go/cmd/evidence-worker	[no test files]
+?   	aegisdrive/cloud-workers-go/cmd/ota-worker	[no test files]
+?   	aegisdrive/cloud-workers-go/cmd/p07-revoke-demo	[no test files]
+?   	aegisdrive/cloud-workers-go/cmd/projection-worker	[no test files]
+?   	aegisdrive/cloud-workers-go/cmd/settlement-feedback-worker	[no test files]
+?   	aegisdrive/cloud-workers-go/cmd/telemetry-worker	[no test files]
+?   	aegisdrive/cloud-workers-go/cmd/v2x-worker	[no test files]
+?   	aegisdrive/cloud-workers-go/cmd/verify-onchain-merkle	[no test files]
+ok  	aegisdrive/cloud-workers-go/internal/anchor	1.335s
+ok  	aegisdrive/cloud-workers-go/internal/authorityruntime	1.182s
+ok  	aegisdrive/cloud-workers-go/internal/bus	1.242s
+ok  	aegisdrive/cloud-workers-go/internal/chain	2.813s
+ok  	aegisdrive/cloud-workers-go/internal/command	1.367s
+?   	aegisdrive/cloud-workers-go/internal/config	[no test files]
+ok  	aegisdrive/cloud-workers-go/internal/deposition	2.652s
+ok  	aegisdrive/cloud-workers-go/internal/digitalkey	1.309s
+ok  	aegisdrive/cloud-workers-go/internal/evidence	1.678s
+ok  	aegisdrive/cloud-workers-go/internal/ota	1.444s
+ok  	aegisdrive/cloud-workers-go/internal/projection	1.230s
+ok  	aegisdrive/cloud-workers-go/internal/projectioningest	1.743s
+ok  	aegisdrive/cloud-workers-go/internal/protocol	1.528s
+ok  	aegisdrive/cloud-workers-go/internal/resilience	1.138s
+ok  	aegisdrive/cloud-workers-go/internal/retention	1.699s
+?   	aegisdrive/cloud-workers-go/internal/settlement	[no test files]
+?   	aegisdrive/cloud-workers-go/internal/soc	[no test files]
+?   	aegisdrive/cloud-workers-go/internal/statefeedback	[no test files]
+ok  	aegisdrive/cloud-workers-go/internal/statemachine	1.174s
+ok  	aegisdrive/cloud-workers-go/internal/telemetry	1.125s
+?   	aegisdrive/cloud-workers-go/internal/transitionexec	[no test files]
+ok  	aegisdrive/cloud-workers-go/internal/trustevent	0.518s
+ok  	aegisdrive/cloud-workers-go/internal/v2x	2.605s
+ok  	aegisdrive/cloud-workers-go/internal/v2x/ingress	0.516s
+
