@@ -55,3 +55,23 @@ _release_snapshot/
 cockpit-runtime/
 apps/cloud-api-go/wp9_migrate_run*.txt
 apps/cloud-workers-go/*soc_wp9_integration*.txt
+
+# G1-GENERATED: research/reference/design/backup/historical material isolated out of mainline
+创新性研究/
+references/
+design/
+artifacts/
+contracts/artifacts/
+contracts/package-lock.json
+archive/release-snapshots/
+archive/backups/root-archive/
+apps/cloud-workers-go/soc_wp9_integration_full.txt
+apps/cloud-workers-go/internal/soc_wp9_integration.txt
+src/*.egg-info/
+
+reports/screenshots/
+.hermes/
+scripts/deprecated/
+**/root-archive/
+
+evidence/v29/dashboard/index.html
