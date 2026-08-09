@@ -8,7 +8,7 @@ Last reviewed: 2026-08-09
 |----|------|------|------|------|------|------------|------|
 | GW-R01 | CR-004 未授权，工程无法合法开始 | High | High | Critical | 已记录 GW-AUTH-20260809-001；继续按任务门禁释放 | G0 / Product Owner | Mitigated 2026-08-09 |
 | GW-R02 | 脏工作树使 base commit 和变更归属不可信 | High | High | Critical | 每任务隔离路径、冻结 base、先快照 changed-paths | 每任务 / Converger | Open |
-| GW-R03 | AuthorityRuntime 仍有未接线或占位逻辑 | High | High | Critical | TASK-014 读代码+负向测试，禁止按文档假设 | G2 / Implementer | Open |
+| GW-R03 | AuthorityRuntime 仍有未接线或占位逻辑 | High | High | Critical | TASK-014 读代码+负向测试，禁止按文档假设 | G2 / Implementer | Closed (`988897c`) |
 | GW-R04 | KERI verifier/keripy 依赖不可复现 | Medium | High | High | 锁版本、容器化、reference vectors、不可用 BLOCKED | G2 / Implementer | Open |
 | GW-R05 | Cloud Authority 与 Gateway local gate 形成双权威 | Medium | High | High | Permit 明确权威事实；Gateway 只复核执行前不变量 | G2 / Architect | Open |
 | GW-R06 | SQLite/本地状态损坏导致 replay 或重复执行 | Medium | High | High | 事务、WAL、fsync、integrity check、crash matrix | G1/G6 / Implementer | Open |
@@ -37,7 +37,7 @@ Last reviewed: 2026-08-09
 |----|----------|------|----------|------|
 | GW-I01 | CR-004 仅 SUBMITTED | TASK-013..020 BLOCKED | 已授权并记录 | Closed 2026-08-09 |
 | GW-I02 | Gateway 两份旧实现核心文件不一致 | 切换基线不清晰 | V2 并行，TASK-020 后另行收敛 | Open |
-| GW-I03 | AuthorityRuntime 的 envelope seq/epoch 解析存在固定值实现 | Permit 绑定可能失效 | TASK-014 必须修复并验证 | Open |
+| GW-I03 | AuthorityRuntime 的 envelope seq/epoch 解析存在固定值实现 | Permit 绑定可能失效 | TASK-014 已接入 envelope 字段并有固定零值守卫 | Closed (`988897c`) |
 | GW-I04 | AAOS/Android 工程尚不存在 | UI 依赖和环境未知 | G0 记录版本；G5 建工程 | Open |
 
 ## Dependencies

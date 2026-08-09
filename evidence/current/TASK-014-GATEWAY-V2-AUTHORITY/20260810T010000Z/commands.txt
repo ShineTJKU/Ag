@@ -1,0 +1,14 @@
+go test ./packages/authorityprotocol/... -count=1
+PASS: ok aegisdrive/authorityprotocol 1.151s
+
+go test -modfile=%TEMP%\aegis-gateway-authority-audit.mod -mod=mod ./apps/aegistrust-gateway-go/... -count=1
+PASS: cmd/gateway (no test files); authority; config; journal; service
+
+go test ./apps/cloud-api-go/internal/authorityruntime/... -count=1
+PASS: ok aegisdrive/cloud-api-go/internal/authorityruntime 1.166s
+
+powershell -NoProfile -File scripts/verification/aegistrust_gateway_v2/authority.ps1
+PASS: cloud authorityruntime, gateway authority, gateway service; AUTHORITY_PASS
+
+git diff --cached --check
+PASS: no whitespace errors before implementation commit

@@ -1,0 +1,12 @@
+apps/aegistrust-gateway-go/internal/authority/authority.go
+apps/aegistrust-gateway-go/internal/authority/authority_test.go
+apps/aegistrust-gateway-go/internal/config/config.go
+apps/aegistrust-gateway-go/internal/config/config_test.go
+apps/aegistrust-gateway-go/internal/service/service.go
+apps/aegistrust-gateway-go/internal/service/service_test.go
+apps/cloud-api-go/go.mod
+apps/cloud-api-go/internal/authorityruntime/permit_issuer.go
+apps/cloud-api-go/internal/authorityruntime/permit_issuer_test.go
+apps/cloud-api-go/internal/authorityruntime/runtime.go
+apps/cloud-api-go/internal/authorityruntime/runtime_test.go
+scripts/verification/aegistrust_gateway_v2/authority.ps1
