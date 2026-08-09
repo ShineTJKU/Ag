@@ -1,0 +1,7 @@
+﻿# git revision + rm2-04 commit chain
+2af04f3116fe1eb7b957bc9f772fac5b2da4927f
+2af04f3 feat(rm2-04): SignedOperationEnvelope RM2 extension fields (operation_key_id/key_state_sequence/capability_epoch)
+6004002 feat(rm2-04): AuthorityRuntime.AuthorizeTyped with fixed 11-step hard-gate chain
+a0a2bd5 feat(rm2-04): typed authorization core migration up83 (authority_snapshots + authorization_decisions + operations 16-state)
+77a1e2b docs(rm2): design baseline + ADR-001 + authority model + roadmap + task cards + kanban seed evidence
+ebd13e0 feat(rm2-00a): security prerequisites - reject known insecure default secrets, wire chain-manifest fail-closed, stop tracking local env with real secrets

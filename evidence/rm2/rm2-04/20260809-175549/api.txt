@@ -1,0 +1,200 @@
+﻿======================================================================
+AegisTrust V2.9.2 无车端全链路测试（docker 完整栈）
+======================================================================
+
+[1] 基础健康
+  [PASS] cloud-api /health  {"chain": {"block_number": "0x850a", "chain_id": "20261209", "latency_ms": 1, "rpc_url": "http://qbft-validator-1:8545",
+  [PASS] chain/status  status=connected
+  [PASS] besu eth_blockNumber  block=38748
+
+[2] 认证
+  [PASS] login JWT  {'success': True, 'ok': True, 'code': 'OK', 'message': 'ok', 'correlation_id': '', 'data': {'access_
+  [PASS] auth/me
+
+[3] 数字钥匙授权
+  [PASS] digital-key/authorizations list  count=21
+  [PASS] digital-key/status
+
+[4] V2X
+  [PASS] v2x/candidates
+  [PASS] v2x/reputation
+
+[5] OTA 管理
+  [PASS] ota/releases list
+  [PASS] ota/campaigns list  count=50
+
+[6] 证据/审计
+  [PASS] evidence/status
+  [PASS] evidence/events list  count=156
+  [PASS] audit/unified
+  [PASS] governance/trust-events
+
+[7] 链状态
+  [PASS] besu block 稳定  38748 -> 38748
+  [PASS] chain/block/latest
+
+[8] 治理
+  [PASS] governance/entities
+  [PASS] governance/identities
+
+======================================================================
+结果: PASS=19  FAIL=0
+======================================================================
+API_REGRESSION_EXIT=0
+=== RUN   TestUp83RealDB
+2026/08/09 17:46:42 [migrations] running 1_create_users
+2026/08/09 17:46:42 [migrations] applied 1_create_users
+2026/08/09 17:46:42 [migrations] running 2_create_roles
+2026/08/09 17:46:42 [migrations] applied 2_create_roles
+2026/08/09 17:46:42 [migrations] running 3_create_permissions
+2026/08/09 17:46:42 [migrations] applied 3_create_permissions
+2026/08/09 17:46:42 [migrations] running 4_create_user_roles
+2026/08/09 17:46:42 [migrations] applied 4_create_user_roles
+2026/08/09 17:46:42 [migrations] running 5_create_role_permissions
+2026/08/09 17:46:42 [migrations] applied 5_create_role_permissions
+2026/08/09 17:46:42 [migrations] running 6_create_vehicles
+2026/08/09 17:46:43 [migrations] applied 6_create_vehicles
+2026/08/09 17:46:43 [migrations] running 7_create_gateways
+2026/08/09 17:46:43 [migrations] applied 7_create_gateways
+2026/08/09 17:46:43 [migrations] running 8_create_vehicle_gateway_bindings
+2026/08/09 17:46:43 [migrations] applied 8_create_vehicle_gateway_bindings
+2026/08/09 17:46:43 [migrations] running 9_create_gateway_runtime_states
+2026/08/09 17:46:43 [migrations] applied 9_create_gateway_runtime_states
+2026/08/09 17:46:43 [migrations] running 10_create_firmware_releases
+2026/08/09 17:46:43 [migrations] applied 10_create_firmware_releases
+2026/08/09 17:46:43 [migrations] running 11_create_firmware_chunks
+2026/08/09 17:46:43 [migrations] applied 11_create_firmware_chunks
+2026/08/09 17:46:43 [migrations] running 12_create_ota_encryption_metadata
+2026/08/09 17:46:43 [migrations] applied 12_create_ota_encryption_metadata
+2026/08/09 17:46:43 [migrations] running 13_create_ota_key_grants
+2026/08/09 17:46:43 [migrations] applied 13_create_ota_key_grants
+2026/08/09 17:46:43 [migrations] running 14_create_evidence_events
+2026/08/09 17:46:43 [migrations] applied 14_create_evidence_events
+2026/08/09 17:46:43 [migrations] running 15_create_evidence_anchors
+2026/08/09 17:46:43 [migrations] applied 15_create_evidence_anchors
+2026/08/09 17:46:43 [migrations] running 16_create_chain_anchors
+2026/08/09 17:46:43 [migrations] applied 16_create_chain_anchors
+2026/08/09 17:46:43 [migrations] running 17_create_operator_audit_logs
+2026/08/09 17:46:44 [migrations] applied 17_create_operator_audit_logs
+2026/08/09 17:46:44 [migrations] running 18_create_gateway_identities
+2026/08/09 17:46:44 [migrations] applied 18_create_gateway_identities
+2026/08/09 17:46:44 [migrations] running 19_create_gateway_enrollment_tokens
+2026/08/09 17:46:44 [migrations] applied 19_create_gateway_enrollment_tokens
+2026/08/09 17:46:44 [migrations] running 20_create_nonce_records
+2026/08/09 17:46:44 [migrations] applied 20_create_nonce_records
+2026/08/09 17:46:44 [migrations] running 21_create_key_rotation_events
+2026/08/09 17:46:44 [migrations] applied 21_create_key_rotation_events
+2026/08/09 17:46:44 [migrations] running 22_seed_admin_user_and_default_data
+2026/08/09 17:46:44 [migrations] applied 22_seed_admin_user_and_default_data
+2026/08/09 17:46:44 [migrations] running 23_align_evidence_schema
+2026/08/09 17:46:48 [migrations] applied 23_align_evidence_schema
+2026/08/09 17:46:48 [migrations] running 24_complete_evidence_runtime_columns
+2026/08/09 17:46:48 [migrations] applied 24_complete_evidence_runtime_columns
+2026/08/09 17:46:48 [migrations] running 25_add_anchor_block_hash_columns
+2026/08/09 17:46:48 [migrations] applied 25_add_anchor_block_hash_columns
+2026/08/09 17:46:48 [migrations] running 26_align_fleet_schema_columns
+2026/08/09 17:46:50 [migrations] applied 26_align_fleet_schema_columns
+2026/08/09 17:46:50 [migrations] running 27_create_ota_campaigns
+2026/08/09 17:46:51 [migrations] applied 27_create_ota_campaigns
+2026/08/09 17:46:51 [migrations] running 28_create_evidence_batches
+2026/08/09 17:46:52 [migrations] applied 28_create_evidence_batches
+2026/08/09 17:46:52 [migrations] running 29_add_runtime_idempotency_constraints
+2026/08/09 17:46:52 [migrations] applied 29_add_runtime_idempotency_constraints
+2026/08/09 17:46:52 [migrations] running 30_create_governance_anchor_outbox
+2026/08/09 17:46:52 [migrations] applied 30_create_governance_anchor_outbox
+2026/08/09 17:46:52 [migrations] running 31_add_ota_grant_scopes
+2026/08/09 17:46:53 [migrations] applied 31_add_ota_grant_scopes
+2026/08/09 17:46:53 [migrations] running 32_complete_evidence_batch_schema
+2026/08/09 17:46:54 [migrations] applied 32_complete_evidence_batch_schema
+2026/08/09 17:46:54 [migrations] running 33_create_v2x_events_and_reputation
+2026/08/09 17:46:54 [migrations] applied 33_create_v2x_events_and_reputation
+2026/08/09 17:46:54 [migrations] running 34_create_digital_key_tasks
+2026/08/09 17:46:55 [migrations] applied 34_create_digital_key_tasks
+2026/08/09 17:46:55 [migrations] running 35_create_telemetry_summaries_and_cloud_commands
+2026/08/09 17:46:55 [migrations] applied 35_create_telemetry_summaries_and_cloud_commands
+2026/08/09 17:46:55 [migrations] running 36_add_gateway_identity_fingerprint
+2026/08/09 17:46:55 [migrations] applied 36_add_gateway_identity_fingerprint
+2026/08/09 17:46:55 [migrations] running 37_add_v2x_reason_code_and_identity_status
+2026/08/09 17:46:55 [migrations] applied 37_add_v2x_reason_code_and_identity_status
+2026/08/09 17:46:55 [migrations] running 38_add_ota_access_grant_lifecycle_columns
+2026/08/09 17:46:56 [migrations] applied 38_add_ota_access_grant_lifecycle_columns
+2026/08/09 17:46:56 [migrations] running 39_create_digital_key_authorizations
+2026/08/09 17:46:56 [migrations] applied 39_create_digital_key_authorizations
+2026/08/09 17:46:56 [migrations] running 40_add_binding_revocation_columns
+2026/08/09 17:46:56 [migrations] applied 40_add_binding_revocation_columns
+2026/08/09 17:46:56 [migrations] running 41_split_ota_grant_semantics
+2026/08/09 17:46:57 [migrations] applied 41_split_ota_grant_semantics
+2026/08/09 17:46:57 [migrations] running 42_create_trust_events
+2026/08/09 17:46:57 [migrations] applied 42_create_trust_events
+2026/08/09 17:46:57 [migrations] running 43_add_outbox_worker_id
+2026/08/09 17:46:57 [migrations] applied 43_add_outbox_worker_id
+2026/08/09 17:46:57 [migrations] running 44_add_merkle_tree_columns
+2026/08/09 17:46:58 [migrations] applied 44_add_merkle_tree_columns
+2026/08/09 17:46:58 [migrations] running 45_drop_batch_root_and_legacy_merkle
+2026/08/09 17:46:58 [migrations] applied 45_drop_batch_root_and_legacy_merkle
+2026/08/09 17:46:58 [migrations] running 46_create_ota_install_tasks
+2026/08/09 17:46:58 [migrations] applied 46_create_ota_install_tasks
+2026/08/09 17:46:58 [migrations] running 47_create_digital_key_lifecycle_tables
+2026/08/09 17:46:59 [migrations] applied 47_create_digital_key_lifecycle_tables
+2026/08/09 17:46:59 [migrations] running 48_create_v2x_candidate_tables
+2026/08/09 17:46:59 [migrations] applied 48_create_v2x_candidate_tables
+2026/08/09 17:46:59 [migrations] running 49_create_governance_reputation_tables
+2026/08/09 17:47:00 [migrations] applied 49_create_governance_reputation_tables
+2026/08/09 17:47:00 [migrations] running 50_add_gateway_identity_active_columns
+2026/08/09 17:47:01 [migrations] applied 50_add_gateway_identity_active_columns
+2026/08/09 17:47:01 [migrations] running 51_add_operator_audit_identity_columns
+2026/08/09 17:47:01 [migrations] applied 51_add_operator_audit_identity_columns
+2026/08/09 17:47:01 [migrations] running 52_add_evidence_dedup_unique_index
+2026/08/09 17:47:01 [migrations] applied 52_add_evidence_dedup_unique_index
+2026/08/09 17:47:01 [migrations] running 53_add_gateway_identity_id_and_anchor_requests
+2026/08/09 17:47:01 [migrations] applied 53_add_gateway_identity_id_and_anchor_requests
+2026/08/09 17:47:01 [migrations] running 54_add_chain_registration_identity_state
+2026/08/09 17:47:02 [migrations] applied 54_add_chain_registration_identity_state
+2026/08/09 17:47:02 [migrations] running 55_create_governance_schema_registry
+2026/08/09 17:47:03 [migrations] applied 55_create_governance_schema_registry
+2026/08/09 17:47:03 [migrations] running 56_create_identity_lifecycle_tables
+2026/08/09 17:47:03 [migrations] applied 56_create_identity_lifecycle_tables
+2026/08/09 17:47:03 [migrations] running 57_create_trust_governance_tables
+2026/08/09 17:47:03 [migrations] applied 57_create_trust_governance_tables
+2026/08/09 17:47:03 [migrations] running 58_create_workload_api_security_tables
+2026/08/09 17:47:04 [migrations] applied 58_create_workload_api_security_tables
+2026/08/09 17:47:04 [migrations] running 59_create_digital_key_governance_tables
+2026/08/09 17:47:04 [migrations] applied 59_create_digital_key_governance_tables
+2026/08/09 17:47:04 [migrations] running 64_create_ota_governance_tables
+2026/08/09 17:47:05 [migrations] applied 64_create_ota_governance_tables
+2026/08/09 17:47:05 [migrations] running 65_create_contract_migration_tables
+2026/08/09 17:47:06 [migrations] applied 65_create_contract_migration_tables
+2026/08/09 17:47:06 [migrations] running 66_create_evidence_observability_soc_tables
+2026/08/09 17:47:06 [migrations] applied 66_create_evidence_observability_soc_tables
+2026/08/09 17:47:06 [migrations] running 67_create_resilience_tara_privacy_tables
+2026/08/09 17:47:07 [migrations] applied 67_create_resilience_tara_privacy_tables
+2026/08/09 17:47:07 [migrations] running 68_create_identity_foundation_projection_tables
+2026/08/09 17:47:08 [migrations] applied 68_create_identity_foundation_projection_tables
+2026/08/09 17:47:08 [migrations] running 69_create_legitimacy_governance_tables
+2026/08/09 17:47:09 [migrations] applied 69_create_legitimacy_governance_tables
+2026/08/09 17:47:09 [migrations] running 70_create_digital_key_v29_closed_loop_tables
+2026/08/09 17:47:09 [migrations] applied 70_create_digital_key_v29_closed_loop_tables
+2026/08/09 17:47:09 [migrations] running 71_create_ota_online_loop_tables
+2026/08/09 17:47:10 [migrations] applied 71_create_ota_online_loop_tables
+2026/08/09 17:47:10 [migrations] running 72_create_v2x_closed_loop_tables
+2026/08/09 17:47:11 [migrations] applied 72_create_v2x_closed_loop_tables
+2026/08/09 17:47:11 [migrations] running 73_create_digital_key_v29_state_check_constraints
+2026/08/09 17:47:11 [migrations] applied 73_create_digital_key_v29_state_check_constraints
+2026/08/09 17:47:11 [migrations] running 74_create_evidence_settlement_common_tables
+2026/08/09 17:47:12 [migrations] applied 74_create_evidence_settlement_common_tables
+2026/08/09 17:47:12 [migrations] running 75_create_wp7_horizontal_governance_tables
+2026/08/09 17:47:12 [migrations] applied 75_create_wp7_horizontal_governance_tables
+2026/08/09 17:47:12 [migrations] running 76_create_chain_event_inbox_and_cursor_tables
+2026/08/09 17:47:13 [migrations] applied 76_create_chain_event_inbox_and_cursor_tables
+2026/08/09 17:47:13 [migrations] running 77_create_operations_table_and_thread_operation_id
+2026/08/09 17:47:14 [migrations] applied 77_create_operations_table_and_thread_operation_id
+2026/08/09 17:47:14 [migrations] running 78_create_settlement_outbox_and_thread_settlement_fields
+2026/08/09 17:47:14 [migrations] applied 78_create_settlement_outbox_and_thread_settlement_fields
+2026/08/09 17:47:14 [migrations] running 79_create_settlement_anchor_finality_constraint
+2026/08/09 17:47:15 [migrations] applied 79_create_settlement_anchor_finality_constraint
+2026/08/09 17:47:15 [migrations] running 83_create_typed_authorization_core
+2026/08/09 17:47:17 [migrations] applied 83_create_typed_authorization_core
+--- PASS: TestUp83RealDB (43.17s)
+PASS
+ok  	aegisdrive/cloud-api-go/internal/infrastructure/migrations	(cached)
+UP83_REALDB_EXIT=0

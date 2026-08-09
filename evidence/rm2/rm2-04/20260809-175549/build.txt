@@ -1,0 +1,4 @@
+﻿== cloud-api-go go build ==
+BUILD_EXIT=0
+== canonical go build ==
+CANONICAL_BUILD_EXIT=0

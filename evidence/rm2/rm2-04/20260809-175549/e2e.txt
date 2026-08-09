@@ -1,0 +1,19 @@
+﻿PASS  cloud-api-go go build ./...
+PASS  canonical go test ./...
+PASS  cloud-api-go authorityruntime+authorization unit suite
+PASS  case TestAuthorizeTypedHappyAllow present/executed
+PASS  case TestN1BadSignature present/executed
+PASS  case TestN2ReplayNonce present/executed
+PASS  case TestN3ControlForked present/executed
+PASS  case TestN4IdentityRevoked present/executed
+PASS  case TestN5BindingInvalid present/executed
+PASS  case TestN6EligibilityRevoked present/executed
+PASS  case TestN7CapabilitySuspended present/executed
+PASS  case TestN8TrustBelowPolicy present/executed
+PASS  case TestN9RiskTooHigh present/executed
+PASS  case TestHardGateOrderControlBlocksIdentity present/executed
+PASS  case TestUnwiredAuthorityBlocks present/executed
+
+RESULT: PASS=15 FAIL=0
+RM2-04 e2e: ALL PASS
+E2E_EXIT=0
