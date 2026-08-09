@@ -38,7 +38,8 @@ human-readable index of current gate evidence.
 |------|--------|---------------|------|-------|
 | Gateway V2 CR-004 authorization | PASS | `evidence/current/TASK-022-GATEWAY-V2-AUTHORIZATION/20260809T150844Z/` | 2026-08-09 | Governance-only PASS; no product implementation or product acceptance claim. |
 | Gateway V2 AAOS build gate (TASK-019) | PASS | `evidence/current/TASK-019-GATEWAY-V2-AAOS/20260809T183340Z/` | 2026-08-10 | Gradle 8.9 wrapper; presentation tests, lint and assembleDebug exit 0. Runtime AVD/VHAL evidence remains external pending. |
-| Gateway V2 system audit update (TASK-020) | BLOCKED | `evidence/current/TASK-020-GATEWAY-V2-CUTOVER/20260809T183340Z/` | 2026-08-10 | AAOS build, Go tests and compose config pass; live E2E, emulator/VHAL, performance and Docker build remain open. |
+| Gateway V2 system audit update (TASK-020) | BLOCKED | `evidence/current/TASK-020-GATEWAY-V2-CUTOVER/20260809T183340Z/` | 2026-08-10 | AAOS build, Go tests and compose config pass; Docker build is closed by TASK-023; live E2E, emulator/VHAL and performance remain open. |
+| Gateway V2 image build integrity (TASK-023) | PASS | `evidence/current/TASK-023-GATEWAY-V2-IMAGE-BUILD/20260809T190000Z/` | 2026-08-10 | Corrected verified go.sum entry; narrow contexts and non-root image build pass with normal checksum verification. |
 
 ## Current Report Candidates
 

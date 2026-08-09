@@ -69,6 +69,7 @@ TASK-020；Android Gradle build 已 PASS，但运行时 AAOS/VHAL 证据仍需�
 TASK-020 的系统脚本更新提交为 `70ad164`。新的审计证据位于
 `evidence/current/TASK-020-GATEWAY-V2-CUTOVER/20260809T183340Z/`，结果仍为
 `AUDIT_PASSED_WITH_LIMITATIONS`：Go 域、攻击契约、fresh archive、compose
-config 与 AAOS Gradle build 通过；AAOS emulator/VHAL、live compose E2E、性能
-和 Docker build 仍为外部环境 SKIPPED/TIMEOUT。因此不得更新为 ACCEPTED，不得
-切换或删除旧 Gateway。
+config 与 AAOS Gradle build 通过；AAOS emulator/VHAL、live compose E2E 和性能
+仍为外部环境 SKIPPED/TIMEOUT。TASK-023 已在 `2732a43` 关闭 Docker image
+build 门禁，证据位于 `evidence/current/TASK-023-GATEWAY-V2-IMAGE-BUILD/20260809T190000Z/`。
+因此不得更新为 ACCEPTED，不得切换或删除旧 Gateway。

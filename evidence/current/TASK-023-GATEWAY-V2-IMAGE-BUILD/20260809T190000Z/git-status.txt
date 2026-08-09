@@ -1,0 +1,3 @@
+HEAD at verification: 2732a43 fix(gateway): harden gateway image build context
+Only TASK-023 implementation paths were staged for the implementation commit.
+Unrelated pre-existing worktree changes were not staged or modified.

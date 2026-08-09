@@ -1,0 +1,3 @@
+apps/aegistrust-gateway-go/go.sum
+infra/docker/Dockerfile.gateway-v2
+infra/docker/docker-compose.aegisdrive-final.yml

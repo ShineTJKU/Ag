@@ -25,6 +25,7 @@ Acceptance: FOUNDATION_ACCEPTED / AUTHORITY_ACCEPTED / OTA_ACCEPTED / DK_ACCEPTE
 | Evidence feedback | TASK-018 | ACCEPTED | `0cbeea1`, `evidence/current/TASK-018-GATEWAY-V2-EVIDENCE/20260810T030000Z/` | 进入 AAOS |
 | AAOS | TASK-019 | ACCEPTED | `70ad164`, `evidence/current/TASK-019-GATEWAY-V2-AAOS/20260809T183340Z/` | 补 runtime emulator/VHAL 证据 |
 | System/cutover | TASK-020 | BLOCKED_FOR_CUTOVER | `70ad164`, `evidence/current/TASK-020-GATEWAY-V2-CUTOVER/20260809T183340Z/` | 补齐运行时/部署外部环境后重审 |
+| Image build integrity | TASK-023 | ACCEPTED | `2732a43`, `evidence/current/TASK-023-GATEWAY-V2-IMAGE-BUILD/20260809T190000Z/` | 构建门禁已关闭 |
 
 ## Current Blockers
 
@@ -37,12 +38,12 @@ Acceptance: FOUNDATION_ACCEPTED / AUTHORITY_ACCEPTED / OTA_ACCEPTED / DK_ACCEPTE
 ## Next Three Actions
 
 1. 在可用 AAOS AVD/实体设备上完成 VHAL、行驶限制、stale/offline 与多分辨率截图证据。
-2. 在可用 Docker 环境执行 live 三域 E2E、crash/retry、性能与镜像构建。
-3. 基于 `70ad164` 及后续证据重跑 TASK-020 独立审计；在此之前旧 Gateway 保持不变。
+2. 在可用 Docker/三域环境执行 live E2E、crash/retry 与性能数据。
+3. 基于 `2732a43` 及后续证据重跑 TASK-020 独立审计；在此之前旧 Gateway 保持不变。
 
 ## Status Integrity
 
 - `AUTHORIZED` 只批准变更边界，不表示实现或验收完成。
 - `BLOCKED` 不是失败，也不是进行中。
-- Foundation、Authority/KERI、OTA、Digital Key、V2X、Evidence 与 AAOS build/source contract 已进入受控提交；系统切换因 runtime AAOS、live compose、性能和 Docker 镜像门禁缺失保持 BLOCKED。
+- Foundation、Authority/KERI、OTA、Digital Key、Evidence、AAOS build/source contract 与镜像构建已进入受控提交；系统切换因 runtime AAOS、live compose、性能和部署证据缺失保持 BLOCKED。
 - 旧 Gateway 的已有代码和历史报告不能作为 Gateway V2 的完成证据。

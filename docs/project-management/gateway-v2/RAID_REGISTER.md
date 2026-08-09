@@ -20,7 +20,7 @@ Last reviewed: 2026-08-09
 | GW-R12 | 顺序任务导致 16 周关键路径延迟 | Medium | Medium | Medium | 每里程碑交付真实 demo 增量；范围冻结 | PM / Planner | Open |
 | GW-R13 | 外部依赖/版本变更扩大供应链风险 | Medium | High | High | CR 明列依赖、锁版本、SBOM、离线构建验证 | G1/G6 / Security | Open |
 | GW-R14 | 旧/新 Gateway 同时存在造成路由误接 | Medium | High | High | 独立端口/profile、服务身份、默认不启 legacy adapter | G1/G6 / Ops | Open |
-| GW-R15 | 外部 Android/Gradle/live compose 环境未就绪导致切换证据不完整 | High | Critical | Critical | TASK-020 明确 BLOCKED_FOR_CUTOVER；补齐环境后重跑独立审计 | G6 / Ops | Open |
+| GW-R15 | 外部 AAOS/live compose 环境未就绪导致切换证据不完整 | High | Critical | Critical | TASK-019 build 与 TASK-023 image build 已 PASS；补齐 runtime/E2E/performance 后重跑独立审计 | G6 / Ops | Open |
 
 ## Assumptions
 

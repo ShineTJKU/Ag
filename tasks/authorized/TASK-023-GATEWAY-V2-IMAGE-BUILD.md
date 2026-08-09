@@ -5,12 +5,12 @@
 | 字段 | 值 |
 |------|-----|
 | decision_status | RATIFIED |
-| implementation_status | AUTHORIZED |
-| validation_status | NOT_RUN |
-| integration_status | NOT_COMMITTED |
-| acceptance_status | NOT_REVIEWED |
-| final_status | AUTHORIZED |
-| commit | - |
+| implementation_status | IMPLEMENTED_VERIFIED |
+| validation_status | VALIDATED |
+| integration_status | COMMITTED |
+| acceptance_status | ACCEPTED |
+| final_status | ACCEPTED |
+| commit | 2732a43 |
 | cr | CR-004 |
 | 能力切片 | gateway-runtime / build-integrity |
 | base_commit | 17ee8c9 |
@@ -56,3 +56,10 @@ manifest.sha256；失败时同样归档真实退出码。
 ## 停止条件
 
 max_remediation_rounds = 2。
+
+## 验收收敛
+
+TASK-023 已在 `2732a43` 提交。证据归档于
+`evidence/current/TASK-023-GATEWAY-V2-IMAGE-BUILD/20260809T190000Z/`：Compose
+配置、正常 Go checksum 校验、窄上下文镜像构建和运行时非 root 镜像检查均 PASS。
+此任务只关闭构建门禁，不替代 TASK-020 的 AAOS 运行时、三域 E2E、崩溃恢复和性能证据。

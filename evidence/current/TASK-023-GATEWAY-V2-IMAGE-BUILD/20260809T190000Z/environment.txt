@@ -1,0 +1,7 @@
+timestamp_utc=2026-08-09T19:00:00Z
+repo=C:\Users\29170\Desktop\AegisDrive
+docker_engine=29.5.3
+docker_compose=v5.1.4
+builder=desktop-linux
+base_images=golang:1.24-alpine, alpine:3.20
+checksum_database=sum.golang.org (enabled)

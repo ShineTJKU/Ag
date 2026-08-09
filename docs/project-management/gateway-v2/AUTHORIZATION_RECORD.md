@@ -7,7 +7,7 @@
 | result | AUTHORIZED |
 | authority | Product Owner 明确委托 Codex 规划/收敛 Agent 自主规划并授权 |
 | governed_change | CR-004 AegisTrust Gateway V2 |
-| implementation_state | TASK-013 ACCEPTED / TASK-014 ACCEPTED / TASK-015 ACCEPTED / TASK-016 ACCEPTED / TASK-017 ACCEPTED / TASK-018 ACCEPTED / TASK-019 ACCEPTED / TASK-020 IMPLEMENTED_BLOCKED |
+| implementation_state | TASK-013 ACCEPTED / TASK-014 ACCEPTED / TASK-015 ACCEPTED / TASK-016 ACCEPTED / TASK-017 ACCEPTED / TASK-018 ACCEPTED / TASK-019 ACCEPTED / TASK-020 IMPLEMENTED_BLOCKED / TASK-023 ACCEPTED |
 
 ## 集成记录
 
@@ -45,6 +45,9 @@ TASK-019 已以 `70ad164` ACCEPTED，证据位于
 TASK-020 的系统门禁更新为 `70ad164`；证据位于
 `evidence/current/TASK-020-GATEWAY-V2-CUTOVER/20260809T183340Z/`。结果仍为
 `AUDIT_PASSED_WITH_LIMITATIONS`，未满足独立 `AUDIT_PASSED` 的运行时/部署外部门禁，故不切换旧 Gateway。
+为修复系统构建门禁中暴露的 checksum/context 问题，依据 CR-004 释放 TASK-023；
+TASK-023 已以 `2732a43` ACCEPTED，证据位于
+`evidence/current/TASK-023-GATEWAY-V2-IMAGE-BUILD/20260809T190000Z/`。
 
 ## 授权理由
 

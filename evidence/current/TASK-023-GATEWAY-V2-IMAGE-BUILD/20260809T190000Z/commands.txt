@@ -1,0 +1,3 @@
+docker compose -f infra/docker/docker-compose.aegisdrive-final.yml --profile gateway-v2 config --quiet
+docker compose -f infra/docker/docker-compose.aegisdrive-final.yml --profile gateway-v2 build gateway-v2
+docker image inspect aegisdrive-gateway-v2:latest --format 'image={{.Id}} user={{.Config.User}} entrypoint={{json .Config.Entrypoint}}'

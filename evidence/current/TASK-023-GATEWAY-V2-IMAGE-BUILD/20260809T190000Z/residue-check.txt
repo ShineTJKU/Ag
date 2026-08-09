@@ -1,0 +1,3 @@
+docker ps --filter name=aegisdrive-gateway-v2: no running container created by build gate
+image inspect: non-root user `aegis`; entrypoint is `/usr/local/bin/aegistrust-gateway`
+No `GOSUMDB=off`, `GONOSUMDB=*`, `-insecure`, or checksum bypass flags were used.

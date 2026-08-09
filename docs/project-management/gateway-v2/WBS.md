@@ -14,6 +14,7 @@
 | 6.0 | Evidence/Anchor/Settlement/Transition | TASK-018 | 5.0 | XL | ACCEPTED (`0cbeea1`) |
 | 7.0 | AAOS/VHAL/展示 | TASK-019 | 6.0 | L | ACCEPTED (`70ad164`; APK/lint/build PASS, emulator pending) |
 | 8.0 | 系统验收与切换建议 | TASK-020 | 7.0 | L | BLOCKED_FOR_CUTOVER (`70ad164`) |
+| 8.1 | Gateway V2 镜像构建完整性 | TASK-023 | 8.0 | S | ACCEPTED (`2732a43`; build PASS) |
 
 规模只表示相对复杂度，不表示完成状态：S≤3、M≈5、L≈8、XL≈13 个理想工程日。
 

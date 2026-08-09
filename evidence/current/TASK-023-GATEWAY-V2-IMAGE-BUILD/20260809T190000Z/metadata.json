@@ -1,0 +1,22 @@
+{
+  "task": "TASK-023-GATEWAY-V2-IMAGE-BUILD",
+  "cr": "CR-004",
+  "base_commit": "361710c",
+  "candidate_commit": "2732a43",
+  "result": "PASS",
+  "started_at": "2026-08-10T03:00:00+08:00",
+  "completed_at": "2026-08-10T03:08:00+08:00",
+  "changed_paths": [
+    "apps/aegistrust-gateway-go/go.sum",
+    "infra/docker/Dockerfile.gateway-v2",
+    "infra/docker/docker-compose.aegisdrive-final.yml"
+  ],
+  "failed_checks": [],
+  "environment": {
+    "os": "Windows 11 / PowerShell",
+    "docker": "Docker Engine 29.5.3; Docker Compose v5.1.4; linux builder",
+    "go_image": "golang:1.24-alpine",
+    "runtime_image": "alpine:3.20"
+  },
+  "integrity_note": "The corrected go.sum entry matches the Go checksum database; no GOSUMDB/GOPROXY bypass was used."
+}

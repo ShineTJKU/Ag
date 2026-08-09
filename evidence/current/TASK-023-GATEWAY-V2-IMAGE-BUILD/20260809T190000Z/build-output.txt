@@ -1,0 +1,9 @@
+compose config: PASS, exit_code=0
+build context: 1.68kB application context plus explicit authorityprotocol/canonical contexts
+Go checksum correction: PASS; `go mod download all` completed with GOSUMDB enabled
+Go image build: PASS; `CGO_ENABLED=0 go build -trimpath` completed
+runtime image export: PASS
+image=sha256:bfa425c518f81202cfd3beda8b47f822438fbf29fbd5e44932b30c598042a952
+user=aegis
+entrypoint=["/usr/local/bin/aegistrust-gateway"]
+exit_code=0
