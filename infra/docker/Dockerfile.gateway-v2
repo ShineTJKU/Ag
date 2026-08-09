@@ -1,0 +1,14 @@
+FROM golang:1.24-alpine AS build
+WORKDIR /src
+COPY . .
+WORKDIR /src/apps/aegistrust-gateway-go
+RUN go mod download
+RUN CGO_ENABLED=0 go build -trimpath -o /out/aegistrust-gateway ./cmd/gateway
+
+FROM alpine:3.20
+RUN addgroup -S aegis && adduser -S -G aegis aegis
+COPY --from=build /out/aegistrust-gateway /usr/local/bin/aegistrust-gateway
+RUN mkdir -p /var/lib/aegis && chown -R aegis:aegis /var/lib/aegis
+USER aegis
+EXPOSE 8080
+ENTRYPOINT ["/usr/local/bin/aegistrust-gateway"]

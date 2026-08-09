@@ -340,6 +340,29 @@ services:
       timeout: 5s
       retries: 8
 
+  gateway-v2:
+    image: aegisdrive-gateway-v2:${AEGIS_IMAGE_TAG:-latest}
+    container_name: aegisdrive-gateway-v2
+    profiles: ["gateway-v2"]
+    build:
+      context: ../../
+      dockerfile: infra/docker/Dockerfile.gateway-v2
+    environment:
+      AEGIS_GATEWAY_LISTEN_ADDR: "0.0.0.0:8080"
+      AEGIS_GATEWAY_DATABASE_PATH: /var/lib/aegis/gateway.db
+      AEGIS_GATEWAY_ID: ${AEGIS_GATEWAY_ID:-gateway-v2-demo}
+      AEGIS_AUTHORITY_TRUST_ANCHOR: ${AEGIS_AUTHORITY_TRUST_ANCHOR:-}
+      AEGIS_KERI_VERIFIER_URL: ${AEGIS_KERI_VERIFIER_URL:-http://keri-verifier:8080}
+      AEGIS_VEHICLE_ADAPTER: ${AEGIS_VEHICLE_ADAPTER:-simulator}
+      AEGIS_GATEWAY_KEY_PROVIDER: ${AEGIS_GATEWAY_KEY_PROVIDER:-file-explicit}
+    ports:
+      - "8081:8080"
+    volumes:
+      - gateway-v2-data:/var/lib/aegis
+    depends_on:
+      cloud-api:
+        condition: service_healthy
+
   gateway-cpp:
     image: aegisdrive-gateway-cpp:${AEGIS_IMAGE_TAG:-latest}
     container_name: aegisdrive-gateway-cpp
@@ -459,6 +482,7 @@ volumes:
   aegisdrive_minio_data:
   aegisdrive_besu_rpc_data:
   aegisdrive_redis_data:
+  gateway-v2-data:
 
 networks:
   default:
@@ -466,5 +490,3 @@ networks:
   aegisdrive-qbft-net:
     name: docker_aegisdrive-qbft-net
     external: true
-
-
