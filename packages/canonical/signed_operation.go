@@ -46,8 +46,14 @@ type SignedOperationEnvelope struct {
 	ExpiresAt       int64  // expiry seconds
 	Nonce           string // replay protection
 	PayloadDigest   string // sha256_hex(canonical_json(payload))
-	Algorithm       string // ECDSA_P256 (informational; not part of digest)
-	Signature       []byte // DER-encoded ECDSA P-256, low-S normalized
+	// RM2 (RM2-D2 §37) extension fields. Optional on protocol v1 so existing
+	// v2.9.2 envelopes stay valid; when set they participate in the canonical
+	// digest (protocol compatibility, RM2-00B §2.2).
+	OperationKeyID   string // RM2 §37 operation key id (actor signing key)
+	KeyStateSequence int64  // RM2 §37 key state sequence ref into control state; 0 = unset
+	CapabilityEpoch  int64  // RM2 §37 capability epoch the envelope is bound to; 0 = unset
+	Algorithm        string // ECDSA_P256 (informational; not part of digest)
+	Signature        []byte // DER-encoded ECDSA P-256, low-S normalized
 }
 
 // SignedOperationParams returns the envelope parameters used to hash the
@@ -125,6 +131,17 @@ func (e *SignedOperationEnvelope) Encode() ([]byte, error) {
 	}
 	if e.ExpiresAt > 0 {
 		fields["expires_at"] = EncodeUint(uint64(e.ExpiresAt))
+	}
+	// RM2 extension fields (RM2-D2 §37) participate in the digest only when set,
+	// preserving protocol v1 backward compatibility.
+	if e.OperationKeyID != "" {
+		fields["operation_key_id"] = EncodeText(e.OperationKeyID)
+	}
+	if e.KeyStateSequence > 0 {
+		fields["key_state_sequence"] = EncodeUint(uint64(e.KeyStateSequence))
+	}
+	if e.CapabilityEpoch > 0 {
+		fields["capability_epoch"] = EncodeUint(uint64(e.CapabilityEpoch))
 	}
 	return Object(fields), nil
 }
