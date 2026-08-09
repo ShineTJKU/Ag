@@ -1,1 +1,0 @@
-CAN DBC adapter placeholder.

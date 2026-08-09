@@ -1,1 +1,0 @@
-KUKSA adapter placeholder.

@@ -1,8 +1,0 @@
-Vehicle.AegisDrive.OTA.Status
-Vehicle.AegisDrive.OTA.TargetVersion
-Vehicle.AegisDrive.OTA.ActiveSlot
-Vehicle.AegisDrive.OTA.InstallResult
-Vehicle.AegisDrive.Security.RiskLevel
-Vehicle.AegisDrive.Security.AttackCount
-Vehicle.AegisDrive.Evidence.PendingCount
-Vehicle.AegisDrive.Evidence.AnchorStatus

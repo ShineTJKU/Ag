@@ -1,3 +1,0 @@
-data-path="/opt/besu/data"
-rpc-http-enabled=true
-rpc-http-host="0.0.0.0"

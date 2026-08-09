@@ -1,1 +1,0 @@
-SOME/IP adapter placeholder.

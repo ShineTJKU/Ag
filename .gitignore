@@ -47,3 +47,6 @@ artifacts/outputs/city_from_ascii_fbx.obj
 # Windows reserved device names (cannot be indexed by git)
 nul
 NUL
+
+# G1-LEGACY: _release_snapshot contains RC1/RC2 source-only export copies (full project dups) whose paths exceed Windows MAX_PATH and break fresh git clone; isolated out of mainline (see evidence/v29/trustbase/).
+_release_snapshot/

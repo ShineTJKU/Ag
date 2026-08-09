@@ -1,7 +1,0 @@
-{
-  "profile": "consortium-preview",
-  "status": "PLANNED",
-  "validator_count": 4,
-  "rpc_count": 1,
-  "notes": "QBFT preview config only; no live 4-node consortium launched in this environment."
-}

@@ -1,9 +1,0 @@
-AegisDrive RC1 Source-Only Snapshot
-Generated: 2026-07-03
-Git metadata: BROKEN (release tag cannot be created)
-Total files: 3561
-Total size: 804350075 bytes (767.09 MB)
-
-Excluded: .git, node_modules, dist, build, build-evidence, runtime, data, logs, volumes, .venv, .uploads, backups, outputs, .env, binaries, archives, screenshots, temp files
-
-Note: Git metadata is corrupted. Release tag cannot be created.

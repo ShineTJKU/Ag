@@ -1,4 +1,0 @@
-timestamp,path,type,value
-2026-06-14T00:30:00Z,Vehicle.Speed,number,60
-2026-06-14T00:29:00Z,Vehicle.Speed,number,61
-2026-06-14T00:29:01Z,fake_vehicle_state,string,hijack
