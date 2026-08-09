@@ -1,0 +1,4 @@
+subject_id	domain	capability_type	current_epoch	current_status
+vehicle-ota-06ca-revoked	ota	OTA_INSTALL	1	REVOKED
+subject_id	domain	capability_type	epoch	status	source_settlement_id
+vehicle-ota-06ca-revoked	ota	OTA_INSTALL	1	REVOKED	settle-ota-06ca-rev

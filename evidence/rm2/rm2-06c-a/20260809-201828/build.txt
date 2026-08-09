@@ -1,0 +1,1 @@
+﻿go build ./... (app/cloud-workers-go)> exit 0 (success, no errors)

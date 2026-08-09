@@ -1,0 +1,5 @@
+ M apps/cloud-workers-go/internal/authorityruntime/ota.go
+ M apps/cloud-workers-go/internal/statefeedback/reader_integration_test.go
+?? apps/cloud-workers-go/internal/transitionexec/executor_ota_component_integration_test.go
+?? evidence/rm2/rm2-06c-a/
+?? tools/e2e_ota_capability_component_test.py

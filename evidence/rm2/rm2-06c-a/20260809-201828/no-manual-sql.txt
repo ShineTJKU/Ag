@@ -1,0 +1,26 @@
+﻿RM2-06C-A NO-MANUAL-SQL — feedback legs use production components only
+run-id: evidence/rm2/rm2-06c-a/20260809-201828
+
+The component feedback loop (Settlement -> Transition -> CAS -> CapabilityEpoch
+N->N+1 -> CapabilityPort.Resolve -> read N+1) contains NO hand-written INSERT /
+UPDATE / SELECT that fabricates state on the OTA path:
+
+WRITE leg: transitionexec.Executor.ApplyCapabilityEpochCAS (executor_cas.go) is the
+sole production writer. It runs its own BEGIN -> SELECT heads FOR UPDATE ->
+consume-once UNIQUE(source_settlement_id) -> INSERT capability_epoch_records epoch
+N+1 -> UPDATE capability_heads -> COMMIT. Callers (the component tests) invoke only
+ApplyCapabilityEpochCAS; they never issue their own capability state DML.
+
+READ leg: statefeedback.CapabilityReader.Resolve (capabilityport.go) is the sole
+production reader (capability_heads -> capability_epoch_records). The OTA
+authorityruntime.UpgradeAdapter.CapabilityState forwards to it. Nothing else
+constructs the OTA capability decision.
+
+SQL present ONLY in test fixture setup (legal, not part of the feedback loop):
+- casSeedOpen / reset helpers DELETE capability_epoch_records + capability_heads so
+  assertions start from a clean baseline; and DELETE transition_requirements.
+- These are test-scaffolding resets, not the production decision path.
+
+Verified by audit-friendly inspection: git diff of the three modified files shows
+new code adds adapter wiring + tests, with no new DML in the production loop beyond
+the existing executor / reader.

@@ -1,0 +1,55 @@
+﻿RM2-06C-A NEGATIVE TESTS — OTA Capability Feedback COMPONENT closure
+run-id: evidence/rm2/rm2-06c-a/20260809-201828
+DB: aegisdrive_rm2_test @127.0.0.1:33308 (migration up85 twin-table)
+
+Each mandated negative case is asserted INSIDE a passing formal Go integration
+test (see tests.txt). A passing assertion means the negative outcome was
+observed and denied correctly. db-before.txt vs db-after.txt additionally prove
+the head stayed at the non-advanced epoch for the duplicate / stale / replay
+negatives.
+
+  negative 1 — duplicate settlement must NOT advance twice
+    source: executor_ota_component_integration_test.go (TestRM206C_..._REVOKED)
+      re-delivering SourceSettlementID="settle-ota-06ca-rev" returns
+      Code=CASAlreadyApplied, Applied=false (never a second epoch advance).
+      Asserted by the test; db-after.txt shows head still epoch 1 REVOKED.
+      Also in TestCapabilityEpochCASClosedLoop (duplicate settle-cas-1 ->
+      ALREADY_APPLIED, head stays epoch 1).
+    RESULT: PASS
+
+  negative 2 — stale expected_epoch -> CAS CONFLICT (never 18 -> 19)
+    source: executor_ota_component_integration_test.go (same test)
+      a NEW settlement with ExpectedPreviousEpoch=5 while current head is 1
+      returns Code=CASConflict, Applied=false; head stays 1 REVOKED (db-after).
+      Also TestCapabilityEpochCASClosedLoop: ExpectedPreviousEpoch=1 while
+      current is 2 -> CONFLICT, head stays 2.
+    RESULT: PASS
+
+  negative 3 — SUSPENDED AND REVOKED parsed to DENY by CapabilityPort
+    source: TestRM206C_..._REVOKED (REVOKED epoch 1 -> CapabilityReader.Resolve
+            returns Status=REVOKED, DecisionFor -> Allow=false) AND
+            the OTA UpgradeAdapter.CapabilityState() reads the same REVOKED and
+            returns Allow=false. SUSPENDED -> DENY proven in
+            TestCapabilityEpochCASClosedLoop (step 3, SUSPENDED -> Deny).
+    RESULT: PASS
+
+  negative 4 — crash / retry idempotency (replay does not double-advance)
+    source: TestRM206C_..._REVOKED, re-delivery of the SAME settlement after
+      the commit returns ALREADY_APPLIED and does NOT advance epoch 2.
+      db-after.txt confirms head at epoch 1 (only one record row).
+    RESULT: PASS
+
+  negative 5 — read side is the REAL statefeedback.CapabilityReader (non-mock)
+    source: TestRM206C_..._REVOKED binds statefeedback.NewCapabilityReader(db)
+      (the production SQL read of capability_heads/capability_epoch_records)
+      into authorityruntime. NewUpgradeAdapter().WithCapabilityReader(reader)
+      and asserts the OTA adapter behaves from the REAL read. No in-memory/mock
+      projection is used anywhere in the loop.
+    RESULT: PASS
+
+  read fail-closed — nil DB CapabilityPort never fabricates Allow
+    source: TestCapabilityPortFailClosed (statefeedback.NewCapabilityReader(nil)
+      Resolve returns an error carrying "fail-closed"; no Deny-turned-Allow).
+    RESULT: PASS
+
+Overall negative-tests: ALL PASS

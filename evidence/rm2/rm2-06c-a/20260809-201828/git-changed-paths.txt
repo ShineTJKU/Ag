@@ -1,0 +1,4 @@
+apps/cloud-api-go/internal/infrastructure/migrations/migrations.go
+apps/cloud-workers-go/internal/authorityruntime/ota.go
+apps/cloud-workers-go/internal/statefeedback/reader_integration_test.go
+(untracked)

@@ -1,0 +1,47 @@
+﻿=== RUN   TestSettlementWorker_DigitalKey_Feedback_FreezeDeny
+2026/08/09 20:22:23 settlement-worker msg=5 operation=0000000000000000000000000000000000000000000046b666565646261636b6 state=SETTLED_UNTRUSTED result=SETTLED_UNTRUSTED transition=REBIND_DEVICE terminal=COMPLETED
+--- PASS: TestSettlementWorker_DigitalKey_Feedback_FreezeDeny (0.63s)
+=== RUN   TestSettlementWorker_NoRealAnchor_Blocks
+2026/08/09 20:22:23 settlement-worker msg=6 operation=000000000000000000000000000000000000000000000000e6f616e63686f627 BLOCKED: settlement: no real chain reader bound — SETTLED is DENIED (fail-closed)
+--- PASS: TestSettlementWorker_NoRealAnchor_Blocks (0.21s)
+=== RUN   TestSettlementWorker_Trusted_Persists
+2026/08/09 20:22:23 settlement-worker msg=7 operation=0000000000000000000000000000000000000000000000000047275737475646 state=SETTLED_TRUSTED result=SETTLED_TRUSTED transition=NONE terminal=COMPLETED
+--- PASS: TestSettlementWorker_Trusted_Persists (0.24s)
+=== RUN   TestSettlementWorker_Untrusted_PersistsBoundedTransitionRequirement
+--- PASS: TestSettlementWorker_Untrusted_PersistsBoundedTransitionRequirement (0.32s)
+=== RUN   TestSettlementWorker_V2X_Feedback_LowerTrustNextEval
+2026/08/09 20:22:24 settlement-worker msg=8 operation=00000000000000000000000000000000000000000067238766565646261636b6 state=SETTLED_UNTRUSTED result=SETTLED_UNTRUSTED transition=LOWER_TRUST terminal=COMPLETED
+--- PASS: TestSettlementWorker_V2X_Feedback_LowerTrustNextEval (0.34s)
+PASS
+ok  	aegisdrive/cloud-workers-go/internal/settlement	3.440s
+=== RUN   TestCapabilityEpochCASClosedLoop
+--- PASS: TestCapabilityEpochCASClosedLoop (0.11s)
+=== RUN   TestCapabilityPortFailClosed
+--- PASS: TestCapabilityPortFailClosed (0.00s)
+=== RUN   TestTransitionExecutor_DigitalKey_LeaseFrozen
+--- PASS: TestTransitionExecutor_DigitalKey_LeaseFrozen (0.08s)
+=== RUN   TestTransitionExecutor_OTACaseA_NewCapabilityEpochPersists
+OK OTA Case A: new=6f27042bfdae4085d87b852784cd97957422a788df4b78f79aecabf6cbeb9e3a status=SUSPENDED old=c093e841ee7a76ac989bdfd6c144adf17d4eb3f00d1477c8ddc9b7f6a0f9e01f->SUPERSEDED
+--- PASS: TestTransitionExecutor_OTACaseA_NewCapabilityEpochPersists (0.08s)
+=== RUN   TestTransitionExecutor_OTACaseA_IdempotentReexec
+--- PASS: TestTransitionExecutor_OTACaseA_IdempotentReexec (0.07s)
+=== RUN   TestTransitionExecutor_FailClosed_NilDB
+--- PASS: TestTransitionExecutor_FailClosed_NilDB (0.00s)
+=== RUN   TestRM206C_OTACapabilityFeedbackComponent_REVOKED
+--- PASS: TestRM206C_OTACapabilityFeedbackComponent_REVOKED (0.08s)
+=== RUN   TestTransitionExecutor_V2X_RotateUseKey
+--- PASS: TestTransitionExecutor_V2X_RotateUseKey (0.05s)
+PASS
+ok  	aegisdrive/cloud-workers-go/internal/transitionexec	2.058s
+=== RUN   TestNilDBFailsClosed
+--- PASS: TestNilDBFailsClosed (0.00s)
+=== RUN   TestMissingStateSemantics
+--- PASS: TestMissingStateSemantics (0.05s)
+=== RUN   TestOTACapabilitySuspendedFlipsNextGrantToDeny
+--- PASS: TestOTACapabilitySuspendedFlipsNextGrantToDeny (0.05s)
+=== RUN   TestDigitalKeyLeaseFrozenFlipsNextUnlockToDeny
+--- PASS: TestDigitalKeyLeaseFrozenFlipsNextUnlockToDeny (0.06s)
+=== RUN   TestV2XReputationBelowThresholdRejects
+--- PASS: TestV2XReputationBelowThresholdRejects (0.05s)
+PASS
+ok  	aegisdrive/cloud-workers-go/internal/statefeedback	1.726s

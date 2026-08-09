@@ -1,0 +1,8 @@
+da5ec6a docs(governance): RM2-06C dependency remediation A+ - split 06C-A/B, promote RM2-04P+03A+05A to P1, break circular dependency
+8460f61 feat(rm2-06d): Digital Key feedback loop - settlement->lease FROZEN->next unlock DENY
+fa90adf chore(rm2-06e): seven-piece evidence set (run 20260809-193738)
+4925299 feat(chain): RM2-06E V2X LOWER_TRUST feedback loop (settlement->lower trust->next eval lower weight)
+5e23b30 chore(rm2-01): fail-closed gate evidence - RM2-01 P2 not authorized (no card, P1 G3 not passed) + PROPOSED scope draft
+3d8d03f chore(rm2-06): seven-piece evidence set (run 20260809-191144)
+43b0950 feat(rm2-06): CapabilityEpoch productionization + Settlement->Transition CAS engine
+d9cea45 docs(governance): complete legacy 63..67 reconciliation - 65/66 PARTIALLY_SUPERSEDED (quarantine missing), 67 PARTIALLY (attestation missing), up83 retroactive ratification clarified
