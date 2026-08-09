@@ -9,11 +9,11 @@
 | validation_status | UNTESTED |
 | integration_status | NOT_COMMITTED |
 | acceptance_status | NOT_REVIEWED |
-| final_status | BLOCKED |
+| final_status | AUTHORIZED |
 | commit | NONE |
 | cr | CR-004 |
 | 能力切片 | evidence-chain/evidence-policy |
-| base_commit | TASK-017 accepted commit |
+| base_commit | fb42230 |
 | max_remediation_rounds | 2 |
 
 ## 任务目标
@@ -54,3 +54,9 @@ hash chain、断网 outbox、重复 ACK、假 receipt/wrong chain/root、settlem
 ## 停止条件
 
 max_remediation_rounds = 2。
+
+## 释放记录
+
+TASK-017 已于 `fb42230` ACCEPTED，证据位于
+`evidence/current/TASK-017-GATEWAY-V2-V2X/20260810T023000Z/`。按前置门禁释放
+TASK-018；本任务仍只允许修改 evidence/operation 与指定 Gateway V2 adapter 路径。

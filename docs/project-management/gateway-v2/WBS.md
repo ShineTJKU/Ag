@@ -9,10 +9,9 @@
 | 1.0 | 协议与 Gateway 服务骨架 | TASK-013 | 0.2 | L | AUTHORIZED / NOT_STARTED |
 | 2.0 | AuthorityPermit/KERI/本地复核 | TASK-014 | 1.0 | L | ACCEPTED (`988897c`) |
 | 3.0 | OTA 三 Gate | TASK-015 | 2.0 | XL | ACCEPTED (`de0a70d`) |
-| 4.0 | Digital Key 在线/离线 lease | TASK-016 | 3.0 | XL | AUTHORIZED |
-| 4.0 | Digital Key 在线/离线 | TASK-016 | 3.0 | XL | BLOCKED |
-| 5.0 | V2X pseudonym/candidate | TASK-017 | 4.0 | XL | BLOCKED |
-| 6.0 | Evidence/Anchor/Settlement/Transition | TASK-018 | 5.0 | XL | BLOCKED |
+| 4.0 | Digital Key 在线/离线 lease | TASK-016 | 3.0 | XL | ACCEPTED (`e385d71`) |
+| 5.0 | V2X pseudonym/candidate | TASK-017 | 4.0 | XL | ACCEPTED (`fb42230`) |
+| 6.0 | Evidence/Anchor/Settlement/Transition | TASK-018 | 5.0 | XL | AUTHORIZED |
 | 7.0 | AAOS/VHAL/展示 | TASK-019 | 6.0 | L | BLOCKED |
 | 8.0 | 系统验收与切换建议 | TASK-020 | 7.0 | L | BLOCKED |
 

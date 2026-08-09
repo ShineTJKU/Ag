@@ -5,15 +5,15 @@
 | 字段 | 值 |
 |------|-----|
 | decision_status | RATIFIED |
-| implementation_status | NOT_STARTED |
-| validation_status | UNTESTED |
-| integration_status | NOT_COMMITTED |
-| acceptance_status | NOT_REVIEWED |
-| final_status | BLOCKED |
-| commit | NONE |
+| implementation_status | IMPLEMENTED_VERIFIED |
+| validation_status | VALIDATED |
+| integration_status | COMMITTED |
+| acceptance_status | ACCEPTED |
+| final_status | ACCEPTED |
+| commit | fb42230 |
 | cr | CR-004 |
 | 能力切片 | v2x/v2x-policy |
-| base_commit | TASK-016 accepted commit |
+| base_commit | e385d71 |
 | max_remediation_rounds | 2 |
 
 ## 任务目标
@@ -52,3 +52,16 @@ powershell -File scripts/verification/aegistrust_gateway_v2/v2x.ps1
 ## 停止条件
 
 max_remediation_rounds = 2。
+
+## 释放记录
+
+TASK-016 已于 `e385d71` ACCEPTED，证据位于
+`evidence/current/TASK-016-GATEWAY-V2-DIGITALKEY/20260810T020000Z/`。按前置门禁释放
+TASK-017；本任务仍只允许修改 V2X 与其验收脚本和证据路径。
+
+## 验收收敛
+
+TASK-017 于 `fb42230` 提交并通过 V2X 包测试及
+`scripts/verification/aegistrust_gateway_v2/v2x.ps1`。证据归档于
+`evidence/current/TASK-017-GATEWAY-V2-V2X/20260810T023000Z/`，五维状态收敛为
+IMPLEMENTED_VERIFIED / VALIDATED / COMMITTED / ACCEPTED。

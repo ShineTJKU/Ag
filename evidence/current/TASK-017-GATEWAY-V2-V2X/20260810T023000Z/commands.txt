@@ -1,0 +1,8 @@
+go test -modfile=%TEMP%\aegis-gateway-authority-audit.mod -mod=mod ./apps/aegistrust-gateway-go/internal/v2x/... -count=1
+PASS: ok aegisdrive/aegistrust-gateway/internal/v2x
+
+powershell -NoProfile -File scripts/verification/aegistrust_gateway_v2/v2x.ps1
+PASS: V2X_PASS
+
+git diff --cached --check
+PASS: no whitespace errors before implementation commit
