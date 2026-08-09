@@ -12,6 +12,7 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
+	"aegisdrive/cloud-api-go/internal/application/otainstalltaskssvc"
 	"aegisdrive/cloud-api-go/internal/http/response"
 )
 
@@ -408,10 +409,14 @@ func (h *Handlers) ListCampaigns(w http.ResponseWriter, r *http.Request) {
 // CreateCampaign creates a new OTA campaign in MySQL.
 func (h *Handlers) CreateCampaign(w http.ResponseWriter, r *http.Request) {
 	var payload struct {
-		Name       string `json:"name"`
-		FirmwareID string `json:"firmware_id"`
-		ReleaseID  string `json:"release_id"`
-		Strategy   string `json:"strategy"`
+		Name       string   `json:"name"`
+		FirmwareID string   `json:"firmware_id"`
+		ReleaseID  string   `json:"release_id"`
+		Strategy   string   `json:"strategy"`
+		Targets    []struct {
+			VehicleID string `json:"vehicle_id"`
+			GatewayID string `json:"gateway_id"`
+		} `json:"targets"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&payload); err != nil {
 		response.Error(w, r, http.StatusBadRequest, "VALIDATION_ERROR", "invalid request body")
@@ -449,16 +454,80 @@ func (h *Handlers) CreateCampaign(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// Generate per-vehicle ota_install_tasks rows so the Campaign Monitor can
+	// show install phase / progress / failure / evidence / anchor per target.
+	// If the caller supplied explicit targets, use those; otherwise derive
+	// from the release's target_model / target_vehicle metadata.
+	taskResult := &otainstalltaskssvc.CreateTasksResult{}
+	if h.OtaInstallTaskSvc != nil {
+		// Fetch release version for target_version.
+		var targetVersion sql.NullString
+		_ = h.DB.QueryRowContext(r.Context(), `SELECT version FROM firmware_releases WHERE release_id = ?`, releaseID).Scan(&targetVersion)
+
+		var taskTargets []otainstalltaskssvc.CreateTaskTarget
+		if len(payload.Targets) > 0 {
+			for _, t := range payload.Targets {
+				if t.VehicleID == "" || t.GatewayID == "" {
+					continue
+				}
+				var currentVer sql.NullString
+				_ = h.DB.QueryRowContext(r.Context(), `SELECT current_version FROM vehicles WHERE vehicle_id = ?`, t.VehicleID).Scan(&currentVer)
+				taskTargets = append(taskTargets, otainstalltaskssvc.CreateTaskTarget{
+					VehicleID: t.VehicleID, GatewayID: t.GatewayID,
+					CurrentVersion: currentVer.String,
+				})
+			}
+		} else {
+			for _, vID := range targetVehicles {
+				var gatewayID sql.NullString
+				var currentVer sql.NullString
+				_ = h.DB.QueryRowContext(r.Context(), `
+					SELECT b.gateway_id, v.current_version
+					FROM vehicles v
+					LEFT JOIN vehicle_gateway_bindings b ON b.vehicle_id = v.vehicle_id AND b.binding_status = 'ACTIVE'
+					WHERE v.vehicle_id = ?
+					LIMIT 1
+				`, vID).Scan(&gatewayID, &currentVer)
+				if !gatewayID.Valid || gatewayID.String == "" {
+					// No active gateway binding — skip task creation for this
+					// vehicle. The campaign row still records target_count, but
+					// the install task is not created to avoid a task that can
+					// never complete.
+					continue
+				}
+				taskTargets = append(taskTargets, otainstalltaskssvc.CreateTaskTarget{
+					VehicleID: vID, GatewayID: gatewayID.String,
+					CurrentVersion: currentVer.String,
+				})
+			}
+		}
+		if len(taskTargets) > 0 {
+			taskResult, err = h.OtaInstallTaskSvc.CreateTasksForCampaign(r.Context(), h.DB, otainstalltaskssvc.CreateTasksInput{
+				CampaignID:    campaignID,
+				ReleaseID:     releaseID,
+				TargetVersion: targetVersion.String,
+				Targets:       taskTargets,
+			})
+			if err != nil {
+				slog.Warn("CreateCampaign: failed to generate ota_install_tasks (non-fatal — campaign row created)",
+					"campaign_id", campaignID, "error", err.Error())
+			}
+		}
+	}
+
 	response.Success(w, r, map[string]interface{}{
-		"campaign_id":     campaignID,
-		"release_id":      releaseID,
-		"name":            payload.Name,
-		"status":          "CREATED",
-		"strategy":        strategy,
-		"target_count":    targetCount,
-		"target_vehicles": targetVehicles,
-		"completed_count": 0,
-		"created_at":      now,
+		"campaign_id":          campaignID,
+		"release_id":           releaseID,
+		"name":                 payload.Name,
+		"status":               "CREATED",
+		"strategy":             strategy,
+		"target_count":         targetCount,
+		"target_vehicles":      targetVehicles,
+		"completed_count":      0,
+		"created_at":           now,
+		"install_tasks_created": taskResult.Created,
+		"install_tasks_existing": taskResult.Existing,
+		"install_tasks_failed":  taskResult.Failed,
 	})
 }
 

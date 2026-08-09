@@ -8,8 +8,10 @@ import (
 	"sort"
 )
 
-// Merkle Tree 实现 — 真实标准 Merkle Tree（区别于 evidence_hash.go 中的 legacy
-// BatchRoot 线性拼接哈希）。
+// Merkle Tree 实现 — 真实标准 Merkle Tree，是 Evidence batch 完整性的唯一
+// 根生成入口。legacy BatchRoot（线性拼接哈希）函数及对应的 batch_root DB 列
+// 已被彻底删除（见 migrations up45 与 evidence_hash.go）。merkle_root 是
+// evidence batch 的唯一完整性根。
 //
 // 域分隔前缀（RFC 6962 风格）防止 leaf 与 internal node 二义性：
 //   - leaf  node: sha256(0x00 || event_hash_bytes)
@@ -19,8 +21,7 @@ import (
 // 单叶子 batch：root = leaf_hash。
 // 空 batch：BuildMerkleTree 返回 error，不允许生成 merkle_root。
 //
-// 排序规则：按 SequenceNumber ASC（与 legacy BatchRoot 一致），调用方须保证
-// SequenceNumber 唯一且单调递增。
+// 排序规则：按 SequenceNumber ASC，调用方须保证 SequenceNumber 唯一且单调递增。
 //
 // 该实现与 apps/cloud-api-go/internal/protocol/merkle.go 及 C++
 // gateway-cpp/src/protocol/protocol_contract.cpp 中的实现保持字节级一致。
@@ -221,8 +222,14 @@ func VerifyBatch(entries []EventHashEntry, expectedRootHex string) (bool, string
 	return root == expectedRootHex, root, nil
 }
 
-// IsLegacyBatch 判断 batch 是否为 legacy（merkle_root 为空或等于 batch_root）。
-// legacy batch 的 merkle_root 字段实际存储的是 concat-hash，应走 legacy 审计路径。
-func IsLegacyBatch(merkleRoot, batchRoot string) bool {
-	return merkleRoot == "" || merkleRoot == batchRoot
+// IsLegacyBatch 判断 batch 是否缺少 Merkle proof 能力。
+//
+// Merkle-only 迁移完成后，merkle_root 是 evidence batch 的唯一完整性根。
+// batch_root 列已被移除（见 migrations up45），因此唯一可靠的
+// not-merkle-enabled 信号是 merkle_root 为空。
+//
+// 主流程遇到返回 true 的旧数据时直接返回失败
+// (409 / "batch is not merkle-enabled; reset/rebatch required")。
+func IsLegacyBatch(merkleRoot string) bool {
+	return merkleRoot == ""
 }

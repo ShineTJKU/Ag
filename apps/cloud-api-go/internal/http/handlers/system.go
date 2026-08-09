@@ -31,6 +31,20 @@ var (
 	healthCachedAt time.Time
 )
 
+func (h *Handlers) chainNetworkName() string {
+	if h.Config == nil {
+		return "AegisDrive Besu local chain"
+	}
+	switch strings.ToLower(strings.TrimSpace(h.Config.ChainMode)) {
+	case "qbft", "qbft-final":
+		return "AegisDrive Besu QBFT Permissioned Network"
+	case "cloudchain", "besu", "local":
+		return "AegisDrive Besu CloudChain Local Network"
+	default:
+		return "AegisDrive Besu " + h.Config.ChainMode
+	}
+}
+
 // HealthCheck is a light health endpoint that probes MySQL, MinIO, and Besu
 // concurrently with independent 2-second timeouts. Results are cached for
 // 3 seconds to avoid overwhelming dependencies under high traffic.
@@ -157,7 +171,7 @@ func (h *Handlers) HealthCheck(w http.ResponseWriter, r *http.Request) {
 		"service_name":  "AegisDrive Go Cloud API",
 		"project":       "AegisDrive",
 		"platform":      "Blockchain-Anchored Vehicle Security Platform",
-		"chain_network": "AegisDrive Besu QBFT Permissioned Network",
+		"chain_network": h.chainNetworkName(),
 		"components":    components,
 	}
 
@@ -277,7 +291,7 @@ func (h *Handlers) SystemHealth(w http.ResponseWriter, r *http.Request) {
 		"service_name":  "AegisDrive Go Cloud API",
 		"project":       "AegisDrive",
 		"platform":      "Blockchain-Anchored Vehicle Security Platform",
-		"chain_network": "AegisDrive Besu QBFT Permissioned Network",
+		"chain_network": h.chainNetworkName(),
 		"go_version":    runtime.Version(),
 		"uptime":        time.Since(startTime).String(),
 		"components":    components,

@@ -42,7 +42,6 @@ import (
 const (
 	baseURL      = "http://localhost:8000"
 	adminUser    = "admin"
-	adminPass    = "aegisdrive_admin_2025"
 	vehicleID    = "VEHICLE_OTA_001"
 	vin          = "VIN_OTA_001"
 	model        = "TestModel"
@@ -58,6 +57,13 @@ const (
 	chunkFile    = "runtime/tmp/chunk_0.bin"
 	maxRespPrint = 500
 )
+
+func adminPassword() string {
+	if value := os.Getenv("AEGIS_ADMIN_PASSWORD"); value != "" {
+		return value
+	}
+	return "AegisDrive@123456"
+}
 
 // stepResult captures the outcome of one verification step.
 type stepResult struct {
@@ -98,7 +104,7 @@ func main() {
 
 	// Step 1: Admin login.
 	v.runStep(1, "Admin Login", "POST", baseURL+"/api/v1/auth/login",
-		mustJSON(map[string]string{"username": adminUser, "password": adminPass}),
+		mustJSON(map[string]string{"username": adminUser, "password": adminPassword()}),
 		func(r *http.Response) error {
 			var env apiEnvelope
 			if err := decodeJSON(r, &env); err != nil {
@@ -171,11 +177,11 @@ func main() {
 	// generated id is captured here for the start step.
 	v.runStep(6, "Create Campaign", "POST", baseURL+"/api/v1/ota/campaigns",
 		mustJSON(map[string]interface{}{
-			"name":         campaignName,
-			"release_id":   releaseID,
-			"campaign_id":  campaignName,
-			"vehicle_ids":  []string{vehicleID},
-			"strategy":     "IMMEDIATE",
+			"name":        campaignName,
+			"release_id":  releaseID,
+			"campaign_id": campaignName,
+			"vehicle_ids": []string{vehicleID},
+			"strategy":    "IMMEDIATE",
 		}),
 		func(r *http.Response) error {
 			var env apiEnvelope
@@ -487,13 +493,13 @@ func (v *verifier) signedHeaders(method, fullURL string, body []byte) (map[strin
 		return nil, fmt.Errorf("sign gateway request: %w", err)
 	}
 	return map[string]string{
-		"X-Aegis-Vehicle-Id":           vehicleID,
-		"X-Aegis-Gateway-Id":           gatewayID,
-		"X-Aegis-Identity-Id":          v.identityID,
-		"X-Aegis-Timestamp":            timestamp,
-		"X-Aegis-Nonce":                nonce,
-		"X-Aegis-Signature":            sig,
-		"X-Aegis-Signature-Algorithm":  sigAlgorithm,
+		"X-Aegis-Vehicle-Id":          vehicleID,
+		"X-Aegis-Gateway-Id":          gatewayID,
+		"X-Aegis-Identity-Id":         v.identityID,
+		"X-Aegis-Timestamp":           timestamp,
+		"X-Aegis-Nonce":               nonce,
+		"X-Aegis-Signature":           sig,
+		"X-Aegis-Signature-Algorithm": sigAlgorithm,
 	}, nil
 }
 

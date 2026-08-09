@@ -11,6 +11,7 @@ import (
 	"net/http"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/go-chi/chi/v5"
 
@@ -418,6 +419,8 @@ func (h *Handlers) DeleteRelease(w http.ResponseWriter, r *http.Request) {
 type KeyGrantPayload struct {
 	VehicleID                    string `json:"vehicle_id"`
 	GatewayID                    string `json:"gateway_id"`
+	IdentityID                   string `json:"identity_id,omitempty"`
+	ReleaseID                    string `json:"release_id,omitempty"`
 	PublicKey                    string `json:"public_key,omitempty"`
 	PreviousPublicKeyFingerprint string `json:"previous_public_key_fingerprint,omitempty"`
 }
@@ -429,6 +432,38 @@ func (h *Handlers) KeyGrant(w http.ResponseWriter, r *http.Request) {
 	var payload KeyGrantPayload
 	if err := json.NewDecoder(r.Body).Decode(&payload); err != nil {
 		response.Error(w, r, http.StatusBadRequest, "VALIDATION_ERROR", "invalid request body")
+		return
+	}
+
+	// Authentication: the request MUST come from a verified gateway identity,
+	// and the payload identity fields MUST match the authenticated identity.
+	// This blocks a compromised gateway from requesting key grants on behalf
+	// of an arbitrary vehicle/gateway pair.
+	verified, ok := middleware.VerifiedGatewayFromContext(r.Context())
+	if !ok {
+		response.Error(w, r, http.StatusUnauthorized, "UNAUTHORIZED", "gateway signature required")
+		return
+	}
+	if payload.VehicleID != verified.VehicleID {
+		response.Error(w, r, http.StatusForbidden, "VEHICLE_ID_MISMATCH", "payload vehicle_id does not match authenticated gateway identity")
+		return
+	}
+	if payload.GatewayID != verified.GatewayID {
+		response.Error(w, r, http.StatusForbidden, "GATEWAY_ID_MISMATCH", "payload gateway_id does not match authenticated gateway identity")
+		return
+	}
+	// Identity check: if the authenticated identity carries an identity_id
+	// (non-empty), the payload identity_id (if provided) must match. This
+	// blocks a gateway from impersonating a different identity on the same
+	// gateway.
+	if verified.IdentityID != "" && payload.IdentityID != "" && payload.IdentityID != verified.IdentityID {
+		response.Error(w, r, http.StatusForbidden, "IDENTITY_MISMATCH", "payload identity_id does not match authenticated gateway identity")
+		return
+	}
+	// Release ID consistency: the URL release_id is the authoritative target.
+	// If the payload carries a release_id, it must match the URL.
+	if payload.ReleaseID != "" && payload.ReleaseID != releaseID {
+		response.Error(w, r, http.StatusBadRequest, "VALIDATION_ERROR", "payload release_id does not match URL release_id")
 		return
 	}
 
@@ -468,7 +503,7 @@ func (h *Handlers) KeyGrant(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if strings.EqualFold(vehicleStatus, "revoked") {
-		response.Error(w, r, http.StatusForbidden, "FORBIDDEN", "vehicle is revoked")
+		response.Error(w, r, http.StatusForbidden, "AUTH_REVOKED", "vehicle is revoked")
 		return
 	}
 
@@ -484,7 +519,7 @@ func (h *Handlers) KeyGrant(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if strings.EqualFold(gatewayStatus, "revoked") {
-		response.Error(w, r, http.StatusForbidden, "FORBIDDEN", "gateway is revoked")
+		response.Error(w, r, http.StatusForbidden, "AUTH_REVOKED", "gateway is revoked")
 		return
 	}
 
@@ -496,10 +531,39 @@ func (h *Handlers) KeyGrant(w http.ResponseWriter, r *http.Request) {
 	`, vehicleID, gatewayID).Scan(&bindingID)
 	if err != nil {
 		if err == sql.ErrNoRows {
-			response.Error(w, r, http.StatusForbidden, "FORBIDDEN", "no binding between vehicle and gateway")
+			response.Error(w, r, http.StatusForbidden, "AUTH_GATEWAY_MISMATCH", "no binding between vehicle and gateway")
 			return
 		}
 		response.Error(w, r, http.StatusInternalServerError, "INTERNAL_ERROR", "failed to query binding")
+		return
+	}
+
+	// OTA access grant validation: verify a non-revoked, non-expired grant
+	// exists for this release+vehicle+gateway+scope=KEY_DECRYPT. This is the
+	// server-side authorization check that must not trust client-reported
+	// status.
+	var grantExpiresAt sql.NullTime
+	var grantRevokedAt sql.NullTime
+	err = h.DB.QueryRowContext(r.Context(), `
+		SELECT expires_at, revoked_at
+		FROM ota_access_grants
+		WHERE release_id = ? AND vehicle_id = ? AND gateway_id = ? AND scope = 'KEY_DECRYPT'
+		ORDER BY created_at DESC LIMIT 1
+	`, releaseID, vehicleID, gatewayID).Scan(&grantExpiresAt, &grantRevokedAt)
+	if err != nil {
+		if err == sql.ErrNoRows {
+			response.Error(w, r, http.StatusForbidden, "AUTH_GATEWAY_MISMATCH", "no OTA access grant for this release/vehicle/gateway")
+			return
+		}
+		response.Error(w, r, http.StatusInternalServerError, "INTERNAL_ERROR", "failed to query OTA access grant")
+		return
+	}
+	if grantRevokedAt.Valid {
+		response.Error(w, r, http.StatusForbidden, "AUTH_REVOKED", "OTA access grant has been revoked")
+		return
+	}
+	if grantExpiresAt.Valid && grantExpiresAt.Time.Before(time.Now()) {
+		response.Error(w, r, http.StatusForbidden, "AUTH_EXPIRED", "OTA access grant has expired")
 		return
 	}
 

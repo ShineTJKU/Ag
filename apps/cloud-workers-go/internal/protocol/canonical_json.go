@@ -11,7 +11,7 @@
 //   - CanonicalJSON  (RFC 8785 JCS subset: sorted keys, no whitespace)
 //   - Fingerprint     (standard SPKI-DER + legacy AEGIS-ECDH-P256-SEC1)
 //   - Signature       (AEGIS-SIGN-V1 signing base + body hash)
-//   - EvidenceHash    (payload_hash / event_hash / batch_root)
+//   - EvidenceHash    (payload_hash / event_hash / merkle_root)
 //   - Errors          (canonical error code constants)
 //   - States          (Evidence / OTA / V2X / Digital Key / Command states)
 package protocol

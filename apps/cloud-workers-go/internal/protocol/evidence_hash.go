@@ -4,7 +4,6 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"fmt"
-	"sort"
 	"strings"
 )
 
@@ -51,38 +50,12 @@ func EventHash(protocolVersion, vehicleID, gatewayID, eventType string, sequence
 	return hex.EncodeToString(sum[:])
 }
 
-// BatchRoot computes the evidence batch root per contract §8.1:
-//
-//	sha256_hex(join(sorted_by(sequence_number, event_hash), "|"))
-//
-// entries is a slice of (sequence_number, event_hash) pairs. They are sorted
-// by sequence_number ascending, then their event_hash values are joined with
-// "|" and SHA256'd once.
-//
-// NOTE: This is a linear concat-hash, NOT a Merkle tree. A real Merkle tree
-// is PLANNED for a future protocol version. The current implementation is
-// kept for backward compatibility with the existing evidence-worker.
+// EventHashEntry is a (sequence_number, event_hash) pair used as Merkle leaf
+// input. BuildMerkleTree (merkle.go) is the ONLY batch integrity root entry
+// point — there is no longer a legacy concat-hash BatchRoot function.
 type EventHashEntry struct {
 	SequenceNumber int64
 	EventHash      string
-}
-
-func BatchRoot(entries []EventHashEntry) string {
-	if len(entries) == 0 {
-		return ""
-	}
-	sorted := make([]EventHashEntry, len(entries))
-	copy(sorted, entries)
-	sort.SliceStable(sorted, func(i, j int) bool {
-		return sorted[i].SequenceNumber < sorted[j].SequenceNumber
-	})
-	parts := make([]string, len(sorted))
-	for i, e := range sorted {
-		parts[i] = e.EventHash
-	}
-	joined := strings.Join(parts, "|")
-	sum := sha256.Sum256([]byte(joined))
-	return hex.EncodeToString(sum[:])
 }
 
 // FirstEventPrevHash is the sentinel prev_event_hash for the first event in a

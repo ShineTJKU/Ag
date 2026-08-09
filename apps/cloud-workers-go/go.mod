@@ -7,12 +7,12 @@ require github.com/go-sql-driver/mysql v1.9.2
 require (
 	aegisdrive/evidencev29 v0.0.0-00010101000000-000000000000
 	aegisdrive/otaupgrade v0.0.0-00010101000000-000000000000
+	aegisdrive/trust v0.0.0
 	golang.org/x/crypto v0.37.0
 )
 
 require (
 	aegisdrive/canonical v0.0.0 // indirect
-	aegisdrive/trust v0.0.0 // indirect
 	filippo.io/edwards25519 v1.1.0 // indirect
 	golang.org/x/sys v0.32.0 // indirect
 )

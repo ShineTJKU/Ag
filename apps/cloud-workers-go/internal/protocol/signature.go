@@ -84,7 +84,7 @@ func BodyHash(v interface{}) (string, error) {
 }
 
 // SHA256Hex is the shared lowercase-hex SHA256 helper. All protocol hashes
-// (body_hash, payload_hash, event_hash, batch_root, fingerprint) MUST use
+// (body_hash, payload_hash, event_hash, merkle_root, fingerprint) MUST use
 // lowercase hex encoding.
 func SHA256Hex(data []byte) string {
 	sum := sha256.Sum256(data)

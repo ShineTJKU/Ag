@@ -129,7 +129,7 @@ func openTestDB(t *testing.T) *sql.DB {
 // touches (evidence_batches, evidence_events, plus the three write targets
 // for the success path: evidence_anchors, chain_anchors, operator_audit_logs)
 // and truncates them so each test starts from a clean state. Column names
-// match the REAL schema queried by worker.go (batch_root, event_count,
+// match the REAL schema queried by worker.go (merkle_root, event_count,
 // anchor_error, anchored_at, next_retry_at, id auto-increment, etc.).
 func ensureAnchorSchema(t *testing.T, db *sql.DB) {
 	t.Helper()
@@ -137,7 +137,6 @@ func ensureAnchorSchema(t *testing.T, db *sql.DB) {
 		`CREATE TABLE IF NOT EXISTS evidence_batches (
 			id BIGINT NOT NULL AUTO_INCREMENT,
 			batch_id VARCHAR(64) NOT NULL,
-			batch_root VARCHAR(96) NOT NULL DEFAULT '',
 			event_count INT NOT NULL DEFAULT 0,
 			status VARCHAR(32) NOT NULL DEFAULT 'BATCHED',
 			tx_hash VARCHAR(128) NULL,
@@ -229,11 +228,11 @@ func ensureAnchorSchema(t *testing.T, db *sql.DB) {
 // least one event) to reach the chain submission path. Without an event,
 // submitBatch returns early after the atomic claim (used by the concurrent
 // claim test to isolate the CLAIM step from the chain).
-func insertBatchWithEvent(t *testing.T, db *sql.DB, batchID, root string, eventCount int, status string) {
+func insertBatchWithEvent(t *testing.T, db *sql.DB, batchID string, eventCount int, status string) {
 	t.Helper()
 	if _, err := db.Exec(`
-INSERT INTO evidence_batches (batch_id, batch_root, event_count, status, retry_count, created_at, updated_at)
-VALUES (?, ?, ?, ?, 0, NOW(), NOW())`, batchID, root, eventCount, status); err != nil {
+INSERT INTO evidence_batches (batch_id, event_count, status, retry_count, created_at, updated_at)
+VALUES (?, ?, ?, 0, NOW(), NOW())`, batchID, eventCount, status); err != nil {
 		t.Fatalf("insert evidence_batches: %v", err)
 	}
 	evidenceID := "ev-" + batchID
@@ -297,10 +296,9 @@ func TestAUD13_ConcurrentWorkersNoDuplicateClaim(t *testing.T) {
 	ensureAnchorSchema(t, db)
 
 	batchID := "batch-aud13-1"
-	root := "0xabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabca"
 	if _, err := db.Exec(`
-INSERT INTO evidence_batches (batch_id, batch_root, event_count, status, retry_count, created_at, updated_at)
-VALUES (?, ?, 3, 'BATCHED', 0, NOW(), NOW())`, batchID, root); err != nil {
+INSERT INTO evidence_batches (batch_id, event_count, status, retry_count, created_at, updated_at)
+VALUES (?, 3, 'BATCHED', 0, NOW(), NOW())`, batchID); err != nil {
 		t.Fatalf("insert batch: %v", err)
 	}
 
@@ -369,10 +367,9 @@ func TestAUD13_PendingReceiptNotDirectlyAnchored(t *testing.T) {
 
 	batchID := "batch-aud13-pending"
 	fakeTx := "0xdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeef"
-	root := "0x" + strings.Repeat("00", 32)
 	if _, err := db.Exec(`
-INSERT INTO evidence_batches (batch_id, batch_root, event_count, status, tx_hash, block_number, retry_count, created_at, updated_at)
-VALUES (?, ?, 1, 'PENDING_RECEIPT', ?, NULL, 0, NOW(), NOW())`, batchID, root, fakeTx); err != nil {
+INSERT INTO evidence_batches (batch_id, event_count, status, tx_hash, block_number, retry_count, created_at, updated_at)
+VALUES (?, 1, 'PENDING_RECEIPT', ?, NULL, 0, NOW(), NOW())`, batchID, fakeTx); err != nil {
 		t.Fatalf("insert batch: %v", err)
 	}
 
@@ -413,9 +410,7 @@ func TestAUD13_RealReceiptAnchorsSuccessfully(t *testing.T) {
 	ensureAnchorSchema(t, db)
 
 	batchID := "batch-aud13-real"
-	// sha256("test") = 9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08
-	root := "0x9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
-	insertBatchWithEvent(t, db, batchID, root, 1, "BATCHED")
+	insertBatchWithEvent(t, db, batchID, 1, "BATCHED")
 
 	w := newTestWorker(t, db, besu)
 	ctx, cancel := context.WithTimeout(context.Background(), 90*time.Second)
@@ -470,10 +465,9 @@ func TestAUD13_BesuUnavailableNoMockSuccess(t *testing.T) {
 	ensureAnchorSchema(t, db)
 
 	batchID := "batch-aud13-nobesu"
-	root := "0x" + strings.Repeat("00", 32)
 	// An evidence_event is required so submitBatch proceeds past
 	// batchEventDetails and actually calls chain.RecordBatch (which fails).
-	insertBatchWithEvent(t, db, batchID, root, 1, "BATCHED")
+	insertBatchWithEvent(t, db, batchID, 1, "BATCHED")
 
 	// Closed port — Besu is unreachable. A dummy signer key is used so
 	// RecordBatch reaches the HTTP layer (and fails there) rather than failing
@@ -523,8 +517,7 @@ func TestAUD13_ReceiptLatencyReported(t *testing.T) {
 	ensureAnchorSchema(t, db)
 
 	batchID := "batch-aud13-latency"
-	root := "0x9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
-	insertBatchWithEvent(t, db, batchID, root, 1, "BATCHED")
+	insertBatchWithEvent(t, db, batchID, 1, "BATCHED")
 
 	w := newTestWorker(t, db, besu)
 	ctx, cancel := context.WithTimeout(context.Background(), 90*time.Second)

@@ -1,7 +1,6 @@
 package handlers
 
 import (
-	"crypto/sha256"
 	"encoding/json"
 	"fmt"
 	"log/slog"
@@ -10,12 +9,8 @@ import (
 	"time"
 
 	"aegisdrive/cloud-api-go/internal/http/response"
+	"aegisdrive/cloud-api-go/internal/protocol"
 )
-
-func sha256String(value string) []byte {
-	sum := sha256.Sum256([]byte(value))
-	return sum[:]
-}
 
 func validReceiptBlockNumber(raw string) (int64, bool) {
 	if strings.TrimSpace(raw) == "" {
@@ -183,7 +178,7 @@ func (h *Handlers) BatchAnchor(w http.ResponseWriter, r *http.Request) {
 		if len(payload.EvidenceIDs) == 0 {
 			response.Success(w, r, map[string]interface{}{
 				"batch_id":            "",
-				"batch_root":          "",
+				"merkle_root":         "",
 				"event_count":         0,
 				"anchor_status":       "BATCHED",
 				"chain_submit_status": "SKIPPED",
@@ -199,27 +194,103 @@ func (h *Handlers) BatchAnchor(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
+	// Query event hashes and sequence numbers ordered by seq ASC, id ASC
+	// (the canonical Merkle leaf order, matching evidence-worker ClaimBatch).
+	placeholders := strings.TrimRight(strings.Repeat("?,", len(payload.EvidenceIDs)), ",")
+	queryArgs := make([]interface{}, 0, len(payload.EvidenceIDs))
+	for _, eid := range payload.EvidenceIDs {
+		queryArgs = append(queryArgs, eid)
+	}
+	eventRows, err := h.DB.QueryContext(r.Context(), fmt.Sprintf(`
+		SELECT evidence_id,
+		       COALESCE(NULLIF(current_hash, ''), NULLIF(event_hash, ''), evidence_id),
+		       COALESCE(seq, 0)
+		FROM evidence_events
+		WHERE evidence_id IN (%s)
+		ORDER BY seq ASC, id ASC
+	`, placeholders), queryArgs...)
+	if err != nil {
+		response.Error(w, r, http.StatusInternalServerError, "INTERNAL_ERROR", "failed to query event hashes: "+err.Error())
+		return
+	}
+	var orderedIDs []string
+	var hashEntries []protocol.EventHashEntry
+	for eventRows.Next() {
+		var eid string
+		var hashValue string
+		var seq int64
+		if err := eventRows.Scan(&eid, &hashValue, &seq); err != nil {
+			eventRows.Close()
+			response.Error(w, r, http.StatusInternalServerError, "INTERNAL_ERROR", "failed to scan event hash: "+err.Error())
+			return
+		}
+		orderedIDs = append(orderedIDs, eid)
+		hashEntries = append(hashEntries, protocol.EventHashEntry{
+			SequenceNumber: seq,
+			EventHash:      hashValue,
+		})
+	}
+	eventRows.Close()
+	if len(orderedIDs) == 0 {
+		response.Error(w, r, http.StatusBadRequest, "VALIDATION_ERROR", "no matching evidence events found for provided evidence_ids")
+		return
+	}
+
+	// Build the true Merkle Tree (RFC 6962 domain-separated). merkle_root is
+	// the ONLY integrity root — the legacy batch_root column has been dropped.
+	merkleRoot, merkleLevels, leafHashes, err := protocol.BuildMerkleTree(hashEntries)
+	if err != nil {
+		response.Error(w, r, http.StatusInternalServerError, "INTERNAL_ERROR", "failed to build merkle tree: "+err.Error())
+		return
+	}
+	proofs := make([][]protocol.ProofNode, len(hashEntries))
+	for i := range hashEntries {
+		p, perr := protocol.GenerateMerkleProof(hashEntries, i)
+		if perr != nil {
+			response.Error(w, r, http.StatusInternalServerError, "INTERNAL_ERROR", fmt.Sprintf("failed to generate merkle proof[%d]: %s", i, perr.Error()))
+			return
+		}
+		proofs[i] = p
+	}
+	levelsJSON, err := json.Marshal(merkleLevels)
+	if err != nil {
+		response.Error(w, r, http.StatusInternalServerError, "INTERNAL_ERROR", "failed to marshal merkle levels: "+err.Error())
+		return
+	}
+
 	now := time.Now()
 	batchID := fmt.Sprintf("BATCH-%d", now.Unix())
-	batchRoot := fmt.Sprintf("%x", sha256String(strings.Join(payload.EvidenceIDs, "|")))
+	firstEventID := orderedIDs[0]
+	lastEventID := orderedIDs[len(orderedIDs)-1]
 
-	for _, eid := range payload.EvidenceIDs {
+	// Insert the batch record with merkle_root as the only integrity root.
+	if _, err := h.DB.ExecContext(r.Context(), `
+		INSERT INTO evidence_batches
+			(batch_id, merkle_root, merkle_levels_json, event_count,
+			 first_event_id, last_event_id, status, created_at, updated_at)
+		VALUES (?, ?, ?, ?, ?, ?, 'BATCHED', ?, ?)
+	`, batchID, merkleRoot, string(levelsJSON), len(orderedIDs),
+		firstEventID, lastEventID, now, now); err != nil {
+		response.Error(w, r, http.StatusInternalServerError, "INTERNAL_ERROR", "failed to create evidence batch: "+err.Error())
+		return
+	}
+
+	// Mark events as BATCHED and write per-event Merkle leaf hash, index, proof.
+	for i, eid := range orderedIDs {
+		proofJSON, mErr := json.Marshal(proofs[i])
+		if mErr != nil {
+			response.Error(w, r, http.StatusInternalServerError, "INTERNAL_ERROR", "failed to marshal merkle proof: "+mErr.Error())
+			return
+		}
 		if _, err := h.DB.ExecContext(r.Context(), `
 			UPDATE evidence_events
-			SET anchor_status = 'BATCHED', batch_id = ?
+			SET anchor_status = 'BATCHED', batch_id = ?,
+			    leaf_hash = ?, merkle_index = ?, merkle_proof = ?
 			WHERE evidence_id = ? AND anchor_status IN ('PENDING', 'UPLOADED', 'LOCAL_ONLY', 'BATCHED')
-		`, batchID, eid); err != nil {
+		`, batchID, leafHashes[i], i, string(proofJSON), eid); err != nil {
 			response.Error(w, r, http.StatusInternalServerError, "INTERNAL_ERROR", "failed to mark evidence batched: "+err.Error())
 			return
 		}
-	}
-
-	if _, err := h.DB.ExecContext(r.Context(), `
-		INSERT INTO evidence_batches (batch_id, batch_root, event_count, status, created_at)
-		VALUES (?, ?, ?, 'BATCHED', ?)
-	`, batchID, batchRoot, len(payload.EvidenceIDs), now); err != nil {
-		response.Error(w, r, http.StatusInternalServerError, "INTERNAL_ERROR", "failed to create evidence batch: "+err.Error())
-		return
 	}
 
 	anchorStatus := "BATCHED"
@@ -304,8 +375,8 @@ func (h *Handlers) BatchAnchor(w http.ResponseWriter, r *http.Request) {
 
 	response.Success(w, r, map[string]interface{}{
 		"batch_id":            batchID,
-		"batch_root":          batchRoot,
-		"event_count":         len(payload.EvidenceIDs),
+		"merkle_root":         merkleRoot,
+		"event_count":         len(orderedIDs),
 		"anchor_status":       anchorStatus,
 		"chain_submit_status": chainSubmitStatus,
 		"receipt_status":      receiptStatus,

@@ -168,31 +168,6 @@ func TestEventHashDeterminism(t *testing.T) {
 	}
 }
 
-// TestBatchRootSortsBySequence verifies batch_root sorts entries by sequence
-// before hashing (contract §8.1).
-func TestBatchRootSortsBySequence(t *testing.T) {
-	entries := []EventHashEntry{
-		{SequenceNumber: 3, EventHash: "h3"},
-		{SequenceNumber: 1, EventHash: "h1"},
-		{SequenceNumber: 2, EventHash: "h2"},
-	}
-	root := BatchRoot(entries)
-	// Manually compute the expected root with sorted order.
-	// sorted: h1|h2|h3
-	joined := "h1|h2|h3"
-	want := sha256Hex(joined)
-	if root != want {
-		t.Errorf("batch_root mismatch: got %s, want %s", root, want)
-	}
-}
-
-// TestBatchRootEmpty verifies empty input returns empty string.
-func TestBatchRootEmpty(t *testing.T) {
-	if got := BatchRoot(nil); got != "" {
-		t.Errorf("empty batch_root: got %s, want empty", got)
-	}
-}
-
 // TestMapV2XGatewayReasonCode verifies the C++ → canonical reason_code mapping
 // (contract §9.5).
 func TestMapV2XGatewayReasonCode(t *testing.T) {
@@ -357,13 +332,6 @@ func base64Std(b []byte) string {
 		}
 	}
 	return string(out)
-}
-
-// sha256Hex is duplicated here to keep the test self-contained; it matches
-// protocol.SHA256Hex.
-func sha256Hex(s string) string {
-	// Use the shared function to avoid divergence.
-	return SHA256Hex([]byte(s))
 }
 
 // silence unused import warnings if hex ends up not used in a sub-test.

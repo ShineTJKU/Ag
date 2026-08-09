@@ -132,12 +132,12 @@ func main() {
 
 	// Save key for later use (e.g., digital-key test)
 	keyOut := map[string]string{
-		"vehicle_id": vehicleID,
-		"gateway_id": gatewayID,
-		"d_b64":      base64.StdEncoding.EncodeToString(priv.D.Bytes()),
-		"x_b64":      base64.StdEncoding.EncodeToString(xBytes),
-		"y_b64":      base64.StdEncoding.EncodeToString(yBytes),
-		"public_key": pubKeyStr,
+		"vehicle_id":  vehicleID,
+		"gateway_id":  gatewayID,
+		"d_b64":       base64.StdEncoding.EncodeToString(priv.D.Bytes()),
+		"x_b64":       base64.StdEncoding.EncodeToString(xBytes),
+		"y_b64":       base64.StdEncoding.EncodeToString(yBytes),
+		"public_key":  pubKeyStr,
 		"fingerprint": fingerprint,
 	}
 	keyBytes, _ := json.MarshalIndent(keyOut, "", "  ")
@@ -151,7 +151,11 @@ type httpResp struct {
 }
 
 func login() string {
-	body := map[string]string{"username": "admin", "password": "aegisdrive_admin_2025"}
+	password := os.Getenv("AEGIS_ADMIN_PASSWORD")
+	if password == "" {
+		password = "AegisDrive@123456"
+	}
+	body := map[string]string{"username": "admin", "password": password}
 	r := postJSON(baseURL+"/api/v1/auth/login", body, "")
 	if r.status != "200" {
 		die("login failed: " + r.status + " " + r.body)

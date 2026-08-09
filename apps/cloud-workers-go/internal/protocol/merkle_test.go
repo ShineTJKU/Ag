@@ -287,38 +287,6 @@ func TestMerkleVerifyBatch(t *testing.T) {
 	}
 }
 
-// TestMerkleRootDiffersFromBatchRoot: legacy batch_root (concat) != true merkle_root.
-func TestMerkleRootDiffersFromBatchRoot(t *testing.T) {
-	entries := entriesFromHashes(makeHashes(3))
-	batchRoot := BatchRoot(entries)
-	merkleRoot, _, _, err := BuildMerkleTree(entries)
-	if err != nil {
-		t.Fatalf("BuildMerkleTree: %v", err)
-	}
-	if batchRoot == merkleRoot {
-		t.Errorf("legacy batch_root must differ from true merkle_root for >1 events")
-	}
-	if batchRoot == "" || merkleRoot == "" {
-		t.Errorf("roots should be non-empty")
-	}
-}
-
-// TestIsLegacyBatch: empty or equal → legacy.
-func TestIsLegacyBatch(t *testing.T) {
-	if !IsLegacyBatch("", "abc") {
-		t.Errorf("empty merkle_root should be legacy")
-	}
-	if !IsLegacyBatch("abc", "abc") {
-		t.Errorf("merkle_root == batch_root should be legacy")
-	}
-	entries := entriesFromHashes(makeHashes(3))
-	merkleRoot, _, _, _ := BuildMerkleTree(entries)
-	batchRoot := BatchRoot(entries)
-	if IsLegacyBatch(merkleRoot, batchRoot) {
-		t.Errorf("real merkle_root != batch_root should NOT be legacy")
-	}
-}
-
 // TestMerklePowerOfTwo: 4, 8 leaves — balanced tree, all proofs verify.
 func TestMerklePowerOfTwo(t *testing.T) {
 	for _, n := range []int{4, 8} {

@@ -6,14 +6,17 @@ import (
 	"crypto/sha256"
 	"database/sql"
 	"encoding/hex"
+	"fmt"
 	"io"
 	"log/slog"
 	"net/http"
 	"strconv"
+	"strings"
 	"time"
 
 	"aegisdrive/cloud-api-go/internal/http/response"
 	"aegisdrive/cloud-api-go/internal/infrastructure/crypto"
+	"aegisdrive/cloud-api-go/internal/protocol"
 )
 
 // GatewaySignature header names used by both the C++ gateway and the cloud
@@ -106,14 +109,40 @@ func GatewaySignature(db *sql.DB) func(http.Handler) http.Handler {
 				return
 			}
 
-			// Look up the gateway's enrolled public key.
-			var publicKey string
-			var keyStatus string
+			// Look up the gateway's enrolled public key and full lifecycle status.
+			// All gates below must pass for the signature to be accepted:
+			//   - public_key_pem present
+			//   - key_status != REVOKED
+			//   - identity status = ACTIVE
+			//   - binding_status = ACTIVE
+			//   - trust_status = VERIFIED
+			//   - revoked_at IS NULL
+			//   - expires_at IS NULL OR in the future
+			//   - fingerprint matches recomputed value
+			//
+			// SCHEMA NOTE: this query references gateway_identities columns
+			// (status, binding_status, trust_status, revoked_at, expires_at,
+			// fingerprint) that are added by a separate migration. Until that
+			// migration runs, the query will fail on databases lacking those
+			// columns.
+			var (
+				publicKey     string
+				keyStatus     string
+				identityStat  string
+				bindingStatus string
+				trustStatus   string
+				fingerprint   string
+				revokedAt     sql.NullTime
+				expiresAt     sql.NullTime
+			)
 			err = db.QueryRowContext(r.Context(), `
-				SELECT COALESCE(public_key_pem, ''), COALESCE(key_status, '')
-				FROM gateway_identities
-				WHERE gateway_id = ?
-			`, gatewayID).Scan(&publicKey, &keyStatus)
+			SELECT COALESCE(gi.public_key_pem, ''), COALESCE(gi.key_status, ''),
+			       COALESCE(gi.status, ''), COALESCE(gi.binding_status, ''),
+			       COALESCE(gi.trust_status, ''), COALESCE(gi.fingerprint, ''),
+			       gi.revoked_at, gi.expires_at
+			FROM gateway_identities gi
+			WHERE gi.gateway_id = ?
+		`, gatewayID).Scan(&publicKey, &keyStatus, &identityStat, &bindingStatus, &trustStatus, &fingerprint, &revokedAt, &expiresAt)
 			if err != nil {
 				if err == sql.ErrNoRows {
 					failure("GATEWAY_SIGNATURE_UNKNOWN_GATEWAY", "gateway is not enrolled")
@@ -122,9 +151,47 @@ func GatewaySignature(db *sql.DB) func(http.Handler) http.Handler {
 				}
 				return
 			}
-			if publicKey == "" || keyStatus == "REVOKED" {
-				failure("GATEWAY_SIGNATURE_KEY_UNAVAILABLE", "gateway public key is missing or revoked")
+			if publicKey == "" {
+				failure("GATEWAY_SIGNATURE_KEY_UNAVAILABLE", "gateway public key is missing")
 				return
+			}
+			if keyStatus == "REVOKED" {
+				failure("GATEWAY_SIGNATURE_KEY_REVOKED", "gateway public key is revoked")
+				return
+			}
+			if identityStat != "ACTIVE" {
+				failure("GATEWAY_SIGNATURE_IDENTITY_NOT_ACTIVE", fmt.Sprintf("gateway identity status is %s, requires ACTIVE", identityStat))
+				return
+			}
+			if bindingStatus != "ACTIVE" {
+				failure("GATEWAY_SIGNATURE_BINDING_NOT_ACTIVE", "gateway binding status is not ACTIVE")
+				return
+			}
+			if trustStatus != "VERIFIED" {
+				failure("GATEWAY_SIGNATURE_TRUST_NOT_VERIFIED", "gateway trust status is not VERIFIED")
+				return
+			}
+			if revokedAt.Valid {
+				failure("GATEWAY_SIGNATURE_REVOKED", "gateway identity has been revoked")
+				return
+			}
+			if expiresAt.Valid && expiresAt.Time.Before(time.Now()) {
+				failure("GATEWAY_SIGNATURE_EXPIRED", "gateway identity key has expired")
+				return
+			}
+			// Fingerprint gate: the stored fingerprint MUST match the fingerprint
+			// recomputed from the stored public key. This blocks a substituted key
+			// that parses cleanly but does not match the enrolled fingerprint.
+			if fingerprint != "" {
+				expected, ferr := computeFingerprintFromPublicKeyString(publicKey)
+				if ferr != nil {
+					failure("GATEWAY_SIGNATURE_KEY_INVALID", "failed to compute gateway public key fingerprint: "+ferr.Error())
+					return
+				}
+				if expected != fingerprint {
+					failure("GATEWAY_SIGNATURE_FINGERPRINT_MISMATCH", "gateway public key fingerprint does not match registered value")
+					return
+				}
 			}
 
 			pub, err := crypto.ParseGatewayPublicKey(publicKey)
@@ -179,6 +246,32 @@ func VerifiedGatewayFromContext(ctx context.Context) (VerifiedGatewayIdentity, b
 	return v, ok
 }
 
+// computeFingerprintFromPublicKeyString computes the fingerprint from a public
+// key string, choosing the algorithm based on the key format:
+//   - AEGIS-ECDH-P256: prefix → SHA256 of the full AEGIS string (legacy)
+//   - PEM (-----BEGIN) → SHA256 of the SPKI DER bytes (standard v1)
+//
+// This matches how gateway_identities.fingerprint is populated during
+// enrollment and by migration up50 (backfilled from public_key_fingerprint).
+func computeFingerprintFromPublicKeyString(publicKey string) (string, error) {
+	if publicKey == "" {
+		return "", fmt.Errorf("empty public key")
+	}
+	if strings.HasPrefix(publicKey, protocol.GatewayPublicKeyPrefix) {
+		return protocol.FingerprintFromAegisString(publicKey), nil
+	}
+	if strings.HasPrefix(publicKey, "-----BEGIN") {
+		fp, err := protocol.FingerprintFromPEM([]byte(publicKey))
+		if err != nil {
+			return "", fmt.Errorf("fingerprint from PEM: %w", err)
+		}
+		return fp, nil
+	}
+	// Unknown format — fall back to SHA256 of the raw string so the gate
+	// still enforces consistency rather than silently skipping.
+	return protocol.FingerprintFromAegisString(publicKey), nil
+}
+
 func sha256Hex(s string) string {
 	sum := sha256.Sum256([]byte(s))
 	return hex.EncodeToString(sum[:])
@@ -213,16 +306,24 @@ func claimNonce(ctx context.Context, db *sql.DB, gatewayID, nonceHash string) bo
 // recordSignatureFailure writes a security audit entry to operator_audit_logs
 // describing the verification failure. Errors are logged but never bubble up
 // to the caller — the middleware has already decided to reject the request.
+//
+// SCHEMA NOTE: this INSERT references operator_audit_logs columns
+// (gateway_id, vehicle_id, identity_id, error_code) that are added by a
+// separate migration. Until that migration runs, the INSERT will fail on
+// databases lacking those columns; the failure is logged at WARN level and
+// does not affect the rejection decision.
 func recordSignatureFailure(ctx context.Context, db *sql.DB, r *http.Request, code, message string) {
 	if db == nil {
 		return
 	}
 	gatewayID := r.Header.Get(HeaderGatewayID)
+	vehicleID := r.Header.Get(HeaderVehicleID)
+	identityID := r.Header.Get(HeaderIdentityID)
 	_, err := db.ExecContext(ctx, `
 		INSERT INTO operator_audit_logs
-			(action, status, actor_username, target_type, target_id, reason, request_ip, request_method, request_path, created_at)
-		VALUES (?, 'FAILURE', ?, 'gateway', ?, ?, ?, ?, ?, ?)
-	`, "gateway_signature_verify", gatewayID, gatewayID, message, r.RemoteAddr, r.Method, r.URL.Path, time.Now().UTC())
+			(action, status, gateway_id, vehicle_id, identity_id, error_code, reason, request_method, request_path, request_ip, created_at)
+		VALUES (?, 'FAILURE', ?, ?, ?, ?, ?, ?, ?, ?, NOW())
+	`, "gateway_signature_verify", gatewayID, vehicleID, identityID, code, message, r.Method, r.URL.Path, r.RemoteAddr)
 	if err != nil {
 		slog.Warn("gateway signature: failed to write audit log",
 			"error", err.Error(),

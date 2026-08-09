@@ -62,6 +62,10 @@ func newTestWorker(b *fakeIngestBus, inserter *fakeInserter) *IngestWorker {
 		BlockTimeout:     100 * time.Millisecond,
 	}, b, nil, "test-worker", nil)
 	w.insertFn = inserter.insert
+	// Tests use a nil DB; force the dedup path off so the mock insertFn is used
+	// instead of the real InsertNormalizedEventWithDedup (which would dereference
+	// the nil DB).
+	w.insertWithDedupFn = nil
 	return w
 }
 

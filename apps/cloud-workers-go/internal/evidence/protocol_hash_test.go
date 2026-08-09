@@ -45,39 +45,6 @@ func TestProtocolEventHashCrossLangParity(t *testing.T) {
 	}
 }
 
-// TestProtocolBatchRootSortedBySequence verifies that protocol.BatchRoot sorts
-// entries by sequence_number ascending before joining, so the same set of
-// events in different insertion orders produces the same batch_root.
-func TestProtocolBatchRootSortedBySequence(t *testing.T) {
-	entries := []protocol.EventHashEntry{
-		{SequenceNumber: 3, EventHash: "hash-3"},
-		{SequenceNumber: 1, EventHash: "hash-1"},
-		{SequenceNumber: 2, EventHash: "hash-2"},
-	}
-	// Shuffled order should produce the same root as sorted order.
-	sorted := []protocol.EventHashEntry{
-		{SequenceNumber: 1, EventHash: "hash-1"},
-		{SequenceNumber: 2, EventHash: "hash-2"},
-		{SequenceNumber: 3, EventHash: "hash-3"},
-	}
-	rootShuffled := protocol.BatchRoot(entries)
-	rootSorted := protocol.BatchRoot(sorted)
-	if rootShuffled != rootSorted {
-		t.Fatalf("BatchRoot must be order-independent (sorted by seq): %s != %s",
-			rootShuffled, rootSorted)
-	}
-	if rootShuffled == "" {
-		t.Fatal("BatchRoot must not be empty for non-empty input")
-	}
-}
-
-// TestProtocolBatchRootEmptyReturnsEmpty verifies the edge case.
-func TestProtocolBatchRootEmptyReturnsEmpty(t *testing.T) {
-	if got := protocol.BatchRoot(nil); got != "" {
-		t.Fatalf("BatchRoot of empty input must return empty, got %q", got)
-	}
-}
-
 // TestProtocolPayloadHashJSONCanonical verifies that the same JSON object with
 // different key orders produces the same payload_hash (canonical JSON).
 func TestProtocolPayloadHashJSONCanonical(t *testing.T) {

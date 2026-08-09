@@ -61,6 +61,10 @@ type IngestWorker struct {
 	// insertFn persists a NormalizedEvent. It defaults to InsertNormalizedEvent
 	// and is overridden in tests to avoid requiring a live database.
 	insertFn func(ctx context.Context, db *sql.DB, ev *NormalizedEvent) error
+	// insertWithDedupFn persists a NormalizedEvent and returns isDuplicate.
+	// It is used by ProcessMessage for explicit DUPLICATE logging. When nil,
+	// ProcessMessage falls back to insertFn.
+	insertWithDedupFn func(ctx context.Context, db *sql.DB, ev *NormalizedEvent) (bool, error)
 }
 
 // NewIngestWorker creates an IngestWorker wired to the given bus and database.
@@ -69,13 +73,14 @@ func NewIngestWorker(cfg IngestConfig, messageBus bus.MessageBus, db *sql.DB, wo
 		logger = log.Default()
 	}
 	return &IngestWorker{
-		cfg:        cfg,
-		bus:        messageBus,
-		db:         db,
-		workerID:   workerID,
-		dedupCache: newDedupCache(10 * time.Minute),
-		log:        logger,
-		insertFn:   InsertNormalizedEvent,
+		cfg:               cfg,
+		bus:               messageBus,
+		db:                db,
+		workerID:          workerID,
+		dedupCache:        newDedupCache(10 * time.Minute),
+		log:               logger,
+		insertFn:          InsertNormalizedEvent,
+		insertWithDedupFn: InsertNormalizedEventWithDedup,
 	}
 }
 
@@ -143,7 +148,7 @@ func (w *IngestWorker) ProcessMessage(ctx context.Context, msg bus.Message) erro
 	}
 
 	// VALIDATING
-	if err := raw.ValidateSignature(); err != nil {
+	if err := raw.ValidateSignatureWithGateway(ctx, w.db); err != nil {
 		return fmt.Errorf("validating: %w", err)
 	}
 
@@ -154,9 +159,21 @@ func (w *IngestWorker) ProcessMessage(ctx context.Context, msg bus.Message) erro
 		return nil
 	}
 
-	// INSERTING
-	if err := w.insertFn(ctx, w.db, normalized); err != nil {
-		return fmt.Errorf("inserting: %w", err)
+	// INSERTING — use dedup-aware insert for explicit DUPLICATE logging.
+	if w.insertWithDedupFn != nil {
+		isDuplicate, err := w.insertWithDedupFn(ctx, w.db, normalized)
+		if err != nil {
+			return fmt.Errorf("inserting: %w", err)
+		}
+		if isDuplicate {
+			w.log.Printf("evidence-ingest-worker DUPLICATE stream_id=%s evidence_id=%s vehicle_id=%s event_hash=%s",
+				msg.ID, normalized.EvidenceID, normalized.VehicleID, normalized.CurrentHash)
+			return nil
+		}
+	} else {
+		if err := w.insertFn(ctx, w.db, normalized); err != nil {
+			return fmt.Errorf("inserting: %w", err)
+		}
 	}
 
 	w.log.Printf("evidence-ingest-worker ingested stream_id=%s evidence_id=%s event_type=%s vehicle_id=%s",
