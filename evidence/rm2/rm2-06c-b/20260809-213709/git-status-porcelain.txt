@@ -1,0 +1,45 @@
+ M apps/cloud-workers-go/internal/ota/e2e.go
+ M apps/cloud-workers-go/internal/ota/e2e_integration_test.go
+ M apps/cloud-workers-go/internal/ota/e2e_opid.go
+?? apps/cloud-api-go/internal/authorityruntime/feedback_ota.go
+?? apps/cloud-api-go/internal/authorityruntime/rm2_06cb_production_feedback_integration_test.go
+?? apps/cloud-workers-go/internal/ota/feedback_cas.go
+?? apps/cloud-workers-go/internal/ota/rm2_06cb_settlement_cas_integration_test.go
+?? apps/cloud-workers-go/internal/ota/rm2_06cb_test_helpers_test.go
+?? apps/cloud-workers-go/internal/research/g8/g8-out/
+?? docs/project-history/RM2-00B_G0_freeze_checklist.md
+?? docs/project-history/RM2-00B_RTM.md
+?? docs/project-history/RM2-00B_migration_plan.md
+?? evidence/customer-acceptance/
+?? evidence/rm2/dashboard/
+?? evidence/rm2/rm2-00b/
+?? evidence/rm2/rm2-06/20260809-174051/
+?? evidence/rm2/rm2-06c-b/
+?? evidence/rm2/rm2-06c/
+?? evidence/v29/supervisor/supervisor-report-20260809-0925.md
+?? evidence/v29/supervisor/supervisor-report-20260809-0935.md
+?? evidence/v29/supervisor/supervisor-report-20260809-0948.md
+?? evidence/v29/supervisor/supervisor-report-20260809-0951.md
+?? evidence/v29/supervisor/supervisor-report-20260809-1014.md
+?? evidence/v29/supervisor/supervisor-report-20260809-1022.md
+?? evidence/v29/supervisor/supervisor-report-20260809-1044.md
+?? evidence/v29/supervisor/supervisor-report-20260809-1052.md
+?? evidence/v29/supervisor/supervisor-report-20260809-1105.md
+?? evidence/v29/supervisor/supervisor-report-20260809-1113.md
+?? evidence/v29/supervisor/supervisor-report-20260809-1122.md
+?? evidence/v29/supervisor/supervisor-report-20260809-1133.md
+?? evidence/v29/supervisor/supervisor-report-20260809-1141.md
+?? evidence/v29/supervisor/supervisor-report-20260809-1153.md
+?? evidence/v29/supervisor/supervisor-report-20260809-1212.md
+?? evidence/v29/supervisor/supervisor-report-20260809-1222.md
+?? evidence/v29/supervisor/supervisor-report-20260809-1232.md
+?? evidence/v29/supervisor/supervisor-report-20260809-1241.md
+?? evidence/v29/supervisor/supervisor-report-20260809-1251.md
+?? evidence/v29/supervisor/supervisor-report-20260809-1308.md
+?? evidence/v29/supervisor/supervisor-report-20260809-1311.md
+?? evidence/v29/supervisor/supervisor-report-20260809-1322.md
+?? evidence/v29/supervisor/supervisor-report-20260809-1332.md
+?? evidence/v29/supervisor/supervisor-report-20260809-1342.md
+?? evidence/v29/trustbase/g1-audit/
+?? tools/e2e_ota_feedback_test.py
+?? tools/rm2_dashboard.py

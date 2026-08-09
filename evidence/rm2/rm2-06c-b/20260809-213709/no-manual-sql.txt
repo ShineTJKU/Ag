@@ -1,0 +1,9 @@
+=== grep for forbidden manual twin-table state injection in PRODUCTION feedback legs ===
+Scope: apps/cloud-workers-go/internal/ota/** + apps/cloud-api-go/internal/authorityruntime/** (excl. *_test.go) must contain NO direct 'UPDATE capability_heads' or 'SET current_status' (the closure writes via transitionexec CAS / the OTA feedback CAS adapter).
+
+--- grep 'UPDATE capability_heads' in production ota + authorityruntime (non-test) ---
+
+RESULT: no 'UPDATE capability_heads' in production feedback legs (production write = transitionexec CAS / OTA feedback CAS adapter)
+
+=== comprehensive grep across both modules' production ota/authorityruntime (all .go, tests excluded by suffix) ===
+NO_MATCHES (clean): no direct twin-table state injection in production feedback legs

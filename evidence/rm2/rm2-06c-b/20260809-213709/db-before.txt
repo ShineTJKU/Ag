@@ -1,0 +1,4 @@
+# capability_heads BEFORE (RM2-06C-B cloud-api host loop): seeded ACTIVE N
+# subject_id=gw-rm2-06cb domain=ota capability_type=OTA_KEY_GRANT
+# current_epoch=1 current_status=ACTIVE  (clean baseline before settlement CAS)
+# => SQLCapabilityAdapter reads StatusActive -> Op A ALLOW

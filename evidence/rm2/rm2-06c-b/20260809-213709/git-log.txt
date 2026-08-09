@@ -1,0 +1,8 @@
+c138eb2 feat(rm2-04p): production TypedAuthorization wiring - AuthorizationHost + production adapter assembly + decision persistence
+8212829 feat(rm2-03a): Eligibility production port - SQLEligibilityAdapter(EligibilityPort) + migration up82 (eligibility_profiles)
+fb48337 chore(rm2-06ca): seven-piece evidence set (run 20260809-201828)
+7c544b1 feat(rm2-06ca): OTA capability feedback component - adapter capability read + REVOKED closed-loop test + e2e driver
+cf52c2f fix(statefeedback): external test package breaks statefeedback->transitionexec->authorityruntime->statefeedback import cycle
+da4e539 chore(rm2-05a): seven-piece evidence set (run 20260809-201340)
+f4fe760 feat(rm2-05a): ContextualRisk production port - SQLRiskAdapter(RiskPort) + migration up84 (risk_snapshots + risk_policies)
+da5ec6a docs(governance): RM2-06C dependency remediation A+ - split 06C-A/B, promote RM2-04P+03A+05A to P1, break circular dependency

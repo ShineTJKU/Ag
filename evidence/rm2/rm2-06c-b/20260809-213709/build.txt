@@ -1,0 +1,4 @@
+=== cloud-workers-go go build ./... ===
+exit=0
+=== cloud-api-go go build ./... ===
+exit=0

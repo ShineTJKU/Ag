@@ -1,0 +1,15 @@
+=== worker RM2-06C-B write-side + OTA e2e (integration) ===
+=== api RM2-04P host OTA feedback loop (integration) ===
+=== RUN   TestProductionWiringRealDB
+    production_wiring_integration_test.go:197: GATE-0 ok: missing eligibility -> BLOCKED(DEPENDENCY_UNAVAILABLE)
+    production_wiring_integration_test.go:236: GATE-1 ok: fully-wired OTA -> ALLOW; decision=0x365010f21e4fe7341288567d10cf4b008208bd0d945085ab6fe799cd0bdc5082 snapshot=0x8d810a2687d9f63b1347800ddea160aadb61f11dcff3957f6087a1b1a8fb7d57 persisted
+    production_wiring_integration_test.go:254: GATE-2 ok: capability SUSPENDED -> DENY(CAPABILITY_SUSPENDED)
+--- PASS: TestProductionWiringRealDB (0.43s)
+=== RUN   TestRM206CB_OTAProductionFeedback_HostDeny
+    rm2_06cb_production_feedback_integration_test.go:104: Op A: ALLOW (decision=0x241d0389b7a34b780edf6b19664557e46d1d189eb7ea9eb55a1cc3d36d980111 snapshot=0x8eea9b48155de418ec1de4b3b7d67363e1e428d7d7c38ef33ce5c5a049b755dc)
+    rm2_06cb_production_feedback_integration_test.go:131: Settlement CAS: head 1(ACTIVE) -> 2 SUSPENDED
+    rm2_06cb_production_feedback_integration_test.go:155: Op B: DENY(CAPABILITY_SUSPENDED) — loop closed via RM2-04P host + twin-table N+1
+    rm2_06cb_production_feedback_integration_test.go:170: confirm: capability_heads = epoch 2 SUSPENDED (0xc853345a1b36c06d054308b08ab36afe184cf691eb89a1f835b2faef8cc8daaa)
+--- PASS: TestRM206CB_OTAProductionFeedback_HostDeny (0.59s)
+PASS
+ok  	aegisdrive/cloud-api-go/internal/authorityruntime	2.593s

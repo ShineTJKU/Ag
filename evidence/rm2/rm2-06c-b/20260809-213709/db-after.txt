@@ -1,0 +1,1 @@
+gw-rm2-06cb|ota|OTA_KEY_GRANT|2|SUSPENDED|0xc853345a1b36c06d054308b08ab36afe184cf691eb89a1f835b2faef8cc8daaa|settle-rm2-06cb-opa

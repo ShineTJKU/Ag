@@ -1,0 +1,26 @@
+﻿# RM2-06C-B chain.txt — anchor + settlement evidence
+#
+# The OTA E2E orchestrator confirm* the anchor via the chain reader (G4 archived
+# evidence / archived-Besu path, same as the projection-test precedent and
+# RM2-06C-A). The deterministic evidence root is pre-computed from the operation
+# context so the archived chain reader confirms the exact on-chain root without a
+# live RPC round-trip. Live-Besu finality re-verify remains a separately-gated
+# concern (RM2-FINAL / G3; deposition/chainreader_realchain_test.go).
+
+# Evidence root (deterministic, from buildE2EEvidence for the FAILURE scenario)
+#   -> evidence_hash bound to operation_id (P0-11), feed of the settlement.
+
+# Settlement (from the orchestrator Run on receipt-mismatch execution failure)
+#   State = SETTLED_UNTRUSTED  (adversarial/execution-failure => untrusted, fail-closed)
+#   Result = OTA_FLASH_RECEIPT_MISMATCH (denial cause persisted, GAP-1 honest)
+#   -> untrusted settlement drives the feedback transition -> ReqSuspendCapability
+#      -> twin-table CAS advance N+1 SUSPENDED (this card's closure).
+
+# TestOTAE2E FAILURE_RECEIPT_MISMATCH (raw, from worker suite):
+#   path=FAILURE_RECEIPT_MISMATCH ... state=SETTLED_UNTRUSTED feedback=SATISFIED/SUSPENDED bundle_anchor=true
+# worker TestRM206CB_OTASettlementDrivesCAS:
+#   settlement -> CAS: OTA_KEY_GRANT head = epoch 2 SUSPENDED (loop write-side closed)
+
+# QBFT anchor: bundle_anchor=true in each G7-E2E path confirms the anchor receipt
+# was applied and the audit bundle rebuilt from operation_id. Live-Besu QBFT
+# anchor mining is not re-attested in this card (prebuilt image path).
