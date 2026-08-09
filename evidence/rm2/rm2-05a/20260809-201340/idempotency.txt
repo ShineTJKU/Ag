@@ -1,0 +1,4 @@
+﻿=== idempotency evidence (RunMigrations second run = no-op) ===
+来源: TestUp84RealDB step 5 - 二次 RunMigrations 后断言 uq_risk_policy_domain 唯一索引仍存在、无重复对象。
+结论: PASS（二次迁移幂等，不产生重复表/索引）。
+
