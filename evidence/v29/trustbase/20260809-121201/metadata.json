@@ -1,0 +1,21 @@
+﻿{
+  "task": "t_19fe3f953c571",
+  "plan_step": "8. G8 research experiment suite",
+  "role": "chain-dev",
+  "result": "PASS",
+  "authorization": "task card body authorizes reproducible scripts + evidence; no chain config/contract/migration/go.mod change; harness-level ablation only",
+  "changed_paths": [
+    "apps/cloud-workers-go/internal/research/g8/g8.go",
+    "apps/cloud-workers-go/internal/research/g8/g8model.go",
+    "apps/cloud-workers-go/internal/research/g8/g8settlement.go",
+    "apps/cloud-workers-go/internal/research/g8/group1_test.go",
+    "apps/cloud-workers-go/internal/research/g8/group2_test.go",
+    "apps/cloud-workers-go/internal/research/g8/group3_test.go",
+    "apps/cloud-workers-go/internal/research/g8/report_test.go",
+    "evidence/v29/trustbase/20260809-121201/"
+  ],
+  "metrics_reported": ["authorization latency","settlement latency","state propagation","false deny rate","false trust rate","repeat attack success","evidence completeness","audit reconstruction","Blast Radius"],
+  "groups": {"g1":"Settlement feedback value (Baseline vs AegisTrust)","g2":"ablation matrix","g3":"10 attack vectors"},
+  "head_commit": "6d4c9d23b650ce5e6314ffd6e2ffa768cc806184"
+}
+

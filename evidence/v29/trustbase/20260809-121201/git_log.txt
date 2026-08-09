@@ -1,0 +1,9 @@
+6d4c9d2 chore(evidence): V2X-INGRESS seven-piece evidence set + real-Redis round-trip (task t_19fe3f953c570)
+d24d72c feat(chain): V2X ingress adapter boundary - port/adapters + normalized trace + tests (t_19fe3f953c570)
+2a46303 chore(evidence): V2X-POLICY OBS formalization seven-piece evidence set (task t_19fe3f953c56f)
+561bac9 feat(chain): V2X OBS policy formalization - named thresholds + 4-class tests (t_19fe3f953c56f)
+17594dc chore(evidence): DEMO-RUNNER seven-piece evidence set (task t_19fe3f953c56e)
+082c8f6 feat(demo-runner): DEMO-RUNNER 演示闭环工具 - 走同一生产路径(D7)
+adc2723 chore(evidence): DEMO-ENV-RESET seven-piece evidence set (task t_19fe3f953c46d)
+bc7a362 feat(tools): DEMO-ENV-RESET demo/dev env reset tool + seed/demo fixed structure
+

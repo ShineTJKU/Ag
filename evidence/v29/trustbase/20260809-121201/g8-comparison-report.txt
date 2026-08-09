@@ -1,0 +1,30 @@
+AegisDrive ISE-R G8-RESEARCH 科研实验套件 — 对比报告
+generated: 2026-08-09T12:12:11+08:00
+
+== 组1 Settlement 反馈价值：攻击一次后下一次请求 ==
+wiring        attack  next-decision  next-reason
+FULL         spoofing DENY           settlement FREEZE_DOMAIN requirement active (req-veh-live)
+BASELINE     spoofing CANDIDATE      LIMITED entity is observer-only, cannot be support node
+
+== 组2 消融：错误授权率 / 错误拒绝率 / 重复攻击成功 / 跨域误伤 / 审计重建 / 时延 ==
+wiring                   falseAuth falseDeny repeatSuc crossFx   audit     revokeLat avgAuthLat
+FULL                     0.0000   0.0000   0        0.000   1.000   0.00ms   0.000ms
+-SETTLEMENT              0.0000   0.0000   30       0.000   0.667   0.00ms   0.009ms
+-REPUTATION_FEEDBACK     0.0000   0.0000   30       0.000   1.000   0.00ms   0.000ms
+-BINDING                 0.0000   0.0000   30       0.000   1.000   0.00ms   0.000ms
+-CAPABILITY_EPOCH        0.0000   0.0000   30       0.000   1.000   0.00ms   0.000ms
+-CHAIN_FINALITY          0.0000   0.0000   30       0.000   0.667   0.00ms   0.000ms
+BASELINE                 0.0000   0.0000   30       0.000   0.333   0.00ms   0.000ms
+
+== 组3 攻击：10 个向量在 FULL（全防御）下的阻断结果 ==
+attack                     blocked
+nonce_replay                 true
+high_S                       true
+revoked_key                  true
+stale_epoch                  true
+binding_clone                true
+fake_anchor                  true
+root_tampering               true
+v2x_sybil                    true
+malicious_legitimate         true
+ota_revoke_before_accept     true

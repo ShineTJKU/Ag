@@ -1,0 +1,10 @@
+﻿{
+  "os": "Windows 11",
+  "shell": "pwsh 7",
+  "go": "go1.24.13 windows/amd64",
+  "branch": "main",
+  "module": "aegisdrive/cloud-workers-go",
+  "toolchain": "go",
+  "docker": "n/a (pure in-process tests; no live Besu/DB exercised for the decision experiments)",
+  "redis": "not used (no real-Redis integration in this suite)"
+}

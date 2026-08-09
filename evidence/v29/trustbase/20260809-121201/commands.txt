@@ -1,0 +1,11 @@
+﻿# G8-RESEARCH 科研实验套件 — 验证命令（于 apps/cloud-workers-go 模块内执行）
+set-location apps/cloud-workers-go
+go build ./...
+go vet ./internal/research/g8/
+gofmt -l internal/research/g8/   (期望空 = clean)
+env:G8_EVIDENCE_DIR=evidence/v29/trustbase/<ts>  go test -count=1 -v ./internal/research/g8/   (14 测试, 全 PASS，同时写入 g8-comparison-report.txt)
+go test -count=1 ./...            (全模块回归, 0 FAIL)
+# 仓库侧
+git status --porcelain
+git log --oneline -8
+git rev-parse HEAD
