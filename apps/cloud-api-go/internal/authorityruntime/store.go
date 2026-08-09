@@ -27,8 +27,13 @@ func (s *MySQLDecisionStore) Persist(ctx context.Context, snapshot *AuthoritySna
 	}
 	defer func() { _ = tx.Rollback() }()
 
-	snapshotID := decision.OperationID + ":snap:" + fmt.Sprint(time.Now().UnixNano())
-	decisionID := decision.OperationID + ":dec:" + fmt.Sprint(time.Now().UnixNano())
+	// snapshot_id / decision_id must fit the VARCHAR(66) primary keys. A raw
+	// 64-hex operation_id + suffix overflows, so we key on a fixed-width digest
+	// of (operation_id + per-call nonce) — unique per operation while staying
+	// within the column width.
+	ns := fmt.Sprintf("%d", time.Now().UnixNano())
+	snapshotID := DigestText("snap:" + decision.OperationID + ":" + ns)
+	decisionID := DigestText("dec:" + decision.OperationID + ":" + ns)
 
 	if _, err := tx.ExecContext(ctx, `
 		INSERT INTO authority_snapshots

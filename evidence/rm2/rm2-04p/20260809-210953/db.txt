@@ -1,0 +1,7 @@
+﻿authorization_decisions (persisted by live production host, real MySQL 2026-08-09 21:11:34):
+decision_id	operation_id	action_type	decision	policy_version	created_at
+0xf3e5549dcae37f0e9a8af0a116d600369f4dfc21fd44bb295fb01500144634f4	726d32702d413200000000000000000000000000000000000000000000000000	OTA_KEY_GRANT	ALLOW	v1-rm2base	2026-08-09 13:11:09
+
+authority_snapshots (persisted by live production host):
+snapshot_id	operation_id	decision	snapshot_digest	created_at
+0x40acd174100a82dbcf28748964eec51d7d554831f04e6413fb03b75111eb7145	726d32702d413200000000000000000000000000000000000000000000000000	ALLOW	0xe524a4f2f1b1fed9f7d44172d10d5f07038fe44d4215535aedd1d698a9b8e38e	2026-08-09 13:11:09

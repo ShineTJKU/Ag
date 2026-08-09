@@ -1,0 +1,6 @@
+﻿Fail-closed assertions (missing-port -> BLOCKED(DEPENDENCY_UNAVAILABLE); capability SUSPENDED -> DENY(CAPABILITY_SUSPENDED)):
+    production_wiring_integration_test.go:197: GATE-0 ok: missing eligibility -> BLOCKED(DEPENDENCY_UNAVAILABLE)
+    production_wiring_integration_test.go:236: GATE-1 ok: fully-wired OTA -> ALLOW; decision=0x2e57c17333a1df26d54d0c86d000cbb1af5b343b20b482a928b41f40eec14cd1 snapshot=0x85383bb4a8e1dfc86a2d37eade90dd75e0686888b5418f6db123976cbd87b83a persisted
+    production_wiring_integration_test.go:254: GATE-2 ok: capability SUSPENDED -> DENY(CAPABILITY_SUSPENDED)
+=== RUN   TestUnwiredAuthorityBlocks
+--- PASS: TestUnwiredAuthorityBlocks (0.00s)

@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"aegisdrive/cloud-api-go/internal/authorityruntime"
 	"database/sql"
 
 	"aegisdrive/cloud-api-go/internal/application/auditunifiedsvc"
@@ -42,6 +43,7 @@ type Handlers struct {
 	DigitalKeyOpsSvc    *digitalkeyopssvc.Service   // Digital Key request/grant lifecycle
 	V2XOpsSvc           *v2xopssvc.Service          // V2X candidate/event/reputation ops
 	OperationSvc        *operationssvc.Service      // P0-1 operations ledger
+	AuthorizationHost   *authorityruntime.AuthorizationHost
 }
 
 // NewHandlers creates a Handlers with the provided dependencies.
@@ -84,5 +86,6 @@ func NewHandlers(
 		DigitalKeyOpsSvc:    digitalKeyOpsSvc,
 		V2XOpsSvc:           v2xOpsSvc,
 		OperationSvc:        operationSvc,
+		AuthorizationHost:   authorityruntime.NewAuthorizationHost(authorityruntime.NewProductionRuntime(db)),
 	}
 }

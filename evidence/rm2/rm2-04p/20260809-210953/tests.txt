@@ -1,0 +1,57 @@
+﻿===== UNIT (authorization + authorityruntime + handlers) =====
+?   	aegisdrive/cloud-api-go/internal/authorization	[no test files]
+ok  	aegisdrive/cloud-api-go/internal/authorityruntime	1.062s
+ok  	aegisdrive/cloud-api-go/internal/http/handlers	2.735s
+
+===== INTEGRATION (real MySQL, -tags=integration -v) =====
+=== RUN   TestSQLCapabilityAdapterRealDB
+--- PASS: TestSQLCapabilityAdapterRealDB (0.10s)
+=== RUN   TestSQLCapabilityAdapterRoundTrip
+--- PASS: TestSQLCapabilityAdapterRoundTrip (0.06s)
+=== RUN   TestSQLEligibilityAdapterRealDB
+--- PASS: TestSQLEligibilityAdapterRealDB (0.12s)
+=== RUN   TestEligibilityDomainForAllActions
+--- PASS: TestEligibilityDomainForAllActions (0.00s)
+=== RUN   TestEligibilityStatusMapping
+--- PASS: TestEligibilityStatusMapping (0.00s)
+=== RUN   TestProductionWiringRealDB
+    production_wiring_integration_test.go:197: GATE-0 ok: missing eligibility -> BLOCKED(DEPENDENCY_UNAVAILABLE)
+    production_wiring_integration_test.go:236: GATE-1 ok: fully-wired OTA -> ALLOW; decision=0x2e57c17333a1df26d54d0c86d000cbb1af5b343b20b482a928b41f40eec14cd1 snapshot=0x85383bb4a8e1dfc86a2d37eade90dd75e0686888b5418f6db123976cbd87b83a persisted
+    production_wiring_integration_test.go:254: GATE-2 ok: capability SUSPENDED -> DENY(CAPABILITY_SUSPENDED)
+--- PASS: TestProductionWiringRealDB (0.34s)
+=== RUN   TestSQLRiskAdapterRealDB
+--- PASS: TestSQLRiskAdapterRealDB (0.16s)
+=== RUN   TestInherentTierDeterministicAndBounded
+--- PASS: TestInherentTierDeterministicAndBounded (0.00s)
+=== RUN   TestClampScore
+--- PASS: TestClampScore (0.00s)
+=== RUN   TestLevelFor
+--- PASS: TestLevelFor (0.00s)
+=== RUN   TestRM2PNewAdaptersRealDB
+--- PASS: TestRM2PNewAdaptersRealDB (0.11s)
+=== RUN   TestAuthorizeTypedHappyAllow
+--- PASS: TestAuthorizeTypedHappyAllow (0.00s)
+=== RUN   TestN1BadSignature
+--- PASS: TestN1BadSignature (0.00s)
+=== RUN   TestN2ReplayNonce
+--- PASS: TestN2ReplayNonce (0.00s)
+=== RUN   TestN3ControlForked
+--- PASS: TestN3ControlForked (0.00s)
+=== RUN   TestN4IdentityRevoked
+--- PASS: TestN4IdentityRevoked (0.00s)
+=== RUN   TestN5BindingInvalid
+--- PASS: TestN5BindingInvalid (0.00s)
+=== RUN   TestN6EligibilityRevoked
+--- PASS: TestN6EligibilityRevoked (0.00s)
+=== RUN   TestN7CapabilitySuspended
+--- PASS: TestN7CapabilitySuspended (0.00s)
+=== RUN   TestN8TrustBelowPolicy
+--- PASS: TestN8TrustBelowPolicy (0.00s)
+=== RUN   TestN9RiskTooHigh
+--- PASS: TestN9RiskTooHigh (0.00s)
+=== RUN   TestHardGateOrderControlBlocksIdentity
+--- PASS: TestHardGateOrderControlBlocksIdentity (0.00s)
+=== RUN   TestUnwiredAuthorityBlocks
+--- PASS: TestUnwiredAuthorityBlocks (0.00s)
+PASS
+ok  	aegisdrive/cloud-api-go/internal/authorityruntime	2.493s
