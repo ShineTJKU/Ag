@@ -59,10 +59,13 @@ const (
 )
 
 func adminPassword() string {
+	// RM2-00A: no hardcoded default admin password. The old default
+	// 'AegisDrive@123456' is rejected by cloud-api startup; fail closed
+	// when the operator did not provide the env value.
 	if value := os.Getenv("AEGIS_ADMIN_PASSWORD"); value != "" {
 		return value
 	}
-	return "AegisDrive@123456"
+	panic("ota-verify-tool: AEGIS_ADMIN_PASSWORD env is required (RM2-00A)")
 }
 
 // stepResult captures the outcome of one verification step.

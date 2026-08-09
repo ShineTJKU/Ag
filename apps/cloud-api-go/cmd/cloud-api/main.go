@@ -41,6 +41,13 @@ func main() {
 	slog.SetDefault(slog.New(slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{Level: slog.LevelInfo})))
 
 	// ---- Configuration ----
+	// RM2-00A: refuse to start with known insecure default secrets (e.g.
+	// JWT_SECRET=change-me-local-demo) before anything else runs. This closes
+	// CA F-01 (forged full-admin JWT with the default secret returned HTTP 200
+	// in the acceptance stack).
+	if err := config.ValidateSecrets(); err != nil {
+		log.Fatal(err.Error())
+	}
 	cfg := config.Load()
 	if cfg.JWTSecret == "" {
 		log.Fatal("configuration: JWT_SECRET must be set")

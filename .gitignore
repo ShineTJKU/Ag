@@ -75,3 +75,6 @@ scripts/deprecated/
 **/root-archive/
 
 evidence/v29/dashboard/index.html
+
+# RM2-00A: local env with real secrets is NOT tracked
+configs/env/platform.local.env

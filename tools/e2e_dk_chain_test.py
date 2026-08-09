@@ -33,9 +33,27 @@ Usage: python tools/e2e_dk_chain_test.py
 """
 import json, os, sys, uuid, time, hashlib, base64, urllib.request, urllib.error
 
+
+def _env_val(key):
+    """Read a value from configs/env/platform.local.env (RM2-00A: secrets are
+    no longer hardcoded in acceptance scripts)."""
+    _p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "configs", "env", "platform.local.env")
+    try:
+        for _line in open(_p, encoding="utf-8"):
+            _line = _line.strip()
+            if _line.startswith("#") or "=" not in _line:
+                continue
+            _k, _, _v = _line.partition("=")
+            if _k.strip() == key:
+                return _v.strip()
+    except FileNotFoundError:
+        return ""
+    return ""
+
+
 BASE = os.environ.get("AEGIS_DK_BASE", "http://127.0.0.1:8000")
 USER = os.environ.get("AEGIS_DK_USER", "admin")
-PWD = os.environ.get("AEGIS_DK_PWD", "AegisDrive@123456")
+PWD = os.environ.get("AEGIS_DK_PWD") or _env_val("AEGIS_BOOTSTRAP_ADMIN_PASSWORD") or ""
 VEHICLE = os.environ.get("AEGIS_DK_VEHICLE", "P08-V1")
 GATEWAY = os.environ.get("AEGIS_DK_GATEWAY", "P08-GW1")
 

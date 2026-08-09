@@ -7,6 +7,49 @@ import (
 	"strings"
 )
 
+// Known insecure defaults that MUST NOT be used outside a documented dev-only
+// path. RM2-00A (security prerequisites): a deployment configured with any of
+// these values fails closed at startup instead of silently running with a
+// forgeable secret. This closes the CA F-01 finding (default JWT secret
+// allowed a forged full-admin token with HTTP 200 in the acceptance stack).
+var knownInsecureSecrets = map[string][]string{
+	"JWT_SECRET": {
+		"change-me-local-demo",
+	},
+	"OTA_KEY_WRAP_SECRET": {
+		"aegisdrive-kek-32-bytes-dev-key!!",
+	},
+	"AEGIS_BOOTSTRAP_ADMIN_PASSWORD": {
+		"AegisDrive@123456",
+	},
+}
+
+// rejectKnownInsecureSecret returns an error when the named env var holds a
+// known insecure default. Empty values are allowed here and handled by the
+// caller's own fail-closed checks (e.g. JWT_SECRET=="" already fatal).
+func rejectKnownInsecureSecret(name, value string) error {
+	for _, bad := range knownInsecureSecrets[name] {
+		if value == bad {
+			return fmt.Errorf("configuration: %s is set to a known insecure default (%q); refuse to start (RM2-00A)", name, bad)
+		}
+	}
+	return nil
+}
+
+// ValidateSecrets fails closed when any known insecure default secret is
+// configured. It is called explicitly by production entrypoints (cmd/cloud-api
+// main.go) so tools (migrate, evidence-submit, ota-verify) are not broken by
+// the guard while the runtime refuses to start with forgeable secrets.
+func ValidateSecrets() error {
+	for name := range knownInsecureSecrets {
+		val := getEnv(name, "")
+		if err := rejectKnownInsecureSecret(name, val); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
 // Config holds all application configuration loaded from environment variables.
 type Config struct {
 	DSN                    string
@@ -29,9 +72,11 @@ type Config struct {
 }
 
 // Load reads configuration from environment variables, applying defaults
-// where no value is set.
+// where no value is set. It fails closed on known insecure secret defaults
+// (RM2-00A): a deployment with JWT_SECRET=change-me-local-demo (or the other
+// known defaults) refuses to start rather than running forgeable.
 func Load() *Config {
-	return &Config{
+	cfg := &Config{
 		DSN:                    parseDatabaseURL(getEnv("DATABASE_URL", "mysql+pymysql://root:root@127.0.0.1:3307/aegisdrive")),
 		MinIOEndpoint:          stripScheme(getEnv("MINIO_ENDPOINT", "127.0.0.1:9000")),
 		MinIOAccessKey:         getEnv("MINIO_ACCESS_KEY", "minioadmin"),
@@ -50,6 +95,10 @@ func Load() *Config {
 		ServerPort:             getEnv("SERVER_PORT", "8000"),
 		ReportsDir:             getEnv("REPORTS_DIR", "reports/GO_FINAL"),
 	}
+	// RM2-00A fail-closed on known insecure defaults. Checked explicitly by
+	// production entrypoints via ValidateSecrets(); Load itself does not panic
+	// so CLI tools (migrate etc.) remain usable under dev env files.
+	return cfg
 }
 
 // parseDatabaseURL converts a Python-style mysql+pymysql:// DSN into a

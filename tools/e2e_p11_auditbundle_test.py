@@ -38,7 +38,7 @@ except ImportError:  # pragma: no cover
 
 BASE = os.environ.get("AEGIS_P11_BASE", "http://127.0.0.1:8000")
 USER = os.environ.get("AEGIS_P11_USER", "admin")
-PWD  = os.environ.get("AEGIS_P11_PWD", "AegisDrive@123456")
+PWD  = os.environ.get("AEGIS_P11_PWD") or _env_val("AEGIS_BOOTSTRAP_ADMIN_PASSWORD") or ""
 # DSN the worker OTA E2E writes into = the DB the deployed cloud-api reads.
 # Operator MUST set AEGIS_P11_MYSQL_DSN (no secret committed to the repo). For the
 # production demo that is the DB cloud-api serves, e.g.

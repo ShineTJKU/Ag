@@ -13,7 +13,27 @@ import urllib.error
 BASE = "http://127.0.0.1:8000"
 BESU = "http://127.0.0.1:8545"
 USER = "admin"
-PWD = "AegisDrive@123456"
+
+
+def _env_val(key):
+    """Read a value from configs/env/platform.local.env (RM2-00A: secrets are
+    no longer hardcoded in acceptance scripts)."""
+    import os
+    p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "configs", "env", "platform.local.env")
+    try:
+        for line in open(p, encoding="utf-8"):
+            line = line.strip()
+            if line.startswith("#") or "=" not in line:
+                continue
+            k, _, v = line.partition("=")
+            if k.strip() == key:
+                return v.strip()
+    except FileNotFoundError:
+        return ""
+    return ""
+
+
+PWD = _env_val("AEGIS_BOOTSTRAP_ADMIN_PASSWORD") or ""
 
 PASS = 0
 FAIL = 0

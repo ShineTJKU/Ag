@@ -153,7 +153,11 @@ type httpResp struct {
 func login() string {
 	password := os.Getenv("AEGIS_ADMIN_PASSWORD")
 	if password == "" {
-		password = "AegisDrive@123456"
+		// RM2-00A: no hardcoded default admin password. The old default
+		// 'AegisDrive@123456' is now rejected by cloud-api startup; a tool
+		// without AEGIS_ADMIN_PASSWORD must fail closed instead of using a
+		// known credential.
+		die("login: AEGIS_ADMIN_PASSWORD env is required (RM2-00A)")
 	}
 	body := map[string]string{"username": "admin", "password": password}
 	r := postJSON(baseURL+"/api/v1/auth/login", body, "")
