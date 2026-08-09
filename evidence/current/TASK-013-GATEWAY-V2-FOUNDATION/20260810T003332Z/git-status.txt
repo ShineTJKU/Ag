@@ -1,0 +1,1 @@
+Audit scope was clean after commit 6a2820b. Existing unrelated worktree changes under cloud-api-go/contracts/evidence were preserved and excluded.

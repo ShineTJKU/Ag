@@ -1,0 +1,3 @@
+FOUNDATION_PASS
+6a2820b feat(gateway): implement aegistrust v2 foundation
+COMMIT_SCOPE_PASS

@@ -1,0 +1,5 @@
+PASS: aegisdrive/authorityprotocol
+PASS: aegisdrive/aegistrust-gateway/cmd/gateway
+PASS: aegisdrive/aegistrust-gateway/internal/config
+PASS: aegisdrive/aegistrust-gateway/internal/journal
+PASS: aegisdrive/aegistrust-gateway/internal/service

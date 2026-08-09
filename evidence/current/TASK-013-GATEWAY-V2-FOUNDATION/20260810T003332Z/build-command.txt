@@ -1,0 +1,2 @@
+go test ./... -count=1 (cwd packages/authorityprotocol)
+go test -modfile=<temporary pinned dependency mod> -mod=mod ./... -count=1 (cwd apps/aegistrust-gateway-go)

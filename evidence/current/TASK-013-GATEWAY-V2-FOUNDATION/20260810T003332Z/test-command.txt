@@ -1,0 +1,3 @@
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verification/aegistrust_gateway_v2/foundation.ps1
+git show --check --oneline 6a2820b
+git show --format='' --name-only 6a2820b (scope audit)

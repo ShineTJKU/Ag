@@ -1,0 +1,4 @@
+apps/aegistrust-gateway-go/**
+packages/authorityprotocol/**
+scripts/verification/aegistrust_gateway_v2/foundation.ps1
+evidence/current/TASK-013-GATEWAY-V2-FOUNDATION/**

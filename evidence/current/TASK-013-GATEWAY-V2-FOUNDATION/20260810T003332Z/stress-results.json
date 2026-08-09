@@ -1,0 +1,7 @@
+{
+  "repeated_runs": 1,
+  "nonce_replay": "PASS",
+  "sqlite_reopen_integrity": "PASS",
+  "illegal_transition": "PASS",
+  "permit_tamper_high_s": "PASS"
+}

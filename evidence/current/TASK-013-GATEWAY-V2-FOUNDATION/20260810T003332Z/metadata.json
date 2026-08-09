@@ -1,0 +1,21 @@
+{
+  "task": "TASK-013",
+  "cr": "CR-004",
+  "base_commit": "e5b3fffbd54fb3f20764ce156796ba4303935356",
+  "candidate_commit": "6a2820b73020ee885337383d4081caf91dce7c7f",
+  "result": "PASS",
+  "started_at": "2026-08-10T00:30:00+08:00",
+  "completed_at": "2026-08-10T00:34:00+08:00",
+  "changed_paths": [
+    "apps/aegistrust-gateway-go/**",
+    "packages/authorityprotocol/**",
+    "scripts/verification/aegistrust_gateway_v2/foundation.ps1",
+    "evidence/current/TASK-013-GATEWAY-V2-FOUNDATION/**"
+  ],
+  "failed_checks": [],
+  "environment": {
+    "os": "windows/amd64",
+    "toolchain": "go1.24.13",
+    "go": "go1.24.13"
+  }
+}
