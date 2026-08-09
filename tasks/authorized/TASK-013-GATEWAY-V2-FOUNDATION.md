@@ -5,12 +5,12 @@
 | 字段 | 值 |
 |------|-----|
 | decision_status | RATIFIED |
-| implementation_status | NOT_STARTED |
-| validation_status | UNTESTED |
-| integration_status | NOT_COMMITTED |
-| acceptance_status | NOT_REVIEWED |
-| final_status | AUTHORIZED |
-| commit | NONE |
+| implementation_status | COMPLETED |
+| validation_status | VALIDATED |
+| integration_status | COMMITTED |
+| acceptance_status | ACCEPTED |
+| final_status | ACCEPTED |
+| commit | 6a2820b |
 | cr | CR-004 |
 | 能力切片 | gateway-runtime/protocol-contract |
 | base_commit | e5b3fffbd54fb3f20764ce156796ba4303935356 |
@@ -19,7 +19,8 @@
 ## 授权与前置条件
 
 CR-004 已 AUTHORIZED；治理提交 `c9b2793` 与证据提交 `e5b3fff` 已生成。本任务以
-`e5b3fffbd54fb3f20764ce156796ba4303935356` 为唯一基础提交，允许实现 Agent 开工。
+`e5b3fffbd54fb3f20764ce156796ba4303935356` 为唯一基础提交，已于 `6a2820b` 完成，
+并经 `evidence/current/TASK-013-GATEWAY-V2-FOUNDATION/20260810T003332Z/` 独立重放通过。
 
 ## 任务目标
 

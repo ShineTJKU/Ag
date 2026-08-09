@@ -9,11 +9,11 @@
 | validation_status | UNTESTED |
 | integration_status | NOT_COMMITTED |
 | acceptance_status | NOT_REVIEWED |
-| final_status | BLOCKED |
+| final_status | AUTHORIZED |
 | commit | NONE |
 | cr | CR-004 |
 | 能力切片 | identity-authz/gateway-identity |
-| base_commit | TASK-013 accepted commit |
+| base_commit | 6a2820b73020ee885337383d4081caf91dce7c7f |
 | max_remediation_rounds | 2 |
 
 ## 任务目标
@@ -26,12 +26,20 @@ capability epoch、expiry；接 KERI ControlState，旧 key/fork/stale 全部 fa
 ```text
 packages/authorityprotocol/**
 apps/aegistrust-gateway-go/internal/authority/**
+apps/aegistrust-gateway-go/internal/service/**（接入 permit 验证与消费）
+apps/aegistrust-gateway-go/internal/journal/**（持久化 permit replay/consumption）
 apps/cloud-api-go/internal/authorityruntime/**
 apps/cloud-api-go/internal/http/handlers/gateway_v2_authority.go
 services/keri-verifier/**（仅 API 对接）
 scripts/verification/aegistrust_gateway_v2/authority.ps1
 evidence/current/TASK-014-GATEWAY-V2-AUTHORITY/**
 ```
+
+## 释放记录
+
+TASK-013 已于 `6a2820b` 提交并经独立证据重放接受。按 Product Owner
+2026-08-10“继续做到交付”的明确指令，释放 TASK-014；新增的 service/journal
+路径仅用于把 Authority/KERI gate 接入已存在的 Foundation，不扩大 CR-004 的产品边界。
 
 ## 禁止修改
 

@@ -7,7 +7,7 @@
 | result | AUTHORIZED |
 | authority | Product Owner 明确委托 Codex 规划/收敛 Agent 自主规划并授权 |
 | governed_change | CR-004 AegisTrust Gateway V2 |
-| implementation_state | NOT_STARTED |
+| implementation_state | TASK-013 ACCEPTED / TASK-014 AUTHORIZED |
 
 ## 集成记录
 
@@ -25,6 +25,12 @@
 3. 本次只释放 TASK-013 Foundation；TASK-014..020 继续 BLOCKED。
 4. 旧 Gateway 保留，切流、归档或删除必须等待 TASK-020 独立审计和后续决定。
 5. 本授权不提升任何产品能力状态，不代表代码已实现、已验证或已接受。
+
+## 2026-08-10 续行释放
+
+TASK-013 已通过独立重放并提交 `6a2820b`，正式证据补充提交为 `6b6ca97`。
+依据 Product Owner 明确“继续做到交付”的指令，释放 TASK-014；TASK-015..020
+继续等待前置任务接受。释放不改变 Cloud AuthorityRuntime 为唯一权威，也不允许修改旧 Gateway。
 
 ## 授权理由
 

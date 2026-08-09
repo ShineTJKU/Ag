@@ -1,6 +1,6 @@
 # AegisTrust Gateway V2 项目控制中心
 
-Last updated: 2026-08-09
+Last updated: 2026-08-10
 
 本目录管理 Gateway V2 子项目。它是规划与控制视图，不替代受控基线、CR、任务包、代码或验收证据。
 
@@ -11,12 +11,13 @@ Last updated: 2026-08-09
 | 产品方向 | 用户已要求基于 AegisTrust 重建 Gateway |
 | 设计 | APPROVED UNDER CR-004 |
 | CR-004 | AUTHORIZED（2026-08-09） |
-| TASK-013 | AUTHORIZED / NOT_STARTED；base `e5b3fff` |
-| TASK-014..020 | RATIFIED / BLOCKED_BY_PREDECESSOR |
+| TASK-013 | ACCEPTED；commit `6a2820b`，证据 `6b6ca97` |
+| TASK-014 | AUTHORIZED / NOT_STARTED；base `6a2820b` |
+| TASK-015..020 | RATIFIED / BLOCKED_BY_PREDECESSOR |
 | TASK-021 规划文档 | COMMITTED / 待独立审阅 |
 | TASK-022 授权任务 | COMMITTED / 待独立审阅 |
-| 生产实现 | NOT_STARTED |
-| 验收 | UNTESTED |
+| 生产实现 | FOUNDATION_COMPLETED |
+| 验收 | FOUNDATION_ACCEPTED |
 | 旧 Gateway | 保留；未批准删除或切流 |
 
 ## 文档地图
@@ -63,6 +64,6 @@ docs/baseline/**
 
 1. 状态只从任务和证据聚合，不手工宣称 PASS。
 2. 每项需求必须有 RTM ID；每个任务必须有验收与证据位置。
-3. CR-004 已 AUTHORIZED，但生产实现只允许按 TASK-013→020 顺序逐级启动。
+3. CR-004 已 AUTHORIZED，TASK-013 已接受；生产实现继续按 TASK-014→020 顺序逐级启动。
 4. 任务状态变化后，同一评审周期内更新 `STATUS.md`、`WBS.md`、`RTM.md`。
 5. 任何新增公共 API、数据模型、依赖或安全边界先修改 CR，不直接进入任务。
