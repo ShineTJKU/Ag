@@ -1,0 +1,7 @@
+﻿
+BUILD=0
+ok  	aegisdrive/cloud-api-go/internal/authorityruntime	1.075s
+ok  	aegisdrive/cloud-api-go/internal/infrastructure/migrations	1.016s
+?   	aegisdrive/cloud-api-go/internal/authorization	[no test files]
+
+TESTS=0

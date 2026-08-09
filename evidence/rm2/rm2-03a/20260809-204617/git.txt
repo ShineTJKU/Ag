@@ -1,0 +1,71 @@
+﻿fb48337 chore(rm2-06ca): seven-piece evidence set (run 20260809-201828)
+7c544b1 feat(rm2-06ca): OTA capability feedback component - adapter capability read + REVOKED closed-loop test + e2e driver
+cf52c2f fix(statefeedback): external test package breaks statefeedback->transitionexec->authorityruntime->statefeedback import cycle
+da4e539 chore(rm2-05a): seven-piece evidence set (run 20260809-201340)
+f4fe760 feat(rm2-05a): ContextualRisk production port - SQLRiskAdapter(RiskPort) + migration up84 (risk_snapshots + risk_policies)
+da5ec6a docs(governance): RM2-06C dependency remediation A+ - split 06C-A/B, promote RM2-04P+03A+05A to P1, break circular dependency
+
+=== status ===
+ M apps/cloud-api-go/internal/infrastructure/migrations/migrations.go
+?? apps/cloud-api-go/internal/authorityruntime/eligibility_adapter.go
+?? apps/cloud-api-go/internal/authorityruntime/eligibility_adapter_integration_test.go
+?? apps/cloud-api-go/internal/authorityruntime/eligibility_adapter_test.go
+?? apps/cloud-api-go/internal/infrastructure/migrations/up82.go
+?? apps/cloud-api-go/internal/infrastructure/migrations/up82_integration_test.go
+?? apps/cloud-workers-go/internal/research/g8/g8-out/
+?? docs/project-history/RM2-00B_G0_freeze_checklist.md
+?? docs/project-history/RM2-00B_RTM.md
+?? docs/project-history/RM2-00B_migration_plan.md
+?? evidence/customer-acceptance/
+?? evidence/rm2/dashboard/
+?? evidence/rm2/rm2-00b/
+?? evidence/rm2/rm2-03a/
+?? evidence/rm2/rm2-06/20260809-174051/
+?? evidence/rm2/rm2-06c/
+?? evidence/v29/supervisor/supervisor-report-20260809-0925.md
+?? evidence/v29/supervisor/supervisor-report-20260809-0935.md
+?? evidence/v29/supervisor/supervisor-report-20260809-0948.md
+?? evidence/v29/supervisor/supervisor-report-20260809-0951.md
+?? evidence/v29/supervisor/supervisor-report-20260809-1014.md
+?? evidence/v29/supervisor/supervisor-report-20260809-1022.md
+?? evidence/v29/supervisor/supervisor-report-20260809-1044.md
+?? evidence/v29/supervisor/supervisor-report-20260809-1052.md
+?? evidence/v29/supervisor/supervisor-report-20260809-1105.md
+?? evidence/v29/supervisor/supervisor-report-20260809-1113.md
+?? evidence/v29/supervisor/supervisor-report-20260809-1122.md
+?? evidence/v29/supervisor/supervisor-report-20260809-1133.md
+?? evidence/v29/supervisor/supervisor-report-20260809-1141.md
+?? evidence/v29/supervisor/supervisor-report-20260809-1153.md
+?? evidence/v29/supervisor/supervisor-report-20260809-1212.md
+?? evidence/v29/supervisor/supervisor-report-20260809-1222.md
+?? evidence/v29/supervisor/supervisor-report-20260809-1232.md
+?? evidence/v29/supervisor/supervisor-report-20260809-1241.md
+?? evidence/v29/supervisor/supervisor-report-20260809-1251.md
+?? evidence/v29/supervisor/supervisor-report-20260809-1308.md
+?? evidence/v29/supervisor/supervisor-report-20260809-1311.md
+?? evidence/v29/supervisor/supervisor-report-20260809-1322.md
+?? evidence/v29/supervisor/supervisor-report-20260809-1332.md
+?? evidence/v29/supervisor/supervisor-report-20260809-1342.md
+?? evidence/v29/trustbase/g1-audit/
+?? tools/rm2_dashboard.py
+
+=== untracked new files related to rm2-03a ===
+?? apps/cloud-api-go/internal/authorityruntime/eligibility_adapter.go
+?? apps/cloud-api-go/internal/authorityruntime/eligibility_adapter_integration_test.go
+?? apps/cloud-api-go/internal/authorityruntime/eligibility_adapter_test.go
+?? apps/cloud-api-go/internal/infrastructure/migrations/up82.go
+?? apps/cloud-api-go/internal/infrastructure/migrations/up82_integration_test.go
+
+=== diff migrations.go ===
+diff --git a/apps/cloud-api-go/internal/infrastructure/migrations/migrations.go b/apps/cloud-api-go/internal/infrastructure/migrations/migrations.go
+index b2040ef..812d5a7 100644
+--- a/apps/cloud-api-go/internal/infrastructure/migrations/migrations.go
++++ b/apps/cloud-api-go/internal/infrastructure/migrations/migrations.go
+@@ -96,6 +96,7 @@ var migrations = []Migration{
+ 	{Version: 77, Name: "create_operations_table_and_thread_operation_id", Up: up77},
+ 	{Version: 78, Name: "create_settlement_outbox_and_thread_settlement_fields", Up: up78},
+ 	{Version: 79, Name: "create_settlement_anchor_finality_constraint", Up: up79},
++	{Version: 82, Name: "create_eligibility_profiles", Up: up82},
+ 	{Version: 83, Name: "create_typed_authorization_core", Up: up83},
+ 	{Version: 84, Name: "create_contextual_risk_tables", Up: up84},
+ {Version: 85, Name: "create_capability_epoch_dual_table", Up: up85},

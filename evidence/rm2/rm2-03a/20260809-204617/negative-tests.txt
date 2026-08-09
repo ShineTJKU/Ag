@@ -1,0 +1,18 @@
+# Negative Tests — RM2-03A fail-closed（缺失端口 → BLOCKED，绝无 default-ACTIVE）
+
+从 real-DB 集成测试摘录断言（原文见 adapter-integration.txt / migration-integration.txt）：
+
+1. no-profile: Resolve(gw-no-profile, OTA_PERMIT_ISSUE) -> ErrAuthorityUnavailable (BLOCKED)
+   - 断言: 无 eligibility_profiles 行时不得假设 ACTIVE。
+2. nil-DB: Resolve(DB=nil, ...) -> ErrAuthorityUnavailable (BLOCKED)
+3. unknown-action: Resolve(gw-1, "BOGUS") -> ErrAuthorityUnavailable (BLOCKED)
+   - 无 domain 映射 -> 无法裁决 -> BLOCKED。
+4. expired-window: 存储 status=ACTIVE 但 valid_until 已过期 -> StatusExpired (DENY)
+   - 存储 status 不 rescue 时间窗过期。
+5. cross-domain: 仅有 digital_key profile 的 subject 对 V2X action -> BLOCKED
+   - domain 隔离：v2x 域无 profile 行 -> ErrAuthorityUnavailable。
+6. status CHECK: INSERT status='INVALID_STATUS' -> 拒绝（SQL 错误）
+7. UNIQUE guard: (subject,domain,version) 重复 -> 拒绝
+
+结论: 所有缺失/异常授权输入一律 fail-closed（BLOCKED 系），
+不产生任何被授权的正结果（无 default-ACTIVE / default-ALLOW）。
