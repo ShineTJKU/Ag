@@ -1,8 +1,10 @@
 FROM golang:1.24-alpine AS build
-WORKDIR /src
-COPY . .
 WORKDIR /src/apps/aegistrust-gateway-go
-RUN go mod download
+COPY . .
+COPY --from=authorityprotocol . /src/packages/authorityprotocol
+COPY --from=canonical . /src/packages/canonical
+RUN go mod download all
+RUN go mod tidy
 RUN CGO_ENABLED=0 go build -trimpath -o /out/aegistrust-gateway ./cmd/gateway
 
 FROM alpine:3.20

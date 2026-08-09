@@ -345,8 +345,11 @@ services:
     container_name: aegisdrive-gateway-v2
     profiles: ["gateway-v2"]
     build:
-      context: ../../
-      dockerfile: infra/docker/Dockerfile.gateway-v2
+      context: ../../apps/aegistrust-gateway-go
+      dockerfile: ../../infra/docker/Dockerfile.gateway-v2
+      additional_contexts:
+        authorityprotocol: ../../packages/authorityprotocol
+        canonical: ../../packages/canonical
     environment:
       AEGIS_GATEWAY_LISTEN_ADDR: "0.0.0.0:8080"
       AEGIS_GATEWAY_DATABASE_PATH: /var/lib/aegis/gateway.db
