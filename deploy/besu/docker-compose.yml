@@ -1,0 +1,127 @@
+﻿# ============================================================================
+# AegisDrive QBFT-PERSIST canonical 4-validator Besu network definition.
+# Purpose: authoritative, reproducible chain topology. Authority assets =
+#   genesis + validator keys + deployment-manifest (NOT the volumes).
+#   If all volumes are lost, this compose + `deploy/besu` assets regenerate a
+#   deterministic network (same genesis hash, same validators, same chain_id),
+#   then contracts are re-deployed and env vars point at the new manifest.
+# Volumes use canonical names besu-validator-{1..4}-data + besu-rpc-data
+#   (created by docker compose, not committed to git).
+# RPC access is via qbft-validator-1 on host 127.0.0.1:8555 (the port the
+#   cloud-api/workers use for chain anchoring; matches deployment-manifest).
+# All validators + rpc run --min-gas-price=0 so gasPrice=0 anchor txs are
+#   accepted (QBFT default min-gas-price rejects gasPrice=0).
+# ============================================================================
+services:
+  qbft-validator-1:
+    image: aegisdrive/besu:24.5.2-qbft-final
+    container_name: besu-validator-1
+    user: "0:0"
+    ports:
+      - "127.0.0.1:8555:8545"
+    volumes:
+      - ./genesis.json:/config/genesis.json:ro
+      - ./validators/validator-1-key:/config/nodekey:ro
+      - ./static-nodes.json:/config/static-nodes.json:ro
+      - besu-validator-1-data:/opt/besu/data
+    command: [--genesis-file=/config/genesis.json, --data-path=/opt/besu/data,
+      --node-private-key-file=/config/nodekey, --static-nodes-file=/config/static-nodes.json,
+      --p2p-host=0.0.0.0, --p2p-port=30303, --host-allowlist=*,
+      --rpc-http-enabled=true, --rpc-http-host=0.0.0.0, --rpc-http-api=ETH,NET,WEB3,QBFT,TXPOOL,ADMIN,
+      --rpc-http-cors-origins=*, --miner-enabled=true, --miner-coinbase=0x068b8248b6fe684875730c0a7d7d5c61a469a98e,
+      --min-gas-price=0, --sync-mode=FULL, --logging=INFO]
+    networks:
+      aegisdrive-qbft-net:
+        ipv4_address: 172.28.0.11
+    restart: unless-stopped
+
+  qbft-validator-2:
+    image: aegisdrive/besu:24.5.2-qbft-final
+    container_name: besu-validator-2
+    user: "0:0"
+    volumes:
+      - ./genesis.json:/config/genesis.json:ro
+      - ./validators/validator-2-key:/config/nodekey:ro
+      - ./static-nodes.json:/config/static-nodes.json:ro
+      - besu-validator-2-data:/opt/besu/data
+    command: [--genesis-file=/config/genesis.json, --data-path=/opt/besu/data,
+      --node-private-key-file=/config/nodekey, --static-nodes-file=/config/static-nodes.json,
+      --p2p-host=0.0.0.0, --p2p-port=30303, --host-allowlist=*,
+      --rpc-http-enabled=true, --rpc-http-host=0.0.0.0, --rpc-http-api=ETH,NET,WEB3,QBFT,TXPOOL,ADMIN,
+      --miner-enabled=true, --miner-coinbase=0xba94b1a2e0bda5029dc97e5635c40cf6f75effc8,
+      --min-gas-price=0, --sync-mode=FULL, --logging=INFO]
+    networks:
+      aegisdrive-qbft-net:
+        ipv4_address: 172.28.0.12
+    restart: unless-stopped
+
+  qbft-validator-3:
+    image: aegisdrive/besu:24.5.2-qbft-final
+    container_name: besu-validator-3
+    user: "0:0"
+    volumes:
+      - ./genesis.json:/config/genesis.json:ro
+      - ./validators/validator-3-key:/config/nodekey:ro
+      - ./static-nodes.json:/config/static-nodes.json:ro
+      - besu-validator-3-data:/opt/besu/data
+    command: [--genesis-file=/config/genesis.json, --data-path=/opt/besu/data,
+      --node-private-key-file=/config/nodekey, --static-nodes-file=/config/static-nodes.json,
+      --p2p-host=0.0.0.0, --p2p-port=30303, --host-allowlist=*,
+      --rpc-http-enabled=true, --rpc-http-host=0.0.0.0, --rpc-http-api=ETH,NET,WEB3,QBFT,TXPOOL,ADMIN,
+      --miner-enabled=true, --miner-coinbase=0x254501a4c5d61c547bc2e8eee0d26dbe7c03074f,
+      --min-gas-price=0, --sync-mode=FULL, --logging=INFO]
+    networks:
+      aegisdrive-qbft-net:
+        ipv4_address: 172.28.0.13
+    restart: unless-stopped
+
+  qbft-validator-4:
+    image: aegisdrive/besu:24.5.2-qbft-final
+    container_name: besu-validator-4
+    user: "0:0"
+    volumes:
+      - ./genesis.json:/config/genesis.json:ro
+      - ./validators/validator-4-key:/config/nodekey:ro
+      - ./static-nodes.json:/config/static-nodes.json:ro
+      - besu-validator-4-data:/opt/besu/data
+    command: [--genesis-file=/config/genesis.json, --data-path=/opt/besu/data,
+      --node-private-key-file=/config/nodekey, --static-nodes-file=/config/static-nodes.json,
+      --p2p-host=0.0.0.0, --p2p-port=30303, --host-allowlist=*,
+      --rpc-http-enabled=true, --rpc-http-host=0.0.0.0, --rpc-http-api=ETH,NET,WEB3,QBFT,TXPOOL,ADMIN,
+      --miner-enabled=true, --miner-coinbase=0x9a35e3110cdd25776adb0302047c5f7b22b586da,
+      --min-gas-price=0, --sync-mode=FULL, --logging=INFO]
+    networks:
+      aegisdrive-qbft-net:
+        ipv4_address: 172.28.0.14
+    restart: unless-stopped
+
+  qbft-rpc:
+    image: aegisdrive/besu:24.5.2-qbft-final
+    container_name: besu-rpc
+    user: "0:0"
+    volumes:
+      - ./genesis.json:/config/genesis.json:ro
+      - ./validators/rpc-node-key:/config/nodekey:ro
+      - ./static-nodes.json:/config/static-nodes.json:ro
+      - besu-rpc-data:/opt/besu/data
+    command: [--genesis-file=/config/genesis.json, --data-path=/opt/besu/data,
+      --node-private-key-file=/config/nodekey, --static-nodes-file=/config/static-nodes.json,
+      --p2p-host=0.0.0.0, --p2p-port=30303, --host-allowlist=*,
+      --rpc-http-enabled=true, --rpc-http-host=0.0.0.0, --rpc-http-api=ETH,NET,WEB3,QBFT,TXPOOL,ADMIN,
+      --rpc-http-cors-origins=*, --min-gas-price=0, --sync-mode=FULL, --logging=INFO]
+    networks:
+      aegisdrive-qbft-net:
+        ipv4_address: 172.28.0.21
+    restart: unless-stopped
+
+networks:
+  aegisdrive-qbft-net:
+    external: true
+    name: docker_aegisdrive-qbft-net
+
+volumes:
+  besu-validator-1-data:
+  besu-validator-2-data:
+  besu-validator-3-data:
+  besu-validator-4-data:
+  besu-rpc-data:

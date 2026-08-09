@@ -1,0 +1,7 @@
+{"time":"2026-08-09T10:45:23.6640504+08:00","level":"INFO","msg":"configuration loaded"}
+{"time":"2026-08-09T10:45:23.6877038+08:00","level":"INFO","msg":"mysql connected"}
+{"time":"2026-08-09T10:45:23.6982808+08:00","level":"INFO","msg":"migrations applied"}
+{"time":"2026-08-09T10:45:23.7064413+08:00","level":"INFO","msg":"minio connected","bucket":"aegisdrive-ota"}
+{"time":"2026-08-09T10:45:23.7085913+08:00","level":"WARN","msg":"besu: contract address file not found, using compiled fallback addresses"}
+{"time":"2026-08-09T10:45:23.7125883+08:00","level":"INFO","msg":"besu: loaded deployment manifest","path":"C:\\Users\\29170\\AppData\\Local\\Temp\\qbft-persist-verify\\deployment-manifest-WRONG-GENESIS.json","chain_id":20261209,"genesis_hash":"0x0000000000000000000000000000000000000000000000000000000000000000","contracts":10}
+{"time":"2026-08-09T10:45:23.75573+08:00","level":"ERROR","msg":"BLOCKED: chain/contract identity does not match deployment manifest","error":"chain/contract identity mismatch (BLOCKED):\n- genesis_hash mismatch (manifest=0x0000000000000000000000000000000000000000000000000000000000000000)"}

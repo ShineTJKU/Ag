@@ -1,0 +1,6 @@
+{
+    "go":  "go version go1.24.13 windows/amd64",
+    "date_iso":  "2026-08-09T10:47:44.1036691+08:00",
+    "os":  "Windows 11 (pwsh 5.1.26100.8875)",
+    "docker":  "Docker version 29.5.3, build d1c06ef"
+}

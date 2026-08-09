@@ -1,0 +1,43 @@
+﻿{
+    "verification":  {
+                         "compose_config":  "PASS (exit 0)",
+                         "cloudapi_build":  "PASS",
+                         "cloudworkers_build":  "PASS",
+                         "manifest_structure":  "PASS (10 contracts all fields valid)",
+                         "backup_restore_parse":  "PASS (0 syntax errors)",
+                         "startup_blocked_path":  "PASS (exit 1, BLOCKED logged, no server start)",
+                         "authority_assets_identity":  "PASS (genesis/static-nodes/validator keys byte-identical to live chain)",
+                         "live_chain_identity":  "PASS (chain_id+genesis_hash match, 10/10 hasCode)",
+                         "chain_identity_tests":  "PASS (TestManifestChainIdentity + FailClosed)",
+                         "startup_pass_path":  "PASS (identity verified + server started)",
+                         "cloudapi_unit_tests":  "PASS (22 pkgs ok)"
+                     },
+    "candidate_commit":  null,
+    "started_at":  "2026-08-09T10:47:38+08:00",
+    "base_commit":  "2d9b3ec",
+    "changed_paths":  [
+                          "apps/cloud-api-go/cmd/cloud-api/main.go",
+                          "apps/cloud-api-go/internal/config/config.go",
+                          "apps/cloud-api-go/internal/infrastructure/besu/deployment_manifest.go",
+                          "apps/cloud-api-go/internal/infrastructure/besu/deployment_manifest_test.go",
+                          "apps/cloud-api-go/internal/infrastructure/besu/manifest_failclosed_test.go",
+                          "deploy/besu/docker-compose.yml",
+                          "deploy/besu/genesis.json",
+                          "deploy/besu/static-nodes.json",
+                          "deploy/besu/validators/rpc-node-key",
+                          "deploy/besu/validators/validator-1-key",
+                          "deploy/besu/validators/validator-2-key",
+                          "deploy/besu/validators/validator-3-key",
+                          "deploy/besu/validators/validator-4-key",
+                          "deploy/contracts/deployment-manifest.json",
+                          "deploy/README.md",
+                          "evidence/v29/trustbase/20260809-104738/",
+                          "tools/chain-state/backup_chain_state.ps1",
+                          "tools/chain-state/restore_chain_state.ps1"
+                      ],
+    "role":  "chain-dev",
+    "completed_at":  "2026-08-09T10:49:46+08:00",
+    "task":  "t_19fe3f953c46c",
+    "title":  "QBFT-PERSIST 链与合约持久化",
+    "result":  "RUNNING_TARGET_PASS"
+}

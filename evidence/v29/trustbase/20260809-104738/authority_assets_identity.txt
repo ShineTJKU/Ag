@@ -1,0 +1,7 @@
+=== deploy/besu authority assets vs live chain (infra/besu/qbft-final) identity audit ===
+genesis.json byte-identical  : True
+static-nodes.json identical  : True
+validator key identical (deploy/besu/validators/validator-1-key): True
+validator key identical (deploy/besu/validators/validator-2-key): True
+validator key identical (deploy/besu/validators/validator-3-key): True
+validator key identical (deploy/besu/validators/validator-4-key): True

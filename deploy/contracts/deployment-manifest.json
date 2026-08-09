@@ -1,0 +1,107 @@
+{
+  "schema_version": "1.0",
+  "manifest_type": "deployment-manifest",
+  "network_id": "20261209",
+  "chain_id": 20261209,
+  "chain_id_hex": "0x1352959",
+  "genesis_hash": "0xd39b74dc6d5a6041c9afd68a213194c4edaf2b223e23bb01055bc03eb5740ddf",
+  "network": "besu-4-validator-qbft",
+  "rpc_url": "http://127.0.0.1:8555",
+  "consensus": "qbft",
+  "validator_count": 4,
+  "deployer": "0x7e42dee45fb72d16e27b8b2f1f18427e85417813",
+  "anchor_signer": "0x7e42dee45fb72d16e27b8b2f1f18427e85417813",
+  "generated_at": "2026-08-09T02:16:37Z",
+  "generated_from": "on-chain eth_getCode / eth_getTransactionReceipt / eth_getBlockByNumber(0x0) @ qbft-validator-1:8545",
+  "authority_assets": ["deploy/besu/genesis.json", "deploy/besu/validators/*", "deploy/contracts/deployment-manifest.json"],
+  "runtime_code_hash_spec": "keccak256(eth_getCode(address,'latest'))",
+  "abi_hash_spec": "keccak256(JSON.stringify(artifacts/contracts/<Name>.sol/<Name>.json.abi)) [compact, compiled array order]",
+  "notes": [
+    "runtime_code_hash is the keccak256 of the ACTUAL on-chain runtime bytecode read via eth_getCode; this is the value the Cloud API fail-closed startup validation recomputes at runtime.",
+    "9/10 deployedBytecode artifacts match on-chain. OtaAccessGrantRegistry artifact was recompiled after deploy (recorded GAP-O2); its runtime_code_hash below is the authoritative on-chain value.",
+    "Volume loss does not change chain identity: authoritative assets are genesis + validator keys + this manifest. Restore via backup_chain_state/restore_chain_state or deterministic redeploy."
+  ],
+  "contracts": {
+    "EntityIdentityRegistry": {
+      "contract_name": "EntityIdentityRegistry",
+      "contract_address": "0xf1de2e8041566701628e57ab525e23572d6dd495",
+      "deploy_tx_hash": "0xb363acae895e01fe9cc56c9452edd79eca6507558eb689c82121f57167515934",
+      "deploy_block_number": 260,
+      "runtime_code_hash": "0x053161f7fee5e111f15e6412889920fbdf78a8ceabcb8e9e8df4d00bd6ff5035",
+      "abi_hash": "0x6d8d34c666d58799a81f5b0fe8b10702d2bf8c1c7f7b0244caa75705abe42048"
+    },
+    "FirmwareReleaseRegistry": {
+      "contract_name": "FirmwareReleaseRegistry",
+      "contract_address": "0x62f0795efe629b55d197c57b86833c3e2602a756",
+      "deploy_tx_hash": "0x392e8a964e61e80bd38b85603b596209f5b7d0fcb29bbac78c8931d6b5160d32",
+      "deploy_block_number": 261,
+      "runtime_code_hash": "0xfa71c29ab33d544d8e19a6b0ffb731aa6e572adbbec9b02444b6ec1a129c2d71",
+      "abi_hash": "0xf709ab6c82559331c592c981f010f55ecdf056140f86fdca39a53244b6c51499"
+    },
+    "OtaAccessGrantRegistry": {
+      "contract_name": "OtaAccessGrantRegistry",
+      "contract_address": "0x92814f57521ba6b6ed2603af5a6114bef2670181",
+      "deploy_tx_hash": "0xd89f29abe5162d714535e661e0977076befaf2667cc100d496f4fc9dd2e40fea",
+      "deploy_block_number": 262,
+      "runtime_code_hash": "0xd586406a89e9d6fc9e77f025fd9ef9715911ab836373eaac722fc82577714dd6",
+      "abi_hash": "0xdb6a565c35ae844a735d0ed519adc405e87fa8849aa053fd342a30a154c2b142",
+      "abi_artifact_mismatch": true
+    },
+    "DigitalKeyRegistry": {
+      "contract_name": "DigitalKeyRegistry",
+      "contract_address": "0x3a92f19a82c3634f0e5ad499f5e4a32fce3b50ff",
+      "deploy_tx_hash": "0xebf4e227ed24c298b4f6e7ec9e9fb41dc9972327ef5404455a70606a181d9647",
+      "deploy_block_number": 263,
+      "runtime_code_hash": "0x6b553d2740c3909d06210524b139dfa043881738e2410e9513ccaf3ff2b5c4a0",
+      "abi_hash": "0x25d11a25cb4a11676c86bf8a738d045127915eae854cd32c597b19de3503f8b6"
+    },
+    "DigitalKeyAccessEvidenceRegistry": {
+      "contract_name": "DigitalKeyAccessEvidenceRegistry",
+      "contract_address": "0xcf542ad7bd9807b56a7085d9d0d6ebe3f200fbc4",
+      "deploy_tx_hash": "0xf305be384724b201e3b1562c2fa4183fe894d44a79a6bc77d1ed74d9454e4c27",
+      "deploy_block_number": 265,
+      "runtime_code_hash": "0x7e25c66ebfb3596fccb932bc8aa7c8f73bffe25302eb7bbdce07e7e6ac91cc2b",
+      "abi_hash": "0x70f2bbacc9305c392731e0144d8483104a193836a38f86b268d05ebbac58b264"
+    },
+    "V2XTrustRegistry": {
+      "contract_name": "V2XTrustRegistry",
+      "contract_address": "0x864a4b177a3b6ed3b5e92ae2257c7b9ec990ae74",
+      "deploy_tx_hash": "0x2b94d5edcb1c5c3f93e2eac1a15be7986c739ea411133cec0f037dd00be409dd",
+      "deploy_block_number": 267,
+      "runtime_code_hash": "0xf31201fbb49ffb818a43e05fa43a80de4301a0cb2f27e68fe5fbae02ce71ec6e",
+      "abi_hash": "0x442943a370a670e5ece3db5582d31f28c22ca34daded4b7230ea76d64072f391"
+    },
+    "V2XEventEvidenceRegistry": {
+      "contract_name": "V2XEventEvidenceRegistry",
+      "contract_address": "0x6388f8fddb8c688a723af9045c4e592de459ebfd",
+      "deploy_tx_hash": "0xc215c799f61d8c87e7576f094d1d5fdd0ba62ec66129018ca656de5ae6996cdb",
+      "deploy_block_number": 268,
+      "runtime_code_hash": "0xf157738b53b6781e86f793d1eaa320616c92e69f640c2fc80c7e4353cb369f11",
+      "abi_hash": "0xad726f1f4f935bb740ea9c629aff25097c3ae0e64bccd977df2afbd1f278940b"
+    },
+    "GatewayEvidenceAnchorRegistry": {
+      "contract_name": "GatewayEvidenceAnchorRegistry",
+      "contract_address": "0xda325e0f568772e67ab8e43cfd698580fe88e407",
+      "deploy_tx_hash": "0x9fcfd3a545eeb98e922d50a408c5f0fb2a29bcd2661f84a16527303b2c764aa4",
+      "deploy_block_number": 269,
+      "runtime_code_hash": "0xa537ad8fa3809faeca5d7ff259b5aaef7cc7b24674e9df77af3d2a0cb4a566f3",
+      "abi_hash": "0xec94d7cfd54e092cffebc0992fb6cab5ab6bb45fe7f5cbafb47c3c698621b3de"
+    },
+    "AuthorizationAuditRegistry": {
+      "contract_name": "AuthorizationAuditRegistry",
+      "contract_address": "0xd7782d91ffcf3abf3b7acf86cc8bd3fe81c01ab1",
+      "deploy_tx_hash": "0xf8c457bdbb2e8d5921d8bddc50b4eef295075b0eb72ca89adc5a6d1e18ffc811",
+      "deploy_block_number": 270,
+      "runtime_code_hash": "0x87a9bb39ea75dc24baca9fb67f803bca78b32887590653e1bbf5d9ff573117b1",
+      "abi_hash": "0x35ddc5c064015dbbd9bfb337e55e65859f49902dc294dc8063106729a4362186"
+    },
+    "EventAuditLog": {
+      "contract_name": "EventAuditLog",
+      "contract_address": "0xde6efe4695713033416561ce0cac878c5ac730bc",
+      "deploy_tx_hash": "0x26933d6a4c5d4435318971727f7c5890baac7db9f693b90e870f5fc95b69760f",
+      "deploy_block_number": 271,
+      "runtime_code_hash": "0x9a34bcba5950aa4be0c6741d139e85635122ad3a6c66676bb49481f0b94fa5fd",
+      "abi_hash": "0x965a71c215daead7f9b89d9ecfc0f78ac5f34b95343788b082fabf360e08eda2"
+    }
+  }
+}

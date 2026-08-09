@@ -1,0 +1,12 @@
+{"time":"2026-08-09T10:48:30.7190335+08:00","level":"INFO","msg":"configuration loaded"}
+{"time":"2026-08-09T10:48:30.7442688+08:00","level":"INFO","msg":"mysql connected"}
+{"time":"2026-08-09T10:48:30.7556416+08:00","level":"INFO","msg":"migrations applied"}
+{"time":"2026-08-09T10:48:30.7641381+08:00","level":"INFO","msg":"minio connected","bucket":"aegisdrive-ota"}
+{"time":"2026-08-09T10:48:30.7673998+08:00","level":"WARN","msg":"besu: contract address file not found, using compiled fallback addresses"}
+{"time":"2026-08-09T10:48:30.772238+08:00","level":"INFO","msg":"besu: loaded deployment manifest","path":"C:\\Users\\29170\\Desktop\\AegisDrive\\deploy\\contracts\\deployment-manifest.json","chain_id":20261209,"genesis_hash":"0xd39b74dc6d5a6041c9afd68a213194c4edaf2b223e23bb01055bc03eb5740ddf","contracts":10}
+{"time":"2026-08-09T10:48:30.8204133+08:00","level":"INFO","msg":"chain identity verified against deployment manifest","chain_id":20261209,"genesis_hash":"0xd39b74dc6d5a6041c9afd68a213194c4edaf2b223e23bb01055bc03eb5740ddf","contracts":10}
+{"time":"2026-08-09T10:48:30.8209468+08:00","level":"INFO","msg":"besu client initialized","rpc_url":"http://127.0.0.1:8555","chain_id":20261209,"signer_addr":"0x7e42dee45fb72d16e27b8b2f1f18427e85417813"}
+{"time":"2026-08-09T10:48:30.8566729+08:00","level":"INFO","msg":"besu: all governance contracts verified on-chain","count":10}
+{"time":"2026-08-09T10:48:30.8829633+08:00","level":"INFO","msg":"besu: all required roles verified"}
+{"time":"2026-08-09T10:48:30.8835219+08:00","level":"INFO","msg":"governance anchor outbox worker started"}
+{"time":"2026-08-09T10:48:30.8840484+08:00","level":"INFO","msg":"starting AegisDrive Go Cloud API","port":"8004","chain_mode":"local","chain_rpc_url":"http://127.0.0.1:8555"}

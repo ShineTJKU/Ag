@@ -1,0 +1,14 @@
+=== deployment-manifest.json structure validation ===
+contract count = 1 1 1 1 1 1 1 1 1 1
+EntityIdentityRegistry: missing=[] addr(0x40)=True tx(0x64)=True rchash(0x64)=True block=260
+FirmwareReleaseRegistry: missing=[] addr(0x40)=True tx(0x64)=True rchash(0x64)=True block=261
+OtaAccessGrantRegistry: missing=[] addr(0x40)=True tx(0x64)=True rchash(0x64)=True block=262
+DigitalKeyRegistry: missing=[] addr(0x40)=True tx(0x64)=True rchash(0x64)=True block=263
+DigitalKeyAccessEvidenceRegistry: missing=[] addr(0x40)=True tx(0x64)=True rchash(0x64)=True block=265
+V2XTrustRegistry: missing=[] addr(0x40)=True tx(0x64)=True rchash(0x64)=True block=267
+V2XEventEvidenceRegistry: missing=[] addr(0x40)=True tx(0x64)=True rchash(0x64)=True block=268
+GatewayEvidenceAnchorRegistry: missing=[] addr(0x40)=True tx(0x64)=True rchash(0x64)=True block=269
+AuthorizationAuditRegistry: missing=[] addr(0x40)=True tx(0x64)=True rchash(0x64)=True block=270
+EventAuditLog: missing=[] addr(0x40)=True tx(0x64)=True rchash(0x64)=True block=271
+all_manifest_fields_valid = True
+chain_id=20261209 network_id=20261209 genesis_hash=0xd39b74dc6d5a6041c9afd68a213194c4edaf2b223e23bb01055bc03eb5740ddf

@@ -18,11 +18,11 @@ import (
 	"aegisdrive/cloud-api-go/internal/application/evidencesvc"
 	"aegisdrive/cloud-api-go/internal/application/healthmatrixsvc"
 	"aegisdrive/cloud-api-go/internal/application/keygrantsvc"
+	"aegisdrive/cloud-api-go/internal/application/operationssvc"
 	"aegisdrive/cloud-api-go/internal/application/opssvc"
 	"aegisdrive/cloud-api-go/internal/application/otainstalltaskssvc"
 	"aegisdrive/cloud-api-go/internal/application/otaprechecksvc"
 	"aegisdrive/cloud-api-go/internal/application/otasvc"
-	"aegisdrive/cloud-api-go/internal/application/operationssvc"
 	"aegisdrive/cloud-api-go/internal/application/reputationsvc"
 	"aegisdrive/cloud-api-go/internal/application/v2xopssvc"
 	"aegisdrive/cloud-api-go/internal/config"
@@ -128,11 +128,41 @@ func main() {
 			}
 		}
 
+		// ---- Chain/contract deployment manifest (fail-closed identity) ----
+		var deploymentManifest *besu.DeploymentManifest
+		if dm, derr := besu.LoadDeploymentManifest(cfg.DeploymentManifestPath); derr != nil {
+			slog.Error("failed to load deployment manifest", "error", derr)
+			if os.Getenv("AEGIS_REQUIRE_CHAIN_MANIFEST") == "true" {
+				os.Exit(1)
+			}
+		} else {
+			deploymentManifest = dm
+		}
+
 		besuClient, err := besu.NewClient(cfg.BesuRPCURL, chainIDInt, cfg.AnchorSignerPrivateKey)
 		if err != nil {
 			slog.Error("failed to create besu client", "error", err)
 		} else {
 			chainRegistry = besu.NewRegistry(besuClient)
+
+			// Fail-closed chain identity: if a deployment manifest is configured,
+			// the connected chain MUST match manifest chain_id + genesis_hash, every
+			// contract must have code, and runtime bytecode hash must match manifest.
+			// Any mismatch is BLOCKED (no warn-and-continue).
+			if deploymentManifest != nil {
+				idCtx, idCancel := context.WithTimeout(context.Background(), 15*time.Second)
+				if idErr := besuClient.VerifyChainIdentityFailClosed(idCtx, deploymentManifest); idErr != nil {
+					idCancel()
+					slog.Error("BLOCKED: chain/contract identity does not match deployment manifest", "error", idErr)
+					os.Exit(1)
+				}
+				idCancel()
+				slog.Info("chain identity verified against deployment manifest",
+					"chain_id", deploymentManifest.ChainID,
+					"genesis_hash", deploymentManifest.GenesisHash,
+					"contracts", len(deploymentManifest.Contracts))
+			}
+
 			slog.Info("besu client initialized",
 				"rpc_url", cfg.BesuRPCURL,
 				"chain_id", chainIDInt,

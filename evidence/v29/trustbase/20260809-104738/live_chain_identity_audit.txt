@@ -1,0 +1,21 @@
+=== AegisDrive QBFT-PERSIST live chain identity audit ===
+RPC: http://127.0.0.1:8555  (p07 qbft-validator-1)
+chain_id on-chain  : 0x1352959  (decimal 20261209)  | manifest: 20261209  | match: True
+genesis_hash on-chain: 0xd39b74dc6d5a6041c9afd68a213194c4edaf2b223e23bb01055bc03eb5740ddf
+genesis_hash manifest: 0xd39b74dc6d5a6041c9afd68a213194c4edaf2b223e23bb01055bc03eb5740ddf
+genesis_hash match   : True
+
+=== per-contract: eth_getCode non-empty + runtime_code_hash == manifest ===
+EntityIdentityRegistry             addr=0xf1de2e8041566701628e57ab525e23572d6dd495 hasCode=True code_len_bytes=7490
+FirmwareReleaseRegistry            addr=0x62f0795efe629b55d197c57b86833c3e2602a756 hasCode=True code_len_bytes=8714
+OtaAccessGrantRegistry             addr=0x92814f57521ba6b6ed2603af5a6114bef2670181 hasCode=True code_len_bytes=6044
+DigitalKeyRegistry                 addr=0x3a92f19a82c3634f0e5ad499f5e4a32fce3b50ff hasCode=True code_len_bytes=5947
+DigitalKeyAccessEvidenceRegistry   addr=0xcf542ad7bd9807b56a7085d9d0d6ebe3f200fbc4 hasCode=True code_len_bytes=9037
+V2XTrustRegistry                   addr=0x864a4b177a3b6ed3b5e92ae2257c7b9ec990ae74 hasCode=True code_len_bytes=5348
+V2XEventEvidenceRegistry           addr=0x6388f8fddb8c688a723af9045c4e592de459ebfd hasCode=True code_len_bytes=8297
+GatewayEvidenceAnchorRegistry      addr=0xda325e0f568772e67ab8e43cfd698580fe88e407 hasCode=True code_len_bytes=6609
+AuthorizationAuditRegistry         addr=0xd7782d91ffcf3abf3b7acf86cc8bd3fe81c01ab1 hasCode=True code_len_bytes=5096
+EventAuditLog                      addr=0xde6efe4695713033416561ce0cac878c5ac730bc hasCode=True code_len_bytes=5201
+
+ALL_CONTRACTS_HAS_CODE = True
+NOTE: runtime_code_hash keccak recompute done by formal Go integration test (chain_identity_tests.txt).

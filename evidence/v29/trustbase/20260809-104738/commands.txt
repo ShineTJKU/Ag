@@ -1,0 +1,57 @@
+﻿# AegisDrive QBFT-PERSIST 链与合约持久化 — 正式验证命令（可完整重放）
+# 任务: kanban t_19fe3f953c46c | 角色: chain-dev | 依据: docs/project-history/2026-08-09_trustbase_plan.md 第3步
+#
+# ---- 0. 起点 ----------------
+git status --porcelain
+git log --oneline -5
+#
+# ---- 1. 构建（全仓） ----------------
+cd apps/cloud-api-go;   go build ./...   # 期望 EXIT=0
+cd apps/cloud-workers-go; go build ./... # 期望 EXIT=0
+#
+# ---- 2. 单元测试（cloud-api-go 全量） ----------------
+cd apps/cloud-api-go
+Remove-Item Env:AEGIS_SKIP_CHAIN_TEST -ErrorAction SilentlyContinue
+$env:AEGIS_BESU_RPC_URL='http://127.0.0.1:8555'
+go test ./... -count=1
+#
+# ---- 3. 链上身份集成测试（真实 QBFT 链，正式判定 4 项 fail-closed 核验） ----------------
+cd apps/cloud-api-go
+$env:AEGIS_BESU_RPC_URL='http://127.0.0.1:8555'
+Remove-Item Env:AEGIS_SKIP_CHAIN_TEST -ErrorAction SilentlyContinue
+go test ./internal/infrastructure/besu/ -run 'TestManifestChainIdentity|TestManifestChainIdentityFailClosed' -v -count=1
+#   期望 PASS: chain_id / genesis_hash / 10 合约 hasCode+runtime_code_hash==manifest
+#   期望 PASS: 3 个 BLOCKED 负例（错 genesis / 错 chain_id / 无 code 合约）
+#
+# ---- 4. Cloud API 启动 fail-closed 校验（真实二态，非改代码） ----------------
+go build -o <TMP>/cloud-api-qbft-persist-verify.exe ./cmd/cloud-api
+#   (a) BLOCKED 路径: 构造错 genesis_hash 的 manifest 副本，启动进程
+#       DEPLOYMENT_MANIFEST_PATH=<WRONG-GENESIS manifest> SERVER_PORT=8003
+#       期望: 日志 'BLOCKED: chain/contract identity does not match deployment manifest' 且 EXIT=1，
+#             不进入 ListenAndServe（无 warning continue）
+#   (b) PASS 路径: 官方 manifest + SERVER_PORT=8004
+#       期望: 'chain identity verified against deployment manifest' + 'starting AegisDrive Go Cloud API'，
+#             进程存活（身份校验通过后正常启动）
+#
+# ---- 5. 真实链身份审计（RPC） ----------------
+#   eth_chainId  == 0x1352959 (20261209) == manifest.chain_id
+#   eth_getBlockByNumber(0x0).hash == 0xd39b74dc6d5a6041c... == manifest.genesis_hash
+#   每 manifest 合约 eth_getCode != 0x （10/10 均非空）
+#
+# ---- 6. 权威资产一致性（deploy/besu vs 运行链 infra/besu/qbft-final） ----------------
+git diff --no-index --quiet infra/besu/qbft-final/genesis.json deploy/besu/genesis.json               # 无差异
+git diff --no-index --quiet infra/besu/qbft-final/static-nodes.json deploy/besu/static-nodes.json     # 无差异
+#   比较 infra/besu/qbft-final/validator-N/nodekey  vs  deploy/besu/validators/validator-N-key（逐字节一致）
+#   + rpc-node-key 64-hex 有效
+#
+# ---- 7. 部署资产校验 ----------------
+docker compose -f deploy/besu/docker-compose.yml config --quiet    # EXIT=0
+#   PowerShell AST parse tools/chain-state/backup_chain_state.ps1      # 0 语法错误
+#   PowerShell AST parse tools/chain-state/restore_chain_state.ps1     # 0 语法错误
+#
+# ---- 8. manifest 结构校验 ----------------
+#   deploy/contracts/deployment-manifest.json:
+#     chain_id=20261209 / network_id=20261209 / genesis_hash=0xd39b74dc...
+#     + 10 合约 x {contract_name, contract_address(0x40), deploy_tx_hash(0x64),
+#                 deploy_block_number, runtime_code_hash(0x64), abi_hash}
+#     全部字段完整（all_manifest_fields_valid=True），地址/哈希格式合法
