@@ -1,0 +1,11 @@
+Relevant staged scope: 31 governance, architecture, project-management, and task metadata files.
+Product source staged: NONE.
+
+Out-of-scope worktree state observed and preserved:
+ M apps/cloud-api-go/internal/infrastructure/migrations/migrations.go
+?? apps/cloud-api-go/internal/infrastructure/migrations/up80.go
+?? apps/cloud-api-go/internal/infrastructure/migrations/up80_integration_test.go
+?? apps/cloud-workers-go/internal/research/g8/g8-out/
+?? services/
+
+The out-of-scope files were not staged or modified by TASK-022.

@@ -1,0 +1,7 @@
+{
+  "task": "TASK-022-GATEWAY-V2-AUTHORIZATION",
+  "governance_commit": "c9b2793",
+  "commit_subject": "chore(governance): authorize AegisTrust gateway v2",
+  "recorded_at": "2026-08-09T23:12:00+08:00",
+  "product_source_paths_in_commit": []
+}

@@ -1,0 +1,18 @@
+CHECK 1: staged whitespace/error check
+exit_code=0
+result=PASS
+
+CHECK 2: authorization state trace
+exit_code=0
+result=PASS
+observed: CR-004 AUTHORIZED/RATIFIED/NOT_STARTED; TASK-013..020 RATIFIED; implementation NOT_STARTED; TASK-013..020 still BLOCKED before release commit.
+
+CHECK 3: staged product-source boundary
+exit_code=0
+result=PASS
+observed: no staged path under apps, packages, services, or cockpit-runtime.
+
+GLOBAL WORKTREE NOTE:
+Unscoped git diff --check is blocked by a pre-existing trailing blank line in
+apps/cloud-api-go/internal/infrastructure/migrations/migrations.go. TASK-022 forbids changing that file;
+the scoped staged check is the task gate and passed.

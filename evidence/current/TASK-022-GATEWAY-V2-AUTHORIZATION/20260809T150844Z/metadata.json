@@ -1,0 +1,33 @@
+{
+  "task": "TASK-022-GATEWAY-V2-AUTHORIZATION",
+  "cr": "CR-004",
+  "base_commit": "d266b54c5ae00fe9981f348f4418728d358f2943",
+  "candidate_commit": "c9b2793",
+  "result": "PASS",
+  "started_at": "2026-08-09T23:08:44+08:00",
+  "completed_at": "2026-08-09T23:10:00+08:00",
+  "changed_paths": [
+    "docs/architecture/aegistrust_gateway_v2_design.md",
+    "docs/governance/change-requests/CR-004-aegistrust-gateway-v2.md",
+    "docs/governance/change-requests/README.md",
+    "docs/project-management/**",
+    "tasks/active/TASK-021-GATEWAY-V2-PLANNING.md",
+    "tasks/active/TASK-022-GATEWAY-V2-AUTHORIZATION.md",
+    "tasks/blocked/TASK-013-GATEWAY-V2-FOUNDATION.md",
+    "tasks/blocked/TASK-014-GATEWAY-V2-AUTHORITY.md",
+    "tasks/blocked/TASK-015-GATEWAY-V2-OTA.md",
+    "tasks/blocked/TASK-016-GATEWAY-V2-DIGITALKEY.md",
+    "tasks/blocked/TASK-017-GATEWAY-V2-V2X.md",
+    "tasks/blocked/TASK-018-GATEWAY-V2-EVIDENCE.md",
+    "tasks/blocked/TASK-019-GATEWAY-V2-AAOS.md",
+    "tasks/blocked/TASK-020-GATEWAY-V2-CUTOVER.md"
+  ],
+  "failed_checks": [],
+  "environment": {
+    "os": "Windows amd64",
+    "toolchain": "PowerShell; Git",
+    "python": "not used",
+    "node": "not used",
+    "go": "go1.24.13 windows/amd64"
+  }
+}
