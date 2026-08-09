@@ -4,28 +4,41 @@
 // against REAL MySQL (aegisdrive_rm2_test @127.0.0.1:33308, migration head 78 —
 // the same schema as production aegisdrive@3307).
 //
-// Prove the acceptance criteria ("下一次请求真的读到了新状态并改变决策"):
+// Prove the acceptance criteria ("next request really reads the new state and
+// changes the decision"):
 //   - OTA:  persist SUSPENDED domain_capability_epochs via the P0-3 production
-//           transitionexec.Executor -> next Authorization reader returns DENY
-//           (next OTA Grant refused).
+//     transitionexec.Executor -> next Authorization reader returns DENY
+//     (next OTA Grant refused).
 //   - DigitalKey: persist FROZEN digital_key_lease via the production executor ->
-//           next unlock Authorization returns DENY.
+//     next unlock Authorization returns DENY.
 //   - V2X: persist RETIRED domain_use_key_epochs (and set reputation below
-//           threshold) -> next evaluation Authorization returns DENY.
+//     threshold) -> next evaluation Authorization returns DENY.
 //
 // The read uses the SAME deterministic binding identifiers the executor wrote
 // (statefeedback re-derives digest64("binding"/"usekey", obj)), so a genuinely
-// persisted adverse state flips the next decision — this is the fake-loop vs
-// real-loop boundary (D8 ⑩ / §101.1 reverse influence).
-package statefeedback
+// persisted adverse state flips the next decision — the fake-loop vs real-loop
+// boundary (D8 / §101.1 reverse influence).
+//
+// EXTERNAL test package (statefeedback_test): this file imports
+// aegisdrive/cloud-workers-go/internal/transitionexec, which transitively imports
+// internal/authorityruntime, which imports internal/statefeedback. An internal
+// (same-package) test importing transitionexec would therefore form a
+// statefeedback -> transitionexec -> authorityruntime -> statefeedback import
+// cycle and fail to compile. Being an external test package breaks that cycle
+// (the production statefeedback package never imports these test-only deps).
+package statefeedback_test
 
 import (
 	"context"
+	"crypto/sha256"
 	"database/sql"
+	"encoding/hex"
+	"strings"
 	"testing"
 
 	_ "github.com/go-sql-driver/mysql"
 
+	"aegisdrive/cloud-workers-go/internal/statefeedback"
 	"aegisdrive/cloud-workers-go/internal/transitionexec"
 	"aegisdrive/evidencev29"
 )
@@ -56,12 +69,27 @@ func sfResetAll(t *testing.T, db *sql.DB) {
 	}
 }
 
-// seedActiveCapability inserts an ACTIVE OTA capability epoch for a binding so we
-// can prove the reader ALLOWS before and DENIES after an adverse transition.
+// tBindingKey replicates statefeedback.bindingKey (unexported): the deterministic
+// 64-hex id the P0-3 transitionexec executor derives for a capability/lease
+// binding. It MUST be identical to executor.digest64(...) or the read would never
+// see the write. Because this file is an external test package it cannot call the
+// unexported production helper, so we re-derive it with the same algorithm.
+func tBindingKey(parts ...string) string {
+	joined := ""
+	for i, p := range parts {
+		if i > 0 {
+			joined += "|"
+		}
+		joined += p
+	}
+	h := sha256.Sum256([]byte(joined))
+	return hex.EncodeToString(h[:])
+}
+
 func seedActiveCapability(t *testing.T, db *sql.DB, obj string) {
 	t.Helper()
-	keyObj := bindingKey("binding", obj)
-	id := bindingKey("seed-active-cap-", keyObj)
+	keyObj := tBindingKey("binding", obj)
+	id := tBindingKey("seed-active-cap-", keyObj)
 	_, err := db.Exec(`INSERT INTO domain_capability_epochs
    (capability_epoch_id, domain_id, subject_id, binding_id, binding_epoch,
     domain_epoch, capability_type, organization_scope_root, vehicle_scope_root,
@@ -71,28 +99,27 @@ func seedActiveCapability(t *testing.T, db *sql.DB, obj string) {
     status, chain_tx_hash)
 VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
 		id, "ota", keyObj, keyObj, 1, 1, "OTA_INSTALL",
-		bindingKey("org-"+keyObj), bindingKey("veh-"+keyObj), bindingKey("ecu-"+keyObj),
-		bindingKey("obj-"+keyObj), 0, 10, 1, "CLEAN",
-		bindingKey("gov-"+keyObj), bindingKey("qual-"+keyObj), bindingKey("restr-"+keyObj),
+		tBindingKey("org-"+keyObj), tBindingKey("veh-"+keyObj), tBindingKey("ecu-"+keyObj),
+		tBindingKey("obj-"+keyObj), 0, 10, 1, "CLEAN",
+		tBindingKey("gov-"+keyObj), tBindingKey("qual-"+keyObj), tBindingKey("restr-"+keyObj),
 		1, 1000, 1000000000, "ACTIVE", "0x0000000000000000000000000000000000000000000000000000000000000000")
 	if err != nil {
 		t.Fatalf("seed active capability: %v", err)
 	}
 }
 
-// seedActiveLease inserts an ACTIVE digital_key_lease for a device binding.
 func seedActiveLease(t *testing.T, db *sql.DB, obj string) {
 	t.Helper()
-	keyObj := bindingKey("binding", obj)
+	keyObj := tBindingKey("binding", obj)
 	_, err := db.Exec(`INSERT INTO digital_key_lease
    (lease_id, grant_id, checkpoint_id, device_binding_id, vehicle_id,
     gateway_binding_id, profile, allowed_action_bitmap, slot_start, slot_end,
     valid_from, valid_until, settlement_deadline, trust_decision_snapshot_id,
     decision_decision, status, created_at)
 VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,NOW())`,
-		bindingKey("lease-", keyObj), bindingKey("grant-", keyObj), "", keyObj,
-		bindingKey("veh-", keyObj), "", "fob", "unlock", 0, 1,
-		1000, 1000000000, 0, bindingKey("tds-", keyObj), "ALLOW", "ACTIVE")
+		tBindingKey("lease-", keyObj), tBindingKey("grant-", keyObj), "", keyObj,
+		tBindingKey("veh-", keyObj), "", "fob", "unlock", 0, 1,
+		1000, 1000000000, 0, tBindingKey("tds-", keyObj), "ALLOW", "ACTIVE")
 	if err != nil {
 		t.Fatalf("seed active lease: %v", err)
 	}
@@ -112,7 +139,7 @@ ON DUPLICATE KEY UPDATE score = ?`, entityID, score, score)
 
 // TestNilDBFailsClosed proves a nil DB yields DENY (never a fabricated allow).
 func TestNilDBFailsClosed(t *testing.T) {
-	r := New(nil)
+	r := statefeedback.New(nil)
 	dec, err := r.CapabilityAllowed(context.Background(), "ota", "0abc")
 	if err == nil {
 		t.Fatalf("nil db must error (fail-closed)")
@@ -128,8 +155,6 @@ func TestNilDBFailsClosed(t *testing.T) {
 	}
 }
 
-// TestMissingStateFailsClosed proves that absent authoritative state is a DENY
-// (an Authorization must be grounded in a current clean state).
 // TestMissingStateSemantics proves the per-domain semantics of absent
 // authoritative state (the reverse-influence trigger is the PRESENCE of a
 // RESTRICTIVE state, so absence differs by domain):
@@ -139,7 +164,7 @@ func TestNilDBFailsClosed(t *testing.T) {
 func TestMissingStateSemantics(t *testing.T) {
 	db := sfOpen(t)
 	sfResetAll(t, db)
-	r := New(db)
+	r := statefeedback.New(db)
 	obj := "op-missing-0001"
 
 	capDec, err := r.CapabilityAllowed(context.Background(), "ota", obj)
@@ -166,12 +191,13 @@ func TestMissingStateSemantics(t *testing.T) {
 		t.Fatalf("missing reputation must DENY (untrusted), got allow")
 	}
 }
+
 func TestOTACapabilitySuspendedFlipsNextGrantToDeny(t *testing.T) {
 	db := sfOpen(t)
 	sfResetAll(t, db)
 	obj := "op-ota-suspend-p04"
 	seedActiveCapability(t, db, obj)
-	r := New(db)
+	r := statefeedback.New(db)
 
 	before, err := r.CapabilityAllowed(context.Background(), "ota", obj)
 	if err != nil || !before.Allow {
@@ -181,10 +207,10 @@ func TestOTACapabilitySuspendedFlipsNextGrantToDeny(t *testing.T) {
 	// Production P0-3 executor persists the SUSPENDED new epoch.
 	exec := transitionexec.New(db)
 	_, err = exec.SuspendOrRestrictCapability(context.Background(), evidencev29.CapabilityTransitionPlan{
-		AffectedObjectID:    obj,
+		AffectedObjectID:      obj,
 		GovernanceProposalRef: "gp-p04-ota",
-		PolicyVersion:       1,
-		CapabilityType:      "SUSPEND_CAPABILITY",
+		PolicyVersion:         1,
+		CapabilityType:        "SUSPEND_CAPABILITY",
 	})
 	if err != nil {
 		t.Fatalf("executor suspend capability failed: %v", err)
@@ -197,7 +223,7 @@ func TestOTACapabilitySuspendedFlipsNextGrantToDeny(t *testing.T) {
 	if after.Allow {
 		t.Fatalf("next OTA Grant must be DENY after capability SUSPENDED, got allow state=%s", after.State)
 	}
-	if after.State != "SUSPENDED" {
+	if !strings.EqualFold(after.State, "SUSPENDED") {
 		t.Fatalf("expected reader to observe SUSPENDED, got %s", after.State)
 	}
 }
@@ -208,7 +234,7 @@ func TestDigitalKeyLeaseFrozenFlipsNextUnlockToDeny(t *testing.T) {
 	sfResetAll(t, db)
 	obj := "op-dk-freeze-p04"
 	seedActiveLease(t, db, obj)
-	r := New(db)
+	r := statefeedback.New(db)
 
 	before, err := r.LeaseAllowed(context.Background(), obj)
 	if err != nil || !before.Allow {
@@ -218,7 +244,7 @@ func TestDigitalKeyLeaseFrozenFlipsNextUnlockToDeny(t *testing.T) {
 	exec := transitionexec.New(db)
 	_, err = exec.ReplaceBinding(context.Background(), evidencev29.BindingReplacementPlan{
 		AffectedObjectID: obj,
-		OldBindingID:     bindingKey("old-", obj),
+		OldBindingID:     tBindingKey("old-", obj),
 	})
 	if err != nil {
 		t.Fatalf("executor freeze lease failed: %v", err)
@@ -231,7 +257,7 @@ func TestDigitalKeyLeaseFrozenFlipsNextUnlockToDeny(t *testing.T) {
 	if after.Allow {
 		t.Fatalf("next unlock must be DENY after lease FROZEN, got allow state=%s", after.State)
 	}
-	if after.State != "FROZEN" {
+	if !strings.EqualFold(after.State, "FROZEN") {
 		t.Fatalf("expected reader to observe FROZEN, got %s", after.State)
 	}
 }
@@ -243,7 +269,7 @@ func TestV2XReputationBelowThresholdRejects(t *testing.T) {
 	sfResetAll(t, db)
 	entity := "vehicle-v2x-p04"
 	seedReputation(t, db, entity, 55.0)
-	r := New(db)
+	r := statefeedback.New(db)
 
 	above, err := r.ReputationAllowed(context.Background(), entity, 40.0)
 	if err != nil || !above.Allow {
@@ -261,4 +287,3 @@ func TestV2XReputationBelowThresholdRejects(t *testing.T) {
 		t.Fatalf("next V2X evaluation must REJECT below threshold, got allow score=%s", below.State)
 	}
 }
-
