@@ -1,0 +1,12 @@
+﻿{
+    "container_redis_demo":  "aegisdrive-redis:6379",
+    "manifest":  "deploy/contracts/deployment-manifest.json",
+    "go":  "go version go1.24.13 windows/amd64",
+    "pwsh":  "5.1.26100.8875",
+    "os":  "Windows_NT",
+    "python":  "Python 3.14.0",
+    "besu_rpc":  "http://127.0.0.1:8555",
+    "docker":  "Docker version 29.5.3, build d1c06ef",
+    "db_target_real_test":  "aegisdrive_rm2_test@127.0.0.1:33308",
+    "container_mysql_demo":  "aegisdrive-mysql:3307"
+}

@@ -1,0 +1,19 @@
+# DEMO-ENV-RESET reproduction commands (all REAL, all ran against the live demo stack)
+# 1. Reset pipeline — DryRun (env separation + chain identity + manifest + health, read-only)
+pwsh -NoProfile -ExecutionPolicy Bypass -File tools/environment/reset_demo_environment.ps1
+#    -> reset_dryrun_evidence.txt
+
+# 2. Seed loader (real production HTTP API against cloud-api 8000)
+$env:AEGIS_BOOTSTRAP_ADMIN_PASSWORD = 'AegisDrive@123456'
+python tools/environment/seed_demo.py
+#    -> seed_demo_evidence.txt
+
+# 3. Real-DB migration chain verification (1..79) against isolated RM2 test MySQL 33308
+cd apps/cloud-api-go
+$env:AEGIS_TEST_MYSQL_DSN     = 'aegis_rm2_test:rm2_test_pw_2026@tcp(127.0.0.1:33308)/aegisdrive_rm2_test?parseTime=true&multiStatements=true'
+$env:AEGIS_BOOTSTRAP_ADMIN_PASSWORD = 'AegisDrive@123456'
+go test -tags=integration -run 'TestUp(6[89]|7[0-9])RealDB' -v ./internal/infrastructure/migrations/
+#    -> migration_real_db_test.txt
+
+# 4. Destructive full reset (NOT run in this delivery — see final-report: targets demo/dev env)
+# pwsh -NoProfile -ExecutionPolicy Bypass -File tools/environment/reset_demo_environment.ps1 -ExecuteFullReset

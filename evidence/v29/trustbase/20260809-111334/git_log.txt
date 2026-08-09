@@ -1,0 +1,8 @@
+﻿9cbdc17 chore(chain): QBFT-PERSIST evidence set candidate_commit to feature commit 90db664 + regenerate manifest
+19e905d chore(chain): QBFT-PERSIST evidence pin candidate_commit to final HEAD dffc1c1
+dffc1c1 chore(chain): QBFT-PERSIST evidence finalize - candidate_commit + final porcelain + manifest.sha256
+90db664 feat(chain): QBFT-PERSIST 链与合约持久化 - deploy/besu 4 节点 QBFT + deployment manifest + Cloud API fail-closed 校验 + backup/restore
+2d9b3ec docs(evidence): FRESH-CLONE-REPRO 可复现构建 final-report + 七件套 (t_19fe3f953c46b)
+98df5d7 docs(evidence): G1-WORKTREE-HYGIENE final-report + seven-piece evidence (t_19fe3f953c169)
+7b78419 chore(g1): HYGIENE-GENERATED untrack live-regen dashboard + final GENERATED gitignore rules
+5a03841 docs(g1): HYGIENE-DOCS-EVIDENCE commit uncommitted project-history plan/audit docs + evidence deliverables

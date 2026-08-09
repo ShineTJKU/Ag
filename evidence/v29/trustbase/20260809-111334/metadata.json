@@ -1,0 +1,36 @@
+﻿{
+    "task":  "t_19fe3f953c46d",
+    "role":  "backend-dev",
+    "title":  "DEMO-ENV-RESET 环境重置+seed",
+    "cr":  null,
+    "base_commit":  "9cbdc1751aabe1748f858ab45bd61deb49c0d8b1",
+    "candidate_commit":  "bc7a36269029363248eac7aaed0c0d2fcd80bfe7",
+    "result":  "PASS",
+    "started_at":  "2026-08-09T10:53:00+08:00",
+    "completed_at":  "2026-08-09T11:13:54+08:00",
+    "changed_paths":  [
+                          "seed/demo/digital-key.json",
+                          "seed/demo/gateways.json",
+                          "seed/demo/identities.json",
+                          "seed/demo/ota.json",
+                          "seed/demo/v2x.json",
+                          "seed/demo/vehicles.json",
+                          "tools/environment/README.md",
+                          "tools/environment/reset_demo_environment.ps1",
+                          "tools/environment/seed_demo.py"
+                      ],
+    "failed_checks":  [
+                          "FullReset destructive wipe of live acceptance/reference demo DB was intentionally NOT executed (see final-report separation rationale)"
+                      ],
+    "environment":  {
+                        "demo_redis":  "aegisdrive-redis@127.0.0.1:6379",
+                        "real_db_test":  "aegisdrive_rm2_test@127.0.0.1:33308",
+                        "demo_db":  "aegisdrive-mysql@127.0.0.1:3307",
+                        "go":  "go version go1.24.13 windows/amd64",
+                        "pwsh":  "5.1.26100.8875",
+                        "os":  "Windows 11",
+                        "python":  "Python 3.14.0",
+                        "besu_rpc":  "http://127.0.0.1:8555",
+                        "chain_manifest":  "deploy/contracts/deployment-manifest.json"
+                    }
+}

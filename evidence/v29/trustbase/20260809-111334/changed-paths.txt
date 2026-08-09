@@ -1,0 +1,9 @@
+﻿seed/demo/digital-key.json
+seed/demo/gateways.json
+seed/demo/identities.json
+seed/demo/ota.json
+seed/demo/v2x.json
+seed/demo/vehicles.json
+tools/environment/README.md
+tools/environment/reset_demo_environment.ps1
+tools/environment/seed_demo.py

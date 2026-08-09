@@ -1,0 +1,5 @@
+﻿{
+    "branch":  "main",
+    "toplevel":  "C:/Users/29170/Desktop/AegisDrive",
+    "head":  "9cbdc1751aabe1748f858ab45bd61deb49c0d8b1"
+}
