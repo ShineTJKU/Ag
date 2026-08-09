@@ -1,0 +1,12 @@
+timestamp=2026-08-10T04:00:00Z
+os=Windows PowerShell
+repo=C:\Users\29170\Desktop\AegisDrive
+go=go1.24.13 windows/amd64
+system_commit=9e206c1
+fresh_archive=PASS (temporary archive outside repository)
+docker_compose_config=PASS
+docker_build=TIMEOUT/SKIPPED
+android_gradle_wrapper=absent
+live_compose_e2e=not_run
+aaos_emulator_screenshots=not_run
+performance_benchmark=not_run

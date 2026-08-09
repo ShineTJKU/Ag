@@ -1,0 +1,5 @@
+infra/docker/Dockerfile.gateway-v2
+infra/docker/docker-compose.aegisdrive-final.yml
+scripts/verification/aegistrust_gateway_v2/system.ps1
+tests/contracts/gateway_v2/contract.ps1
+docs/audit/GATEWAY-V2-AUDIT-20260810.md

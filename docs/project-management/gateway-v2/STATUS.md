@@ -5,10 +5,10 @@ Last updated: 2026-08-10
 ## Executive Status
 
 ```text
-Overall: G5_AAOS_ACCEPTED / G6_SYSTEM_AUTHORIZED
-Implementation: FOUNDATION_COMPLETED / AUTHORITY_COMPLETED / OTA_COMPLETED / DK_COMPLETED / V2X_COMPLETED / EVIDENCE_COMPLETED / AAOS_COMPLETED / SYSTEM_IN_PROGRESS
-Validation: FOUNDATION_VALIDATED / AUTHORITY_VALIDATED / OTA_VALIDATED / DK_VALIDATED / V2X_VALIDATED / EVIDENCE_VALIDATED / AAOS_VALIDATED / SYSTEM_UNTESTED
-Acceptance: FOUNDATION_ACCEPTED / AUTHORITY_ACCEPTED / OTA_ACCEPTED / DK_ACCEPTED / V2X_ACCEPTED / EVIDENCE_ACCEPTED / AAOS_ACCEPTED / SYSTEM_NOT_REVIEWED
+Overall: G5_AAOS_ACCEPTED / G6_SYSTEM_BLOCKED_EXTERNAL
+Implementation: FOUNDATION_COMPLETED / AUTHORITY_COMPLETED / OTA_COMPLETED / DK_COMPLETED / V2X_COMPLETED / EVIDENCE_COMPLETED / AAOS_COMPLETED / SYSTEM_IMPLEMENTED
+Validation: FOUNDATION_VALIDATED / AUTHORITY_VALIDATED / OTA_VALIDATED / DK_VALIDATED / V2X_VALIDATED / EVIDENCE_VALIDATED / AAOS_VALIDATED / SYSTEM_VALIDATED_WITH_EXTERNAL_SKIPS
+Acceptance: FOUNDATION_ACCEPTED / AUTHORITY_ACCEPTED / OTA_ACCEPTED / DK_ACCEPTED / V2X_ACCEPTED / EVIDENCE_ACCEPTED / AAOS_ACCEPTED / SYSTEM_BLOCKED
 ```
 
 ## Workstream Status
@@ -24,25 +24,25 @@ Acceptance: FOUNDATION_ACCEPTED / AUTHORITY_ACCEPTED / OTA_ACCEPTED / DK_ACCEPTE
 | V2X | TASK-017 | ACCEPTED | `fb42230`, `evidence/current/TASK-017-GATEWAY-V2-V2X/20260810T023000Z/` | 进入 evidence |
 | Evidence feedback | TASK-018 | ACCEPTED | `0cbeea1`, `evidence/current/TASK-018-GATEWAY-V2-EVIDENCE/20260810T030000Z/` | 进入 AAOS |
 | AAOS | TASK-019 | ACCEPTED | `ae89892`, `evidence/current/TASK-019-GATEWAY-V2-AAOS/20260810T033000Z/` | 进入 system |
-| System/cutover | TASK-020 | AUTHORIZED / NOT_STARTED | `ae89892` base | fresh-clone/攻击/切换审计 |
+| System/cutover | TASK-020 | BLOCKED_FOR_CUTOVER | `9e206c1`, `evidence/current/TASK-020-GATEWAY-V2-CUTOVER/20260810T040000Z/` | 补齐外部环境后重审 |
 
 ## Current Blockers
 
 | ID | Blocker | Owner | Resolution |
 |----|---------|-------|------------|
 | GW-BLK-02 | TASK-020 系统门禁需逐项冻结证据 | Converger | TASK-020 审计后决定 |
-| GW-BLK-03 | KERI/Authority/AAOS 依赖尚未验证 | Future implementers | 按 Gate 验证，不提前声称可用 |
+| GW-BLK-03 | KERI/Authority/AAOS 依赖尚未完全验证 | Future implementers | KERI/Authority package pass；AAOS APK/emulator 外部环境待补 |
 | GW-BLK-04 | 全仓库工作树仍有大量其他未提交文件 | Project governance | 每任务隔离范围与 changed-paths |
 
 ## Next Three Actions
 
-1. 实现 Agent 从 `ae89892` 的冻结基线执行 TASK-020。
-2. 只修改 TASK-020 允许路径并产生系统攻击/崩溃/切换证据。
-3. TASK-020 独立审计后形成是否切换旧 Gateway 的结论。
+1. 提供 pinned Gradle wrapper/Android plugin cache，完成 APK/lint/emulator 证据。
+2. 在可用 Docker 环境执行 live 三域 E2E、crash/retry、性能与镜像构建。
+3. 基于 `9e206c1` 重跑 TASK-020 独立审计；在此之前旧 Gateway 保持不变。
 
 ## Status Integrity
 
 - `AUTHORIZED` 只批准变更边界，不表示实现或验收完成。
 - `BLOCKED` 不是失败，也不是进行中。
-- Foundation、Authority/KERI、OTA、Digital Key、V2X、Evidence 与 AAOS source contract 已进入受控提交；系统切换仍需 TASK-020 审计，不提前宣称完成。
+- Foundation、Authority/KERI、OTA、Digital Key、V2X、Evidence 与 AAOS source contract 已进入受控提交；系统切换因外部门禁缺失保持 BLOCKED。
 - 旧 Gateway 的已有代码和历史报告不能作为 Gateway V2 的完成证据。

@@ -5,12 +5,12 @@
 | 字段 | 值 |
 |------|-----|
 | decision_status | RATIFIED |
-| implementation_status | NOT_STARTED |
-| validation_status | UNTESTED |
+| implementation_status | IMPLEMENTED_VERIFIED |
+| validation_status | VALIDATED_WITH_EXTERNAL_SKIPS |
 | integration_status | NOT_COMMITTED |
-| acceptance_status | NOT_REVIEWED |
-| final_status | AUTHORIZED |
-| commit | NONE |
+| acceptance_status | BLOCKED |
+| final_status | BLOCKED |
+| commit | 9e206c1 |
 | cr | CR-004 |
 | 能力切片 | gateway-runtime / ota / digital-key / v2x / evidence / console |
 | base_commit | ae89892 |
@@ -63,3 +63,11 @@ TASK-019 已于 `ae89892` ACCEPTED，证据位于
 `evidence/current/TASK-019-GATEWAY-V2-AAOS/20260810T033000Z/`。按前置门禁释放
 TASK-020；Android APK 构建环境限制已在 TASK-019 证据中保留，系统门禁不得将其
 改写为 PASS。
+
+## 系统审计收敛
+
+TASK-020 的实现与系统脚本提交为 `9e206c1`。审计证据位于
+`evidence/current/TASK-020-GATEWAY-V2-CUTOVER/20260810T040000Z/`，结果为
+`AUDIT_PASSED_WITH_LIMITATIONS`：Go 域、攻击契约、fresh archive 和 compose
+config 通过；Android Gradle/emulator、live compose E2E、性能和 Docker build
+仍为外部环境 SKIPPED/TIMEOUT。因此不得更新为 ACCEPTED，不得切换或删除旧 Gateway。

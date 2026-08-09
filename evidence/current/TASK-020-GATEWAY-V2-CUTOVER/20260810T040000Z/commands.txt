@@ -1,0 +1,16 @@
+powershell -NoProfile -File scripts/verification/aegistrust_gateway_v2/system.ps1
+PASS: authority, OTA, Digital Key, V2X, evidence, presentation source contract, full Gateway Go tests, compose config
+LIMITATION: AAOS_BUILD_SKIPPED_EXTERNAL_DEPENDENCY
+RESULT: SYSTEM_PASS_WITH_EXTERNAL_AAOS_BUILD_SKIP
+
+docker compose -f infra/docker/docker-compose.aegisdrive-final.yml --profile gateway-v2 config --quiet
+PASS: compose configuration valid
+
+docker compose -f infra/docker/docker-compose.aegisdrive-final.yml --profile gateway-v2 build gateway-v2
+SKIPPED/TIMEOUT: build exceeded the local execution window while resolving the root build context; no image was promoted
+
+git archive HEAD | tar -xf - (fresh archive smoke)
+PASS: required Gateway V2 and AAOS contract paths present in fresh archive
+
+git diff --name-only -- cockpit-runtime/gateway-cpp
+PASS: no legacy Gateway path changed
