@@ -1,0 +1,14 @@
+{
+  "schema_version": "1.0",
+  "env_kind": "demo/dev",
+  "policy": "seed a baseline digital-key authorization via POST /api/v1/digital-key/authorizations using the enrolled P08-GW1 gateway identity (P-256 PoP). No secrets committed.",
+  "authorizations": [
+    {
+      "label": "demo-dk-valid",
+      "vehicle": "P08-V1",
+      "gateway": "P08-GW1",
+      "expected_state": "active",
+      "note": "Canonical digital-key demo authorization."
+    }
+  ]
+}

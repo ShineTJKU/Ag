@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "env_kind": "demo/dev",
+  "policy": "public descriptors only; P-256 PoP keypair generated at reset time (runtime/demo-seed/), never committed.",
+  "gateways": [
+    {
+      "gateway_id": "P08-GW1",
+      "model": "AegisDrive Gateway",
+      "fleet": "aegisdrive-demo",
+      "enroll_via": "POST /api/v1/gateways/enroll",
+      "profile_read": "GET /api/v1/gateways/{id}/profile (JWT-free gateway-accessible route, gated by enrolled gateway identity)",
+      "keypair": {
+        "generated_at_reset": true,
+        "public_path": "runtime/demo-seed/gw-p08-gw1.pub.pem",
+        "private_path": "runtime/demo-seed/gw-p08-gw1.priv.pem",
+        "key_type": "P256"
+      },
+      "note": "Canonical demo gateway used by the digital-key and OTA PoP flows."
+    }
+  ]
+}

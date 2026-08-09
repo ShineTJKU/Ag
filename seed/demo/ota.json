@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0",
+  "env_kind": "demo/dev",
+  "policy": "demo OTA baseline seeded through production API (/api/v1/ota/releases/upload, /publish, /campaigns, /campaigns/{id}/start, /access-grants). Firmware objects are minimal placeholder payloads; no OTA_ROOT binary is committed.",
+  "firmware_release": {
+    "release_id_prefix": "demo-ota-rel",
+    "version": "1.0.0-demo",
+    "model": "AegisDrive Gateway",
+    "vehicle": "P08-V1",
+    "chunk_size": 1048576
+  },
+  "campaign": {
+    "name_prefix": "demo-ota-camp",
+    "targets": ["P08-V1"],
+    "start_scheduled": true
+  },
+  "access_grant": {
+    "target_vehicle": "P08-V1"
+  }
+}

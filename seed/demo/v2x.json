@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0",
+  "env_kind": "demo/dev",
+  "policy": "seed a trusted V2X node descriptor for the demo reputation baseline. V2X event/reputation flows stay on the production chain & settlement path.",
+  "nodes": [
+    {
+      "sender_id": "demo-v2x-trusted-01",
+      "trust_class": "trusted",
+      "note": "Trusted V2X participant for the 'v2x-trusted' demo scenario."
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "env_kind": "demo/dev",
+  "policy": "public descriptors only; private keypairs generated at reset time into runtime/demo-seed/ (gitignored); P-256 (ES256 / low-S) signing keys, never committed.",
+  "admin": {
+    "username": "admin",
+    "role": "platform_admin",
+    "password_env": "AEGIS_BOOTSTRAP_ADMIN_PASSWORD",
+    "note": "Admin account is seeded by migration up22 seed_admin_user_and_default_data using the AEGIS_BOOTSTRAP_ADMIN_PASSWORD env; this entry only records the canonical admin identity for demo references."
+  },
+  "operators": [
+    {
+      "id": "op-oem-01",
+      "entity": "oem",
+      "display_name": "Demo OEM Fleet Operator",
+      "signer_public_ref": "runtime/demo-seed/op-oem-01.pub.pem",
+      "key_type": "P256",
+      "used_by": ["ota", "digital-key"]
+    }
+  ],
+  "note": "identities.json defines the identity actors the demo seed drives through the production HTTP API (/api/v1/auth/login, /api/v1/gateways/enroll). It does NOT carry any private key material."
+}

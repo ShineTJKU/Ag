@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0",
+  "env_kind": "demo/dev",
+  "vehicles": [
+    {
+      "vin": "P08-V1",
+      "model": "AegisDrive Demo Vehicle",
+      "fleet": "aegisdrive-demo",
+      "via": "POST /api/v1/vehicles/register",
+      "note": "Canonical OTA campaign target vehicle."
+    },
+    {
+      "vin": "P08-V2",
+      "model": "AegisDrive Demo Vehicle 2",
+      "fleet": "aegisdrive-demo",
+      "via": "POST /api/v1/vehicles/register",
+      "note": "Secondary OTA / digital-key scenario vehicle."
+    }
+  ]
+}
