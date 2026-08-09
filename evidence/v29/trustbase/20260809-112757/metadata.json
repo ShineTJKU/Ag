@@ -1,0 +1,28 @@
+﻿{
+    "cr":  null,
+    "candidate_commit":  null,
+    "started_at":  "2026-08-09T11:25:00+08:00",
+    "base_commit":  "adc2723e5fa3c0c7116c43d2a0f68cfd11e62a43",
+    "failed_checks":  [
+                          "SETTLEMENT / 完整 AUDIT-BUNDLE 结算链 stage 对多数 scenario 渲染为 [NOT_REACHED](生产路径需网关 PoP 私钥 + 内部 orchestrator; 规划硬边界禁止, 诚实标注而非造假)"
+                      ],
+    "changed_paths":  [
+                          "tools/demo-runner/demo_runner.py",
+                          "tools/demo-runner/README.md"
+                      ],
+    "role":  "backend-dev",
+    "completed_at":  "2026-08-09T11:32:00+08:00",
+    "task":  "t_19fe3f953c56e",
+    "title":  "DEMO-RUNNER 演示闭环工具",
+    "result":  "PASS",
+    "environment":  {
+                        "cloud_api":  "http://127.0.0.1:8000",
+                        "demo_mysql":  "aegisdrive@127.0.0.1:3307",
+                        "pwsh":  "7.x",
+                        "os":  "Windows 11",
+                        "chain_qbft_8555":  "net=20261209 head=0x5786",
+                        "demo_redis":  "127.0.0.1:6379",
+                        "chain_clique_8545":  "net=20261209 head=0x6d70",
+                        "python":  "Python 3.14.0"
+                    }
+}

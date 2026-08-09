@@ -1,0 +1,10 @@
+﻿{
+  \"os\": \"Windows 11\",
+  \"python\": Python 3.14.0,
+  \"cloud_api\": \"http://127.0.0.1:8000\",
+  \"chain_qbft_8555\": {\"net_version\": \"20261209\", \"head\": \"0x5786\"},
+  \"chain_clique_8545\": {\"net_version\": \"20261209\", \"head\": \"0x6d70\"},
+  \"demo_mysql\": \"aegisdrive@127.0.0.1:3307\",
+  \"demo_redis\": \"127.0.0.1:6379\",
+  \"chain_manifest\": \"deploy/contracts/deployment-manifest.json\"
+}

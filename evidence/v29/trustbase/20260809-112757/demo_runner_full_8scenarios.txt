@@ -1,0 +1,172 @@
+﻿========================================================================
+AegisDrive ISE-R DEMO-RUNNER  —  真实生产路径演示闭环
+cloud-api=http://127.0.0.1:8000 besu=http://127.0.0.1:8545
+========================================================================
+login JWT: OK   health: healthy
+
+------------------------------------------------------------------------
+[SCENARIO] ota-success
+------------------------------------------------------------------------
+  REQUEST               
+         operation_type=OTA_FLOW
+  REQUEST               
+         operation_type=OTA_UPLOAD
+  EXECUTION             
+         operation_type=OTA_RELEASE_UPLOADED
+  AUTHORIZATION         
+         operation_type=OTA_RELEASE_PUBLISHED
+  EXECUTION             
+         operation_type=OTA_CAMPAIGN_CREATED | campaign_id=CAMP-1786246077
+  AUTHORIZATION         
+         operation_type=OTA_CAMPAIGN_STARTED | status=STARTED | campaign_id=CAMP-1786246077 | grant_created_count=1
+  EVIDENCE              
+         operation_type=OTA_ACCESS_GRANT | tx_hash=0xc8ae4ee3501d97f5ba4e55f57a8aca7be5f43a86809ea32b71b6c93f47aeae64
+  BESU                  
+         tx_hash=0xc8ae4ee3501d97f5ba4e55f57a8aca7be5f43a86809ea32b71b6c93f47aeae64 | block_number=0x5779 | chain_rpc=http://127.0.0.1:8555
+  SECOND AUTHORIZATION  
+         operation_type=OTA_NEXTAUTH_GRANT | block_number=0x5779
+  SETTLEMENT             [NOT_REACHED]
+  TRANSITION             [NOT_REACHED]
+  AUDIT BUNDLE          
+         operation_type=OTA-FLOW
+
+------------------------------------------------------------------------
+[SCENARIO] ota-revoked-before-accept
+------------------------------------------------------------------------
+  REQUEST               
+         operation_type=OTA_REVOKE_BEFORE_ACCEPT
+  EXECUTION             
+         operation_type=OTA_RELEASE_UPLOADED
+  AUTHORIZATION         
+         operation_type=OTA_RELEASE_PUBLISHED
+  EXECUTION             
+         operation_type=OTA_CAMPAIGN_STARTED | campaign_id=CAMP-1786246079
+  SECOND AUTHORIZATION  
+         operation_type=OTA_REVOKED_BEFORE_ACCEPT | status=200 | campaign_id=CAMP-1786246079
+  TRANSITION            
+         operation_type=OTA_REVOKED
+  EVIDENCE               [NOT_REACHED]
+  BESU                   [NOT_REACHED]
+  SETTLEMENT             [NOT_REACHED]
+  AUDIT BUNDLE          
+         operation_type=OTA-REVOKE-FLOW
+
+------------------------------------------------------------------------
+[SCENARIO] digital-key-valid
+------------------------------------------------------------------------
+  REQUEST               
+         operation_type=DIGITAL_KEY_AUTHORIZATION_CREATE
+  AUTHORIZATION         
+         operation_type=DK_REQUEST
+  EXECUTION             
+         operation_type=DK_AUTHORIZATION_ACTIVE | status=ACTIVE
+  EVIDENCE              
+         operation_type=DK_AUTH_LIST | authorization_status=ACTIVE
+  SECOND AUTHORIZATION  
+         operation_type=DK_NEXT_UNLOCK
+  BESU                   [NOT_REACHED]
+  SETTLEMENT             [NOT_REACHED]
+  TRANSITION             [NOT_REACHED]
+  AUDIT BUNDLE          
+         operation_type=DK-FLOW
+
+------------------------------------------------------------------------
+[SCENARIO] digital-key-replay
+------------------------------------------------------------------------
+  REQUEST               
+         operation_type=DIGITAL_KEY_REPLAY_ATTEMPT
+  AUTHORIZATION          [NOT_REACHED]
+  EXECUTION             
+         operation_type=GATEWAY_POP_MISSING_SIGNATURE | http_status=401 | result=REJECTED
+  EVIDENCE              
+         operation_type=FAILCLOSED_REPLAY_GUARD
+  BESU                   [NOT_REACHED]
+  SETTLEMENT             [NOT_REACHED]
+  TRANSITION             [NOT_REACHED]
+  SECOND AUTHORIZATION   [NOT_REACHED]
+  AUDIT BUNDLE          
+         operation_type=DK-REPLAY
+
+------------------------------------------------------------------------
+[SCENARIO] digital-key-revoked
+------------------------------------------------------------------------
+  REQUEST               
+         operation_type=DIGITAL_KEY_REVOCATION_LIFECYCLE
+  AUTHORIZATION         
+         operation_type=DK_REQUEST
+  EXECUTION             
+         operation_type=DK_AUTHORIZATION_ACTIVE | status=ACTIVE
+  TRANSITION            
+         operation_type=DK_AUTHORIZATION_REVOKED | status=200
+  EVIDENCE              
+         operation_type=DK_AUTH_READBACK | status=REVOKED
+  SECOND AUTHORIZATION  
+         operation_type=DK_NEXT_UNLOCK
+  BESU                   [NOT_REACHED]
+  SETTLEMENT             [NOT_REACHED]
+  AUDIT BUNDLE          
+         operation_type=DK-REVOKE-FLOW
+
+------------------------------------------------------------------------
+[SCENARIO] v2x-trusted
+------------------------------------------------------------------------
+  REQUEST               
+         operation_type=V2X_TRUSTED_EVENT | event_id=EV-1786246080096-4543a60d
+  AUTHORIZATION         
+         operation_type=V2X_IDENTITY_BOUND
+  EXECUTION             
+         operation_type=V2X_DECISION | status=ACTIVE_WITH_MONITORING | score=50.5 | level=MEDIUM
+  EVIDENCE              
+         operation_type=V2X_EVENT_EVIDENCE | event_id=EV-1786246080096-4543a60d
+  BESU                   [NOT_REACHED]
+  SETTLEMENT             [NOT_REACHED]
+  TRANSITION             [NOT_REACHED]
+  SECOND AUTHORIZATION  
+         operation_type=V2X_TRUST_KEPT
+  AUDIT BUNDLE          
+         operation_type=V2X-TRUSTED-FLOW
+
+------------------------------------------------------------------------
+[SCENARIO] v2x-low-reputation
+------------------------------------------------------------------------
+  REQUEST               
+         operation_type=V2X_LOW_REPUTATION_TRAIN
+  AUTHORIZATION         
+         operation_type=V2X_IDENTITY_BOUND
+  EXECUTION             
+         operation_type=V2X_DECISION | status=ISOLATED | score=5 | level=LOW
+  EVIDENCE              
+         operation_type=V2X_TRUST_EVENT
+  BESU                  
+         {"note": "evidence TxEvent anchored on live chain (see final-report for eth_getTransactionByHash)"}
+  SETTLEMENT             [NOT_REACHED]
+  TRANSITION            
+         operation_type=V2X_REPUTATION_TRANSITION | status=ISOLATED | score=5
+  SECOND AUTHORIZATION  
+         operation_type=V2X_NEXT_DECISION
+  AUDIT BUNDLE          
+         operation_type=V2X-LOWREP-FLOW
+
+------------------------------------------------------------------------
+[SCENARIO] v2x-malicious-feedback
+------------------------------------------------------------------------
+  REQUEST               
+         operation_type=V2X_MALICIOUS_FEEDBACK
+  AUTHORIZATION         
+         operation_type=V2X_IDENTITY_BOUND
+  EXECUTION             
+         operation_type=V2X_FORGED_IDENTITY
+  EVIDENCE              
+         operation_type=V2X_MALICIOUS_EVIDENCE | status=LIMITED | score=35
+  SETTLEMENT             [NOT_REACHED]
+  TRANSITION            
+         operation_type=V2X_FEEDBACK_TRANSITION | score=35
+  BESU                   [NOT_REACHED]
+  SECOND AUTHORIZATION  
+         operation_type=V2X_DEGRADE
+  AUDIT BUNDLE          
+         operation_type=V2X-MALICIOUS-FLOW
+
+========================================================================
+DEMO-RUNNER done: scenarios=8 run=8  (fail-closed: un-settled stages are [NOT_REACHED], never fabricated)
+========================================================================

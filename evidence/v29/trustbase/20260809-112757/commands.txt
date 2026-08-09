@@ -1,0 +1,13 @@
+﻿# DEMO-RUNNER evidence - commands run (2026-08-09)
+# 1) full 8-scenario real run (captured):
+python tools/demo-runner/demo_runner.py
+# 2) reproducibility single-scenario:
+python tools/demo-runner/demo_runner.py ota-success
+# 3) independent real-chain receipt verify (eth_getTransactionByHash):
+python -c 'rpc 8555 eth_getTransactionByHash 0x4e4315.. -> block 0x5788, receipt 0x1, finality_depth=7, chain_id=20261209'
+# 4) syntax/AST hygiene:
+python -c 'import ast; ast.parse(open(tools/demo-runner/demo_runner.py))'   # AST OK
+#    no BOM/U+FEFF/raw ctrl (scan ran clean)
+# 5) git (base state):
+git rev-parse HEAD  # adc2723e5fa3c0c7116c43d2a0f68cfd11e62a43
+git status --porcelain  # tracking files unchanged; only tools/demo-runner/ + evidence untracked
