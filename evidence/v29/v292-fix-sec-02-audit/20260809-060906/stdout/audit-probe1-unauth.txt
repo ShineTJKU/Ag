@@ -1,0 +1,3 @@
+STATUS: 200
+{"success":true,"ok":true,"code":"OK","message":"ok","correlation_id":"","data":{"active_grants":[],"authorization_status":"AUTH_REQUIRED","gateway_id":"SEC01-GW1","key_algorithm":"ECDSA_P256","last_profile_sync_source":"cloud","profile_version":"p0-profile-v1","public_key":"AEGIS-ECDH-P256:BJdRSP0NjRZj4iWfwQ+AT17L7uSac4Q6VzKcA2TqnpLBc2K1TRK9D+zY4PbRuecCHD3g2lxgH9r24zGFR+HShVM=","public_key_fingerprint":"cece9b5783d4b6f55b4fcd2efacf1ef9b5656aad41cfa2883b2986cec0259ead","software_version":"v1.0.0","vehicle_id":"SEC01-V1"},"request_id":"85ef137a271c167d","timestamp":"2026-08-08T22:09:10Z"}
+

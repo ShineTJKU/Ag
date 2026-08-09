@@ -1,0 +1,19 @@
+﻿CHANGED-PATHS (candidate ALLOWED files, working-tree status):
+  M apps/cloud-api-go/cmd/cloud-api/main.go
+  M apps/cloud-api-go/internal/config/config.go
+  M apps/cloud-api-go/internal/infrastructure/besu/contracts.go
+  M apps/cloud-api-go/internal/http/router.go
+  M apps/cloud-api-go/internal/http/handlers/evidence.go
+  ?? apps/cloud-api-go/internal/http/handlers/operations.go
+  ?? apps/cloud-api-go/internal/http/handlers/ops.go
+  ?? apps/cloud-api-go/internal/http/handlers/ops_aggregation.go
+  ?? apps/cloud-api-go/internal/http/handlers/digital_key_ops.go
+  ?? apps/cloud-api-go/internal/http/handlers/v2x_ops.go
+  M apps/cloud-api-go/internal/http/handlers/handlers.go
+  ?? apps/cloud-api-go/internal/http/handlers/aud_status.go
+  ?? apps/cloud-api-go/internal/http/handlers/audit_unified.go
+  ?? apps/cloud-api-go/internal/http/handlers/governance_reputation.go
+
+OUT-OF-CLOSURE MISSING PATH (compile closure regression):
+  M apps/cloud-api-go/internal/domain/evidence/models.go   (EvidenceEvent.OperationID field)
+  M apps/cloud-api-go/internal/application/evidencesvc/service.go   (operation_id INSERT threading + unrelated Merkle-only refactor)

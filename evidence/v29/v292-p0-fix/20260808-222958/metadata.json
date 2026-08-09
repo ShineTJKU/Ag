@@ -1,0 +1,18 @@
+﻿{
+    "mode":  "authorized-scope + fail-closed",
+    "branch":  "main",
+    "started_at":  "2026-08-08T22:26",
+    "shemed":  "none",
+    "verdict":  "compilation closure STILL exceeds ALLOWED PATHS (missing internal/domain/evidence/models.go EvidenceEvent.OperationID)",
+    "git_write_ops":  "none",
+    "role":  "backend-dev",
+    "task_id":  "t_3ffbc151",
+    "final_status":  "BLOCKED",
+    "head":  "c50ebe73438568741fcdcaf79a2d5abd2bdb8789",
+    "allowed_files_extended":  14,
+    "missing_paths":  [
+        "apps/cloud-api-go/internal/domain/evidence/models.go",
+        "apps/cloud-api-go/internal/application/evidencesvc/service.go"
+    ],
+    "ended_at":  "2026-08-08T22:30:10+08:00"
+}

@@ -1,0 +1,15 @@
+﻿=== build-and-scope (FIX commit clean scope) ===
+HEAD=6f85e1fdc376888d7f1f5188b82f03f90929ca33
+git show --name-only HEAD:
+tools/e2e_dk_chain_test.py
+--- auth-surface worktree uncommitted files (apps/cloud-api-go/internal/http) ---
+apps/cloud-api-go/internal/http/handlers/evidence_extra.go
+apps/cloud-api-go/internal/http/handlers/evidence_merkle.go
+apps/cloud-api-go/internal/http/handlers/ota.go
+apps/cloud-api-go/internal/http/handlers/ota_extra.go
+apps/cloud-api-go/internal/http/handlers/system.go
+apps/cloud-api-go/internal/http/middleware/gateway_signature.go
+--- gateway_signature.go last commit ---
+0347eb8 Initial upload of AegisDrive project
+--- dk script syntax check ---
+py_compile exit=0

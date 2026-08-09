@@ -1,0 +1,11 @@
+﻿docker : mysql: [Warning] Using a password on the command line interface can be insecure.
+At line:1 char:605
++ ... ELECT ==="; docker exec aegisdrive-rm2-mysql mysql -uaegis_rm2_test - ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (mysql: [Warning...an be insecure.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+domain	subject_id	derived_state_json
+foundation	did:keri:EKdr...fa1	{"status":"KERI_VERIFIED"}
+legitimacy	subject-01	{"legitimacy_status":"GOOD_STANDING"}
+v2x	veh-002	{"tier":"HIGH"}

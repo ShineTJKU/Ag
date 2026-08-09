@@ -1,0 +1,8 @@
+SHA256  334        commands
+SHA256  553        environment.json
+SHA256  3387       final-report.md
+SHA256  98         git-before-head.txt
+SHA256  17         latest_ts.txt
+SHA256  159        stdout
+SHA256  4058       artifacts/docker-ps.txt
+SHA256  1988       artifacts/kanban-run-state.txt

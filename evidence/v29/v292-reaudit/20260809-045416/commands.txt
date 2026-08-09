@@ -1,0 +1,27 @@
+﻿# FINAL-V292-REAUDIT commands (read-only + authorized canonical e2e)
+# 1. Repo boundary
+git rev-parse --short HEAD ; git branch --show-current ; git status --porcelain | Measure-Object -Line
+# 2. Migration registry (source)
+regex 'Version:\s*(\d+)' on apps/cloud-api-go/internal/infrastructure/migrations/migrations.go -> 1..59 U 64..79, missing 60-63
+# 3. Live DB read-only SELECT (pymysql, 127.0.0.1:3307/aegisdrive)
+  - settlement_record full (4 rows), settlement_outbox full (4 rows)
+  - evidence_events / evidence_anchors / evidence_batches for the 3 old OTA ops (ANCHORED)
+  - schema_migrations (75, max 79, missing 60-63)
+  - state_transition_requirement (1 row: SUSPEND_CAPABILITY/SATISFIED)
+  - domain_capability_epochs (1 row: SUSPENDED ota)
+  - information_schema.TRIGGERS (trg_settlement_require_anchor_insert/update)
+  - reference integrity (orphans=0 across str/arb/spv)
+  - no fixture rows (block=1234567 / finalized_at=1900000500 -> 0)
+# 4. Live RPC QBFT 8555 (4-validator)
+  eth_blockNumber / eth_getTransactionByHash(0x5b11dc4e,0xc61f56,0x45690434) / eth_getTransactionReceipt / eth_getBlockByNumber / net_peerCount / net_version
+# 5. docker inspect
+  settlement-feedback-worker (image/status/env qbft; AEGIS_CHAIN_RPC_URL=qbft-validator-1:8545)
+  v2x-worker (status)
+# 6. Canonical e2e (authorized)
+  python tools/e2e_no_vehicle_test.py              -> PASS=19 FAIL=0
+  python tools/e2e_dk_chain_test.py                -> PASS=11 FAIL=0 OBS=1 (PROFILE_ROUTE_AUTH_MODEL)
+  python tools/e2e_v2x_chain_test.py (default 8545) -> PASS=14 FAIL=1 (check16; config mismatch)
+  AEGIS_V2X_BESU=http://127.0.0.1:8555 python tools/e2e_v2x_chain_test.py -> PASS=15 FAIL=0 (GAP-3 confirmed resolved)
+  AEGIS_P11_MYSQL_DSN=... python tools/e2e_p11_auditbundle_test.py -> FAIL at produce (TestOTAE2E blocked by up79 D2 anchor hard rule)
+# 7. P0-9 OBS live probe
+  unauth GET http://127.0.0.1:8000/api/v1/gateways/P08-GW1/profile -> HTTP 200 full profile + active OTA/DIGITAL_KEY grants

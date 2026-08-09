@@ -1,0 +1,76 @@
+=== RUN   TestIngestWorkerNormalizeAndInsert
+2026/08/09 02:38:55 evidence-ingest-worker ingested stream_id=1-0 evidence_id=EVID-VIN-TEST-001-OTA_INSTALL_RESULT-42 event_type=OTA_INSTALL_RESULT vehicle_id=VIN-TEST-001
+--- PASS: TestIngestWorkerNormalizeAndInsert (0.02s)
+=== RUN   TestIngestWorkerDedup
+2026/08/09 02:38:55 evidence-ingest-worker ingested stream_id=1-0 evidence_id=EVID-VIN-TEST-001-OTA_INSTALL_RESULT-42 event_type=OTA_INSTALL_RESULT vehicle_id=VIN-TEST-001
+2026/08/09 02:38:55 evidence-ingest-worker duplicate_skipped stream_id=1-1 dedup_key=VIN-TEST-001:OTA_INSTALL_RESULT:42
+--- PASS: TestIngestWorkerDedup (0.00s)
+=== RUN   TestIngestWorkerDeadLetter
+2026/08/09 02:38:55 evidence-ingest-worker message_id=1-0 stream_id=1-0 rejected=normalizing: raw evidence: vehicle_id or gateway_id is required
+--- PASS: TestIngestWorkerDeadLetter (0.00s)
+=== RUN   TestIngestWorkerEmptyMessage
+2026/08/09 02:38:55 evidence-ingest-worker message_id= stream_id=1-0 rejected=normalizing: empty body: message has no body or envelope field
+--- PASS: TestIngestWorkerEmptyMessage (0.00s)
+=== RUN   TestIngestWorkerEnvelopeShape
+2026/08/09 02:38:55 evidence-ingest-worker ingested stream_id=1-0 evidence_id=EVID-VIN-ENV-001-EVIDENCE_EVENT-7 event_type=EVIDENCE_EVENT vehicle_id=VIN-ENV-001
+--- PASS: TestIngestWorkerEnvelopeShape (0.00s)
+=== RUN   TestDedupCacheTTLExpiry
+--- PASS: TestDedupCacheTTLExpiry (0.01s)
+=== RUN   TestProtocolEventHashCrossLangParity
+--- PASS: TestProtocolEventHashCrossLangParity (0.00s)
+=== RUN   TestProtocolPayloadHashJSONCanonical
+--- PASS: TestProtocolPayloadHashJSONCanonical (0.00s)
+=== RUN   TestNormalizeRawEvidenceProtocolHash
+--- PASS: TestNormalizeRawEvidenceProtocolHash (0.00s)
+=== RUN   TestNormalizeRawEvidenceBackwardCompatProvidedHash
+--- PASS: TestNormalizeRawEvidenceBackwardCompatProvidedHash (0.00s)
+=== RUN   TestRegression_HighSensitivityEventWithoutSignatureRejected
+--- PASS: TestRegression_HighSensitivityEventWithoutSignatureRejected (0.00s)
+=== RUN   TestRegression_LowSensitivityEventWithoutSignatureAccepted
+--- PASS: TestRegression_LowSensitivityEventWithoutSignatureAccepted (0.00s)
+=== RUN   TestRegression_ValidateSignatureWithGateway_IsNotStub
+--- PASS: TestRegression_ValidateSignatureWithGateway_IsNotStub (0.00s)
+=== RUN   TestRegression_RealSignature_VerifyAndTamper
+--- PASS: TestRegression_RealSignature_VerifyAndTamper (0.00s)
+=== RUN   TestRegression_FingerprintGoldenCrossLanguage
+--- PASS: TestRegression_FingerprintGoldenCrossLanguage (0.00s)
+=== RUN   TestNormalizeRawEvidence
+    raw_test.go:70: Normalized event: &{EvidenceID:EVID-VIN-TEST-001-OTA_INSTALL_RESULT-42 EventID:abc123def456 EventType:OTA_INSTALL_RESULT EntityType:vehicle EntityID:VIN-TEST-001 VehicleID:VIN-TEST-001 GatewayID:GW-TEST-001 PreviousHash:prev123prev456 CurrentHash:abc123def456 PayloadHash:payload_hash_here Data:{"vehicle_id":"VIN-TEST-001","gateway_id":"GW-TEST-001","event_type":"OTA_INSTALL_RESULT","event_hash":"abc123def456","prev_event_hash":"prev123prev456","payload_hash":"payload_hash_here","payload":"{\"status\":\"SUCCESS\",\"version\":\"v2.0.0\"}","timestamp":1786214335,"signature":"","signer_public_key":"","domain":"OTA","risk_level":"HIGH","sequence_number":42} Timestamp:2026-08-09 02:38:55 +0800 CST Seq:42 SubjectID:VIN-TEST-001 RiskLevel:HIGH Actor:GW-TEST-001 Domain:OTA Signature:}
+--- PASS: TestNormalizeRawEvidence (0.00s)
+=== RUN   TestNormalizeRawEvidenceGatewayOnly
+--- PASS: TestNormalizeRawEvidenceGatewayOnly (0.00s)
+=== RUN   TestNormalizeRawEvidenceMissingRequired
+    raw_test.go:108: Expected error: raw evidence: vehicle_id or gateway_id is required
+--- PASS: TestNormalizeRawEvidenceMissingRequired (0.00s)
+=== RUN   TestDedupKey
+    raw_test.go:140: Dedup keys: VIN-001:OTA_INSTALL:5, VIN-001:OTA_INSTALL:5, VIN-001:OTA_INSTALL:6
+--- PASS: TestDedupKey (0.00s)
+=== RUN   TestValidateSignatureLocalOnly
+--- PASS: TestValidateSignatureLocalOnly (0.00s)
+=== RUN   TestRawEvidenceJSONRoundTrip
+--- PASS: TestRawEvidenceJSONRoundTrip (0.00s)
+=== RUN   TestRiskLevelDefault
+--- PASS: TestRiskLevelDefault (0.00s)
+=== RUN   TestBatchIDFormat
+    worker_test.go:21: batch_id format OK: BATCH-1234567890123456789-evidence-worker
+--- PASS: TestBatchIDFormat (0.00s)
+=== RUN   TestStateTransitions
+    worker_test.go:39: UPLOADED ? [BATCHING]
+    worker_test.go:39: PENDING ? [BATCHING]
+    worker_test.go:39: LOCAL_ONLY ? [BATCHING]
+    worker_test.go:39: BATCHING ? [BATCHED UPLOADED]
+    worker_test.go:39: BATCHED ? []
+    worker_test.go:39: FAILED ? []
+    worker_test.go:39: ANCHORED ? []
+    worker_test.go:39: PENDING_RECEIPT ? []
+--- PASS: TestStateTransitions (0.00s)
+=== RUN   TestBatchFields
+    worker_test.go:65: evidence_batches required fields: 11 fields
+--- PASS: TestBatchFields (0.00s)
+=== RUN   TestPerEventProofFields
+    worker_test.go:118: all 3 events have valid leaf_hash + merkle_proof against merkle_root=4302585f6fcf39d6522f1a6d1699ed83b4bc99db7e8e6b58a89cc7a1e378d3aa
+--- PASS: TestPerEventProofFields (0.00s)
+=== RUN   TestNormalizeEventHash
+--- PASS: TestNormalizeEventHash (0.00s)
+PASS
+ok  	aegisdrive/cloud-workers-go/internal/evidence	(cached)

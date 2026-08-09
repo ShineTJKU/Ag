@@ -1,0 +1,13 @@
+﻿# FINAL-V292-REAUDIT live RPC verification (QBFT 8555 = 4-validator production chain)
+# 1) settlement anchors current state (read-only SELECT settlement_record)
+#   ed152b6f(UNTRUSTED):  anchor_block=8892  tx=0xc61f5635899c02493b13a1fff3341fd136e5f12c5b1e119e49630e2c8224e2e7  finalized=1786219642
+#   2b2fe606 89acaaa3 1b35390a (TRUSTED): anchor_block=10761 tx=0x45690434ea5be7d4f139e33d54b9f867b7a2f62adef582e8dfdafbfe7faa7df0 finalized=1786222817
+# 2) QBFT 8555 eth_getTransactionByHash
+#   tx 0x45690434ea5be7d4... -> FOUND block=0x2a09=10761 ; receipt status=0x1 logs=1
+#   tx 0xc61f5635899c02... -> FOUND block=0x22bc=8892
+#   tx 0x5b11dc4e443f80... -> FOUND block=0x26ee=9966 (prior re-anchor) ; receipt status=0x1 logs=1
+# 3) QBFT 8555 eth_getBlockByNumber(0x26ee=9966) hash=0x309e7257 timestamp=0x6a7792a8 (2026-08-08 20:33:44 UTC) tx count=1
+#   QBFT 8555 eth_getBlockByNumber(0x295d=10589 v2x) hash=0x5cc95c60 tx count=1
+# 4) topology: net_peerCount=0x4 (4 peers) ; net_version=20261209 (matches settlement_outbox.chain_id) ; QBFT head=10780
+# 5) V2X evidence tx 0x33cf03b60b... -> FOUND on QBFT 8555 block=10589 receipt status=0x1 logs=1 ; NOT on 8545 Clique (test default mismatch)
+# 6) transaction receipt to=0xda325e0f (registry) / from=0x7e42dee (signer) — cross-validator finality

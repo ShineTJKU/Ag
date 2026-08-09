@@ -1,0 +1,13 @@
+{
+  "task": "TASK-001-GOVFRAMEWORK",
+  "cr": "CR-002",
+  "base_commit": "d732fd7",
+  "candidate_commit": null,
+  "result": "PASS",
+  "started_at": "2026-08-06T22:15:00+08:00",
+  "completed_at": "2026-08-06T22:15:30+08:00",
+  "changed_paths": [],
+  "failed_checks": [],
+  "environment": {"os": "win32", "shell": "powershell"},
+  "notes": "CR-002 集成提交范围清单（pre-acceptance，用于提交边界审计）。实际集成提交由 integration_record 记录：b2a4513。"
+}

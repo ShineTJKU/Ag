@@ -1,0 +1,7 @@
+kanban show t_19fe16868073f  (crashed on ts formatter; body read via SQLite read-only)
+kanban runs t_19fe16868073f
+gateway status
+docker ps
+File-change scan of worktree (excl .git) for LastWriteTime > now-10min
+PID check: 28032 alive; 29900 gone
+SQLite read-only queries on aegistrust-v29/kanban.db (tasks/comments/runs/task_events)

@@ -1,0 +1,27 @@
+﻿# audit-FIX-OTA-E2E formal verification commands (2026-08-08) - auditor t_4bd15acf
+# Scope: independent re-verification that GAP-1 (FIX-OTA-E2E-01, commit adb5e44)
+# is closed. HEAD c9bc0c1 (main). All -count=1 no-cache, real MySQL.
+# Read-only: no code modifications, no git write, no container lifecycle change.
+
+## 1. branch / HEAD / commit-chain / worktree (read-only)
+git branch --show-current
+git rev-parse HEAD
+git log --oneline d638ce2..HEAD
+git status --porcelain apps/cloud-workers-go/internal/ota/   # committed-clean check
+
+## 2. gofmt / build / vet
+cd apps/cloud-workers-go
+gofmt -l internal/ota/e2e.go internal/ota/e2e_integration_test.go internal/ota/e2e_store.go
+go build ./...
+go vet -tags=integration ./internal/ota/
+
+## 3. Real-DB G7-E2E TestOTAE2E (3 paths) against isolated RM2 MySQL
+$env:AEGIS_TEST_MYSQL_DSN = "aegis_rm2_test:rm2_test_pw_2026@tcp(127.0.0.1:33308)/aegisdrive_rm2_test?parseTime=true&multiStatements=true"
+$env:AEGIS_BOOTSTRAP_ADMIN_PASSWORD = "rm2_test_admin_pw_2026"
+go test -tags=integration -count=1 -run TestOTAE2E ./internal/ota/ -v
+
+## 4. Full unit regression guard
+go test -count=1 ./internal/...
+
+## 5. Independent read-only SELECT of persisted denied_reason (FAILURE path)
+docker exec aegisdrive-rm2-mysql mysql -uaegis_rm2_test -prm2_test_pw_2026 aegisdrive_rm2_test -N -e "SELECT operation_id, verified, root_match, status, denied_reason FROM settlement_provenance_verification WHERE operation_id LIKE '1b35390af021%' OR operation_id LIKE '2b2fe6060dcb%' OR operation_id LIKE '89acaaa3cf83%';"

@@ -1,0 +1,2 @@
+﻿python   : Python 3.14.0os      : Windows 11 (Microsoft Windows 11 家庭版 中文版)stack   : production live (cloud-api 8000, mysql 3307 aegisdrive, QBFT 8555, Clique 8545, redis 6379)
+ote    : cloud-api currently detached from docker_aegisdrive-qbft-net (/health degraded)

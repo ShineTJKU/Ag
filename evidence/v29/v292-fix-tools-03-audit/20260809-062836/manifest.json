@@ -1,0 +1,24 @@
+{
+    "task": "t_0c886e58",
+    "role": "auditor",
+    "phase": "复验 audit-FIX-V292-TOOLS-03",
+    "base_commit": "a53775d",
+    "head": "75f752c68cd0ad3e9b2efc2a566088b2050b2652",
+    "conclusion": "FAIL (fail-closed): GAP-AUD-1/3/4 消除, GAP-AUD-2 未消除 (produce up79 拒绝; go 测试仍直写 SETTLED; 真锚 worker 路径未接通)",
+    "artifacts": {
+        "audit-report.md": "audit report",
+        "health-audit.txt": "curl /health",
+        "cloud-api-networks.json": "docker inspect dual-net",
+        "qbft-net-members.txt": "docker network inspect members",
+        "v2x-audit.txt": "e2e_v2x PASS=15",
+        "ota-audit.txt": "e2e_ota PASS=16",
+        "p11-audit.txt": "e2e_p11 read 0-3 PASS, produce BLOCKED",
+        "environment.json": "env (read-only)",
+        "source.json": "source refs",
+        "commands.txt": "commands",
+        "git-head.txt": "HEAD",
+        "git-branch.txt": "branch",
+        "timestamp.txt": "timestamp",
+        "checksums.sha256": "sha256"
+    }
+}

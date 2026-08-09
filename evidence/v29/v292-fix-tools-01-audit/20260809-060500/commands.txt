@@ -1,0 +1,13 @@
+﻿# FIX-V292-TOOLS-01/02 audit (kanban t_6528408d) formal independent re-run
+# Env: production live stack (cloud-api 8000 / mysql 3307 aegisdrive / QBFT 8555 / Clique 8545)
+# All commands independently re-run by auditor; results below are THIS auditor session live output.
+1. python tools/e2e_v2x_chain_test.py (default, no env override)
+   -> stdout/v2x-e2e-audit-default8555.txt : PASS=14 FAIL=1 OBS=1 (check0 /health FAIL; evidence anch checks 14-16 PASS)
+2. AEGIS_BESU_RPC=http://127.0.0.1:8555 python tools/e2e_ota_chain_test.py
+   -> stdout/ota-e2e-audit-grant8545-besu8555.txt : PASS=14 FAIL=2 OBS=0 (check0 /health FAIL; check7 grant anchor FAIL on_chain_status=failed)
+3. AEGIS_P11_MYSQL_DSN=<aegisdrive_app@tcp(127.0.0.1:3307)/aegisdrive> python tools/e2e_p11_auditbundle_test.py
+   -> stdout/p11-produce-audit-prod-dsn.txt : read-side 0-3 = PASS (except check0 /health FAIL); PRODUCE FAIL rc=1 (up79 1644 all 3 scenarios)
+4. curl http://127.0.0.1:8000/health -> {"status":"degraded","chain":{"error":"dial tcp lookup qbft-validator-1 on 127.0.0.11:53: no such host"}}
+5. docker inspect aegisdrive-cloud-api Networks -> ONLY aegisdrive-net (NOT docker_aegisdrive-qbft-net) [env drift regressed]
+6. checksums re-verify (Get-FileHash SHA256): tools-01 13/13 match; tools-02 15/15 match
+7. git diff 53474dc..HEAD -- apps/ contractors/ packages/ internal/ tools/ -> only auditchain.go +13/-3

@@ -1,0 +1,49 @@
+﻿WP0 AS-IS 审计 正式命令记录（可重跑）
+=============================
+[hermes CLI]
+  set HERMES_HOME=...data\hermes-home
+  hermes-agent-cn-runtime-win32-x64.exe kanban show t_0a2857df
+  hermes-agent-cn-runtime-win32-x64.exe kanban boards
+
+[仓库边界]
+  git branch --show-current            -> main
+  git log -1 --format="%H %s"          -> b780f26d6 ... (HEAD)
+  git log --oneline -40                -> WP2..WP10 提交链
+  git status --short                   -> 9594 项业务（V2.4 遗留未提交）
+
+[权威文档 §67.2]
+  Select-String "AegisTrust V2.9.1 基线.md" -Pattern "67.2"  -> 行6936
+
+[定向符号检索 fail-closed]
+  $files = Get-ChildItem packages,contracts,apps,src -Recurse -File
+           | Where { FullName -notmatch 'node_modules|dist|build|\.test\.|archive|references|\.venv' }
+  for sym in {KeriKeyStateRef, KERI, KeriState, RootControlEpoch, DomainGovernanceEpoch,
+              EffectiveAuthoritySnapshot, KeyTransitionRequirement, GovernanceProjection,
+              DomainCapability, DomainUseKey, IndependentEvidenceSet, AnchorReceipt,
+              OfflineAccessLease, AuditReconstructionBundle, DomainCapabilityEpoch,
+              DomainUseKeyEpoch, VAKG, C-VAKG}: $files | Select-String "\b$sym\b" -List
+  结果：AnchorReceipt(2) 与 OfflineAccessLease(1) 有命中，其余全部 0 命中。
+
+[能力细读（文件级证据）]
+  packages\identity\aegisdrive_identity\entity_model.py
+  packages\lifecycle\binding.go            packages\lifecycle\decommission.go
+  packages\lifecycle\device.go            packages\lifecycle\ownership.go
+  packages\digitalkey\types.go            packages\digitalkey\useslot.go
+  packages\digitalkey\evidence.go
+  packages\ota\aegisdrive_ota\key_grant.py  packages\otaupgrade\model.go
+  packages\v2xlight\pseudonym.go          packages\v2xlight\event.go
+  packages\v2xlight\realtime.go           packages\v2x\aegisdrive_v2x\reputation.py
+  packages\trust\decision.go              packages\trust\spec.go
+  packages\workloadbinding\mtls.go        packages\workloadbinding\capability.go
+  packages\workloadbinding\binding.go     packages\workloadbinding\request.go
+  packages\workloadbinding\mgmtplane.go
+  packages\contractmigration\contractmigration.go
+  packages\canonical\cbor.go              packages\canonical\schema.go
+  packages\adapters\hardware_profile\README.md
+  packages\taplus\tara.go                 packages\taplus\compliance.go
+  apps\cloud-api-go\internal\resilience\*.go
+  apps\cloud-api-go\internal\soc\*.go
+  contracts\contracts\ContractUpgradeProposal.sol
+  contracts\contracts\DigitalKeyGovernanceRegistry.sol
+  contracts\contracts\EntityIdentityRegistry.sol
+  apps\cloud-api-go\internal\migrations\migrations.go  (up63-67)

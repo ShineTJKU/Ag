@@ -1,0 +1,10 @@
+9eeb33815c7b7a66e6eb9cce1d87fcde560ad5577cb23f742686b8707eb49b64  evidence\v29\v292-fix-sec-01-audit\20260809-0545-054118\audit-report.md
+bee3e6ebba04cde9aa309639ea5dda7606912485b243340927abf8d34f4bc3b3  evidence\v29\v292-fix-sec-01-audit\20260809-0545-054118\environment.txt
+e6aecee71e3a686a14ed4f81695b10e9df471128d5d4b2ed3f44a8a7bdb7ed78  evidence\v29\v292-fix-sec-01-audit\20260809-0545-054118\git-chain.txt
+a97ac81ea6a2ee114aaffe1d67977250347438083dc3e7ffdac78f2a53ca91be  evidence\v29\v292-fix-sec-01-audit\20260809-0545-054118\git-head.txt
+122b81068f349a0c0e8f931327b0d2534a959ca15679dfd4ed0c8d3f21d8c1cf  evidence\v29\v292-fix-sec-01-audit\20260809-0545-054118\manifest.txt
+d5abe8d159c90da0fcfa1f7c4f6f8f6598760ca2d05789d2e09eb23cd6e4cb94  evidence\v29\v292-fix-sec-01-audit\20260809-0545-054118\timestamp.txt
+7b09ff8374de42213817f3f152bba2b8a175d06f814eac5354f136b32b6ef551  evidence\v29\v292-fix-sec-01-audit\20260809-0545-054118\stdout\audit-checksum-recompute.txt
+9d8ddce2f7e3f584132c757d89a4d16c27d07087e5b096a87631851c3a6ed00a  evidence\v29\v292-fix-sec-01-audit\20260809-0545-054118\stdout\audit-gotest-http-full.txt
+55cd820934640e69b8896948ec4629ad7bddc8918fb7ad65da7ad5dbea2cc7cc  evidence\v29\v292-fix-sec-01-audit\20260809-0545-054118\stdout\audit-probe1-unauth.txt
+a9da32e8ea7924d85be82467324625d6a6d48a7922e54d42cf9accb5181a0342  evidence\v29\v292-fix-sec-01-audit\20260809-0545-054118\stdout\audit-probe3-partial.txt

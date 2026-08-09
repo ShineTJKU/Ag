@@ -1,0 +1,13 @@
+﻿# AegisTrust V2.9.2 FINAL-V292-REAUDIT independent closure re-audit — environment
+audit_date=2026-08-09 05:01:43 +08:00
+host=Setaria
+python=Python 3.14.0
+pymysql=1.4.6
+HEAD=f006b1a
+branch=main
+worktree_lines=9614
+containers:
+aegisdrive-cloud-settlement-feedback-worker | Up 54 minutes aegisdrive-cloud-anchor-worker | Up About an hour aegisdrive-mysql | Up About an hour (healthy) aegisdrive-cloud-api | Up 3 hours (healthy) aegisdrive-cloud-v2x-worker | Up 4 hours p07-besu-validator-4 | Up 6 hours (healthy) p07-besu-validator-2 | Up 6 hours (healthy) p07-besu-validator-1 | Up 6 hours (healthy) p07-besu-validator-3 | Up 6 hours (healthy) aegisdrive-rm2-mysql | Up 2 days (healthy)
+DB: mysql://127.0.0.1:3307/aegisdrive (aegisdrive_app)
+QBFT RPC: http://127.0.0.1:8555 (4-validator)
+Clique RPC: http://127.0.0.1:8545

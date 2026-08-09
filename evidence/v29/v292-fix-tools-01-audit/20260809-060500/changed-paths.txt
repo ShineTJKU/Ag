@@ -1,0 +1,3 @@
+﻿# changed paths (THIS audit card only — evidence writes; no code/config/container/DB changes)
+evidence/v29/v292-fix-tools-01-audit/20260809-060500/   (audit seven-piece + stdout + audit-report)
+# git/global read-only verification (no writes): git rev-parse/status/diff; Get-FileHash; docker inspect; mysql SELECT (read-only)

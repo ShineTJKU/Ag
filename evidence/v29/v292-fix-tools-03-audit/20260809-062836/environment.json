@@ -1,0 +1,13 @@
+{
+    "git_branch":  "main",
+    "git_head":  "75f752c68cd0ad3e9b2efc2a566088b2050b2652",
+    "networks":  [ "aegisdrive-net", "docker_aegisdrive-qbft-net" ],
+    "cwd":  "C:\\Users\\29170\\Desktop\\AegisDrive",
+    "base_commit":  "a53775d",
+    "task":  "t_0c886e58 audit-FIX-V292-TOOLS-03 复验",
+    "os":  "Windows 11",
+    "timestamp":  "2026-08-08T22:30:26Z",
+    "shell":  "PowerShell 7",
+    "host":  "SETARIA",
+    "hermes_profile":  "auditor"
+}

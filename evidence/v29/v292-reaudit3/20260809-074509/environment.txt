@@ -1,0 +1,9 @@
+﻿ENVIRONMENT (REAUDIT3-V292 audit)
+branch=main  HEAD=6f85e1fdc376888d7f1f5188b82f03f90929ca33 (FIX-V292-DK01)  parent=104f92c
+host: Windows 11, PowerShell 7, python Python 3.14.0
+shared production docker stack (all Up): aegisdrive-cloud-api:8000 (healthy), mysql 127.0.0.1:3307 (healthy),
+  p07-besu-validator-1:8555 (QBFT), aegisdrive-besu-rpc:8545 (Clique), minio 9000,
+  workers: settlement-feedback(4h)/anchor(4h)/evidence(5h)/v2x(6h) all Up
+DB: aegisdrive@tcp(127.0.0.1:3307) user=aegisdrive_app (deployed container runtime creds); MySQL 8.4.9
+RPC: QBFT 8555 net_version=20261209 peerCount=4 block~15795 ; Clique 8545
+mode: READ-ONLY audit + formal canonical-e2e re-runs (writes test data as designed by scripts)

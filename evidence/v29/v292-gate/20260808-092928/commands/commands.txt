@@ -1,0 +1,53 @@
+﻿# G-V292-E2E 全链独立复现 — 正式命令（可重跑）
+# 角色: integrator | 分支: main | HEAD: c9bc0c1 | 2026-08-08
+# 环境: go1.24.13 windows/amd64 | docker 29.5.3 | aegisdrive-rm2-mysql Up 31h healthy
+# DSN: aegis_rm2_test:rm2_test_pw_2026@tcp(127.0.0.1:33308)/aegisdrive_rm2_test?parseTime=true&multiStatements=true
+# 硬边界: 只读独立复现；未改任何业务代码/迁移；未创建 hermes-verify-*；-count=1 免缓存
+
+# ---- 0. 环境自检 ----
+go version                                   # go1.24.13 windows/amd64
+docker ps --filter name=aegisdrive-rm2-mysql  # Up 31h healthy, 127.0.0.1:33308->3306
+Test-NetConnection 127.0.0.1 -Port 33308      # TcpTestSucceeded=True
+docker exec aegisdrive-rm2-mysql mysql -uaegis_rm2_test -prm2_test_pw_2026 -e "SHOW VARIABLES LIKE 'log_bin_trust_function_creators'"  # ON
+Test-NetConnection 127.0.0.1 -Port 8545       # False => Besu 未运行
+
+# ---- 1. G3-WIRING (P0 规范包生产接线 + worker 去复刻 + shadow) ----
+cd apps/cloud-workers-go
+go build ./...                                # exit 0
+go vet ./...                                  # exit 0
+go test -count=1 -v ./internal/authorityruntime/                    # 14/14 PASS (11 wiring + 3 feedback adapter)
+go test -count=1 -v -run "TestGoldenScoreDeltas|TestGoldenTrustPolicy" ./internal/v2x/   # 13+1 PASS (shadow)
+go test -count=1 -v -run "TestReputationLevel" ./internal/digitalkey/                   # PASS (shadow)
+go test -count=1 -v -run "RecheckOnAccept" ./internal/ota/          # 3/3 PASS (OTA §20 生产调用点)
+# 去复刻核查(Select-String worker.go): v2x 5 个评估函数全委托 v2xAuthority.*; digitalkey reputationLevel -> dkAuthority.Evaluate
+
+# ---- 2. G4-PROJECTION (MySQL projector + 重建 + 删除恢复 + 生产入/读) ----
+$env:AEGIS_TEST_MYSQL_DSN="aegis_rm2_test:rm2_test_pw_2026@tcp(127.0.0.1:33308)/aegisdrive_rm2_test?parseTime=true&multiStatements=true"
+go test -tags=integration -count=1 -v -run "TestProjection_" ./internal/projection/      # 4/4 PASS (fp=0xf68ecf...22b2c)
+go test -tags=integration -count=1 -v -run "TestProjectionWire_ProductionIngressAndQuery" ./internal/projectioningest/  # PASS (ingress=5, query HIGH/KERI_VERIFIED)
+cd ../cloud-api-go
+go test -tags=integration -count=1 -v -run "TestUp76RealDB" ./internal/infrastructure/migrations/  # PASS (1..59 U 64..76)
+# 生产 daemon once 模式 (归档->真实MySQL):
+$env:DATABASE_URL="$DSN"; $env:PROJECTION_SOURCE_MODE="archived"; $env:PROJECTION_ARCHIVE_PATH="...archived-projection-fixture.json"; $env:PROJECTION_QUERY_ADDR="127.0.0.1:8302"; $env:WORKER_RUN_ONCE="true"
+go run ./cmd/projection-worker    # pass=1 projected=5 duplicates=0 cursor_block=17 -> projection-worker stopped (clean exit 0)
+docker exec ... # 真实行: inbox=5 foundation=1 legitimacy=1 v2x=2 evidence=1 cps=3; derived KERI_VERIFIED/HIGH/GOOD_STANDING
+
+# ---- 3. G6-FEEDBACK (TransitionCoordinator 反向治理) ----
+cd apps/cloud-workers-go
+go test -count=1 -v aegisdrive/evidencev29/ ./internal/authorityruntime/   # evidencev29 6/6 + auth(feedback 3/3) PASS
+# 判定要点: TestCaseA (OTA冲突->SUSPEND_CAPABILITY->新CapabilityEpoch) / Requirement_NeverSatisfied / TR-01/03/06
+
+# ---- 4. G7-E2E OTA (生产端到端闭环 + real-DB + AuditBundle 重建) ----
+go test -tags=integration -count=1 -v -run "TestOTAE2E" ./internal/ota/    # 3/3 PASS (NORMAL SETTLED_TRUSTED; ATTACK+FAILURE SETTLED_UNTRUSTED; bundle_anchor=true)
+docker exec aegisdrive-rm2-mysql mysql -uaegis_rm2_test -prm2_test_pw_2026 -e "SELECT operation_id,verified,root_match,denied_reason FROM settlement_provenance_verification"
+# FAILURE 1b35390a: verified=0 denied_reason=OTA_FLASH_RECEIPT_MISMATCH (GAP-1 CLOSED 实证)
+# NORMAL 89acaaa3: verified=1/root_match=1; ATTACK 2b2fe606: verified=0/root_match=0
+
+# ---- 5. 全模块单元（回归）+ 迁移链静态 ----
+cd apps/cloud-workers-go
+go test -count=1 ./internal/...      # 全部 ok, exit 0
+cd ../cloud-api-go                   # 迁移链 Version registry 静态核对 = 1..59 U 64..76; 60-63 未占用
+
+# ---- 6. 证据完整性: Get-FileHash 重算各 WP checksums ----
+# v292-wiring 12/12 match; v292-projection 11 content match (self-ref line = 已知 FIND-3 非内容噪声);
+# v292-feedback 11/11; v292-ota-e2e 21/21; fix-ota-e2e-01 21/21

@@ -1,0 +1,12 @@
+﻿{
+    "branch":  "main",
+    "gate":  "G-V292-E2E",
+    "db":  "aegisdrive-rm2-mysql Up 30 hours (healthy)",
+    "go":  "go version go1.24.13 windows/amd64",
+    "mysql":  "aegisdrive-rm2-mysql@127.0.0.1:33308/aegisdrive_rm2_test (Up 30h healthy)",
+    "author":  "integrator",
+    "role":  "integrator",
+    "date":  "2026-08-08T08:39:04",
+    "chain":  "archived-evidence (live Besu BLOCKED per upstream audits)",
+    "head":  "d592fd2b967d20a7a51c3425206b6ad751844f5e"
+}

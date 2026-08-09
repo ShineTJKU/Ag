@@ -1,0 +1,9 @@
+﻿audit_env_ts=2026-08-09 02:16:33Z
+repo_root=C:\Users\29170\Desktop\AegisDrive
+branch=main
+head=2d2ff73
+docker_stack=cloud-api8000/besu8545/QBFT8555/mysql3307/redis6379(/workers) All Up+healthy
+besu_8545_block=0x2c31..0x2c7a (during runs)
+besu_8555_qbft=4 validators confirmed (net_peerCount=4)
+mysql_3307_schema_head=78 (applied 74)
+migration_chain_source=1..59 U 64..78 (60-62 reserved)

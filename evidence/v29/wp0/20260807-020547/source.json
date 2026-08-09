@@ -1,0 +1,55 @@
+{
+    "branch":  "main",
+    "head":  "b780f26d6bafcf9413e968ae1021d8c60418d52a",
+    "head_subject":  "chore(governance): finalize TASK-002/003 committed states and gate semantics",
+    "v24_baseline_commit":  "dc898e3 docs(ise-r): finalize RM1.1 implementation baseline",
+    "capability_commits":  [
+                               {
+                                   "scope":  "wp2-lifecycle",
+                                   "commit":  "b350655",
+                                   "subject":  "feat(lifecycle): add WP2 identity lifecycle base"
+                               },
+                               {
+                                   "scope":  "wp3-trust",
+                                   "commit":  "69e6036",
+                                   "subject":  "feat(trust): add WP3 public trust deterministic governance engine"
+                               },
+                               {
+                                   "scope":  "wp4-mtls",
+                                   "commit":  "8def55b",
+                                   "subject":  "feat(workload): add WP4 service identity, mTLS and API security"
+                               },
+                               {
+                                   "scope":  "wp5-digitalkey",
+                                   "commit":  "b7c4ef1",
+                                   "subject":  "feat(digitalkey): add WP5 digital-key governance engine"
+                               },
+                               {
+                                   "scope":  "wp6-ota",
+                                   "commit":  "8b84c59",
+                                   "subject":  "feat(ota): add WP6 OTA governance, multi-ECU dependency graph"
+                               },
+                               {
+                                   "scope":  "wp7-v2x",
+                                   "commit":  "e86167c",
+                                   "subject":  "feat(v2x): add WP7 realtime V2X message and event loop"
+                               },
+                               {
+                                   "scope":  "wp8-contractmigration",
+                                   "commit":  "23b8a91,f4c1075,f7e1267",
+                                   "subject":  "per-contract upgrade governance + up65"
+                               },
+                               {
+                                   "scope":  "wp9-evidence",
+                                   "commit":  "496b073",
+                                   "subject":  "add Evidence/Observability/SOC module + up66"
+                               },
+                               {
+                                   "scope":  "wp10-resilience",
+                                   "commit":  "d732fd7",
+                                   "subject":  "add Resilience/TARA/Privacy/Compliance core + up67"
+                               }
+                           ],
+    "migration_chain":  "1..59 U 63..67 (up60-62 reserved)",
+    "working_tree":  "9594 modified/deleted/uncommitted (pre-existing V2.4-era leftover; NOT part of committed baseline)"
+}

@@ -1,0 +1,15 @@
+REAUDIT-DB-READBACK read-only 2026-08-09 03:12:25
+== settlement_record ==
+ERROR 1045 (28000): Access denied for user '$musr'@'172.19.0.3' (using password: YES)
+== settlement_outbox ==
+ERROR 1045 (28000): Access denied for user '$musr'@'172.19.0.3' (using password: YES)
+== audit_reconstruction_bundle (GAP-1) ==
+ERROR 1045 (28000): Access denied for user '$musr'@'172.19.0.3' (using password: YES)
+== evidence_anchors fake-tx OTA rows ==
+ERROR 1045 (28000): Access denied for user '$musr'@'172.19.0.3' (using password: YES)
+== v2x/dk terminal ==
+ERROR 1045 (28000): Access denied for user '$musr'@'172.19.0.3' (using password: YES)
+== schema_migrations ==
+ERROR 1045 (28000): Access denied for user '$musr'@'172.19.0.3' (using password: YES)
+== up79 triggers ==
+ERROR 1045 (28000): Access denied for user '$musr'@'172.19.0.3' (using password: YES)

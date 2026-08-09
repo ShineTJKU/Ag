@@ -1,0 +1,27 @@
+﻿# FIX-V292-DK01 — dk canonical e2e sync to SEC-01 proof-of-possession model
+# BASE COMMIT: 104f92c (HEAD = FIX-V292-TOOLS-04). Scope: tools/e2e_dk_chain_test.py only.
+# Env: shared production stack (docker) — cloud-api aegisdrive-cloud-api:8000, mysql 127.0.0.1:3307,
+#      Besu QBFT p07-besu-validator-1:8555 (net 20261209), Clique aegisdrive-besu-rpc:8545.
+
+# 0. Verify product auth surface untouched (NO apps/cloud-api-go/internal/http/** change vs HEAD)
+git diff --name-only HEAD -- apps/cloud-api-go/internal/http/   # empty => surface not regressed
+
+# 1. Scope: only tools/e2e_dk_chain_test.py changed vs HEAD
+git diff --stat HEAD -- tools/e2e_dk_chain_test.py
+
+# 2. Primary criterion — dk canonical e2e (PASS>=11 FAIL=0)
+#    (NOTE: task body listed e2e_no_vehicle_chain_test.py; real file is e2e_no_vehicle_test.py)
+cd C:\Users\29170\Desktop\AegisDrive
+python tools/e2e_dk_chain_test.py
+
+# 3. Regression — all remaining canonical e2e stay green (FAIL=0)
+python tools/e2e_no_vehicle_test.py
+python tools/e2e_v2x_chain_test.py                        # default 8555 (QBFT)
+$env:AEGIS_BESU_RPC='http://127.0.0.1:8555'
+$env:AEGIS_OTA_GRANT_RPC='http://127.0.0.1:8555'
+python tools/e2e_ota_chain_test.py
+$env:AEGIS_P11_MYSQL_DSN='aegisdrive_app:<pwd>@tcp(127.0.0.1:3307)/aegisdrive?parseTime=true&multiStatements=true'
+python tools/e2e_p11_auditbundle_test.py
+
+# 4. Syntax check
+python -m py_compile tools/e2e_dk_chain_test.py

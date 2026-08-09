@@ -1,0 +1,17 @@
+﻿AegisDrive audit-FIX-V292-TOOLS-04 (t_3444bdae) - independent re-run commands (re-runnable)
+BASE: main @ 75f752c; HEAD @ 104f92c FIX-V292-TOOLS-04; prod DB 127.0.0.1:3307 workers deployed.
+1) produce (real-anchor worker path, independent):
+   set AEGIS_P11_MYSQL_DSN=aegisdrive_app:<pwd>@tcp(127.0.0.1:3307)/aegisdrive?parseTime=true&multiStatements=true
+   .audit-venv python tools/e2e_p11_auditbundle_test.py  => PASS=35 FAIL=0 OBS=0 (audit_p11_run.txt)
+2) no direct SETTLED persist in internal/ota (independent):
+   git grep -n persistSettlementRecord apps/cloud-workers-go/internal/ota/  => exit 1, 0 hits (audit_grep_persistSettlementRecord.txt)
+3) workers running (independent docker inspect):
+   docker ps => settlement-feedback-worker/anchor-worker/evidence-worker up (audit_docker_ps_workers.txt)
+4) v2x regression (independent):
+   .audit-venv python tools/e2e_v2x_chain_test.py (default 8555) => PASS=15 FAIL=0 OBS=1 (audit_v2x_run.txt)
+5) ota regression (independent; card port 8555, script needs full URL):
+   set AEGIS_BESU_RPC=http://127.0.0.1:8555 ; set AEGIS_OTA_GRANT_RPC=http://127.0.0.1:8555
+   .audit-venv python tools/e2e_ota_chain_test.py => PASS=16 FAIL=0 OBS=0, check7 block non-null (audit_ota_run.txt)
+6) compile regression (supplemental):
+   (cd apps/cloud-workers-go) go build ./... exit=0; go vet ./internal/ota/ exit=0; go test ./internal/ota/ ok
+7) git diff self-review limited to FIX card ALLOWED PATHS (audit-report.md sec5).

@@ -1,0 +1,11 @@
+﻿{
+    "EVIDENCE_DIR":  "evidence/v29/v292-fix-tools-04-audit/20260809-065654",
+    "DSN_MASKED":  "aegisdrive_app:***@tcp(127.0.0.1:3307)/aegisdrive",
+    "BASE_COMMIT":  "75f752c",
+    "VERDICT":  "PASS",
+    "PYTHON":  "fresh venv py3.14 + pymysql1.2.0 (temp, removed)",
+    "TIMESTAMP":  "2026-08-09T06:58:00+08:00",
+    "HEAD_COMMIT":  "104f92c",
+    "BESU_RPC":  "http://127.0.0.1:8555",
+    "AUDIT_TASK":  "t_3444bdae (auditor)"
+}

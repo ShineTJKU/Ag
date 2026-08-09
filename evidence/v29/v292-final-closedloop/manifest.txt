@@ -1,0 +1,4 @@
+﻿manifest.item closed-loop-audit-final.md -> evidence\v29\v292-final-closedloop/closed-loop-audit-final.md (FINAL 独立闭环审计报告, 结论=需人工复核)
+manifest.timestamped.evidence -> evidence\v29\v292-final-closedloop/20260809-021037/ (七件套: commands/timestamp/environment/checksums + 4 个 e2e stdout)
+manifest.conclusion: PASS-NONE / 需人工复核 (全量真闭环=否; GAP-1/GAP-2 BLOCKER)
+manifest.invariants: 只读+正式命令复现; 未改代码/未git写/未启停容器; evidence 为唯一新增落盘

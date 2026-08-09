@@ -1,0 +1,17 @@
+﻿{
+    "auditor": "auditor",
+    "task": "t_4bd15acf",
+    "title": "audit-FIX-OTA-E2E GAP-1 closure re-verification",
+    "parents": ["t_66f55742"],
+    "branch": "main",
+    "head": "c9bc0c1395a1d643ec2e77cebdba352a9b0e361d",
+    "fix_commit": "adb5e4433f4de1d4325996e3e961522539eeb329",
+    "evidence_commit": "c9bc0c1395a1d643ec2e77cebdba352a9b0e361d",
+    "base_for_fix": "d592fd2b967d20a7a51c3425206b6ad751844f5e",
+    "result": "PASS",
+    "created": "2026-08-08 08:57:46 +08:00",
+    "mode": "readonly+formal-verification",
+    "db": "aegisdrive_rm2_test",
+    "mysql_container": "aegisdrive-rm2-mysql",
+    "mysql_port": "127.0.0.1:33308"
+}

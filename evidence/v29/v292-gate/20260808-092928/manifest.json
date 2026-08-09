@@ -1,0 +1,15 @@
+﻿{
+    "head":  "c9bc0c1395a1d643ec2e77cebdba352a9b0e361d",
+    "task":  "t_19fdca148d72b",
+    "checksum_files":  19,
+    "verdict":  "PASS",
+    "honest_limits":  [
+                          "live Besu BLOCKED (archived evidence)",
+                          "G6 Case B/C not full E2E; Case A complete + B typed + C pending",
+                          "TransitionExecutor DB-authority persistence -\u003e P1-1",
+                          "gofmt BOM noise in projectioningest/cmd (INFO)"
+                      ],
+    "role":  "integrator",
+    "gate":  "G-V292-E2E",
+    "date":  "2026-08-08"
+}

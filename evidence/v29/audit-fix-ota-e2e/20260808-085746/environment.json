@@ -1,0 +1,11 @@
+﻿{
+    "db": "aegisdrive_rm2_test",
+    "time": "2026-08-08 08:57:46 +08:00",
+    "mysql_port": "127.0.0.1:33308",
+    "host": "SETARIA",
+    "branch": "main",
+    "head": "c9bc0c1395a1d643ec2e77cebdba352a9b0e361d",
+    "mysql_container": "aegisdrive-rm2-mysql",
+    "go": "go version go1.24.13 windows/amd64",
+    "mode": "read-only audit + formal independent reproduction (-count=1, no-cache)"
+}

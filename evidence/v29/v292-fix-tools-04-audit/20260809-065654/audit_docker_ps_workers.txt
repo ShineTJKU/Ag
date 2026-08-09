@@ -1,0 +1,5 @@
+﻿aegisdrive-cloud-api  Up 43 minutes (healthy)
+aegisdrive-cloud-settlement-feedback-worker  Up 3 hours
+aegisdrive-cloud-anchor-worker  Up 3 hours
+aegisdrive-cloud-evidence-worker  Up 4 hours
+aegisdrive-cloud-evidence-ingest-worker  Up 11 hours

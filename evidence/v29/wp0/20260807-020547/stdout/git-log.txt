@@ -1,0 +1,59 @@
+﻿b780f26 chore(governance): finalize TASK-002/003 committed states and gate semantics
+2d54878 feat(governance): automated governance gates (TASK-003)
+80765a9 chore(governance): TASK-002 working-tree disposition matrix and follow-up tasks
+3601c65 chore(governance): record CR-002 integration evidence and finalize status
+b2a4513 chore(governance): adopt six-layer governance framework (CR-002)
+d732fd7 feat(wp10): add Resilience/TARA/Privacy/Compliance core + up67 migration (ISE-R chain-dev)
+496b073 feat(wp9): add Evidence/Observability/SOC module + up66 migration + tests
+f7e1267 feat(contractmigration): add DB-side contract migration pattern + up65 mirror/authority guard
+f4c1075 fix(migration): add up65 contract-migration tables, drop dup up30 status col, rewire migrate script (GAP-R3)
+23b8a91 feat(contracts): add per-contract upgrade governance ContractUpgradeProposal
+5d950e3 fix(g3): add independent EvidenceRoot to digitalkey+otaupgrade and correct up64 comment
+b7c4ef1 feat(digitalkey): add WP5 digital-key governance engine, on-chain anchor and up59 migration
+8b84c59 feat(ota): add WP6 OTA governance, multi-ECU dependency graph and rollout
+e86167c feat(v2x): add WP7 realtime V2X message and event loop
+8def55b feat(workload): add WP4 service identity, mTLS and API security
+69e6036 feat(trust): add WP3 public trust deterministic governance engine
+b350655 feat(lifecycle): add WP2 identity lifecycle base (onboarding/provisioning/commissioning/transfer/decommission)
+93ea7d6 feat(canonical): add schema registry + deterministic CBOR + hash envelope
+dc898e3 docs(ise-r): finalize RM1.1 implementation baseline
+ec0d3a5 docs(audit): record cloud-chain identity remediation evidence
+a4c6686 fix(identity): register verifiable enrollment keys on chain
+0347eb8 Initial upload of AegisDrive project
+
+==== git show --stat d732fd7 (WP10 resilience) ====
+d732fd721f0d0a51a92dcb629024db075a2ed354 feat(wp10): add Resilience/TARA/Privacy/Compliance core + up67 migration (ISE-R chain-dev)
+
+ .../infrastructure/migrations/migrations.go        | 124 ++++++++
+ .../migrations/migrations_identity_test.go         |  69 ++++
+ .../cloud-workers-go/internal/resilience/breach.go | 138 ++++++++
+ .../internal/resilience/chain_guard.go             | 121 +++++++
+ .../internal/resilience/clock_guard.go             |  80 +++++
+ .../internal/resilience/kms_guard.go               |  83 +++++
+ .../internal/resilience/recovery.go                | 116 +++++++
+ .../internal/resilience/resilience.go              | 190 +++++++++++
+ .../resilience/resilience_integration_test.go      | 157 ++++++++++
+ .../internal/resilience/resilience_test.go         | 319 +++++++++++++++++++
+ packages/taplus/compliance.go                      | 217 +++++++++++++
+ packages/taplus/dispute.go                         | 207 ++++++++++++
+ packages/taplus/go.mod                             |   3 +
+ packages/taplus/pseudonym.go                       | 150 +++++++++
+ packages/taplus/retention.go                       | 214 +++++++++++++
+ packages/taplus/taplus_test.go                     | 346 +++++++++++++++++++++
+ packages/taplus/tara.go                            | 181 +++++++++++
+ packages/taplus/types.go                           | 160 ++++++++++
+ 18 files changed, 2875 insertions(+)
+==== git show --stat 496b073 (WP9 evidence) ====
+496b07370166f85180d261ce7b7cb05e809666d4 feat(wp9): add Evidence/Observability/SOC module + up66 migration + tests
+
+ .../infrastructure/migrations/migrations.go        | 131 +++++++++
+ .../migrations/migrations_identity_test.go         |  83 +++++-
+ apps/cloud-workers-go/internal/soc/alert.go        | 174 +++++++++++
+ apps/cloud-workers-go/internal/soc/export.go       | 173 +++++++++++
+ apps/cloud-workers-go/internal/soc/incident.go     |  99 +++++++
+ apps/cloud-workers-go/internal/soc/metrics.go      | 100 +++++++
+ apps/cloud-workers-go/internal/soc/outbox.go       | 209 ++++++++++++++
+ apps/cloud-workers-go/internal/soc/reconciler.go   | 206 +++++++++++++
+ apps/cloud-workers-go/internal/soc/soc.go          | 101 +++++++
+ .../internal/soc/soc_integration_test.go           | 320 +++++++++++++++++++++
+ 10 files changed, 1589 insertions(+), 7 deletions(-)

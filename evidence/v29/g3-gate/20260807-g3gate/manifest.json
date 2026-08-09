@@ -1,0 +1,22 @@
+﻿{
+    "branch":  "main",
+    "gate":  "G3 三业务闭环",
+    "verdict":  "G3 three-business closed-loop Gate PASS, unlocks WP6",
+    "go":  "1.24.13",
+    "conclusion":  "PASS",
+    "test_results":  {
+                         "docker_check":  "schema version 73; dkv29(6)/ota(up71 5)/v2x(11) tables present",
+                         "TestUp73RealDB":  "PASS 21.33s",
+                         "migrations_nonintegration":  "28 PASS (incl reserved 60-63 guard)",
+                         "TestUp72RealDB":  "PASS 22.50s",
+                         "TestUp71RealDB":  "PASS 21.40s",
+                         "digitalkeyv29":  "16 PASS / 0 FAIL (7 core + 9 guard) + race",
+                         "TestUp70RealDB":  "PASS 21.57s full chain up1..73",
+                         "otaupgrade":  "51 PASS / 0 FAIL (3+24+17 TestRecheck+7 TestSliceD)",
+                         "v2xclosure":  "15 PASS / 0 FAIL"
+                     },
+    "role":  "integrator",
+    "mysql":  "aegisdrive-rm2-mysql:33308/aegisdrive_rm2_test",
+    "task":  "t_01f8e613",
+    "head":  "0dae93342f1c176291c723c0c84a7e07b16bea31"
+}

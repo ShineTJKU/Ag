@@ -1,0 +1,11 @@
+﻿# closed-loop audit verification commands (all read-only / formal; run 2026-08-08 19:59 +08)
+# cwd for first 3 = apps/cloud-workers-go
+go build ./...                                            # exit 0 (stdout 01_build_all.txt)
+go build ./cmd/...                                        # exit 0 (stdout 02_build_cmd.txt)
+go vet ./internal/deposition/ ./internal/ota/ ./internal/authorityruntime/   # exit 0 (stdout 03_vet.txt)
+# static wiring searches (Select-String / Get-ChildItem), see report §3/§4
+git rev-parse HEAD          # 229024db969a787e94204e302bc2936de2549c69
+git log -1 --format=%P <c>  # commit lineage check (all 1-parent, linear)
+git merge-base --is-ancestor 9369636 229024d   # exit 0
+git status --porcelain | Measure-Object -Line   # 9625 lines (pre-existing G1 backlog)
+# no container started/stopped; no MySQL/Besu connection (static audit)

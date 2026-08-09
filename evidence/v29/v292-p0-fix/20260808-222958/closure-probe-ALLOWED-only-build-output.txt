@@ -1,0 +1,9 @@
+﻿go : # aegisdrive/cloud-api-go/internal/http/handlers
+At line:12 char:1
++ go build ./... 2>&1 | Out-File -Encoding utf8 "$ev\closure-probe-ALLO ...
++ ~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (# aegisdrive/cl...l/http/handlers:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+internal\http\handlers\evidence.go:109:5: ev.OperationID undefined (type evidence.EvidenceEvent has no field or method 
+OperationID)

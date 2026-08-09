@@ -1,0 +1,38 @@
+﻿# REAUDIT3-V292 — 收官复验 Gate 正式命令记录 (auditor read-only)
+# BASE HEAD: 6f85e1f (FIX-V292-DK01) ; parent 104f92c (FIX-V292-TOOLS-04)
+# Env: shared production docker stack — cloud-api :8000, mysql 127.0.0.1:3307 (aegisdrive),
+#      Besu QBFT 8555 (p07-besu-validator-1), Clique 8545. Workers all Up.
+
+# 0. Forensics / scope
+git rev-parse HEAD                                    # 6f85e1f (FIX-V292-DK01)
+git show --name-only HEAD                             # -> tools/e2e_dk_chain_test.py ONLY (no apps/cloud-api-go/internal/http/**)
+git diff --name-only HEAD -- apps/cloud-api-go/internal/http/   # 6 pre-existing uncommitted files (incl. middleware/gateway_signature.go)
+git log --format="%h %s" -1 -- apps/cloud-api-go/internal/http/middleware/gateway_signature.go  # 0347eb8 Initial upload -> never committed worktree additions
+
+# 1. PRIMARY — dk canonical e2e (NEW-GAP-DK closure; PASS>=11 FAIL=0)
+cd C:\Users\29170\Desktop\AegisDrive
+python tools/e2e_dk_chain_test.py                    # -> PASS=14 FAIL=0 OBS=0 exit 0
+
+# 2. REGRESSION spot-checks (FAIL=0) — real path e2e_no_vehicle_test.py (GAP-2 typo corrected)
+python tools/e2e_no_vehicle_test.py                  # -> PASS=19 FAIL=0 exit 0
+python tools/e2e_v2x_chain_test.py                   # default 8555 -> PASS=15 FAIL=0 OBS=1 exit 0
+\='http://127.0.0.1:8555'; \='http://127.0.0.1:8555'
+python tools/e2e_ota_chain_test.py                   # -> PASS=16 FAIL=0 OBS=0 exit 0
+\='aegisdrive_app:<prod-pwd>@tcp(127.0.0.1:3307)/aegisdrive?parseTime=true&multiStatements=true'
+python tools/e2e_p11_auditbundle_test.py             # -> PASS=35 FAIL=0 OBS=0 exit 0 (deployed worker real-anchor)
+
+# 3. DB closed-loop readback (read-only SELECT, production aegisdrive@3307)
+#    settlement_record: 46 rows, fake anchor(1234567/null/0)=0, bad_tx_hash=0, distinct_tx=18
+#    ANCHORED-before-SETTLED: settlement_with_NO_prior_evidence_ANCHORED = 0
+#    evidence_events ANCHORED=131; evidence_anchors ANCHORED=170 PENDING=24; distinct blocks=116
+#    SUSPENDED OTA_INSTALL capability epochs=29; state_transition_requirement SUSPEND_CAPABILITY/SATISFIED
+
+# 4. Live RPC receipt verification (QBFT 8555, net 20261209, peerCount=4)
+#    eth_getTransactionReceipt full-hash: 6/6 REAL (status 0x1, block==db anchor_block, logs=1)
+#     0x93333c34..=15753 0xcc9b6532..=15583 0xfc774e4d..=15405 0x08a6bb2f..=15349 0x0affc722..=14606 0x19a875ff..=15745
+
+# 5. SEC-01/02 PoP on live deployed cloud-api
+#    unauth GET /gateways/P08-GW1/profile -> 200 authorization_status=AUTH_REQUIRED active_grants=0, binding/key_identity_status ABSENT
+#    partial X-Aegis header -> 401 (mandatory GatewaySignature, no downgrade)
+# 6. syntax
+python -m py_compile tools/e2e_dk_chain_test.py     # exit 0

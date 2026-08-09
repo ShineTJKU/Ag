@@ -1,0 +1,6 @@
+﻿{
+    "sha256":  "281EB600E427AD2DFC3332323791DD48AC8BCDDA4AEBFD9128FB23E152740AC7",
+    "comment":  "FIX-V292-DK01 final dk canonical e2e (SEC-01 PoP-synced)",
+    "bytes":  17952,
+    "source_file_path":  "tools/e2e_dk_chain_test.py"
+}

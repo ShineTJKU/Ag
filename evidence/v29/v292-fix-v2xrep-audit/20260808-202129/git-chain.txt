@@ -1,0 +1,22 @@
+﻿GIT CHAIN VERIFICATION (read-only)
+HEAD        = 56faec33d59086dacefea8046abefebb531c346e  docs(evidence): FIX-V2XREP-01 seven-piece evidence + final-report
+^parent    = 3fdb906794349ef32d3bebc7a06f7a400eadb8f6  fix(cloud-api): v2x_reputation query columns match up33 schema
+^parent^  = 229024d  feat(cloud-api): AUTH-PROTOCOL-01 ...
+
+git log --oneline -8 (topmost):
+56faec3 docs(evidence): FIX-V2XREP-01 seven-piece evidence + final-report (PASS 19/0)
+3fdb906 fix(cloud-api): v2x_reputation query columns match up33 schema
+229024d feat(cloud-api): AUTH-PROTOCOL-01 auth protocol contract + replay protection tests
+9bdd2b1 docs(design): ENVELOPE-01 ...
+
+git merge-base --is-ancestor 56faec3 HEAD     -> exit 0  (evidence commit IS in HEAD chain)
+git merge-base --is-ancestor 3fdb906 56faec3  -> exit 0  (fix precedes evidence commit)
+=> fix+evidence commits present and ordered correctly.
+
+git show 3fdb906 --stat:
+  trust_events.go     2 +-    (1 line changed in SELECT)
+  trust_events_test.go 32 +++ (old test replaced by new regression guard)
+=> fix commit touches ONLY the two tracked handler/test files; clean scope (no migration/DI change).
+
+Working tree: main workspace carries thousands of pre-existing uncommitted changes (known legacy
+state, baseline pending). Not part of this fix. No audit-time git write performed.

@@ -1,0 +1,7 @@
+1. python tools/e2e_v2x_chain_test.py (默认 8555) -> PASS=15 FAIL=0 OBS=1 (v2x-audit.txt)
+2. AEGIS_BESU_RPC=http://127.0.0.1:8555 AEGIS_OTA_GRANT_RPC=http://127.0.0.1:8555 python tools/e2e_ota_chain_test.py -> PASS=16 FAIL=0 OBS=0 (ota-audit.txt)
+3. AEGIS_P11_MYSQL_DSN=<prod aegisdrive@3307> python tools/e2e_p11_auditbundle_test.py -> read 0-3 PASS; produce up79 1644 BLOCKED (p11-audit.txt)
+4. curl http://127.0.0.1:8000/health -> healthy (health-audit.txt)
+5. docker inspect aegisdrive-cloud-api -> dual-net (cloud-api-networks.json)
+6. docker network inspect docker_aegisdrive-qbft-net -> members incl cloud-api (qbft-net-members.txt)
+7. git log/merge-base/diff (read-only) -> commit chain + scope confinement

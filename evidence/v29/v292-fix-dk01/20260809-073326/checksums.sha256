@@ -1,0 +1,14 @@
+﻿3b61e0fe5480294300a1e29fd5e8110229bc4779de2cf71dcfbaf0347ea8cf5e  evidence\v29\v292-fix-dk01\20260809-073326\artifacts\changed-paths.txt
+c04ba5e362675b8a92349f79a2a09b0e997b55dbede95e731e065c960a67f373  evidence\v29\v292-fix-dk01\20260809-073326\artifacts\commit-record.txt
+9ba2f3286ae72288ee0555e5275c548a9cff333aa4e62068944008d6cbb70aca  evidence\v29\v292-fix-dk01\20260809-073326\artifacts\db-readback-p08gw1-enrollment.txt
+b49aab8e0007de3a2e0fbe0bc749d0bfeed70d55bd7b191f95d2b915c71efb36  evidence\v29\v292-fix-dk01\20260809-073326\artifacts\git-diff-vs-head.dk-test.patch
+a3cd2f728d81ac5f526f354ddf1b9e46289aab02bdb947d94c89dc9e4fe49381  evidence\v29\v292-fix-dk01\20260809-073326\artifacts\product-auth-surface-diff-vs-head.txt
+4badefdec7f8b2266ccfe931590abed3e9cc0811aff755b53785e1b09ca83708  evidence\v29\v292-fix-dk01\20260809-073326\commands.txt
+6f7fa629bb4253e62b6c699934a724c583b7e13a842cb9174e2e477ffe465902  evidence\v29\v292-fix-dk01\20260809-073326\environment.json
+21dea627047d538dbb44f24b36cf6b41c746a4bc4636041d3e4c2e151a9aceda  evidence\v29\v292-fix-dk01\20260809-073326\final-report.md
+00dbf094462360f82f4194cdc3eadb4729b758fa33892a939c8ce642dc79401a  evidence\v29\v292-fix-dk01\20260809-073326\source.json
+e2825aea38c4bef137a1989bfac6b3298b22ba52b81ffd3d0c4ea7e4e2754b27  evidence\v29\v292-fix-dk01\20260809-073326\stdout\dk-canonical.txt
+4cc3a91f625419ec97a03b68081d3f3549cbb50f603fa1ea45e6f35693de5cc5  evidence\v29\v292-fix-dk01\20260809-073326\stdout\reg-no_vehicle.txt
+fa3c79d1458fa846d9bd6b2d5ad21a4750f91a894811498447b96668824b96b0  evidence\v29\v292-fix-dk01\20260809-073326\stdout\reg-ota.txt
+be7c2ce95112413ac68297da8a8dfa8a1faabe358a9e9dc56e7ef65c9b6e9a52  evidence\v29\v292-fix-dk01\20260809-073326\stdout\reg-p11.txt
+fdb10709e1ee9a26cc526d12f13c20e157e466cda09e04bb653e228d68da2e45  evidence\v29\v292-fix-dk01\20260809-073326\stdout\reg-v2x.txt

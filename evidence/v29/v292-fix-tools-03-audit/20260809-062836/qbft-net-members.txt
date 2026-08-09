@@ -1,0 +1,10 @@
+        "Name": "docker_aegisdrive-qbft-net",
+        "Containers": {
+                "Name": "p07-besu-validator-2",
+                "Name": "p07-besu-validator-4",
+                "Name": "aegisdrive-cloud-anchor-worker",
+                "Name": "aegisdrive-cloud-api",
+                "Name": "p07-besu-validator-3",
+                "Name": "aegisdrive-cloud-settlement-feedback-worker",
+                "Name": "p07-besu-validator-1",
+                "Name": "p07-besu-rpc",

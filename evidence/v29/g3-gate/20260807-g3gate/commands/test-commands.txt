@@ -1,0 +1,35 @@
+﻿# AegisTrust V2.9.1 G3 Gate independent reproduction - formal test commands (all EXIT=0)
+# HEAD 0dae933 | Go 1.24.13 | isolated test MySQL aegisdrive-rm2-mysql (127.0.0.1:33308)
+
+## A. package libraries
+cd C:\Users\29170\Desktop\AegisDrive\packages\digitalkeyv29
+go build ./...
+go vet ./...
+go test -count=1 -v ./...          # 16 PASS
+go test -race -count=1 ./...       # PASS
+
+cd C:\Users\29170\Desktop\AegisDrive\packages\v2xclosure
+go build ./...
+go vet ./...
+go test -count=1 -v ./...          # 15 PASS
+
+cd C:\Users\29170\Desktop\AegisDrive\packages\otaupgrade
+go build ./...
+go vet ./...
+go test -count=1 -v ./...          # 51 PASS
+
+## B. migration full-chain real-DB (isolated MySQL, fresh reset each)
+cd C:\Users\29170\Desktop\AegisDrive\apps\cloud-api-go
+$env:AEGIS_TEST_MYSQL_DSN="aegis_rm2_test:rm2_test_pw_2026@tcp(127.0.0.1:33308)/aegisdrive_rm2_test?parseTime=true&multiStatements=true"
+$env:AEGIS_BOOTSTRAP_ADMIN_PASSWORD="bootstrap_admin_test_pw_2026"
+go test -tags=integration -count=1 -v -run TestUp70RealDB ./internal/infrastructure/migrations/  # PASS 21.57s (chain up1..73)
+go test -tags=integration -count=1 -v -run TestUp71RealDB ./internal/infrastructure/migrations/  # PASS 21.40s
+go test -tags=integration -count=1 -v -run TestUp72RealDB ./internal/infrastructure/migrations/  # PASS 22.50s
+go test -tags=integration -count=1 -v -run TestUp73RealDB ./internal/infrastructure/migrations/  # PASS 21.33s
+go test -count=1 -v ./internal/infrastructure/migrations/                                        # 28 PASS (incl reserved-slot guards 60-63)
+
+## C. independent docker DB verification
+docker exec aegisdrive-rm2-mysql mysql -u aegis_rm2_test -prm2_test_pw_2026 -D aegisdrive_rm2_test -N -e "SELECT version FROM schema_migrations ORDER BY version DESC LIMIT 8;"
+docker exec aegisdrive-rm2-mysql mysql -u aegis_rm2_test -prm2_test_pw_2026 -D aegisdrive_rm2_test -N -e "SHOW TABLES LIKE 'dkv29_%';"
+docker exec aegisdrive-rm2-mysql mysql -u aegis_rm2_test -prm2_test_pw_2026 -D aegisdrive_rm2_test -N -e "SHOW TABLES LIKE 'ota_%';"
+docker exec aegisdrive-rm2-mysql mysql -u aegis_rm2_test -prm2_test_pw_2026 -D aegisdrive_rm2_test -N -e "SHOW TABLES LIKE 'v2x_%';"

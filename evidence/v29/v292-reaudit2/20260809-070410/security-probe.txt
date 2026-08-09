@@ -1,0 +1,9 @@
+﻿# REAUDIT2-V292 - live security probe (cloud-api :8000) 2026-08-09 07:0x
+unauth GET /api/v1/gateways/P08-GW1/profile
+  -> code=OK, authorization_status=AUTH_REQUIRED, active_grants count=0
+  -> binding_status key ABSENT, key_identity_status key ABSENT  (GAP-1 mask / SEC-02)
+  => NEW-GAP-D closed: no active DIGITAL_KEY/OTA auth material on unauth read
+dk_chain canonical e2e: PASS=8 FAIL=2 OBS=1 exit=1
+  FAIL3/FAIL5: NORMAL profile read (admin JWT only, NO gateway X-Aegis signature) expects active DK grant,
+  but SEC-01 proof-of-possession gate now requires X-Aegis signature to expose grants -> AUTH_REQUIRED/dk_grants=0
+  => acceptance-spec not synced to SEC-01 PoP auth model (dk e2e last modified commit 20ad293, predates SEC-01)

@@ -1,0 +1,26 @@
+﻿{
+  "evidence_files": [
+    "artifacts/closed-loop-audit.md",
+    "commands/commands.txt",
+    "environment.json",
+    "final-report.md",
+    "source.json",
+    "stderr/01_build_all.err",
+    "stderr/01_build_all_exit.txt",
+    "stderr/02_build_cmd.err",
+    "stderr/02_build_cmd_exit.txt",
+    "stderr/03_vet.err",
+    "stderr/03_vet_exit.txt",
+    "stdout/01_build_all.txt",
+    "stdout/02_build_cmd.txt",
+    "stdout/03_vet.txt",
+    "timestamp.txt"
+  ],
+  "head": "229024db969a787e94204e302bc2936de2549c69",
+  "task": "t_19fe132294234",
+  "profile": "auditor",
+  "title": "audit-全量真闭环验收 (AegisTrust V2.9.1+V2.9.2 full true-loop closure)",
+  "branch": "main",
+  "created": "2026-08-08 19:59 +08:00",
+  "result": "PASS (construction of evidence) / VERDICT=需人工复核 (all-loop closure = NO, fail-closed)"
+}

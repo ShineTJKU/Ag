@@ -1,0 +1,33 @@
+﻿{
+    "success":  true,
+    "ok":  true,
+    "code":  "OK",
+    "message":  "ok",
+    "correlation_id":  "",
+    "data":  {
+                 "chain_network":  "AegisDrive Besu QBFT Permissioned Network",
+                 "components":  {
+                                    "chain":  {
+                                                  "error":  "rpc call: Post \"http://qbft-validator-1:8545\": dial tcp: lookup qbft-validator-1 on 127.0.0.11:53: no such host",
+                                                  "latency_ms":  1285,
+                                                  "rpc_url":  "http://qbft-validator-1:8545",
+                                                  "status":  "degraded"
+                                              },
+                                    "database":  {
+                                                     "latency_ms":  0,
+                                                     "status":  "healthy"
+                                                 },
+                                    "storage":  {
+                                                    "bucket":  "aegisdrive-ota",
+                                                    "latency_ms":  4,
+                                                    "status":  "healthy"
+                                                }
+                                },
+                 "platform":  "Blockchain-Anchored Vehicle Security Platform",
+                 "project":  "AegisDrive",
+                 "service_name":  "AegisDrive Go Cloud API",
+                 "status":  "degraded"
+             },
+    "request_id":  "cacbae18c1be7aa9",
+    "timestamp":  "2026-08-08T22:05:56Z"
+}

@@ -1,0 +1,13 @@
+﻿# REAUDIT2-V292 - remediation commit-scope + evidence checksum verification (independent)
+commit-scope (git show --name-only, HEAD 104f92c):
+  672717b SEC-01: cloud-api-go vehicle.go + fix_v292_sec01_gate_test.go + optional_gateway_signature.go(mw) + mw_test + router.go
+  96404c5 SEC-02: cloud-api-go vehicle.go + fix_v292_sec02_gate_test.go
+  104f92c TOOLS-04: internal/ota/{e2e.go,e2e_opid.go,e2e_integration_test.go} + tools/e2e_p11 + evidence/v29/v292-fix-tools-04/20260809-064954/**
+  -> 均无 migrations/contracts/protocol/DB; 迁移链 1..59 U 64..79 未被占/改
+evidence checksums independent recompute:
+  fix-tools-04/20260809-064954  -> 10/10 MATCH
+  fix-sec-02/20260809-060349    -> 26/26 MATCH
+go build/vet/test @ HEAD 104f92c:
+  cloud-api-go: go build ./... exit0; go vet ./internal/http/handlers/ exit0
+  cloud-workers-go: go build ./... exit0; go vet ./internal/ota/ exit0; go test ./internal/ota/ ok(cached)
+  SEC-01+SEC-02 handler gate tests: 6/6 PASS

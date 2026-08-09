@@ -1,0 +1,14 @@
+﻿evidence\v29\v292-fix-dk01\20260809-073326\artifacts\changed-paths.txt
+evidence\v29\v292-fix-dk01\20260809-073326\artifacts\commit-record.txt
+evidence\v29\v292-fix-dk01\20260809-073326\artifacts\db-readback-p08gw1-enrollment.txt
+evidence\v29\v292-fix-dk01\20260809-073326\artifacts\git-diff-vs-head.dk-test.patch
+evidence\v29\v292-fix-dk01\20260809-073326\artifacts\product-auth-surface-diff-vs-head.txt
+evidence\v29\v292-fix-dk01\20260809-073326\commands.txt
+evidence\v29\v292-fix-dk01\20260809-073326\environment.json
+evidence\v29\v292-fix-dk01\20260809-073326\final-report.md
+evidence\v29\v292-fix-dk01\20260809-073326\source.json
+evidence\v29\v292-fix-dk01\20260809-073326\stdout\dk-canonical.txt
+evidence\v29\v292-fix-dk01\20260809-073326\stdout\reg-no_vehicle.txt
+evidence\v29\v292-fix-dk01\20260809-073326\stdout\reg-ota.txt
+evidence\v29\v292-fix-dk01\20260809-073326\stdout\reg-p11.txt
+evidence\v29\v292-fix-dk01\20260809-073326\stdout\reg-v2x.txt

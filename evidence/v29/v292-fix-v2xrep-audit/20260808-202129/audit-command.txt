@@ -1,0 +1,26 @@
+﻿AUDIT-FIX-V2XREP AUDIT COMMANDS (cwd = repo root unless noted)
+# Entry boundary + commit chain (read-only)
+git rev-parse HEAD
+git log --oneline -8
+git log --oneline 3fdb906 -1
+git log --oneline 56faec3 -1
+git merge-base --is-ancestor 56faec3 HEAD      # exit 0 (in HEAD chain)
+git merge-base --is-ancestor 3fdb906 56faec3   # exit 0 (fix precedes evidence)
+git show 3fdb906 --stat
+git show 3fdb906 -- apps/cloud-api-go/internal/http/handlers/trust_events.go
+# Source review (read-only)
+# trust_events.go:315-316  SELECT ... COALESCE(consecutive_rejected,0), last_update, last_update
+# trust_events_test.go:258-286  TestV2XReputationQueryUsesRealSchemaColumns
+# migrations.go up33 (line ~269) v2x_reputation real columns; up37 adds identity_status
+# v2x_ops.go:377-378 GetV2XOpsReputation SELECT last_update,last_update
+# opssvc/service.go:383-386 SELECT score,COALESCE(level,''),COALESCE(service_status,'')
+# Evidence integrity: Get-FileHash x14 vs manifest.sha256 -> 14/14 MATCH
+# Independent re-run (build cache only)
+cd apps/cloud-api-go
+go build ./...
+go vet ./internal/http/handlers/
+go test -count=1 ./...
+go test -count=1 ./internal/http/handlers/ -run TestV2XReputationQueryUsesRealSchemaColumns -v
+cd repo-root
+python tools/e2e_no_vehicle_test.py
+docker ps --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"

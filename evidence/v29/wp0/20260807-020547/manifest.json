@@ -1,0 +1,57 @@
+﻿{
+    "evidence_dir":  "evidence/v29/wp0/20260807-020547",
+    "generated_by":  "auditor (t_0a2857df WP0 AS-IS audit)",
+    "timestamp":  "2026-08-07T02:16:37+08:00",
+    "files":  [
+                  {
+                      "path":  "artifacts/final-report.md",
+                      "bytes":  5732,
+                      "sha256":  "65c76e3e7fc50d3c1abd36c1dafd5c5a974ea49c84582316ad6ec18de9e6866b"
+                  },
+                  {
+                      "path":  "artifacts/gap-matrix.md",
+                      "bytes":  17134,
+                      "sha256":  "ffcf2092bb51c4b384be0258506547ae93eaef2b2a2640afefba2aa695f68346"
+                  },
+                  {
+                      "path":  "commands/audit-commands.txt",
+                      "bytes":  2737,
+                      "sha256":  "1d470a93e99ce5fe748a17f6b011858caf476ec242acc55686d152a73ed2e90a"
+                  },
+                  {
+                      "path":  "environment.json",
+                      "bytes":  533,
+                      "sha256":  "1670c8a18a4215659565a3256ba180fe002014b27638cb39459f2fc559556ea4"
+                  },
+                  {
+                      "path":  "final-report.md",
+                      "bytes":  5732,
+                      "sha256":  "65c76e3e7fc50d3c1abd36c1dafd5c5a974ea49c84582316ad6ec18de9e6866b"
+                  },
+                  {
+                      "path":  "gap-matrix.md",
+                      "bytes":  17134,
+                      "sha256":  "ffcf2092bb51c4b384be0258506547ae93eaef2b2a2640afefba2aa695f68346"
+                  },
+                  {
+                      "path":  "source.json",
+                      "bytes":  3179,
+                      "sha256":  "6fd87cec61a5b926cde7b62bf1d0c0964dce55fde627d0bdd043885251189a3c"
+                  },
+                  {
+                      "path":  "stderr/empty.txt",
+                      "bytes":  5,
+                      "sha256":  "f01a374e9c81e3db89b3a42940c4d6a5447684986a1296e42bf13f196eed6295"
+                  },
+                  {
+                      "path":  "stdout/git-log.txt",
+                      "bytes":  4245,
+                      "sha256":  "616096fdb3e8ecd0691cd6db55d93a2a212625cd91c97a6489d6db134b506df1"
+                  },
+                  {
+                      "path":  "stdout/symbol-search.txt",
+                      "bytes":  956,
+                      "sha256":  "0f55063442dacaf9a75e3c827e09fd62206d40e270cb181b6956ecc853124617"
+                  }
+              ]
+}

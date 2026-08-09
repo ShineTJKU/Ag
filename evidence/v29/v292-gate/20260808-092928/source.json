@@ -1,0 +1,22 @@
+﻿{
+  "gate": "G-V292-E2E",
+  "task": "t_19fdca148d72b",
+  "head": "c9bc0c1395a1d643ec2e77cebdba352a9b0e361d",
+  "branch": "main",
+  "author": "integrator",
+  "role": "integrationsverifier",
+  "date": "2026-08-08",
+  "pkgs_verified": [
+    "apps/cloud-workers-go/internal/authorityruntime (G3-WIRING)",
+    "apps/cloud-workers-go/internal/v2x (shadow)",
+    "apps/cloud-workers-go/internal/digitalkey (shadow)",
+    "apps/cloud-workers-go/internal/ota (G3 RecheckOnAccept + G7-E2E)",
+    "apps/cloud-workers-go/internal/projection (G4)",
+    "apps/cloud-workers-go/internal/projectioningest (G4 wire)",
+    "apps/cloud-workers-go/cmd/projection-worker (G4 daemon)",
+    "apps/cloud-workers-go/vendor/aegisdrive/evidencev29 coordinator (G6-FEEDBACK)",
+    "apps/cloud-api-go/internal/infrastructure/migrations (up76 real-DB)"
+  ],
+  "chain_finality": "archived-evidence (live Besu BLOCKED; real Besu not running)",
+  "db": "aegisdrive-rm2-mysql:33308/aegisdrive_rm2_test (TEST-ONLY)"
+}

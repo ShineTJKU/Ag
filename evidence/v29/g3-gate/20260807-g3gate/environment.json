@@ -1,0 +1,14 @@
+﻿{
+    "mysql_container":  "aegisdrive-rm2-mysql",
+    "branch":  "main",
+    "gate":  "G3 三业务闭环",
+    "go":  "1.24.13 windows/amd64",
+    "mysql_port":  "127.0.0.1:33308",
+    "mode":  "read-only gate + independent formal test reproduction",
+    "role":  "integrator",
+    "task":  "t_01f8e613",
+    "mysql_db":  "aegisdrive_rm2_test",
+    "mysql_user":  "aegis_rm2_test",
+    "head":  "0dae93342f1c176291c723c0c84a7e07b16bea31",
+    "docker_status":  "healthy"
+}

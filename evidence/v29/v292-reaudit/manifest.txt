@@ -1,0 +1,18 @@
+﻿# FINAL-V292-REAUDIT 收官复验 evidence manifest
+日期: 2026-08-09 05:0x (+08:00)
+任务卡: t_38860a4c FINAL-V292-REAUDIT
+角色: auditor
+HEAD: f006b1a (main)
+证据目录: evidence/v29/v292-reaudit/20260809-045416/
+结论: 需人工复核 (NOT clean PASS) — 生产真闭环成立; 待整改 NEW-GAP-A/B(验收脚本) + NEW-GAP-D(JWT-free profile 认证边界)
+核心文件:
+  audit-report.md                      本收官复验审计报告(7+3.7 P0-9 OBS 评估)
+  checksums.sha256                     七件套 SHA-256 (11 条目全部重算匹配)
+  rpc-verification.txt                 live RPC 8555 锚点回读记录
+  regression-no-vehicle.txt            no_vehicle PASS=19/0
+  dk-canonical-e2e.txt                 DK PASS=11/0 OBS=1(PROFILE_ROUTE_AUTH_MODEL)
+  v2x-canonical-e2e.txt                V2X 默认8545 PASS=14/1 (config 错配)
+  v2x-canonical-e2e-qbft8555.txt       V2X BESU=8555 PASS=15/0 (GAP-3 消除证据)
+  ota-canonical-e2e.txt                OTA PASS=15/1 (check7 时序, NEW-GAP-C)
+  p11-canonical-e2e.txt                p11 FAIL(up79 阻断 produce, NEW-GAP-B)
+  commands.txt / environment.txt / timestamp.txt

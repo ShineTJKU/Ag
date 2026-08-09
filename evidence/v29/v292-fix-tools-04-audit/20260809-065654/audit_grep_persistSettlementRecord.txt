@@ -1,0 +1,4 @@
+﻿=== grep persistSettlementRecord in internal/ota (audit independent) ===
+git grep exit=1 (1 => 0 hits, PASS)
+output=len:0
+NONE (0 hits)

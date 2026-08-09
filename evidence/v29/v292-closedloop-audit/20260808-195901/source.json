@@ -1,0 +1,16 @@
+﻿{
+  "audit_role": "auditor",
+  "mode": "read-only + formal-command reproduction",
+  "branch": "main",
+  "head": "229024db969a787e94204e302bc2936de2549c69",
+  "scope": "AegisTrust V2.9.1+V2.9.2 full true-loop closure audit (t_19fe132294234)",
+  "examined_paths": [
+    "apps/cloud-workers-go/cmd/{ota,digital-key,v2x,evidence,evidence-ingest,anchor,projection,command,telemetry}-worker/main.go",
+    "apps/cloud-workers-go/internal/{ota,digitalkey,v2x,evidence,anchor,deposition,authorityruntime,projection,projectioningest,command,chain}/",
+    "apps/cloud-api-go/internal/http/handlers/ota.go",
+    "apps/cloud-api-go/internal/infrastructure/migrations/migrations.go",
+    "docs/project-history/2026-08-07_v292_workbreakdown_plan.md"
+  ],
+  "changed_paths": [],
+  "writes": ["evidence/v29/v292-closedloop-audit/ closed-loop-audit.md + seven-piece (task deliverable)"]
+}

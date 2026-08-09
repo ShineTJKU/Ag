@@ -1,0 +1,21 @@
+﻿{
+  "gate": "G-V292-E2E",
+  "board": "aegistrust-v29",
+  "task_id": "t_19fdca148d72b",
+  "role": "integrator",
+  "mode": "independent_verification (read-only + formal test reproduction)",
+  "date": "2026-08-08T09:29:28",
+  "branch": "main",
+  "head": "c9bc0c1395a1d643ec2e77cebdba352a9b0e361d",
+  "go": "go1.24.13 windows/amd64",
+  "docker": "29.5.3",
+  "mysql_container": "aegisdrive-rm2-mysql Up 31h (healthy)",
+  "mysql_port": "127.0.0.1:33308 -> 3306 (TcpTestSucceeded=True)",
+  "mysql_db": "aegisdrive_rm2_test",
+  "mysql_version": "8.4.9",
+  "log_bin_trust_function_creators": "ON",
+  "test_credential": "aegis_rm2_test / rm2_test_pw_2026",
+  "besu": "NOT RUNNING (port 8545 closed) -> chain finality via archived evidence (honest; real-Besu BLOCKED)",
+  "migration_chain": "1..59 U 64..76 (reserve slots 60-63 unoccupied)",
+  "worktree_git_status": "dirty (pre-existing repo hygiene backlog TASK-002, not V2.9.2-introduced)"
+}

@@ -1,0 +1,18 @@
+﻿KeriKeyStateRef: 0 hits (NOT IMPLEMENTED)
+RootControlEpoch: 0 hits (NOT IMPLEMENTED)
+DomainGovernanceEpoch: 0 hits (NOT IMPLEMENTED)
+EffectiveAuthoritySnapshot: 0 hits (NOT IMPLEMENTED)
+KeyTransitionRequirement: 0 hits (NOT IMPLEMENTED)
+KERI: 0 hits (NOT IMPLEMENTED)
+KeriState: 0 hits (NOT IMPLEMENTED)
+GovernanceProjection: 0 hits (NOT IMPLEMENTED)
+DomainCapability: 0 hits (NOT IMPLEMENTED)
+DomainUseKey: 0 hits (NOT IMPLEMENTED)
+IndependentEvidenceSet: 0 hits (NOT IMPLEMENTED)
+AnchorReceipt: 2 hits -> contracts\artifacts\contracts\DigitalKeyGovernanceRegistry.sol\DigitalKeyGovernanceRegistry.json:267; contracts\contracts\DigitalKeyGovernanceRegistry.sol:91
+OfflineAccessLease: 1 hits -> packages\canonical\schema.go:24
+AuditReconstructionBundle: 0 hits (NOT IMPLEMENTED)
+DomainCapabilityEpoch: 0 hits (NOT IMPLEMENTED)
+DomainUseKeyEpoch: 0 hits (NOT IMPLEMENTED)
+VAKG: 0 hits (NOT IMPLEMENTED)
+C-VAKG: 0 hits (NOT IMPLEMENTED)

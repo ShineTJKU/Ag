@@ -1,0 +1,53 @@
+﻿SOURCE-LEVEL REVIEW — FIX-V2XREP-01 (auditor, read-only)
+NUCLEUS 1 — Fix authenticity (FAIL-CLOSED on real columns):
+  apps/cloud-api-go/internal/http/handlers/trust_events.go:315-316 (ListV2XReputation)
+    SELECT entity_id, score, level, service_status, COALESCE(identity_status,'ACTIVE'),
+           event_count, COALESCE(consecutive_rejected,0), last_update, last_update
+    FROM v2x_reputation   (ORDER BY score ASC, entity_id ASC LIMIT ?)
+    scan targets (=9): &EntityID,&Score,&Level,&ServiceStatus,&IdentityStatus,
+                        &EventCount,&ConsecutiveRej,&LastEventAt,&UpdatedAt
+  => 9 select expr / 9 scan targets aligned; ONLY real up33 DATETIME column `last_update`
+     is referenced. NO phantom last_event_at / updated_at. PASS.
+  cross-check migrations.go up33 (~line 269) v2x_reputation columns:
+     entity_id(PK),score,level,service_status,event_count,positive_count,
+     negative_count,consecutive_rejected,last_update(DATETIME),last_trust_event_id
+     +up37 adds identity_status. No last_event_at / updated_at exist. Root cause confirmed.
+
+NUCLEUS 2 — Regression guard present & effective:
+  apps/cloud-api-go/internal/http/handlers/trust_events_test.go:258-286
+    TestV2XReputationQueryUsesRealSchemaColumns:
+      * go:embed trust_events.go -> trustEventsSource (reads ACTUAL handler source, not a copy)
+      * asserts body contains "last_update"
+      * asserts body does NOT contain "COALESCE(last_event_at" | "last_event_at, updated_at"
+      * keeps COALESCE(identity_status) + COALESCE(consecutive_rejected) backward-compat asserts
+    Independent -run of this test: PASS (see go-verification-output.txt [4]).
+    Old guard TestV2XReputationHandlesMissingColumnsGracefully (which asserted the
+    BUGGY COALESCE(last_event_at) path) was REPLACED, not side-by-side. PASS.
+
+NUCLEUS 3 — Same-class check:
+  * apps/cloud-api-go/internal/http/handlers/v2x_ops.go:377-378 GetV2XOpsReputation
+      SELECT score, level, service_status, event_count, COALESCE(consecutive_rejected,0),
+             last_update, last_update
+      FROM v2x_reputation WHERE entity_id = ?
+      (7 expr / 7 scan targets incl. lastEventAt, updatedAt) -> uses real column. FIX APPLIED.
+      STATUS: file is an UNTRACKED v292-batch file (git status "??"); fix present+verified
+      but not part of commit 3fdb906. CARRIED CAVEAT: integrator must baseline the whole
+      v2x_ops.go file in the v292 batch. Not a blocker for THIS fix scope (trust_events.go
+      IS committed), but REQUIRES a tracking GAP for downstream.
+  * apps/cloud-api-go/internal/application/opssvc/service.go:383-386 (V2XChainState reputation):
+      SELECT score, COALESCE(level,''), COALESCE(service_status,'')
+      FROM v2x_reputation WHERE entity_id = ? LIMIT 1
+      -> NO last_event_at/updated_at column reference; all columns real. NO change needed. CONFIRMED.
+  * healthmatrixsvc/service.go:388 SELECT COUNT(*) FROM v2x_reputation -> no column ref, no issue (from record).
+
+NUCLEUS 5 — Evidence integrity:
+  manifest.sha256 (evidence/v29/v292-fix-v2xrep/20260808-200700/) has 14 entries.
+  Auditor recomputed Get-FileHash -Algorithm SHA256 on all 14 -> 14/14 MATCH, 0 mismatch.
+  Commit chain: HEAD=56faec3 (evidence), parent=3fdb906 (fix); both ancestors of HEAD.
+  base_commit recorded = 229024d. All 3 commits present in origin chain.
+
+DIFFERENCE vs task card (PATH RECORD, per fail-open policy):
+  * task card said "docker e2e optional"; stack was running so auditor re-ran -> PASS 19/0 (confirmed).
+  * evidence dir for this FIX also carries build-exit.txt=1 — that is the DELIBERATE wrong-cwd probe
+    (go build ./... from repo root where no go.mod -> exit 1), documented inside build-output.txt as
+    exit_go_build_root_probe=1 and NOT the real build exit (real build exit=0). No hidden failure.

@@ -1,0 +1,3 @@
+﻿1b35390af0219ab973f900c0c6ffdce6a15510dac4163da2d4eb0757ccdd4794	0	0	ACTIVE	OTA_FLASH_RECEIPT_MISMATCH (fail-closed)
+89acaaa3cf839fe71f0c5f00ded5ac8eceec48c1fd2737fbbf788df0fc697381	1	1	ACTIVE	
+2b2fe6060dcbb9cc3fc1c622e80abb3c09871f600d655c90f40d77cfefdcd756	0	0	ACTIVE	�20.3 check 3/7: gateway binding replaced (permit 0xec95203b19aaac5d0dc695411a3c3e9a29f9dc4fe1ad975e73ffae0b701a7e1c, current 0xb40b28650e1760c9f14f68eda718f976bc690bf334215ecd8f892aa53090c747)

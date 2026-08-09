@@ -1,0 +1,8 @@
+﻿# REAUDIT2-V292 - live RPC on QBFT 8555 (4-validator Besu) 2026-08-09 07:0x
+QBFT http://127.0.0.1:8555 net_version=20261209 net_peerCount=4 head=14586
+settlement tx -> block -> receipt status -> logs:
+ 0xc61f563589..(earliest,DB8892)    block 8892  status 0x1  logs 1  REAL
+ 0x15801b29e0..(old-settle04,13773) block 13773 status 0x1  logs 1  REAL
+ 0xe3e6d55b7b..(golden,13936)       block 13936 status 0x1  logs 1  REAL
+ 0x31fb9c32b3..(fresh/FIX-04,14299) block 14299 status 0x1  logs 1  REAL   <- these 4 = 4/4 REAL anchors
+Clique 8545 net_version=20261209 net_peerCount=0 (v2x evidence/settlement anchored on QBFT 8555)

@@ -1,0 +1,5 @@
+﻿BRANCH=main
+HEAD=104f92c44f72566a33aeaae2bb934b12559c551c
+HEADS=104f92c
+TS=20260809-070410
+MODE=read-only + formal commands

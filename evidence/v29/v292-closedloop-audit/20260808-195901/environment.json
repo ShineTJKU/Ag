@@ -1,0 +1,11 @@
+﻿{
+  "date": "2026-08-08 19:59 +08:00",
+  "host": "SETARIA",
+  "branch": "main",
+  "head": "229024db969a787e94204e302bc2936de2549c69",
+  "go": "go1.24.13 windows/amd64",
+  "mode": "read-only static wiring audit + go build/vet of committed HEAD",
+  "containers": "none started/stopped",
+  "db": "not connected (static audit)",
+  "chain": "not connected (no live Besu; relies on prior archived evidence + code wiring)"
+}

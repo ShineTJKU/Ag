@@ -1,0 +1,16 @@
+﻿# REAUDIT2-V292 - independent DB read-only probe summary (2026-08-09 07:0x +08)
+DB: production aegisdrive@127.0.0.1:3307 (container aegisdrive-mysql, mysql8.4)
+
+settlement_record: total=31, fake-anchor rows (block=1234567 OR finalized/created>=2e9)=0
+  - all 31 have real anchor_block_number + 66-char chain_tx_hash; 13 distinct tx (each batch tx -> 1-3 settlement rows by op)
+  - decisions: SETTLED_TRUSTED (normal) / SETTLED_UNTRUSTED (EVIDENCE_ADVERSE_OR_CONFLICT fail-closed)
+  - fresh REAUDIT2 produce 3 ops: NORMAL=9fb10f81(SETTLED_TRUSTED), ATTACK=88e523cd(SETTLED_UNTRUSTED),
+    FAILURE=f4236627(SETTLED_UNTRUSTED), all block=14606 tx=0x0affc7226b48ae.., operations COMPLETED
+evidence_events (fresh op 9fb10f81): anchor_status=ANCHORED, block=14606, tx=0x0affc7226b48..
+  payload.produce="deployed-worker-real-anchor"
+evidence_anchors: rows 193-195 = 3 fresh ops evidence (5a097fd9/e3d1e1a1/10cef844) all ANCHORED
+  block=14606 tx=0x0affc7226b48ae.. anchored_at=23:08:25
+state_transition_requirement: adverse ops -> SUSPEND_CAPABILITY / SATISFIED
+domain_capability_epochs: multiple ota/OTA_INSTALL SUSPENDED (valid_until ~+1y)
+triggers: trg_settlement_require_anchor_insert / trg_settlement_require_anchor_update present (up79 D2 anchor rule)
+schema_migrations: 75 applied, min=1 max=79, missing only [60,61,62,63] (RM2 reserved)

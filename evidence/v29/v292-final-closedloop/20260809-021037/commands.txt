@@ -1,0 +1,11 @@
+﻿# FINAL 独立闭环审计 — 正式命令记录 (2026-08-09)
+1. git rev-parse --abbrev-ref HEAD ; git log --oneline -18
+2. git status --porcelain (count)
+3. git log -1 --format=%P for P0-1..P0-11 chain (linearity check)
+4. pymysql read-only SELECT: schema_migrations head / operations / settlement_record / evidence_events / evidence_anchors / chain_anchors / v2x_reputation  (127.0.0.1:3307 aegisdrive)
+5. live RPC 127.0.0.1:8545 & 8555: eth_blockNumber / eth_getTransactionByHash / qbft_getValidatorsByBlockNumber / net_peerCount
+6. python tools/e2e_no_vehicle_test.py             -> PASS=19 FAIL=0
+7. AEGIS_P11_MYSQL_DSN=... python tools/e2e_p11_auditbundle_test.py -> PASS=35 FAIL=0
+8. python tools/e2e_dk_chain_test.py               -> PASS=11 FAIL=0 OBS=1
+9. python tools/e2e_v2x_chain_test.py              -> PASS=14 FAIL=1 OBS=1
+10. live GET /api/v1/operations/89acaaa3... (JWT)  -> chain.anchor.block=500, settlement[0].anchor_block_number=1234567

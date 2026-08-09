@@ -1,0 +1,5 @@
+﻿COMMIT-RANGE (no new commit produced this card; wiring remained uncommitted):
+start_base: 162e003 (P0-1 operation_id ledger + SignedOperationEnvelope)
+head:       c50ebe73438568741fcdcaf79a2d5abd2bdb8789 (c50ebe7 docs(evidence): FIX-P0-1c BLOCKED - P0-1 HTTP wiring compile closure exceeds ALLOWED (handlers.go/aud_status/audit_unified/governance_reputation missing))
+git_write_ops: none
+wiring committed? NO (git log --all -- '**/handlers/operations.go' still empty)

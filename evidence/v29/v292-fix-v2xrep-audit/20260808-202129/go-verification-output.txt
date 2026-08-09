@@ -1,0 +1,38 @@
+﻿INDEPENDENT RE-RUN (auditor, 2026-08-08 20:21-20:29) cwd=apps/cloud-api-go
+go version -> go1.24.13 windows/amd64
+
+[1] go build ./...
+    (no output) build_exit=0
+
+[2] go vet ./internal/http/handlers/
+    (no output) vet_exit=0
+
+[3] go test -count=1 ./...
+    ? aegisdrive/cloud-api-go/cmd/cloud-api [no test files]
+    ? ... (cmd/ dirs all no test files) ...
+    ok aegisdrive/cloud-api-go/internal/application/auditunifiedsvc 1.373s
+    ok aegisdrive/cloud-api-go/internal/application/audstatussvc 1.227s
+    ok aegisdrive/cloud-api-go/internal/application/digitalkeyopssvc 1.358s
+    ok aegisdrive/cloud-api-go/internal/application/evidencesvc 1.684s
+    ok aegisdrive/cloud-api-go/internal/application/keygrantsvc 1.538s
+    ok aegisdrive/cloud-api-go/internal/application/opssvc 1.421s
+    ok aegisdrive/cloud-api-go/internal/application/otainstalltaskssvc 1.451s
+    ok aegisdrive/cloud-api-go/internal/application/reputationsvc 1.374s
+    ok aegisdrive/cloud-api-go/internal/application/v2xopssvc 1.231s
+    ok aegisdrive/cloud-api-go/internal/domain/evidence 1.192s
+    ok aegisdrive/cloud-api-go/internal/http/handlers 2.550s
+    ok aegisdrive/cloud-api-go/internal/http/response 1.424s
+    ok aegisdrive/cloud-api-go/internal/infrastructure/crypto 1.371s
+    ok aegisdrive/cloud-api-go/internal/infrastructure/migrations 0.962s
+    ok aegisdrive/cloud-api-go/internal/infrastructure/outbox 1.391s
+    ok aegisdrive/cloud-api-go/internal/protocol 1.252s
+    go_test_exit=0     (16 packages "ok", no FAIL)
+
+[4] go test -count=1 ./internal/http/handlers/ -run TestV2XReputationQueryUsesRealSchemaColumns -v
+    === RUN   TestV2XReputationQueryUsesRealSchemaColumns
+    --- PASS: TestV2XReputationQueryUsesRealSchemaColumns (0.00s)
+    PASS
+    ok  aegisdrive/cloud-api-go/internal/http/handlers 2.320s
+    guard_exit=0
+
+[5] python tools/e2e_no_vehicle_test.py (repo root, docker stack running) -> PASS=19 FAIL=0 (see e2e-output.txt)

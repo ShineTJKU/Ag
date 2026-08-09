@@ -1,0 +1,22 @@
+﻿# REAUDIT2-V292 (t_7c3a3484) - auditor independent re-audit commands
+# BASE/HEAD: 104f92c (main)
+# EVIDENCE: evidence/v29/v292-reaudit2/20260809-070410/
+
+# NEW-GAP-A (v2x default 8555)
+python tools/e2e_v2x_chain_test.py > v2x-canonical-e2e-8555.txt
+
+# NEW-GAP-C (ota 8555, check7 anchored)
+AEGIS_BESU_RPC=http://127.0.0.1:8555 AEGIS_OTA_GRANT_RPC=http://127.0.0.1:8555 python tools/e2e_ota_chain_test.py > ota-canonical-e2e-8555.txt
+
+# NEW-GAP-B (p11 produce real-anchor worker path)
+AEGIS_P11_MYSQL_DSN=mysql://aegisdrive_app:...@127.0.0.1:3307/aegisdrive python tools/e2e_p11_auditbundle_test.py > p11-canonical-e2e.txt
+
+# regressions
+python tools/e2e_no_vehicle_test.py > regression-no-vehicle.txt
+python tools/e2e_dk_chain_test.py > dk-canonical-e2e.txt
+
+# source
+git grep -n persistSettlementRecord apps/cloud-workers-go/internal/ota/  => 0 hits
+
+# real-DB read-only + RPC + probes (documented in report)
+# docker inspect workers (read-only)

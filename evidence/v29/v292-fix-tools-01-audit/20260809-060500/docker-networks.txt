@@ -1,0 +1,6 @@
+﻿aegisdrive-net
+bridge
+docker_aegisdrive-qbft-net
+docker_default
+host
+none
