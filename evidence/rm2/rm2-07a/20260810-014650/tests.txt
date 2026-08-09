@@ -1,0 +1,16 @@
+﻿=== card acceptance: go test ./internal/application/otasvc/... ./internal/authorityruntime/... -count=1 ===
+?   	aegisdrive/cloud-api-go/internal/application/otasvc	[no test files]
+ok  	aegisdrive/cloud-api-go/internal/authorityruntime	1.076s
+UNIT_EXIT=0
+=== integration: up86 + supplier gate + eligibility adapter (real DB) ===
+
+--- PASS: TestUp86RealDB (42.54s)
+PASS
+ok  	aegisdrive/cloud-api-go/internal/infrastructure/migrations	44.248s
+--- PASS: TestSQLEligibilityAdapterRealDB (0.14s)
+--- PASS: TestSupplierGateRealDB (0.09s)
+PASS
+ok  	aegisdrive/cloud-api-go/internal/authorityruntime	2.023s
+
+
+INTEGRATION_EXIT=0

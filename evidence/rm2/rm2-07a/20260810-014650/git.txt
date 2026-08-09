@@ -1,0 +1,10 @@
+﻿branch=main
+HEAD=0aede704104c408af7665c346debb4d8b9ee5ec6
+base_fb42230_ancestor_exit=0
+
+0aede70 chore(gateway): archive digital key acceptance
+349abd9 fix(governance): remove audit whitespace
+e095e1d chore(gateway): record system audit and cutover hold
+9e206c1 feat(gateway): add gateway-v2 compose system gate
+3e57745 chore(gateway): accept aaos contract and release system audit
+ae89892 feat(gateway): add aaos presentation contract

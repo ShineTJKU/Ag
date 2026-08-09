@@ -1,0 +1,6 @@
+﻿migration registry registration (migrations.go):
+  {Version: 86, Name: "create_ota_suppliers", Up: up86}
+new file: apps/cloud-api-go/internal/infrastructure/migrations/up86.go (M7 domain=86, the ONLY free M-number; 80-85 already claimed by M1..M6 per RM2-00B plan; reserved 60-63 untouched)
+real-DB: full chain up1..86 applied on aegisdrive-rm2-mysql (up86_integration_test.go TestUp86RealDB PASS, 41s)
+live DB (aegisdrive) schema_migrations MAX(version)=86 (verified via mysql query)
+ota_suppliers DDL: supplier_id PK / identity_id UUID uq_ota_suppliers_identity / status CHECK(ACTIVE,RESTRICTED,SUSPENDED,REVOKED,EXPIRED) / eligibility_profile_id / organization_digest / timestamps

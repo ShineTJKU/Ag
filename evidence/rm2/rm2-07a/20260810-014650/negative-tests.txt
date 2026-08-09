@@ -1,0 +1,11 @@
+﻿negative matrix verified against real MySQL (supplier_gate_integration_test.go TestSupplierGateRealDB):
+- case1 ACTIVE supplier + valid low-S signature + ACTIVE SUPPLIER OTA-domain eligibility -> ALLOW (gate.AuthorizeProposal Allowed=true)
+- case2 REVOKED supplier + VALID signature -> DENY ELIGIBILITY_REVOKED AND SignatureValid=true (fail-closed: crypto-valid signature does NOT rescue a revoked supplier)
+- case3 admin/operator JWT session claiming a supplier -> DENY IDENTITY_TYPE_MISMATCH (B1: no admin role=supplier impersonation)
+- case4 unregistered/non-SUPPLIER identity -> DENY IDENTITY_TYPE_MISMATCH
+
+up86 real-DB constraints (up86_integration_test.go TestUp86RealDB):
+- ota_suppliers.status CHECK rejects 'ADMIN_ROLE' (no admin-role shortcut), accepts 'REVOKED'
+- UNIQUE uq_ota_suppliers_identity rejects a second supplier row for the same identity_id (one SUPPLIER identity)
+- second RunMigrations idempotent no-op
+- signature unit tests (supplier_gate_test.go): valid low-S allowed; tampered body denied; wrong key denied; missing pubkey/sig denied

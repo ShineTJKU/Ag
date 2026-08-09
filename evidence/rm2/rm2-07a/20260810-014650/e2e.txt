@@ -1,0 +1,8 @@
+﻿== RM2-07A Supplier Identity & Eligibility e2e (run 015242) ==
+  PASS: setup: register ACTIVE supplier 
+  PASS: case1: ACTIVE supplier ALLOWS status=200 data={'success': True, 'ok': True, 'code': 'OK', 'message': 'ok', 'correlation_id': '', 'data': {'allowed': True, 'eligibility': 'ACTIVE', 'reason_code': 'ALLOWED', 'signature_valid': False, 'supplier_status': 'ACTIVE'}, 'request_id': 'ac1faf3706ecb945', 'timestamp': '2026-08-09T17:52:42Z'}
+  PASS: case2: REVOKED supplier DENIED (fail-closed) status=403 reason=ELIGIBILITY_REVOKED
+  PASS: case3: admin impersonation DENIED status=403 reason=IDENTITY_TYPE_MISMATCH
+  PASS: case4: non-SUPPLIER DENIED status=403 reason=IDENTITY_TYPE_MISMATCH
+RESULT PASS=5 FAIL=0
+E2E_EXIT=0
