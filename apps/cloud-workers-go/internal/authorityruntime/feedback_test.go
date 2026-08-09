@@ -44,6 +44,20 @@ func (s *stubExecutor) RotateUseKey(_ context.Context, plan evidencev29.UseKeyRo
 	}, nil
 }
 
+func (s *stubExecutor) LowerTrust(_ context.Context, plan evidencev29.TrustLoweringPlan) (evidencev29.TrustLoweringResult, error) {
+	return evidencev29.TrustLoweringResult{
+		NewTrustEpochID: hx(5), NewScore: 65, NewLevel: "MEDIUM", NewStatus: "ACTIVE_WITH_MONITORING",
+		OldStatus: "ACTIVE", ReadBackBlock: 56,
+	}, nil
+}
+
+func (s *stubExecutor) RestoreTrust(_ context.Context, plan evidencev29.TrustRestorePlan) (evidencev29.TrustRestoreResult, error) {
+	return evidencev29.TrustRestoreResult{
+		NewTrustEpochID: hx(4), NewScore: 70, NewLevel: "HIGH", NewStatus: "ACTIVE",
+		OldStatus: "ACTIVE_WITH_MONITORING", ReadBackBlock: 57,
+	}, nil
+}
+
 // settledOTA builds a fully settled SETTLED_UNTRUSTED OTA settlement (Case A
 // evidence conflict) using the genuine evidencev29 settlement state machine.
 func settledOTA(t *testing.T, id string) *evidencev29.Settlement {

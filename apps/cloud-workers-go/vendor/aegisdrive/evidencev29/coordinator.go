@@ -50,6 +50,15 @@ type TransitionExecutor interface {
 	// RotateUseKey performs ROTATE_USE_KEY (§98.2): submits the rotation proposal,
 	// forms the new DomainUseKeyEpoch ACTIVE, retires the old one.
 	RotateUseKey(ctx context.Context, plan UseKeyRotationPlan) (UseKeyRotationResult, error)
+	// LowerTrust performs LOWER_TRUST (§98.2 / RM2 D2 §73): a V2X adverse
+	// settlement lowers the subject's authoritative V2X trust tier (score / service
+	// status) so the next V2X evaluation reads a reduced support weight and stays
+	// OBSERVED / MONITORING rather than CONFIRMED. It is the ONLY authoritative
+	// writable-way to degrade v2x trust (no direct worker/external SQL).
+	LowerTrust(ctx context.Context, plan TrustLoweringPlan) (TrustLoweringResult, error)
+	// RestoreTrust performs RESTORE_TRUST: restores a V2X subject to its prior
+	// trust tier when the corrective settlement so dictates (RM2 D2 §47).
+	RestoreTrust(ctx context.Context, plan TrustRestorePlan) (TrustRestoreResult, error)
 }
 
 // CapabilityTransitionPlan is the typed execution plan for capability / scope /
@@ -104,6 +113,48 @@ type UseKeyRotationResult struct {
 	NewUseKeyEpochStatus string // "ACTIVE"
 	OldUseKeyEpochStatus string // "RETIRED"
 	ReadBackBlock        uint64
+}
+
+// TrustLoweringPlan / Result mirror §98.2 LOWER_TRUST: a settlement-driven
+// authoritative V2X trust-tier reduction. AffectedObjectID is the V2X subject
+// (entity) whose trust is to be reduced. TargetScore / TargetStatus, when
+// non-empty, cap the reduction; otherwise the executor applies its canonical
+// LOWER band (below support threshold). ExpectedPreviousEpoch is the CAS guard.
+type TrustLoweringPlan struct {
+	AffectedDomain        string
+	AffectedObjectID      string
+	PolicyVersion         uint64
+	GovernanceProposalRef string
+	TargetScore           float64
+	TargetStatus          string
+	ExpectedPreviousEpoch int64
+}
+
+type TrustLoweringResult struct {
+	NewTrustEpochID string
+	NewScore        float64
+	NewLevel        string
+	NewStatus       string
+	OldStatus       string
+	ReadBackBlock   uint64
+}
+
+// TrustRestorePlan / Result mirror §98.2 RESTORE_TRUST.
+type TrustRestorePlan struct {
+	AffectedDomain        string
+	AffectedObjectID      string
+	PolicyVersion         uint64
+	GovernanceProposalRef string
+	RestoreScore          float64
+}
+
+type TrustRestoreResult struct {
+	NewTrustEpochID string
+	NewScore        float64
+	NewLevel        string
+	NewStatus       string
+	OldStatus       string
+	ReadBackBlock   uint64
 }
 
 // TransitionEvidence is the feedback evidence proving the requirement's target
@@ -216,6 +267,10 @@ func (c *TransitionCoordinator) Execute(ctx context.Context, req *StateTransitio
 		evid, err = c.executeBinding(ctx, req)
 	case ReqRotateUseKey:
 		evid, err = c.executeUseKey(ctx, req)
+	case ReqLowerTrust:
+		evid, err = c.executeLowerTrust(ctx, req)
+	case ReqRestoreTrust:
+		evid, err = c.executeRestoreTrust(ctx, req)
 	default:
 		// not automated here by design (TR-03 monotonic-safe types only); leave
 		// PROPOSED and fail closed.
@@ -288,11 +343,49 @@ func (c *TransitionCoordinator) executeUseKey(ctx context.Context, req *StateTra
 	return c.makeEvidence(req, res.NewUseKeyEpochStatus, "", res.ReadBackBlock), nil
 }
 
+func (c *TransitionCoordinator) executeLowerTrust(ctx context.Context, req *StateTransitionRequirement) (*TransitionEvidence, error) {
+	plan := TrustLoweringPlan{
+		AffectedDomain:        req.AffectedDomain,
+		AffectedObjectID:      req.AffectedObjectID,
+		PolicyVersion:         req.PolicyVersion,
+		GovernanceProposalRef: req.RequirementID,
+	}
+	res, err := c.exec.LowerTrust(ctx, plan)
+	if err != nil {
+		return nil, err
+	}
+	if res.NewTrustEpochID == "" || !is0x64(res.NewTrustEpochID) || !formedState(res.NewStatus) {
+		return nil, fmt.Errorf("%w: lowered trust epoch %q status=%q", ErrUnsatisfiableState, res.NewTrustEpochID, res.NewStatus)
+	}
+	return c.makeEvidence(req, res.NewStatus, "", res.ReadBackBlock), nil
+}
+
+func (c *TransitionCoordinator) executeRestoreTrust(ctx context.Context, req *StateTransitionRequirement) (*TransitionEvidence, error) {
+	plan := TrustRestorePlan{
+		AffectedDomain:        req.AffectedDomain,
+		AffectedObjectID:      req.AffectedObjectID,
+		PolicyVersion:         req.PolicyVersion,
+		GovernanceProposalRef: req.RequirementID,
+	}
+	res, err := c.exec.RestoreTrust(ctx, plan)
+	if err != nil {
+		return nil, err
+	}
+	if res.NewTrustEpochID == "" || !is0x64(res.NewTrustEpochID) || !formedState(res.NewStatus) {
+		return nil, fmt.Errorf("%w: restored trust epoch %q status=%q", ErrUnsatisfiableState, res.NewTrustEpochID, res.NewStatus)
+	}
+	return c.makeEvidence(req, res.NewStatus, "", res.ReadBackBlock), nil
+}
+
 // formedState reports whether an executor-reported status is a genuinely formed
 // (persisted) terminal/active state as opposed to a placeholder like PROPOSED.
 func formedState(st string) bool {
 	switch st {
 	case "ACTIVE", "SUSPENDED", "RESTRICTED", "FROZEN", "REPLACED", "RETIRED", "REVOKED", "EXHAUSTED":
+		return true
+	// V2X authoritative trust bands (RM2 D2 §72/§73): LOWER_TRUST / RESTORE_TRUST
+	// persist an entity into one of these genuinely-formed service-status states.
+	case "ACTIVE_WITH_MONITORING", "MONITORING", "OBSERVED", "LIMITED", "ISOLATED", "BANNED":
 		return true
 	}
 	return false

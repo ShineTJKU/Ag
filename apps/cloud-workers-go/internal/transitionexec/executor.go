@@ -10,6 +10,7 @@ import (
 	"strings"
 	"time"
 
+	"aegisdrive/cloud-workers-go/internal/authorityruntime"
 	"aegisdrive/evidencev29"
 )
 
@@ -94,32 +95,32 @@ func (e *Executor) SuspendOrRestrictCapability(ctx context.Context, plan evidenc
 		// SUSPEND_CAPABILITY and the default automation path => SUSPENDED.
 		newStatus = "SUSPENDED"
 	}
-	keyObj := digest64("binding", plan.AffectedObjectID)     // stable 64-hex binding key for DB columns
+	keyObj := digest64("binding", plan.AffectedObjectID)                                                   // stable 64-hex binding key for DB columns
 	newEpoch := digest64("AEGIS:CAPABILITY", plan.GovernanceProposalRef, plan.AffectedObjectID, newStatus) // plain 64-hex stored id
 
 	found := false
 	cand := struct {
-		DomainID             string
-		SubjectID            string
-		BindingID            string
-		BindingEpoch         uint64
-		DomainEpoch          uint64
-		CapabilityType       string
+		DomainID              string
+		SubjectID             string
+		BindingID             string
+		BindingEpoch          uint64
+		DomainEpoch           uint64
+		CapabilityType        string
 		OrganizationScopeRoot string
-		VehicleScopeRoot     string
-		ECUScopeRoot         string
-		ObjectScopeRoot      string
-		ActionScopeBitmap    uint64
-		MaximumOperations    uint32
-		MinimumTrustTier     uint8
-		MinimumLegitimacy    string
-		GovernanceRoot       string
-		QualificationRoot    string
-		RestrictionRoot      string
-		PolicyEpoch          uint64
-		ValidFrom            uint64
-		ValidUntil           uint64
-		Status               string
+		VehicleScopeRoot      string
+		ECUScopeRoot          string
+		ObjectScopeRoot       string
+		ActionScopeBitmap     uint64
+		MaximumOperations     uint32
+		MinimumTrustTier      uint8
+		MinimumLegitimacy     string
+		GovernanceRoot        string
+		QualificationRoot     string
+		RestrictionRoot       string
+		PolicyEpoch           uint64
+		ValidFrom             uint64
+		ValidUntil            uint64
+		Status                string
 	}{}
 	// Find the most recent enterprise ACTIVE/SUSPENDED-ish epoch for the binding
 	// to seed/carry scope, plus its domain/subject. If none exists yet the
@@ -279,7 +280,7 @@ WHERE (grantee_device_id = ? OR grant_id = ?) AND status IN ('ACTIVE','GRANTED')
 		return res, fmt.Errorf("transitionexec: restrict digital key grant: %w", err)
 	}
 
-// Re-read a frozen lease to prove the authoritative state truly changed.
+	// Re-read a frozen lease to prove the authoritative state truly changed.
 	var frozenCount int
 	if err := e.db.QueryRowContext(ctx, `
 SELECT COUNT(*) FROM digital_key_lease
@@ -352,7 +353,207 @@ func pcap(plain, other string) string {
 	return strings.TrimPrefix(other, "0x")
 }
 
+// LOWER_TRUST_DEFAULT_SCORE is the authoritative lowered V2X trust score an
+// adverse V2X settlement drives toward. 65.0 sits below the ACTIVE (>= 70)
+// support band, so the entity lands in ACTIVE_WITH_MONITORING / MEDIUM — it can
+// no longer be a full-weight support node and a single observation cannot be
+// CONFIRMED (RM2 D2 §72/§73). Raised/lowered further only via an explicit target.
+const LOWER_TRUST_DEFAULT_SCORE = 65.0
+
+// LowerTrust performs the RM2-06E LOWER_TRUST transition for an adverse V2X
+// settlement (RM2 D2 §73 / §98.2). It is the ONLY authoritative writer that may
+// degrade an entity's v2x_reputation trust state from a settlement — no
+// external/manual SQL ever writes v2x_reputation directly. It:
+//
+//  1. Locks the entity's v2x_reputation row FOR UPDATE (CAS serialization).
+//  2. Computes the lowered authoritative state (score clamped downward; level +
+//     service_status derived from the canonical authorityruntime.V2XAdapter so
+//     the executor never re-implements the band semantics — DEG-1).
+//  3. Persists the lowered score/level/service_status atomically and re-reads it
+//     back, so the coordinator re-verifies a genuinely formed degraded state
+//     (SATISFIED requires the re-check, never a fabricated view).
+//  4. Returns a deterministic trust-epoch id (digest of subject + LOWER_TRUST +
+//     prior score + new score) so crash-retry never advances trust twice.
+//
+// Idempotency: if the entity is already at or below the target trust tier (not
+// ACTIVE and score <= target), the transition is a no-op that nevertheless
+// reports the current formed degraded state — a re-delivered settlement cannot
+// drive the score lower again, mirroring the capability CAS consume-once rule.
+func (e *Executor) LowerTrust(ctx context.Context, plan evidencev29.TrustLoweringPlan) (evidencev29.TrustLoweringResult, error) {
+	res := evidencev29.TrustLoweringResult{}
+	if err := e.failClosed(); err != nil {
+		return res, err
+	}
+	if plan.AffectedObjectID == "" {
+		return res, errors.New("transitionexec: LOWER_TRUST requires an affected V2X subject id (fail-closed)")
+	}
+	target := plan.TargetScore
+	if target <= 0 {
+		target = LOWER_TRUST_DEFAULT_SCORE
+	}
+	adapter := authorityruntime.NewV2XAdapter()
+
+	tx, err := e.db.BeginTx(ctx, nil)
+	if err != nil {
+		return res, err
+	}
+	defer func() { _ = tx.Rollback() }()
+
+	// Ensure the entity row exists and lock it.
+	if _, err := tx.ExecContext(ctx, `
+INSERT IGNORE INTO v2x_reputation
+  (entity_id, score, level, service_status, event_count, positive_count,
+   negative_count, consecutive_rejected, last_update, identity_status)
+VALUES (?, 50.0, 'MEDIUM', 'ACTIVE_WITH_MONITORING', 0, 0, 0, 0, NOW(), 'ACTIVE')`,
+		plan.AffectedObjectID); err != nil {
+		return res, fmt.Errorf("transitionexec: ensure v2x_reputation row: %w", err)
+	}
+	var score float64
+	var currentStatus string
+	if err := tx.QueryRowContext(ctx, `
+SELECT score, COALESCE(service_status, '') FROM v2x_reputation
+WHERE entity_id = ? FOR UPDATE`, plan.AffectedObjectID).Scan(&score, &currentStatus); err != nil {
+		return res, fmt.Errorf("transitionexec: lock v2x_reputation: %w", err)
+	}
+
+	// CAS guard: already degraded at/under the target band -> no-op form (the
+	// settlement cannot drive the trust lower a second time).
+	if currentStatus != "" && currentStatus != "ACTIVE" && score <= target {
+		_ = tx.Rollback()
+		return evidencev29.TrustLoweringResult{
+			NewTrustEpochID: id0x(digest64("AEGIS:V2X:TRUST", plan.AffectedObjectID, "LOWER_TRUST",
+				fmt.Sprintf("%.0f", score), fmt.Sprintf("%.0f", score))),
+			NewScore: score, NewLevel: adapter.LevelForScore(score),
+			NewStatus: currentStatus, OldStatus: currentStatus, ReadBackBlock: 0,
+		}, nil
+	}
+
+	newScore := score
+	if target < newScore {
+		newScore = target
+	}
+	if newScore < 0 {
+		newScore = 0
+	}
+	newLevel := adapter.LevelForScore(newScore)
+	newStatus := adapter.ServiceStatusForScore(newScore)
+	newEpoch := digest64("AEGIS:V2X:TRUST", plan.AffectedObjectID, "LOWER_TRUST",
+		fmt.Sprintf("%.0f", score), fmt.Sprintf("%.0f", newScore))
+
+	if _, err := tx.ExecContext(ctx, `
+UPDATE v2x_reputation
+SET score = ?, level = ?, service_status = ?, negative_count = negative_count + 1,
+    last_update = NOW(), last_trust_event_id = ?
+WHERE entity_id = ?`,
+		newScore, newLevel, newStatus, newEpoch, plan.AffectedObjectID); err != nil {
+		return res, fmt.Errorf("transitionexec: lower v2x trust: %w", err)
+	}
+	if err := tx.Commit(); err != nil {
+		return res, err
+	}
+
+	// Re-read the formed degraded state (fail-closed: never fabricate).
+	var rbScore float64
+	var rbLevel, rbStatus string
+	if err := e.db.QueryRowContext(ctx, `
+SELECT score, COALESCE(level,''), COALESCE(service_status,'') FROM v2x_reputation
+WHERE entity_id = ?`, plan.AffectedObjectID).Scan(&rbScore, &rbLevel, &rbStatus); err != nil {
+		return res, fmt.Errorf("transitionexec: re-read lowered v2x trust: %w", err)
+	}
+	if rbScore > 70 || rbStatus == "ACTIVE" {
+		return res, errors.New("transitionexec: LOWER_TRUST did not leave the ACTIVE support band (fail-closed)")
+	}
+	return evidencev29.TrustLoweringResult{
+		NewTrustEpochID: id0x(newEpoch), NewScore: rbScore, NewLevel: rbLevel,
+		NewStatus: rbStatus, OldStatus: currentStatus, ReadBackBlock: 0,
+	}, nil
+}
+
+// RestoreTrust performs the RM2-06E RESTORE_TRUST counter-transition for a
+// corrective V2X settlement. It restores the entity's authoritative v2x_reputation
+// score up toward plan.RestoreScore (default 70 -> ACTIVE) so participation can
+// resume as a full-weight support node. It guards the opposite way: it never
+// raises above the target and never restores an already-ACTIVE entity backward.
+func (e *Executor) RestoreTrust(ctx context.Context, plan evidencev29.TrustRestorePlan) (evidencev29.TrustRestoreResult, error) {
+	res := evidencev29.TrustRestoreResult{}
+	if err := e.failClosed(); err != nil {
+		return res, err
+	}
+	if plan.AffectedObjectID == "" {
+		return res, errors.New("transitionexec: RESTORE_TRUST requires an affected V2X subject id (fail-closed)")
+	}
+	target := plan.RestoreScore
+	if target <= 0 {
+		target = 70.0
+	}
+	adapter := authorityruntime.NewV2XAdapter()
+
+	tx, err := e.db.BeginTx(ctx, nil)
+	if err != nil {
+		return res, err
+	}
+	defer func() { _ = tx.Rollback() }()
+
+	if _, err := tx.ExecContext(ctx, `
+INSERT IGNORE INTO v2x_reputation
+  (entity_id, score, level, service_status, event_count, positive_count,
+   negative_count, consecutive_rejected, last_update, identity_status)
+VALUES (?, 50.0, 'MEDIUM', 'ACTIVE_WITH_MONITORING', 0, 0, 0, 0, NOW(), 'ACTIVE')`,
+		plan.AffectedObjectID); err != nil {
+		return res, fmt.Errorf("transitionexec: ensure v2x_reputation row: %w", err)
+	}
+	var score float64
+	var currentStatus string
+	if err := tx.QueryRowContext(ctx, `
+SELECT score, COALESCE(service_status, '') FROM v2x_reputation
+WHERE entity_id = ? FOR UPDATE`, plan.AffectedObjectID).Scan(&score, &currentStatus); err != nil {
+		return res, fmt.Errorf("transitionexec: lock v2x_reputation: %w", err)
+	}
+	if currentStatus == "ACTIVE" && score >= target {
+		_ = tx.Rollback()
+		return evidencev29.TrustRestoreResult{
+			NewTrustEpochID: id0x(digest64("AEGIS:V2X:TRUST", plan.AffectedObjectID, "RESTORE_TRUST",
+				fmt.Sprintf("%.0f", score), fmt.Sprintf("%.0f", score))),
+			NewScore: score, NewLevel: adapter.LevelForScore(score),
+			NewStatus: currentStatus, OldStatus: currentStatus, ReadBackBlock: 0,
+		}, nil
+	}
+	newScore := score
+	if target > newScore {
+		newScore = target
+	}
+	if newScore > 100 {
+		newScore = 100
+	}
+	newLevel := adapter.LevelForScore(newScore)
+	newStatus := adapter.ServiceStatusForScore(newScore)
+	newEpoch := digest64("AEGIS:V2X:TRUST", plan.AffectedObjectID, "RESTORE_TRUST",
+		fmt.Sprintf("%.0f", score), fmt.Sprintf("%.0f", newScore))
+
+	if _, err := tx.ExecContext(ctx, `
+UPDATE v2x_reputation
+SET score = ?, level = ?, service_status = ?, positive_count = positive_count + 1,
+    last_update = NOW(), last_trust_event_id = ?
+WHERE entity_id = ?`,
+		newScore, newLevel, newStatus, newEpoch, plan.AffectedObjectID); err != nil {
+		return res, fmt.Errorf("transitionexec: restore v2x trust: %w", err)
+	}
+	if err := tx.Commit(); err != nil {
+		return res, err
+	}
+	var rbScore float64
+	var rbLevel, rbStatus string
+	if err := e.db.QueryRowContext(ctx, `
+SELECT score, COALESCE(level,''), COALESCE(service_status,'') FROM v2x_reputation
+WHERE entity_id = ?`, plan.AffectedObjectID).Scan(&rbScore, &rbLevel, &rbStatus); err != nil {
+		return res, fmt.Errorf("transitionexec: re-read restored v2x trust: %w", err)
+	}
+	return evidencev29.TrustRestoreResult{
+		NewTrustEpochID: id0x(newEpoch), NewScore: rbScore, NewLevel: rbLevel,
+		NewStatus: rbStatus, OldStatus: currentStatus, ReadBackBlock: 0,
+	}, nil
+}
+
 const oneYear = uint64(365 * 24 * 3600)
 
 var _ evidencev29.TransitionExecutor = (*Executor)(nil)
-

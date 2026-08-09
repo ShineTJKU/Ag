@@ -23,6 +23,8 @@ const (
 	ReqRevokeQualification RequirementType = "REVOKE_QUALIFICATION"
 	ReqRecoverIdentity     RequirementType = "RECOVER_IDENTITY"
 	ReqManualReview        RequirementType = "MANUAL_REVIEW"
+	ReqLowerTrust          RequirementType = "LOWER_TRUST"
+	ReqRestoreTrust        RequirementType = "RESTORE_TRUST"
 )
 
 type RequiredAuthority string

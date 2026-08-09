@@ -195,6 +195,10 @@ func (w *Worker) processMessage(ctx context.Context, m OutboxMessage) error {
 	// 6) Feedback transition (untrusted/adverse only) via the §98 coordinator.
 	transitionType := "NONE"
 	if s.State == evidencev29.StateSettledUntrusted {
+		// Surface the authoritative subject so a domain-specific transition (e.g.
+		// V2X LOWER_TRUST) can bind to the offending entity (the malicious sender),
+		// not just the operation id (RM2 D2 §73).
+		s.SubjectID = meta.SubjectID
 		tt, err := w.runFeedbackTransition(ctx, m, s)
 		if err != nil {
 			// The feedback leg could not form its new state — record the

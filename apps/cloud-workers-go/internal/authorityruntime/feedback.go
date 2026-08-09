@@ -73,6 +73,12 @@ func requirementFor(settled *evidencev29.Settlement) (evidencev29.RequirementTyp
 	case settled.Type == evidencev29.SettlementDigitalKey &&
 		settled.Result == string(evidencev29.StateSettledUntrusted):
 		return evidencev29.ReqRebindDevice, nil
+	case settled.Type == evidencev29.SettlementV2XEvent &&
+		settled.Result == string(evidencev29.StateSettledUntrusted):
+		// Case V (RM2 D2 §73): an adverse V2X settlement drives LOWER_TRUST — the
+		// authoritative V2X trust tier is degraded by the transitionexec so the
+		// next evaluation reads a reduced support weight (never direct SQL).
+		return evidencev29.ReqLowerTrust, nil
 	}
 	return "", fmt.Errorf("authorityruntime: no typed transition for settlement type=%s result=%s (fail-closed)",
 		settled.Type, settled.Result)
@@ -94,12 +100,20 @@ func (a *TransitionAdapter) RunSettlementFeedback(ctx context.Context, settled *
 	if object == "" {
 		return nil, nil, errors.New("authorityruntime: settled settlement has no operation id to bind the transition (fail-closed)")
 	}
+	// For a V2X adverse settlement (LOWER_TRUST) the affected trust subject is the
+	// offending V2X source entity (the malicious sender), surfaced via SubjectID by
+	// the settlement worker — not the generic operation id. Fall back to the
+	// operation id only when the subject was not surfaced.
+	if typ == evidencev29.ReqLowerTrust && settled.SubjectID != "" {
+		object = settled.SubjectID
+	}
+
 	auth := evidencev29.AuthGovernanceApproval
 	if typ == evidencev29.ReqRebindDevice {
 		auth = evidencev29.AuthBothSeparate
 	}
 	req, err := evidencev29.RequireFromSettlement("req-"+settled.SettlementID, settled,
-		typ, string(settled.Type), settled.OperationID, 8, auth, 0)
+		typ, string(settled.Type), object, 8, auth, 0)
 	if err != nil {
 		return nil, nil, err
 	}
