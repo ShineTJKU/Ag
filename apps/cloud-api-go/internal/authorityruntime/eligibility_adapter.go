@@ -93,12 +93,42 @@ type SQLEligibilityAdapter struct {
 }
 
 // Resolve reads the newest eligibility profile for (subjectID, domain derived
+// Resolve reads the newest eligibility profile for (subjectID, domain derived
 // from action) and returns the current EligibilityState verdict (RM2-00B §3.3
 // / AuthorizeTyped §34 step 5; the runtime DENYs on StatusRevoked and FREEZEs
 // on StatusSuspended). Scope: single subject_type "GATEWAY" for this minimal
 // production port (the governance actor is the identity/gateway performing the
-// typed operation); RM2-03B may widen subject_type handling.
+// typed operation); a widened subject_type (e.g. "SUPPLIER", RM2-07A) goes
+// through ResolveForSubject.
 func (a *SQLEligibilityAdapter) Resolve(ctx context.Context, subjectID string, action authorization.ActionType) (EligibilityState, error) {
+	return a.ResolveForSubject(ctx, subjectID, SubjectTypeGateway, action)
+}
+
+// SubjectType is the governance subject-kind dimension of an eligibility
+// profile (eligibility_profiles.subject_type). RM2-00B B1: SUPPLIER is a
+// distinct governance identity from GATEWAY / user / admin — a supplier's OTA
+// eligibility is a profile row with subject_type='SUPPLIER', never an
+// admin-role fallback.
+type SubjectType string
+
+const (
+	// SubjectTypeGateway is the gateway / wrapped-identity subject kind wired
+	// by RM2-03A (the minimal production port).
+	SubjectTypeGateway SubjectType = "GATEWAY"
+	// SubjectTypeSupplier is the OTA firmware supplier subject kind introduced
+	// by RM2-07A (RM2-D2 §50 ota_suppliers + §17 separation of Identity vs
+	// Eligibility; supplier OTA eligibility lives in eligibility_profiles with
+	// subject_type='SUPPLIER', domain='ota').
+	SubjectTypeSupplier SubjectType = "SUPPLIER"
+)
+
+// ResolveForSubject is the subject-type-aware form of Resolve. It reads the
+// newest eligibility profile for (subjectID, subjectType, domain derived from
+// action) and returns the current EligibilityState verdict (RM2-00B §3.3).
+// RM2-07A supplier eligibility uses subjectType=SUPPLIER so a REVOKED /
+// SUSPENDED / EXPIRED supplier profile yields StatusRevoked / Suspended /
+// Expired — fail-closed, never a fabricated ACTIVE (RM2-06C DECISION 9).
+func (a *SQLEligibilityAdapter) ResolveForSubject(ctx context.Context, subjectID string, subjectType SubjectType, action authorization.ActionType) (EligibilityState, error) {
 	if a == nil || a.DB == nil {
 		return EligibilityState{}, fmt.Errorf("%w: eligibility/%s", ErrAuthorityUnavailable, "nil-DB EligibilityPort")
 	}
@@ -113,14 +143,14 @@ func (a *SQLEligibilityAdapter) Resolve(ctx context.Context, subjectID string, a
 	err := a.DB.QueryRowContext(ctx, `
 SELECT profile_id, status, version, policy_version, valid_from, valid_until
 FROM eligibility_profiles
-WHERE subject_id = ? AND subject_type = 'GATEWAY' AND domain = ?
+WHERE subject_id = ? AND subject_type = ? AND domain = ?
 ORDER BY version DESC, created_at DESC
-LIMIT 1`, subjectID, domain).Scan(&profileID, &status, &version, &policyVersion, &validFrom, &validUntil)
+LIMIT 1`, subjectID, string(subjectType), domain).Scan(&profileID, &status, &version, &policyVersion, &validFrom, &validUntil)
 	if errors.Is(err, sql.ErrNoRows) {
 		// No eligibility profile row for this (subject, domain) -> the port
 		// cannot authoritatively adjudicate eligibility. FAIL-CLOSED (BLOCKED),
 		// never default-ACTIVE (RM2-06C DECISION 9).
-		return EligibilityState{}, fmt.Errorf("%w: eligibility/no-profile subject=%s domain=%s", ErrAuthorityUnavailable, subjectID, domain)
+		return EligibilityState{}, fmt.Errorf("%w: eligibility/no-profile subject=%s subject_type=%s domain=%s", ErrAuthorityUnavailable, subjectID, subjectType, domain)
 	}
 	if err != nil {
 		return EligibilityState{}, fmt.Errorf("authorityruntime: read eligibility_profiles: %w", err)

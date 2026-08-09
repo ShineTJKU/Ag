@@ -101,7 +101,8 @@ var migrations = []Migration{
 	{Version: 82, Name: "create_eligibility_profiles", Up: up82},
 	{Version: 83, Name: "create_typed_authorization_core", Up: up83},
 	{Version: 84, Name: "create_contextual_risk_tables", Up: up84},
-{Version: 85, Name: "create_capability_epoch_dual_table", Up: up85},
+	{Version: 85, Name: "create_capability_epoch_dual_table", Up: up85},
+	{Version: 86, Name: "create_ota_suppliers", Up: up86},
 }
 
 // RunMigrations executes all pending migrations in order.
@@ -4494,4 +4495,3 @@ func up79(db *sql.DB) error {
 	}
 	return nil
 }
-
