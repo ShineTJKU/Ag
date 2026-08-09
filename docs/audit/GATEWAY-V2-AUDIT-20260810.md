@@ -1,7 +1,7 @@
 # AegisTrust Gateway V2 system audit
 
-Date: 2026-08-10  
-System commit: `9e206c1`  
+Date: 2026-08-10
+System commit: `9e206c1`
 Evidence: `evidence/current/TASK-020-GATEWAY-V2-CUTOVER/20260810T040000Z/`
 
 ## Conclusion
