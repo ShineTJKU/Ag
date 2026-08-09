@@ -179,10 +179,14 @@ func (r *Runtime) verifyEnvelope(ctx context.Context, req authorization.TypedAut
 }
 
 func (r *Runtime) withinWindow(req authorization.TypedAuthorizationRequest) bool {
+	now := time.Now().Unix()
+	if req.Envelope.IssuedAt > 0 && req.Envelope.IssuedAt > now+30 {
+		return false
+	}
 	if req.Envelope.ExpiresAt == 0 {
 		return true
 	}
-	return time.Now().Unix() <= req.Envelope.ExpiresAt
+	return now < req.Envelope.ExpiresAt
 }
 
 func (r *Runtime) resolveControl(ctx context.Context, req authorization.TypedAuthorizationRequest, opID string) (ControlState, error) {
@@ -192,9 +196,13 @@ func (r *Runtime) resolveControl(ctx context.Context, req authorization.TypedAut
 	return r.ports.ControlState.Resolve(ctx, req.Actor.IdentityID, envelopeKeySeq(req))
 }
 
-func envelopeKeySeq(req authorization.TypedAuthorizationRequest) int64 { return 0 }
+func envelopeKeySeq(req authorization.TypedAuthorizationRequest) int64 {
+	return req.Envelope.KeyStateSequence
+}
 
-func requestedEpoch(req authorization.TypedAuthorizationRequest) int64 { return 0 }
+func requestedEpoch(req authorization.TypedAuthorizationRequest) int64 {
+	return req.Envelope.CapabilityEpoch
+}
 
 func capabilityName(t authorization.ActionType) string { return string(t) }
 

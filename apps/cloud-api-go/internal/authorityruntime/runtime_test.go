@@ -35,6 +35,16 @@ func (f fakeControl) Resolve(context.Context, string, int64) (ControlState, erro
 	return f.state, nil
 }
 
+type captureControl struct {
+	requested int64
+	state     ControlState
+}
+
+func (f *captureControl) Resolve(_ context.Context, _ string, seq int64) (ControlState, error) {
+	f.requested = seq
+	return f.state, nil
+}
+
 type fakeIdentity struct{ status Status }
 
 func (f fakeIdentity) Snapshot(context.Context, string) (Status, error) {
@@ -71,6 +81,16 @@ func (f fakeCapability) Resolve(context.Context, string, string, string, int64) 
 		return CapabilityState{Status: StatusActive, CurrentEpoch: 1}, nil
 	}
 	return f.state, nil
+}
+
+type captureCapability struct {
+	epoch     int64
+	requested int64
+}
+
+func (f *captureCapability) Resolve(_ context.Context, _ string, _ string, _ string, epoch int64) (CapabilityState, error) {
+	f.requested = epoch
+	return CapabilityState{Status: StatusActive, CurrentEpoch: f.epoch, RequestedEpoch: f.epoch}, nil
 }
 
 type fakeTrust struct{ state TrustState }
@@ -157,6 +177,33 @@ func TestAuthorizeTypedHappyAllow(t *testing.T) {
 	}
 	if snap == nil || snap.SnapshotDigest == "" {
 		t.Fatalf("expected a persisted authority snapshot with a root digest")
+	}
+}
+
+func TestEnvelopeSequenceAndEpochReachProductionPorts(t *testing.T) {
+	ctl := &captureControl{state: ControlState{Status: StatusActive, KeyStateSeq: 7}}
+	cap := &captureCapability{epoch: 3}
+	ports := baseRT().ports
+	ports.ControlState = ctl
+	ports.Capability = cap
+	r := req()
+	r.Envelope.KeyStateSequence = 7
+	r.Envelope.CapabilityEpoch = 3
+	dec, _, err := NewRuntime(ports, &fakeVerifier{ok: true}).AuthorizeTyped(context.Background(), r)
+	if err != nil || dec.Decision != authorization.DecisionAllow {
+		t.Fatalf("sequence/epoch propagation denied: decision=%v err=%v", dec.Decision, err)
+	}
+	if ctl.requested != 7 || cap.requested != 3 {
+		t.Fatalf("sequence/epoch not propagated: seq=%d epoch=%d", ctl.requested, cap.requested)
+	}
+}
+
+func TestEnvelopeFutureIssuedAtIsRejected(t *testing.T) {
+	r := req()
+	r.Envelope.IssuedAt = time.Now().Add(2 * time.Minute).Unix()
+	dec, _, err := baseRT().AuthorizeTyped(context.Background(), r)
+	if err == nil || dec.Decision != authorization.DecisionDeny {
+		t.Fatalf("future envelope must be denied, decision=%v err=%v", dec.Decision, err)
 	}
 }
 

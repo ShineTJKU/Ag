@@ -12,6 +12,7 @@ type Config struct {
 	DatabasePath         string
 	GatewayID            string
 	AuthorityTrustAnchor string
+	KeriVerifierURL      string
 	VehicleAdapter       string
 	KeyProvider          string
 }
@@ -30,13 +31,14 @@ func Load(getenv func(string) string) Config {
 		DatabasePath:         getenv("AEGIS_GATEWAY_DATABASE_PATH"),
 		GatewayID:            getenv("AEGIS_GATEWAY_ID"),
 		AuthorityTrustAnchor: getenv("AEGIS_AUTHORITY_TRUST_ANCHOR"),
+		KeriVerifierURL:      getenv("AEGIS_KERI_VERIFIER_URL"),
 		VehicleAdapter:       getenv("AEGIS_VEHICLE_ADAPTER"),
 		KeyProvider:          getenv("AEGIS_GATEWAY_KEY_PROVIDER"),
 	}
 }
 
 func (c Config) Validate() error {
-	missing := make([]string, 0, 5)
+	missing := make([]string, 0, 6)
 	if strings.TrimSpace(c.DatabasePath) == "" {
 		missing = append(missing, "AEGIS_GATEWAY_DATABASE_PATH")
 	}
@@ -45,6 +47,9 @@ func (c Config) Validate() error {
 	}
 	if strings.TrimSpace(c.AuthorityTrustAnchor) == "" {
 		missing = append(missing, "AEGIS_AUTHORITY_TRUST_ANCHOR")
+	}
+	if strings.TrimSpace(c.KeriVerifierURL) == "" {
+		missing = append(missing, "AEGIS_KERI_VERIFIER_URL")
 	}
 	if strings.TrimSpace(c.VehicleAdapter) == "" {
 		missing = append(missing, "AEGIS_VEHICLE_ADAPTER")

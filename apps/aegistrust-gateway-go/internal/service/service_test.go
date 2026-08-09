@@ -9,6 +9,7 @@ import (
 	"crypto/x509"
 	"encoding/json"
 	"encoding/pem"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
@@ -28,11 +29,18 @@ func TestReadyAndSignedIngress(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer j.Close()
-	cfg := config.Config{ListenAddr: "127.0.0.1:0", DatabasePath: path, GatewayID: "gateway-1", AuthorityTrustAnchor: "anchor-1", VehicleAdapter: "simulator", KeyProvider: "file-explicit"}
+	cloudKey, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	if err != nil {
+		t.Fatal(err)
+	}
+	controlServer := activeControlServer()
+	defer controlServer.Close()
+	cfg := config.Config{ListenAddr: "127.0.0.1:0", DatabasePath: path, GatewayID: "gateway-1", AuthorityTrustAnchor: publicKeyPEM(t, &cloudKey.PublicKey), KeriVerifierURL: controlServer.URL, VehicleAdapter: "simulator", KeyProvider: "file-explicit"}
 	g, err := New(cfg, j)
 	if err != nil {
 		t.Fatal(err)
 	}
+	defer g.Close()
 	ready := httptest.NewRecorder()
 	g.Handler().ServeHTTP(ready, httptest.NewRequest(http.MethodGet, "/health/ready", nil))
 	if ready.Code != http.StatusOK {
@@ -43,15 +51,19 @@ func TestReadyAndSignedIngress(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	env := protocol.SignedOperationEnvelope{ProtocolVersion: "v1", OperationID: "00000000000000000000000000000000000000000000000000000000000000b1", ActorIdentityID: "actor-1", VehicleID: "vehicle-1", GatewayID: "gateway-1", BusinessDomain: protocol.DomainOTA, Action: "install", ResourceID: "release-1", IssuedAt: time.Now().Add(-time.Minute).Unix(), ExpiresAt: time.Now().Add(time.Hour).Unix(), Nonce: "nonce-http", PayloadDigest: "0x0000000000000000000000000000000000000000000000000000000000000000", Algorithm: protocol.AlgorithmP256}
+	env := protocol.SignedOperationEnvelope{ProtocolVersion: "v1", OperationID: "00000000000000000000000000000000000000000000000000000000000000b1", ActorIdentityID: "actor-1", VehicleID: "vehicle-1", GatewayID: "gateway-1", BusinessDomain: protocol.DomainOTA, Action: "install", ResourceID: "release-1", IssuedAt: time.Now().Add(-time.Minute).Unix(), ExpiresAt: time.Now().Add(time.Hour).Unix(), Nonce: "nonce-http", PayloadDigest: "0x0000000000000000000000000000000000000000000000000000000000000000", KeyStateSequence: 7, CapabilityEpoch: 3, Algorithm: protocol.AlgorithmP256}
 	if err := env.Sign(priv); err != nil {
+		t.Fatal(err)
+	}
+	permit := protocol.AuthorityPermit{PermitID: "permit-http", OperationID: env.OperationID, DecisionID: "decision-http", AuthoritySnapshotDigest: "0xroot", ActorIdentityID: env.ActorIdentityID, VehicleID: env.VehicleID, GatewayID: env.GatewayID, Domain: env.BusinessDomain, Action: env.Action, ResourceID: env.ResourceID, ControlStateDigest: "0xcontrol", KeyStateSequence: 7, CapabilityEpoch: 3, Decision: "ALLOW", IssuedAt: env.IssuedAt, ExpiresAt: env.ExpiresAt, PolicyVersion: "v1", SignerKeyID: "cloud-key"}
+	if err := permit.Sign(cloudKey); err != nil {
 		t.Fatal(err)
 	}
 	pubDER, err := x509.MarshalPKIXPublicKey(&priv.PublicKey)
 	if err != nil {
 		t.Fatal(err)
 	}
-	request := OperationRequest{Envelope: env, PublicKeyPEM: string(pem.EncodeToMemory(&pem.Block{Type: "PUBLIC KEY", Bytes: pubDER}))}
+	request := OperationRequest{Envelope: env, Permit: &permit, PublicKeyPEM: string(pem.EncodeToMemory(&pem.Block{Type: "PUBLIC KEY", Bytes: pubDER}))}
 	body, _ := json.Marshal(request)
 	accepted := httptest.NewRecorder()
 	g.Handler().ServeHTTP(accepted, httptest.NewRequest(http.MethodPost, "/api/v2/gateway/operations", bytes.NewReader(body)))
@@ -73,8 +85,15 @@ func TestUnsignedIngressDenied(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer j.Close()
-	cfg := config.Config{DatabasePath: path, GatewayID: "gateway-1", AuthorityTrustAnchor: "anchor-1", VehicleAdapter: "simulator", KeyProvider: "file-explicit"}
+	cloudKey, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	if err != nil {
+		t.Fatal(err)
+	}
+	controlServer := activeControlServer()
+	defer controlServer.Close()
+	cfg := config.Config{DatabasePath: path, GatewayID: "gateway-1", AuthorityTrustAnchor: publicKeyPEM(t, &cloudKey.PublicKey), KeriVerifierURL: controlServer.URL, VehicleAdapter: "simulator", KeyProvider: "file-explicit"}
 	g, _ := New(cfg, j)
+	defer g.Close()
 	request := OperationRequest{Envelope: protocol.SignedOperationEnvelope{ProtocolVersion: "v1", OperationID: "00000000000000000000000000000000000000000000000000000000000000c1"}}
 	body, _ := json.Marshal(request)
 	resp := httptest.NewRecorder()
@@ -82,4 +101,24 @@ func TestUnsignedIngressDenied(t *testing.T) {
 	if resp.Code != http.StatusUnprocessableEntity {
 		t.Fatalf("unsigned malformed ingress=%d", resp.Code)
 	}
+}
+
+func publicKeyPEM(t *testing.T, pub *ecdsa.PublicKey) string {
+	t.Helper()
+	b, err := x509.MarshalPKIXPublicKey(pub)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(pem.EncodeToMemory(&pem.Block{Type: "PUBLIC KEY", Bytes: b}))
+}
+
+func activeControlServer() *httptest.Server {
+	return httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/v1/aids/actor-1/state" {
+			w.Header().Set("Content-Type", "application/json")
+			_, _ = fmt.Fprint(w, `{"status":"ACTIVE","seq":7}`)
+			return
+		}
+		w.WriteHeader(http.StatusNotFound)
+	}))
 }

@@ -12,6 +12,7 @@ import (
 	"strings"
 	"time"
 
+	"aegisdrive/aegistrust-gateway/internal/authority"
 	"aegisdrive/aegistrust-gateway/internal/config"
 	"aegisdrive/aegistrust-gateway/internal/journal"
 	protocol "aegisdrive/authorityprotocol"
@@ -20,11 +21,13 @@ import (
 type Gateway struct {
 	cfg       config.Config
 	journal   *journal.Journal
+	authority *authority.Verifier
 	verifyKey *ecdsa.PublicKey
 }
 
 type OperationRequest struct {
 	Envelope     protocol.SignedOperationEnvelope `json:"envelope"`
+	Permit       *protocol.AuthorityPermit        `json:"permit,omitempty"`
 	PublicKeyPEM string                           `json:"public_key_pem,omitempty"`
 }
 
@@ -32,7 +35,41 @@ func New(cfg config.Config, j *journal.Journal) (*Gateway, error) {
 	if j == nil {
 		return nil, errors.New("gateway: journal is required")
 	}
-	return &Gateway{cfg: cfg, journal: j}, nil
+	if err := cfg.Validate(); err != nil {
+		return nil, err
+	}
+	control := authority.HTTPControlState{BaseURL: cfg.KeriVerifierURL}
+	permitVerifier, err := authority.New(context.Background(), cfg.DatabasePath, cfg.AuthorityTrustAnchor, control, nil)
+	if err != nil {
+		return nil, err
+	}
+	return &Gateway{cfg: cfg, journal: j, authority: permitVerifier}, nil
+}
+
+// NewWithAuthorityDependencies is used by deterministic tests and by an
+// embedding runtime that already owns the KERI/control provider. Production
+// callers should use New so the isolated keri-verifier URL is mandatory.
+func NewWithAuthorityDependencies(cfg config.Config, j *journal.Journal, control authority.ControlStateProvider, rechecker authority.PermitRechecker) (*Gateway, error) {
+	if j == nil {
+		return nil, errors.New("gateway: journal is required")
+	}
+	if err := cfg.Validate(); err != nil {
+		return nil, err
+	}
+	permitVerifier, err := authority.New(context.Background(), cfg.DatabasePath, cfg.AuthorityTrustAnchor, control, rechecker)
+	if err != nil {
+		return nil, err
+	}
+	return &Gateway{cfg: cfg, journal: j, authority: permitVerifier}, nil
+}
+
+// Close releases the authority consumption journal owned by the Gateway.
+// The caller remains responsible for closing the shared operation journal.
+func (g *Gateway) Close() error {
+	if g == nil || g.authority == nil {
+		return nil
+	}
+	return g.authority.Close()
 }
 
 func (g *Gateway) Readiness(ctx context.Context) config.Readiness {
@@ -87,6 +124,21 @@ func (g *Gateway) operations(w http.ResponseWriter, r *http.Request) {
 	}
 	if ok, err := request.Envelope.VerifyAuthenticated(pub); err != nil || !ok {
 		writeError(w, http.StatusForbidden, "SIGNATURE_DENIED")
+		return
+	}
+	if request.Permit == nil {
+		writeError(w, http.StatusForbidden, "AUTHORITY_PERMIT_REQUIRED")
+		return
+	}
+	if err := g.authority.VerifyAndConsume(r.Context(), request.Envelope, *request.Permit); err != nil {
+		switch {
+		case errors.Is(err, authority.ErrPermitReplay):
+			writeError(w, http.StatusConflict, "AUTHORITY_PERMIT_REPLAY")
+		case errors.Is(err, authority.ErrControlUnavailable):
+			writeError(w, http.StatusServiceUnavailable, "AUTHORITY_UNAVAILABLE")
+		default:
+			writeError(w, http.StatusForbidden, "AUTHORITY_DENIED")
+		}
 		return
 	}
 	if err := g.journal.RecordReceived(r.Context(), request.Envelope, time.Now().UTC()); err != nil {

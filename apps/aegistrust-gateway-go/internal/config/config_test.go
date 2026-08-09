@@ -18,6 +18,7 @@ func TestExplicitConfigCanBeReadyWhenJournalIsReady(t *testing.T) {
 		"AEGIS_GATEWAY_DATABASE_PATH":  "gateway.db",
 		"AEGIS_GATEWAY_ID":             "gateway-1",
 		"AEGIS_AUTHORITY_TRUST_ANCHOR": "anchor-1",
+		"AEGIS_KERI_VERIFIER_URL":      "http://127.0.0.1:8600",
 		"AEGIS_VEHICLE_ADAPTER":        "simulator",
 		"AEGIS_GATEWAY_KEY_PROVIDER":   "file-explicit",
 	}
