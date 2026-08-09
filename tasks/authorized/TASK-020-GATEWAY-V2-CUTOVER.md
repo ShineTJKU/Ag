@@ -9,11 +9,11 @@
 | validation_status | UNTESTED |
 | integration_status | NOT_COMMITTED |
 | acceptance_status | NOT_REVIEWED |
-| final_status | BLOCKED |
+| final_status | AUTHORIZED |
 | commit | NONE |
 | cr | CR-004 |
 | 能力切片 | gateway-runtime / ota / digital-key / v2x / evidence / console |
-| base_commit | TASK-019 accepted commit |
+| base_commit | ae89892 |
 | max_remediation_rounds | 2 |
 
 ## 任务目标
@@ -56,3 +56,10 @@ TASK-013..019 ACCEPTED；全部系统门禁 PASS；独立审计 AUDIT_PASSED。
 ## 停止条件
 
 max_remediation_rounds = 2。
+
+## 释放记录
+
+TASK-019 已于 `ae89892` ACCEPTED，证据位于
+`evidence/current/TASK-019-GATEWAY-V2-AAOS/20260810T033000Z/`。按前置门禁释放
+TASK-020；Android APK 构建环境限制已在 TASK-019 证据中保留，系统门禁不得将其
+改写为 PASS。

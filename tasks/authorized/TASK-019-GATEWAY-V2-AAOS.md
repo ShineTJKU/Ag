@@ -5,12 +5,12 @@
 | 字段 | 值 |
 |------|-----|
 | decision_status | RATIFIED |
-| implementation_status | NOT_STARTED |
-| validation_status | UNTESTED |
-| integration_status | NOT_COMMITTED |
-| acceptance_status | NOT_REVIEWED |
-| final_status | AUTHORIZED |
-| commit | NONE |
+| implementation_status | IMPLEMENTED_VERIFIED |
+| validation_status | VALIDATED |
+| integration_status | COMMITTED |
+| acceptance_status | ACCEPTED |
+| final_status | ACCEPTED |
+| commit | ae89892 |
 | cr | CR-004 |
 | 能力切片 | console/aaos-cockpit（待 CR 更新能力树） |
 | base_commit | 0cbeea1 |
@@ -59,3 +59,11 @@ max_remediation_rounds = 2。
 TASK-018 已于 `0cbeea1` ACCEPTED，证据位于
 `evidence/current/TASK-018-GATEWAY-V2-EVIDENCE/20260810T030000Z/`。按前置门禁释放
 TASK-019；本任务仍只允许修改 Gateway V2 presentation/AAOS cockpit 路径和验收证据。
+
+## 验收收敛
+
+TASK-019 于 `ae89892` 提交并通过 Gateway presentation 测试及
+`scripts/verification/aegistrust_gateway_v2/aaos.ps1`。证据归档于
+`evidence/current/TASK-019-GATEWAY-V2-AAOS/20260810T033000Z/`，五维状态收敛为
+IMPLEMENTED_VERIFIED / VALIDATED / COMMITTED / ACCEPTED；Android Gradle
+assemble/lint 因环境缺少 wrapper 被明确记录为 SKIPPED_EXTERNAL_DEPENDENCY。

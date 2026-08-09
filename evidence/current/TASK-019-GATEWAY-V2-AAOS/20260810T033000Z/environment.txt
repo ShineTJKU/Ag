@@ -1,0 +1,9 @@
+timestamp=2026-08-10T03:30:00Z
+os=Windows PowerShell
+repo=C:\Users\29170\Desktop\AegisDrive
+go=go1.24.13 windows/amd64
+base_commit=6465c3f
+implementation_commit=ae89892
+android_sdk=C:\Users\29170\AppData\Local\Android\Sdk (platform files present)
+gradle_wrapper=absent
+network=unavailable for plugin resolution

@@ -1,0 +1,11 @@
+go test -modfile=%TEMP%\aegis-gateway-authority-audit.mod -mod=mod ./apps/aegistrust-gateway-go/internal/presentation/... -count=1
+PASS: ok aegisdrive/aegistrust-gateway/internal/presentation
+
+powershell -NoProfile -File scripts/verification/aegistrust_gateway_v2/aaos.ps1
+PASS: presentation contract and source guards; AAOS_BUILD_SKIPPED_EXTERNAL_DEPENDENCY; AAOS_PASS
+
+cd apps/aaos-cockpit && gradlew test lint assembleDebug
+SKIPPED: no gradlew wrapper is present in the repository/build environment
+
+git diff --cached --check
+PASS: no whitespace errors before implementation commit

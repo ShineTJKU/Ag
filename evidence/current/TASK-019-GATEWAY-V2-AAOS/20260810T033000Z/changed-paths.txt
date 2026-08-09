@@ -1,0 +1,11 @@
+apps/aegistrust-gateway-go/internal/presentation/presentation.go
+apps/aegistrust-gateway-go/internal/presentation/presentation_test.go
+apps/aaos-cockpit/README.md
+apps/aaos-cockpit/settings.gradle.kts
+apps/aaos-cockpit/build.gradle.kts
+apps/aaos-cockpit/app/build.gradle.kts
+apps/aaos-cockpit/app/src/main/AndroidManifest.xml
+apps/aaos-cockpit/app/src/main/java/com/aegisdrive/cockpit/GatewayClient.kt
+apps/aaos-cockpit/app/src/main/java/com/aegisdrive/cockpit/MainActivity.kt
+apps/aaos-cockpit/app/src/main/res/values/styles.xml
+scripts/verification/aegistrust_gateway_v2/aaos.ps1
