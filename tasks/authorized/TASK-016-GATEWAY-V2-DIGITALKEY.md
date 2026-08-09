@@ -9,11 +9,11 @@
 | validation_status | UNTESTED |
 | integration_status | NOT_COMMITTED |
 | acceptance_status | NOT_REVIEWED |
-| final_status | BLOCKED |
+| final_status | AUTHORIZED |
 | commit | NONE |
 | cr | CR-004 |
 | 能力切片 | identity-authz/digital-key |
-| base_commit | TASK-015 accepted commit |
+| base_commit | de0a70d |
 | max_remediation_rounds | 2 |
 
 ## 任务目标
@@ -53,3 +53,9 @@ powershell -File scripts/verification/aegistrust_gateway_v2/digitalkey.ps1
 ## 停止条件
 
 max_remediation_rounds = 2。
+
+## 释放记录
+
+TASK-015 已于 `de0a70d` ACCEPTED，证据位于
+`evidence/current/TASK-015-GATEWAY-V2-OTA/20260810T013000Z/`。按前置门禁释放
+TASK-016；本任务仍只允许修改 Digital Key/lock adapter 与其验收脚本和证据路径。

@@ -1,0 +1,7 @@
+timestamp=2026-08-10T01:30:00Z
+os=Windows PowerShell
+repo=C:\Users\29170\Desktop\AegisDrive
+go=go1.24.13 windows/amd64
+base_commit=7837764
+implementation_commit=de0a70d
+network_note=tests used the pre-existing local audit modfile only for cached SQLite sources; no dependency change was introduced.

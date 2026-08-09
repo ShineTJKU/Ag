@@ -12,7 +12,7 @@ Last reviewed: 2026-08-09
 | GW-R04 | KERI verifier/keripy 依赖不可复现 | Medium | High | High | 锁版本、容器化、reference vectors、不可用 BLOCKED | G2 / Implementer | Open |
 | GW-R05 | Cloud Authority 与 Gateway local gate 形成双权威 | Medium | High | High | Permit 明确权威事实；Gateway 只复核执行前不变量 | G2 / Architect | Open |
 | GW-R06 | SQLite/本地状态损坏导致 replay 或重复执行 | Medium | High | High | 事务、WAL、fsync、integrity check、crash matrix | G1/G6 / Implementer | Open |
-| GW-R07 | OTA 三 Gate 在竞态下仍可能写 slot | Medium | Critical | Critical | 两个 revoke race + Gate C 原子边界测试 | G3 / Auditor | Open |
+| GW-R07 | OTA 三 Gate 在竞态下仍可能写 slot | Medium | Critical | Critical | 两个 revoke race + Gate C 原子边界测试 | G3 / Auditor | Closed (`de0a70d`) |
 | GW-R08 | 离线 DK 状态回滚/复制导致 slot 重用 | Medium | High | High | monotonic counter、checkpoint、事务、重启测试 | G3 / Auditor | Open |
 | GW-R09 | V2X quorum 仍接受自报数量/信任 | Medium | High | High | observation 必须独立验签、去重、持久化 | G3 / Auditor | Open |
 | GW-R10 | Evidence 上传成功被误当成链上终局 | High | High | Critical | 严格状态枚举与 receipt verification；UI 负向图 | G4/G5 / Auditor | Open |

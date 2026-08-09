@@ -5,12 +5,12 @@
 | 字段 | 值 |
 |------|-----|
 | decision_status | RATIFIED |
-| implementation_status | NOT_STARTED |
-| validation_status | UNTESTED |
-| integration_status | NOT_COMMITTED |
-| acceptance_status | NOT_REVIEWED |
-| final_status | AUTHORIZED |
-| commit | NONE |
+| implementation_status | IMPLEMENTED_VERIFIED |
+| validation_status | VALIDATED |
+| integration_status | COMMITTED |
+| acceptance_status | ACCEPTED |
+| final_status | ACCEPTED |
+| commit | de0a70d |
 | cr | CR-004 |
 | 能力切片 | ota/ota-install-flow |
 | base_commit | 988897c |
@@ -63,3 +63,10 @@ max_remediation_rounds = 2。
 TASK-014 已于 `988897c` ACCEPTED，证据位于
 `evidence/current/TASK-014-GATEWAY-V2-AUTHORITY/20260810T010000Z/`。按前置门禁释放
 TASK-015；本任务仍只允许修改 OTA/vehicle 与其验收脚本和证据路径。
+
+## 验收收敛
+
+TASK-015 于 `de0a70d` 提交并通过 OTA 包测试及
+`scripts/verification/aegistrust_gateway_v2/ota.ps1`。证据归档于
+`evidence/current/TASK-015-GATEWAY-V2-OTA/20260810T013000Z/`，五维状态收敛为
+IMPLEMENTED_VERIFIED / VALIDATED / COMMITTED / ACCEPTED。

@@ -1,0 +1,4 @@
+apps/aegistrust-gateway-go/internal/ota/ota.go
+apps/aegistrust-gateway-go/internal/ota/ota_test.go
+apps/aegistrust-gateway-go/internal/vehicle/adapter.go
+scripts/verification/aegistrust_gateway_v2/ota.ps1

@@ -1,0 +1,11 @@
+go test -modfile=%TEMP%\aegis-gateway-authority-audit.mod -mod=mod ./apps/aegistrust-gateway-go/internal/ota/... ./apps/aegistrust-gateway-go/internal/vehicle/... -count=1
+PASS: ok aegisdrive/aegistrust-gateway/internal/ota 1.140s; vehicle no test files
+
+go test -modfile=%TEMP%\aegis-gateway-authority-audit.mod -mod=mod ./apps/aegistrust-gateway-go/... -count=1
+PASS: cmd/gateway, authority, config, journal, ota, service, vehicle
+
+powershell -NoProfile -File scripts/verification/aegistrust_gateway_v2/ota.ps1
+PASS: OTA_PASS
+
+git diff --cached --check
+PASS: no whitespace errors before implementation commit
