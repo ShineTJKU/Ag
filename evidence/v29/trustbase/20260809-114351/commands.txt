@@ -1,0 +1,12 @@
+﻿# V2X-POLICY OBS strategy formalization - commands run (2026-08-09) task t_19fe3f953c56f
+# 1) OBS four-class unit tests (internal/v2x):
+cd apps/cloud-workers-go; go test -count=1 -run "TestOBS_" -v ./internal/v2x/
+# 2) v2xclosure settlement OBS tests (classes 3 & 4):
+cd packages/v2xclosure; go test -count=1 -run "TestOBS_Class3|TestOBS_Class4" -v .
+# 3) full module regression (no FAIL):
+cd apps/cloud-workers-go; go test -count=1 ./...
+cd packages/v2xclosure; go test -count=1 ./...
+# 4) real-DB integration (aegisdrive-rm2-mysql 127.0.0.1:33308) AUD-08 no-regression:
+AEGIS_TEST_MYSQL_DSN=... go test -count=1 -tags=integration -run "TestAUD08" ./internal/v2x/
+# 5) verify no behavior change (parity test forces formal == inline emit predicate)
+# 6) hygiene: no hermes-verify-* created; no migration/DDL/tracked file changed

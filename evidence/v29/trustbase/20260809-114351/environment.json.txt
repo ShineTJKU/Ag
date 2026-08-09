@@ -1,0 +1,11 @@
+﻿{
+  "os": "Windows 11",
+  "pwsh": "7.x",
+  "go": "go1.24.13",
+  "task": "t_19fe3f953c56f",
+  "role": "chain-dev",
+  "branch": "main",
+  "head": "17594dc596bf094e7f3c0d71961af9383bb3578c",
+  "test_mysql_dsn": "aegis_rm2_test@tcp(127.0.0.1:33308)/aegisdrive_rm2_test (aegisdrive-rm2-mysql)",
+  "modules_changed": ["apps/cloud-workers-go/internal/v2x/obs_policy.go", "apps/cloud-workers-go/internal/v2x/obs_policy_test.go", "packages/v2xclosure/obs_settlement_test.go"]
+}
