@@ -11,9 +11,10 @@ Last updated: 2026-08-09
 | 产品方向 | 用户已要求基于 AegisTrust 重建 Gateway |
 | 设计 | APPROVED UNDER CR-004 |
 | CR-004 | AUTHORIZED（2026-08-09） |
-| TASK-013 | 待冻结 base commit 后进入 AUTHORIZED |
+| TASK-013 | AUTHORIZED / NOT_STARTED；base `e5b3fff` |
 | TASK-014..020 | RATIFIED / BLOCKED_BY_PREDECESSOR |
-| TASK-021 规划文档 | COMPLETED / 待独立审阅 |
+| TASK-021 规划文档 | COMMITTED / 待独立审阅 |
+| TASK-022 授权任务 | COMMITTED / 待独立审阅 |
 | 生产实现 | NOT_STARTED |
 | 验收 | UNTESTED |
 | 旧 Gateway | 保留；未批准删除或切流 |

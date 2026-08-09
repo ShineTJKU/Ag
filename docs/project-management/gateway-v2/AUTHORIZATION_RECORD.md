@@ -9,6 +9,15 @@
 | governed_change | CR-004 AegisTrust Gateway V2 |
 | implementation_state | NOT_STARTED |
 
+## 集成记录
+
+| 项目 | 值 |
+|------|-----|
+| governance_commit | `c9b27930d41352d1c859d29503c385b33ae9b95d` |
+| evidence_commit | `e5b3fffbd54fb3f20764ce156796ba4303935356` |
+| TASK-013 base_commit | `e5b3fffbd54fb3f20764ce156796ba4303935356` |
+| product source changed | NO |
+
 ## 授权结论
 
 1. CR-004 的整体设计方向和 GW-DN-001..007 获得批准。

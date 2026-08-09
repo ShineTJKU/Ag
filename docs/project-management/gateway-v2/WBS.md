@@ -5,8 +5,8 @@
 | WBS | 工作包 | 对应任务 | 前置 | 规模 | 当前状态 |
 |-----|--------|----------|------|------|----------|
 | 0.1 | 项目章程、范围、RTM、RAID、门禁 | TASK-021 | 用户规划指令 | M | COMPLETED / REVIEW_PENDING |
-| 0.2 | CR-004/设计评审与授权 | TASK-022 | 0.1 | S | AUTHORIZED / COMMIT_PENDING |
-| 1.0 | 协议与 Gateway 服务骨架 | TASK-013 | 0.2 | L | RELEASE_PENDING |
+| 0.2 | CR-004/设计评审与授权 | TASK-022 | 0.1 | S | COMMITTED / REVIEW_PENDING |
+| 1.0 | 协议与 Gateway 服务骨架 | TASK-013 | 0.2 | L | AUTHORIZED / NOT_STARTED |
 | 2.0 | AuthorityPermit/KERI/本地复核 | TASK-014 | 1.0 | L | BLOCKED |
 | 3.0 | OTA 三 Gate | TASK-015 | 2.0 | XL | BLOCKED |
 | 4.0 | Digital Key 在线/离线 | TASK-016 | 3.0 | XL | BLOCKED |

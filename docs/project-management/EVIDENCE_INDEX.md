@@ -1,6 +1,6 @@
 # AegisDrive Evidence Index
 
-Last updated: 2026-08-06
+Last updated: 2026-08-09
 
 This file is the single place to link current release evidence. Do not mark a
 gate PASS unless the evidence is linked here or in a directly referenced report.
@@ -31,6 +31,12 @@ human-readable index of current gate evidence.
 | Docker final config | UNKNOWN | TBD | TBD | Compose config quiet check. |
 | Docker final startup/logs | UNKNOWN | TBD | TBD | Compose up/ps/log scan. |
 | Snapshot secrets/missing check | UNKNOWN | TBD | TBD | Snapshot script output. |
+
+## Governance Evidence
+
+| Gate | Status | Evidence Path | Date | Notes |
+|------|--------|---------------|------|-------|
+| Gateway V2 CR-004 authorization | PASS | `evidence/current/TASK-022-GATEWAY-V2-AUTHORIZATION/20260809T150844Z/` | 2026-08-09 | Governance-only PASS; no product implementation or product acceptance claim. |
 
 ## Current Report Candidates
 

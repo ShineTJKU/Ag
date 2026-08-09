@@ -5,7 +5,7 @@ Last updated: 2026-08-09
 ## Executive Status
 
 ```text
-Overall: GOVERNANCE_AUTHORIZED / FOUNDATION_RELEASE_PENDING
+Overall: GOVERNANCE_AUTHORIZED / FOUNDATION_AUTHORIZED
 Implementation: NOT_STARTED
 Validation: UNTESTED
 Acceptance: NOT_REVIEWED
@@ -15,9 +15,9 @@ Acceptance: NOT_REVIEWED
 
 | Workstream | Task | Status | Evidence | Next action |
 |------------|------|--------|----------|-------------|
-| Planning/docs | TASK-021 | COMPLETED / REVIEW_PENDING | 本轮追溯检查 | 独立审阅 |
-| Governance | CR-004 / TASK-022 | AUTHORIZED / ACTIVE | GW-AUTH-20260809-001 | 生成治理提交 |
-| Foundation | TASK-013 | RATIFIED / RELEASE_PENDING | NONE | 冻结 base commit 并移入 authorized |
+| Planning/docs | TASK-021 | COMMITTED / REVIEW_PENDING | `c9b2793` | 独立审阅 |
+| Governance | CR-004 / TASK-022 | AUTHORIZED / COMMITTED | `c9b2793`, `e5b3fff` | 独立审阅授权边界 |
+| Foundation | TASK-013 | AUTHORIZED / NOT_STARTED | NONE | 实现 Agent 从 `e5b3fff` 开工 |
 | Authority/KERI | TASK-014 | BLOCKED | NONE | 等待 TASK-013 |
 | OTA | TASK-015 | BLOCKED | NONE | 等待 TASK-014 |
 | Digital Key | TASK-016 | BLOCKED | NONE | 等待 TASK-015 |
@@ -36,9 +36,9 @@ Acceptance: NOT_REVIEWED
 
 ## Next Three Actions
 
-1. 生成 CR-004 治理授权提交并记录哈希。
-2. 以该治理提交冻结 TASK-013 base commit，移动至 `tasks/authorized/`。
-3. 实现 Agent 只执行 TASK-013；TASK-014..020 等待前序 ACCEPTED。
+1. 实现 Agent 从 `e5b3fff` 的干净工作区执行 TASK-013。
+2. 只修改 TASK-013 允许路径并产生 foundation 验收证据。
+3. TASK-013 独立审计 ACCEPTED 后，收敛 Agent 才能释放 TASK-014。
 
 ## Status Integrity
 

@@ -6,8 +6,9 @@
 | decision_status | RATIFIED |
 | implementation_status | NOT_STARTED |
 | validation_status | UNTESTED |
-| integration_status | PENDING_COMMIT |
+| integration_status | COMMITTED |
 | acceptance_status | ACCEPTED（仅指变更授权） |
+| integration_commit | c9b27930d41352d1c859d29503c385b33ae9b95d |
 | 提交人 | Codex 规划 Agent（依据 2026-08-09 用户指令） |
 | 授权日期 | 2026-08-09 |
 | 授权依据 | Product Owner 明确委托规划/收敛 Agent 按既定项目路径自行规划并授权 |

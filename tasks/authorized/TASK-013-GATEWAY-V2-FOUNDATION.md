@@ -9,16 +9,17 @@
 | validation_status | UNTESTED |
 | integration_status | NOT_COMMITTED |
 | acceptance_status | NOT_REVIEWED |
-| final_status | BLOCKED |
+| final_status | AUTHORIZED |
 | commit | NONE |
 | cr | CR-004 |
 | 能力切片 | gateway-runtime/protocol-contract |
-| base_commit | 5884b966f3afcb6db8f405e8255a217b0a87687e |
+| base_commit | e5b3fffbd54fb3f20764ce156796ba4303935356 |
 | max_remediation_rounds | 2 |
 
-## 阻塞项
+## 授权与前置条件
 
-CR-004 已 AUTHORIZED；等待治理授权提交产生，以该提交冻结本任务 base commit 后移入 `tasks/authorized/`。
+CR-004 已 AUTHORIZED；治理提交 `c9b2793` 与证据提交 `e5b3fff` 已生成。本任务以
+`e5b3fffbd54fb3f20764ce156796ba4303935356` 为唯一基础提交，允许实现 Agent 开工。
 
 ## 任务目标
 

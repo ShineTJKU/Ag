@@ -7,10 +7,10 @@
 | decision_status | RATIFIED |
 | implementation_status | COMPLETED |
 | validation_status | VALIDATED |
-| integration_status | PENDING_COMMIT |
+| integration_status | COMMITTED |
 | acceptance_status | NOT_REVIEWED |
-| final_status | READY_FOR_COMMIT |
-| commit | NONE |
+| final_status | READY_FOR_AUDIT |
+| commit | c9b27930d41352d1c859d29503c385b33ae9b95d |
 | cr | CR-004（规划不等于批准实现） |
 | 能力切片 | project-management / gateway-v2 |
 | base_commit | 5884b966f3afcb6db8f405e8255a217b0a87687e |

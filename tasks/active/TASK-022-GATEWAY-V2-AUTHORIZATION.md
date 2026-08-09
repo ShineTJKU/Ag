@@ -7,10 +7,10 @@
 | decision_status | RATIFIED |
 | implementation_status | COMPLETED |
 | validation_status | VALIDATED |
-| integration_status | PENDING_COMMIT |
+| integration_status | COMMITTED |
 | acceptance_status | NOT_REVIEWED |
-| final_status | READY_FOR_COMMIT |
-| commit | NONE |
+| final_status | READY_FOR_AUDIT |
+| commit | c9b27930d41352d1c859d29503c385b33ae9b95d / evidence e5b3fffbd54fb3f20764ce156796ba4303935356 |
 | cr | CR-004 |
 | 能力切片 | project-management / gateway-v2-authorization |
 | base_commit | d266b54c5ae00fe9981f348f4418728d358f2943 |
