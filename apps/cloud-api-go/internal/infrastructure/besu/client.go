@@ -152,6 +152,46 @@ func (c *Client) GetBlockNumber(ctx context.Context) (string, error) {
 	return blockNum, nil
 }
 
+// SyncingInfo reports eth_syncing. An empty/absent result means the node is
+// fully synced (not downloading).
+func (c *Client) GetSyncing(ctx context.Context) (bool, error) {
+	result, err := c.call(ctx, "eth_syncing")
+	if err != nil {
+		return false, err
+	}
+	// "false" (bare boolean) => not syncing.
+	if string(result) == "false" {
+		return false, nil
+	}
+	var obj map[string]interface{}
+	if err := json.Unmarshal(result, &obj); err == nil {
+		return true, nil
+	}
+	return false, nil
+}
+
+// WaitForNodeSync blocks until the node reports not-syncing (or timeout), so a
+// beacon/histogram-syncing QBFT node will accept new transactions. QBFT Besu
+// disables the transaction pool while the node is behind on sync, surfacing
+// -32002 (Transaction pool not enabled).
+func (c *Client) WaitForNodeSync(ctx context.Context, timeout time.Duration) error {
+	deadline := time.Now().Add(timeout)
+	for {
+		syncing, err := c.GetSyncing(ctx)
+		if err == nil && !syncing {
+			return nil
+		}
+		if time.Now().After(deadline) {
+			return fmt.Errorf("besu: node still syncing after %s", timeout)
+		}
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case <-time.After(3 * time.Second):
+		}
+	}
+}
+
 // GetNetVersion returns the network ID.
 func (c *Client) GetNetVersion(ctx context.Context) (string, error) {
 	result, err := c.call(ctx, "net_version")

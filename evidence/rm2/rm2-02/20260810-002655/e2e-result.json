@@ -1,0 +1,16 @@
+{
+  "checkpoint_id": "0x39215e2bc8c7c5c19e33446f710c9ed33a5efe59d5444af6624da05520efa294",
+  "contract": "0xf1de2e8041566701628E57AB525E23572D6dD495",
+  "event_count": "1",
+  "fail": 0,
+  "failures": null,
+  "finalize_block": "0xc518",
+  "finalize_tx": "0xe64fe5d5f564618fb0fc15038f2c691a6e9f5a59987d72c061be185e2ef56cec",
+  "kel_on_chain": "false",
+  "pass": 21,
+  "propose_block": "0xc517",
+  "propose_tx": "0xfe8829747f2045fced7097c0bad48fa7b69b1940b645e00555fb395d9d97ca8f",
+  "rpc": "http://127.0.0.1:8545",
+  "run_subject": "SUBJ-E2E-CKPT-53672800",
+  "state_digest": "d472ea5df910acc4d70b3b1a17c163021e7db65d6b31e924fc354eac14215cfe"
+}

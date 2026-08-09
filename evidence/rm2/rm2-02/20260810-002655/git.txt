@@ -1,0 +1,8 @@
+﻿6a2820b 2026-08-10 00:23:17 +0800 feat(gateway): implement aegistrust v2 foundation
+628a4f6 2026-08-09 23:54:42 +0800 fix(rm2-01): keri-verifier healthcheck - correct /state path + handle HTTPError (container now healthy)
+c0693db 2026-08-09 23:50:41 +0800 feat(rm2-01): KERI verifier service (keripy) + ControlStatePort + up80 + witness/receipt profile
+1c6d6e5 2026-08-09 23:15:54 +0800 chore(tasks): authorize gateway v2 foundation
+e5b3fff 2026-08-09 23:13:26 +0800 chore(evidence): record gateway v2 authorization
+c9b2793 2026-08-09 23:12:35 +0800 chore(governance): authorize AegisTrust gateway v2
+d266b54 2026-08-09 22:54:56 +0800 docs(rm2-02): fail-closed BLOCKED verification-report + proposed scope (no dev authorization, no code)
+5884b96 2026-08-09 22:21:39 +0800 docs(governance): RM2 P2 scope decisions A-P ratified by customer owner + RM2-01/RM2-02 detailed cards (CORE DESIGN WORK)

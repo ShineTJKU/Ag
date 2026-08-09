@@ -1,0 +1,42 @@
+======================================================================
+AegisTrust V2.9.2 无车端全链路测试（docker 完整栈）
+======================================================================
+
+[1] 基础健康
+  [PASS] cloud-api /health  {"chain": {"block_number": "0xb1b3", "chain_id": "20261209", "latency_ms": 11, "rpc_url": "http://qbft-validator-1:8545"
+  [PASS] chain/status  status=connected
+  [PASS] besu eth_blockNumber  block=50461
+
+[2] 认证
+  [PASS] login JWT  {'success': True, 'ok': True, 'code': 'OK', 'message': 'ok', 'correlation_id': '', 'data': {'access_
+  [PASS] auth/me
+
+[3] 数字钥匙授权
+  [PASS] digital-key/authorizations list  count=28
+  [PASS] digital-key/status
+
+[4] V2X
+  [PASS] v2x/candidates
+  [PASS] v2x/reputation
+
+[5] OTA 管理
+  [PASS] ota/releases list
+  [PASS] ota/campaigns list  count=53
+
+[6] 证据/审计
+  [PASS] evidence/status
+  [PASS] evidence/events list  count=156
+  [PASS] audit/unified
+  [PASS] governance/trust-events
+
+[7] 链状态
+  [PASS] besu block 稳定  50461 -> 50462
+  [PASS] chain/block/latest
+
+[8] 治理
+  [PASS] governance/entities
+  [PASS] governance/identities
+
+======================================================================
+结果: PASS=19  FAIL=0
+======================================================================
