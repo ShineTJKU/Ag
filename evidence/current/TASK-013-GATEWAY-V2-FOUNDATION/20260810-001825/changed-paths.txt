@@ -1,0 +1,14 @@
+apps/aegistrust-gateway-go/cmd/gateway/main.go
+apps/aegistrust-gateway-go/go.mod
+apps/aegistrust-gateway-go/go.sum
+apps/aegistrust-gateway-go/internal/config/config.go
+apps/aegistrust-gateway-go/internal/config/config_test.go
+apps/aegistrust-gateway-go/internal/journal/journal.go
+apps/aegistrust-gateway-go/internal/journal/journal_test.go
+apps/aegistrust-gateway-go/internal/service/service.go
+apps/aegistrust-gateway-go/internal/service/service_test.go
+packages/authorityprotocol/go.mod
+packages/authorityprotocol/protocol.go
+packages/authorityprotocol/protocol_test.go
+packages/authorityprotocol/RM2_COMPATIBILITY.md
+scripts/verification/aegistrust_gateway_v2/foundation.ps1

@@ -1,0 +1,6 @@
+timestamp=2026-08-10T00:18:25+08:00
+os=Windows/amd64
+go=go1.24.13
+sqlite=modernc.org/sqlite v1.46.1
+base_commit=628a4f6d50d064e65bf4af42cd5939e04aebfa0a
+dependency_mode=pinned local source cache for verification only; repository go.mod has no local replacements

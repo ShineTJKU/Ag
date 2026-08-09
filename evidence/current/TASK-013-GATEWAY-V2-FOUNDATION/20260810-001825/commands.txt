@@ -1,0 +1,10 @@
+1. go test ./... -count=1 (cwd packages/authorityprotocol) -> PASS
+2. go test ./... -count=1 (cwd apps/aegistrust-gateway-go; pinned local dependency cache) -> PASS
+3. powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verification/aegistrust_gateway_v2/foundation.ps1 (GOFLAGS=-mod=mod; pinned local dependency cache) -> FOUNDATION_PASS
+
+Foundation output:
+ok   aegisdrive/authorityprotocol
+ok   aegisdrive/aegistrust-gateway/internal/config
+ok   aegisdrive/aegistrust-gateway/internal/journal
+ok   aegisdrive/aegistrust-gateway/internal/service
+FOUNDATION_PASS
