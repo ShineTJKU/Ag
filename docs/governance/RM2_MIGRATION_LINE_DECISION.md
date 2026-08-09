@@ -52,8 +52,9 @@ NO HISTORICAL MIGRATION REWRITE.
 5. **RM2-06 授权号 = 85**（capability_epoch_records + capability_heads），
    开工前须确认 85 未被占用；base 冻结在 RM2-04 接受提交上。
 
-## Legacy 63 Reconciliation 结果（2026-08-09 实测）
+## Legacy 63..67 Reconciliation 结果（2026-08-09 实测）
 
+### legacy 63 — FULLY_SUPERSEDED（已核对）
 legacy 63 创建的表（ISE-R worktree 链）与 main 注册表逐表核对：
 
 | legacy 63 表 | main 创建点 | 判定 |
@@ -72,10 +73,61 @@ legacy 63 创建的表（ISE-R worktree 链）与 main 注册表逐表核对：
 | digital_key_requests | up47 | COVERED |
 | digital_key_grants | up47 | COVERED |
 
-**legacy 63 判定 = FULLY_SUPERSEDED**（13/13 表在主仓库已建立，无缺失语义，
-无需补差迁移；历史执行记录仅作参考）。
+**legacy 63 = FULLY_SUPERSEDED**（13/13 表在主仓库已建立，无缺失语义，无需补差）。
 
-legacy 64..67 reconciliation 待实现期逐一执行（P2 内完成登记）。
+### legacy 64 — FULLY_SUPERSEDED（已核对）
+legacy up64 无 CREATE TABLE、无 ALTER TABLE（空/数据操作），无独立 schema 语义。
+main up64 建立 OTA governance 全套（ota_campaign/upgrade_permit/vehicle_upgrade_transaction 等 9 表）。
+**legacy 64 = FULLY_SUPERSEDED**（无 schema 语义需要补差）。
+
+### legacy 65 — PARTIALLY_SUPERSEDED（已核对，需补差）
+legacy up65 建 `quarantine_events`（含 CHECK 约束：
+status IN (IDENTITY_UNVERIFIED, REEVALUATION_PENDING, PROMOTED_OPERATIONAL, PROMOTED_TRUSTED, DISCARDED, EXPIRED_UNRESOLVED)、
+verification_decision IN (ACCEPT_QUARANTINED, ...)）。
+**main 全仓 0 命中 quarantine_events**（同编号 up65 建的是 contract_proposal_mirror/migration_authority_ledger/
+migration_shadow_view/projection_rebuild_state，语义完全不同）。
+→ **需从 RM2 reserved 命名空间新建补差 migration**（如 up80），补 quarantine_events 表 + CHECK 约束。
+不得重放 legacy 65，不得改写 main up65。
+
+### legacy 66 — PARTIALLY_SUPERSEDED（已核对，需补差）
+legacy up66 建 `quarantine_promotion_decisions`（CHECK：
+decision IN (PROMOTE_OPERATIONAL, PROMOTE_TRUSTED, KEEP_QUARANTINED, DISCARD, EXPIRE_UNRESOLVED)）。
+**main 全仓 0 命中**（同编号 up66 建的是 alert_deliveries/alert_routes/alert_rules/anchor_reconcile_*/
+audit_export_bundles/evidence_outbox/incident_cases，语义完全不同）。
+→ **需补差**（可与 quarantine_events 并入同一补差 migration），不得重放/改写。
+
+### legacy 67 — PARTIALLY_SUPERSEDED（已核对，需补差）
+legacy up59 建 `attestation_challenges`；legacy up67 为其加 fencing/幂等扩展
+（lease_generation/fencing_token/create_idempotency_key/last_error_at 4 列 +
+uq_ac_create_idem/uq_ac_fencing/idx_ac_status_lease/idx_ac_gw_status_exp 4 索引 + backfill）。
+**main 全仓 0 命中 attestation_challenges**（表+扩展均不存在——ISE-R RM2-E2 旧工作线独有语义）。
+→ **需治理裁决**：attestation 语义是否属于 AegisTrust 当前范围（若否 = NOT_SUPERSEDED 且声明不在范围内；
+若是 = 补差 migration），不得重放/改写。
+
+### 补差迁移策略（PARTIALLY_SUPERSEDED 一律走 reserved namespace）
+```text
+不得:
+  - 重放 legacy 65/66/67
+  - 改写 main up65/66/67
+  - 把 worktree 版本覆盖主线版本
+
+必须:
+  - 从 RM2 reserved (80..82 ∪ 84..89) 新建补差 migration
+  - 只添加缺失语义（quarantine 表/CHECK、attestation 若在范围内）
+```
+
+## RM2-04 up83 追溯批准（明确治理补正，非"隐含授权"）
+
+RM2-04 used migration 83 before explicit migration-line ratification.
+
+A+ decision now **RETROACTIVELY RATIFIES migration 83** based on:
+- committed implementation (a0a2bd5)
+- real-DB verification (up83 real-DB PASS)
+- no collision (83 unused elsewhere in canonical line)
+- accepted RM2-04 result (kanban done + seven-piece evidence)
+
+治理原则：**先用了再说 ≠ 授权**。本裁决为事后明确补正；今后任何新 migration 必须先 claim + 登记
+（migration_id / owner_task / purpose / base_commit / status），不得先行使用。
 
 ## 机器可读登记（dispatcher/worker 无需猜测授权）
 
@@ -102,10 +154,16 @@ legacy:
     status: FROZEN
     migrations:
       63: FULLY_SUPERSEDED
-      64: PENDING_RECONCILIATION
-      65: PENDING_RECONCILIATION
-      66: PENDING_RECONCILIATION
-      67: PENDING_RECONCILIATION
+      64: FULLY_SUPERSEDED
+      65: PARTIALLY_SUPERSEDED   # quarantine_events missing in main -> backfill from reserved
+      66: PARTIALLY_SUPERSEDED   # quarantine_promotion_decisions missing -> backfill
+      67: PARTIALLY_SUPERSEDED   # attestation_challenges missing -> scope decision + backfill if in scope
+
+  backfill_plan:
+    quarantine: RM2 reserved new migration (e.g. up80) - creates quarantine_events +
+                quarantine_promotion_decisions + CHECK constraints; never replays 65/66
+    attestation: PENDING_SCOPE_DECISION - if in AegisTrust scope, backfill via reserved;
+                 else declare NOT_SUPERSEDED and out-of-scope
 ```
 
 ## Dispatcher / RM2-06 worker 裁决
