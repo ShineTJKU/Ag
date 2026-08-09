@@ -82,3 +82,14 @@
 - recovery 语义 = 旋转回已前序提交过的 key 状态（RD2 §7/ADR 描述；无公网 witness），live_smoke 实证 RECOVERY→seq2 ACTIVE。
 
 — chain-dev | 2026-08-09
+
+## 8. 后续修复（healthcheck 缺陷，提交后追加，审计可复核）
+- 运行 #23 提交 c0693db 后复核发现：compose 里 keri-verifier healthcheck 用
+  `urllib.urlopen(".../v1/aids/EBv").status`，但 (a) 路径缺 `/state` 段 → 404；
+  (b) urllib 对 HTTPError 直接抛异常，`.status` 永不执行 → healthcheck 恒失败，容器报 unhealthy
+  （服务本身正常：logs 显示 listening，HTTP 手测 404 AID_UNKNOWN 正确）。
+- 修复：healthcheck 改为对 `GET /v1/aids/{43-char-attempt}/state` 把 400(INVALID_AID)/404(AID_UNKNOWN)
+  视为健康（API 可达 + 路由正确），其余状态/网络错视为 unhealthy。定点：错误路径改为完整 `/state`、
+  AID 改为合法长度、用 try/except 捕获 HTTPError。
+- 验证：docker compose up -d --force-recreate keri-verifier → 容器 20s 后 health=healthy；
+  随后 e2e_keri_control_test.py 仍 PASS=12 FAIL=0。提交 fix(rm2-01)。

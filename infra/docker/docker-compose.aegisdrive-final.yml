@@ -424,7 +424,7 @@ services:
     ports:
       - "127.0.0.1:8600:8600"
     healthcheck:
-      test: ["CMD-SHELL", "python -c 'import urllib.request,sys; s=urllib.request.urlopen(\"http://127.0.0.1:8600/v1/aids/EBv\",timeout=3).status; sys.exit(0 if s==404 or s==400 else 1)' || exit 1"]
+      test: ["CMD-SHELL", "python -c \"import urllib.request,urllib.error,sys\ntry:\n s=urllib.request.urlopen('http://127.0.0.1:8600/v1/aids/EBvNZjP0xB4A0YcBWx1XZkqV0nWwBkM0wXr1X8HYbXJ/state',timeout=3).status\nexcept urllib.error.HTTPError as e:\n s=e.code\nexcept Exception:\n s=0\nsys.exit(0 if s in (400,404) else 1)\""]
       interval: 15s
       timeout: 10s
       retries: 8
