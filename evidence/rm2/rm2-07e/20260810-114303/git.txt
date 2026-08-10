@@ -1,0 +1,7 @@
+﻿a40cdf7 chore(rm2-07d): drop incomplete partial evidence timestamp 113518 (kept full 113522 bundle)
+8d61486 docs(rm2-07d): integration acceptance evidence (git/build/tests/e2e/db/negatives/production-callers/migration/final-report/manifest)
+7662d54 feat(rm2-07d): pre-state + unambiguous OTA permit (OTA governance 4th step)
+80bfc92 feat(rm2-07c): multi-ECU target binding (B2: vehicle->gateway->ecu-adas/body/ivi; Release->TargetECU with hardware/from/to compat digest; SIMULATED_ECU_PROVIDER)
+d1f5757 chore(gateway): accept aaos integration plan
+2d5d159 chore(gateway): archive aaos integration planning evidence
+

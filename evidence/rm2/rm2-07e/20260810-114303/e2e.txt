@@ -1,0 +1,23 @@
+﻿======================================================================
+RM2-07E Gateway Accept Recheck e2e (production worker call-point)
+DSN: aegis_rm2_test:rm2_test_pw_2026@tcp(127.0.0.1:33308)/aegisdrive_rm2_test?parseTime=true&multiStatements=true
+======================================================================
+  PASS: F-03: ProcessAccept wired in worker.go (production caller) calls_in_worker=1 total_CheckGatewayAcceptProduction_calls=3
+
+[1] go test -tags=integration -run TestRM2_07E (real DB, production call-point)
+    === RUN   TestRM2_07E_AcceptRecheck
+    --- PASS: TestRM2_07E_AcceptRecheck (0.40s)
+    === RUN   TestRM2_07E_CapabilityPortDirect
+    --- PASS: TestRM2_07E_CapabilityPortDirect (0.13s)
+    PASS
+    ok  	aegisdrive/cloud-workers-go/internal/ota	2.086s
+  PASS: go test TestRM2_07E PASS exit=0
+
+[2] ota_install_tasks accept-decision persistence (production write)
+    task=89a2a0f238d88f51bded6cf57b287a6748b8ef69c2f3f1794915168c816692f0 status=REVOKED phase=INSTALL_FAILED reason=GATEWAY_ACCEPT_DENIED vehicle=veh-rm2e
+  PASS: persisted to ota_install_tasks (ACCEPT_RECHECK precheck) rows=1
+  PASS: DENY decisions persisted with REVOKED + reason_code deny_rows=1 (Supplier/Capability/Binding/Control refusals leave an auditable code)
+
+======================================================================
+RM2-07E e2e result: PASS=4 FAIL=0
+======================================================================

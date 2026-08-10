@@ -1,0 +1,23 @@
+﻿# RM2-07E Negative scenarios — Gateway Accept DENY (fail-closed)
+
+All four revocations are detected by the PRODUCTION worker accept call-point
+(Worker.CheckGatewayAcceptProduction → RecheckRM2Permit + legacy §20.2), real
+MySQL (:33308, aegisdrive_rm2_test). The DENY is NOT test-direct-written: it is
+the §20.2-RM2 gate re-reading the authoritative state.
+
+Scenarios (from rm2_07e_accept_recheck_integration_test.go):
+
+1. Supplier REVOKED after permit (permit still ACTIVE)  → Accept DENY
+   §20.2-RM2: supplier <id> final state is REVOKED (not ACTIVE) — accept DENIED
+
+2. Capability epoch SUSPENDED                            → Accept DENY
+   §20.2-RM2: OTA capability epoch SUSPENDED — accept DENIED (fail-closed)
+   (via statefeedback.CapabilityPort → capability_heads current_status)
+
+3. Binding replaced / removed (legacy §20.2)             → Accept DENY
+   §20.2: gateway binding replaced (permit binds X, current is empty) — old task rejected
+
+4. KERI control checkpoint NOT FINALIZED (stale)         → Accept DENY
+   §20.2-RM2: KERI control checkpoint status SUPERSEDED (not FINALIZED) — control stale, accept DENIED
+
+Result: TestRM2_07E_AcceptRecheck PASS (see tests.txt / e2e.txt).
