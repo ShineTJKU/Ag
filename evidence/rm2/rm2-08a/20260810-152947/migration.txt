@@ -1,0 +1,14 @@
+﻿# RM2-08A up90 migration evidence
+# Captured 2026-08-10 15:30:27 UTC
+# ============================================================
+{"time":"2026-08-10T07:26:59.544479257Z","level":"INFO","msg":"[migrations] running 90_create_offline_dk_model"}
+{"time":"2026-08-10T07:27:01.773508875Z","level":"INFO","msg":"[migrations] applied 90_create_offline_dk_model"}
+{"time":"2026-08-10T07:27:02.010131308Z","level":"INFO","msg":"migrations applied"}
+
+[schema_migrations 87..90]
+
+version	name
+87	create_ota_oem_approval
+88	create_ota_multi_ecu_target_binding
+89	create_ota_pre_state_and_permit
+90	create_offline_dk_model

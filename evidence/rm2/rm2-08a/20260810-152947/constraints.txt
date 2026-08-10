@@ -1,0 +1,16 @@
+# RM2-08A DB constraint evidence (live aegisdrive DB, container aegisdrive-mysql)
+# Captured 2026-08-10 15:30:16 UTC
+# ============================================================
+
+[UNIQUE keys on offline_dk_use_slots]  (anti-replay / anti-rollback)TABLE_NAME	COLUMN_NAME	CONSTRAINT_NAME
+offline_dk_use_slots	lease_id	uq_odkus_lease_counter
+offline_dk_use_slots	counter_value	uq_odkus_lease_counter
+offline_dk_use_slots	lease_id	uq_odkus_lease_sequence
+offline_dk_use_slots	sequence_no	uq_odkus_lease_sequence
+CONSTRAINT_NAME	CHECK_CLAUSE
+chk_odkl_max_uses	(`max_use_count` > 0)
+chk_odkl_remaining	(`remaining_use_count` <= `max_use_count`)
+chk_odkl_status	(`status` in (_utf8mb4\\'ACTIVE\\',_utf8mb4\\'CONSUMED\\',_utf8mb4\\'EXPIRED\\',_utf8mb4\\'REVOKED\\',_utf8mb4\\'EXHAUSTED\\'))
+chk_odkl_validity	(`validity_end` > `validity_start`)
+chk_odkus_counter	(`counter_value` > 0)
+chk_odkus_status	(`status` in (_utf8mb4\\'UNUSED\\',_utf8mb4\\'CONSUMED\\',_utf8mb4\\'RECONCILED\\',_utf8mb4\\'INVALID\\'))

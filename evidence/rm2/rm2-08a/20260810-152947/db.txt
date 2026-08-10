@@ -1,0 +1,54 @@
+*************************** 1. row ***************************
+       Table: offline_dk_leases
+Create Table: CREATE TABLE `offline_dk_leases` (
+  `lease_id` varchar(128) NOT NULL,
+  `device_id` varchar(128) NOT NULL,
+  `vehicle_id` varchar(128) NOT NULL,
+  `gateway_id` varchar(128) NOT NULL,
+  `binding_digest` varchar(66) NOT NULL,
+  `authority_checkpoint_id` binary(32) NOT NULL,
+  `allowed_actions` text NOT NULL,
+  `validity_start` datetime NOT NULL,
+  `validity_end` datetime NOT NULL,
+  `remaining_use_count` int unsigned NOT NULL,
+  `max_use_count` int unsigned NOT NULL,
+  `use_slot_counter` int unsigned NOT NULL DEFAULT '0',
+  `capability_epoch_at_issue` bigint NOT NULL,
+  `trust_epoch_at_issue` bigint NOT NULL,
+  `status` varchar(24) NOT NULL DEFAULT 'ACTIVE',
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`lease_id`),
+  KEY `idx_odkl_device` (`device_id`),
+  KEY `idx_odkl_vehicle` (`vehicle_id`),
+  KEY `idx_odkl_gateway` (`gateway_id`),
+  KEY `idx_odkl_checkpoint` (`authority_checkpoint_id`),
+  KEY `idx_odkl_status` (`status`),
+  CONSTRAINT `chk_odkl_max_uses` CHECK ((`max_use_count` > 0)),
+  CONSTRAINT `chk_odkl_remaining` CHECK ((`remaining_use_count` <= `max_use_count`)),
+  CONSTRAINT `chk_odkl_status` CHECK ((`status` in (_utf8mb4'ACTIVE',_utf8mb4'CONSUMED',_utf8mb4'EXPIRED',_utf8mb4'REVOKED',_utf8mb4'EXHAUSTED'))),
+  CONSTRAINT `chk_odkl_validity` CHECK ((`validity_end` > `validity_start`))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+
+*************************** 1. row ***************************
+       Table: offline_dk_use_slots
+Create Table: CREATE TABLE `offline_dk_use_slots` (
+  `slot_id` varchar(128) NOT NULL,
+  `lease_id` varchar(128) NOT NULL,
+  `sequence_no` int unsigned NOT NULL,
+  `counter_value` bigint NOT NULL,
+  `device_nonce` varchar(128) NOT NULL DEFAULT '',
+  `requested_action` varchar(24) NOT NULL,
+  `payload_digest` varchar(66) NOT NULL DEFAULT '',
+  `used_at` datetime DEFAULT NULL,
+  `device_receipt` varchar(128) NOT NULL DEFAULT '',
+  `gateway_receipt` varchar(128) NOT NULL DEFAULT '',
+  `status` varchar(24) NOT NULL DEFAULT 'CONSUMED',
+  PRIMARY KEY (`slot_id`),
+  UNIQUE KEY `uq_odkus_lease_sequence` (`lease_id`,`sequence_no`),
+  UNIQUE KEY `uq_odkus_lease_counter` (`lease_id`,`counter_value`),
+  KEY `idx_odkus_lease` (`lease_id`),
+  KEY `idx_odkus_status` (`status`),
+  CONSTRAINT `chk_odkus_counter` CHECK ((`counter_value` > 0)),
+  CONSTRAINT `chk_odkus_status` CHECK ((`status` in (_utf8mb4'UNUSED',_utf8mb4'CONSUMED',_utf8mb4'RECONCILED',_utf8mb4'INVALID')))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci

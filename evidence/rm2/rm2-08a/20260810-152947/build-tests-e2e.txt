@@ -1,0 +1,23 @@
+﻿# RM2-08A build/unit/integration/e2e evidence — 2026-08-10 15:31:13
+
+--- [1] go build ./... (cloud-api-go) ---
+exit=0
+
+--- [2] go build ./... (cloud-workers-go) ---
+exit=0
+
+--- [3] go test ./internal/http/handlers/ -count=1 ---
+exit=0
+ok  	aegisdrive/cloud-api-go/internal/http/handlers	3.111s
+--- [4] up90 real-DB migration test ---
+exit=0
+ok  	aegisdrive/cloud-api-go/internal/infrastructure/migrations	52.360s
+--- [5] python tools/e2e_offline_dk_model_test.py (BASE=http://127.0.0.1:8001) ---
+exit=0
+== RM2-08A Offline DK data-model e2e (run 153248) ==   PASS: case1a: lease issued (200) status=200   PASS: case1b: bound to checkpoint + binding_digest returned digest=39558cdcc928a8e59ba1f88cb0675ee7b1b7a0a06fb7c4376ab117861b11d48e   PASS: case1c: bounded budget + epoch captured max=3 remaining=3   PASS: case1d: persisted ACTIVE with authority checkpoint ref status=ACTIVE counter=0   PASS: case2: missing checkpoint DENIED (CHECKPOINT_REQUIRED) status=403 reason=CHECKPOINT_REQUIRED   PASS: case3: invalid checkpoint DENIED (CHECKPOINT_INVALID B3) status=403 reason=CHECKPOINT_INVALID   PASS: case4: UNIQUE(lease_id, sequence_no) rejects double-consume    PASS: case5a: UNIQUE(lease_id, counter_value) rejects lower-counter replay    PASS: case5b: CHECK(counter_value > 0) rejects rollback to 0    PASS: case6: EXHAUSTED persists when remaining_use_count reaches 0 status=EXHAUSTED remaining=0 RESULT PASS=10 FAIL=0
+--- [6] regression python tools/e2e_no_vehicle_test.py ---
+exit=0
+  [PASS] governance/identities  ====================================================================== 结果: PASS=19  FAIL=0 ======================================================================
+--- [7] regression python tools/e2e_dk_chain_test.py ---
+exit=0
+  [PASS] 11 GET /operations route reachable  status=404 code=NOT_FOUND  ======================================================================== RESULT: PASS=14  FAIL=0  OBS=0 ========================================================================
