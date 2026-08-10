@@ -103,6 +103,7 @@ var migrations = []Migration{
 	{Version: 84, Name: "create_contextual_risk_tables", Up: up84},
 	{Version: 85, Name: "create_capability_epoch_dual_table", Up: up85},
 	{Version: 86, Name: "create_ota_suppliers", Up: up86},
+	{Version: 87, Name: "create_ota_oem_approval", Up: up87},
 }
 
 // RunMigrations executes all pending migrations in order.

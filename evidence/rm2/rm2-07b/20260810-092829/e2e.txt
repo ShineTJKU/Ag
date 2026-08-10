@@ -1,0 +1,12 @@
+﻿== RM2-07B OEM Approval e2e (run 093102) ==
+  PASS: setup: register ACTIVE OEM 
+  PASS: setup: register release proposal 
+  PASS: case1: OEM ACTIVE APPROVES status=200 data={'success': True, 'ok': True, 'code': 'OK', 'message': 'ok', 'correlation_id': '', 'data': {'allowed': True, 'approval_id': 'AP-REL-E2E-093102', 'eligibility': 'ACTIVE', 'oem_status': 'ACTIVE', 'policy_version': 2, 'reason_code': 'APPROVED', 'signature_valid': True}, 'request_id': '506192fa5ef6b398', 'timestamp': '2026-08-10T01:31:02Z'}
+  PASS: case2: replay DENIED (REPLAY_DETECTED) status=403 reason=REPLAY_DETECTED
+  PASS: case3: wrong release DENIED (RELEASE_MISMATCH) status=403 reason=RELEASE_MISMATCH
+  PASS: case4: admin impersonation DENIED status=403 reason=IDENTITY_TYPE_MISMATCH
+  PASS: setup: register revoked-proposal 
+  PASS: case5: REVOKED OEM DENIED (fail-closed) status=403 reason=ELIGIBILITY_REVOKED
+RESULT PASS=8 FAIL=0
+
+E2E_EXIT=0

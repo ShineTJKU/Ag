@@ -120,6 +120,14 @@ const (
 	// Eligibility; supplier OTA eligibility lives in eligibility_profiles with
 	// subject_type='SUPPLIER', domain='ota').
 	SubjectTypeSupplier SubjectType = "SUPPLIER"
+	// SubjectTypeOEMApprover is the OTA OEM approver subject kind introduced
+	// by RM2-07B (RM2_07_OTA_GOVERNANCE_SPLIT 07B; B1: OEM_APPROVER is a REAL
+	// independent governance identity, distinct from SUPPLIER / user / admin).
+	// OEM OTA eligibility lives in eligibility_profiles with
+	// subject_type="OEM_APPROVER", domain="ota"; a REVOKED / SUSPENDED /
+	// EXPIRED OEM approver profile yields StatusRevoked / Suspended / Expired
+	// (fail-closed, never a fabricated ACTIVE).
+	SubjectTypeOEMApprover SubjectType = "OEM_APPROVER"
 )
 
 // ResolveForSubject is the subject-type-aware form of Resolve. It reads the

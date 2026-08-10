@@ -1,0 +1,4 @@
+﻿ok  	aegisdrive/cloud-api-go/internal/authorityruntime	1.213s
+ok  	aegisdrive/cloud-api-go/internal/http/handlers	2.425s
+
+UNIT_EXIT=0

@@ -1,0 +1,19 @@
+﻿HEAD: 3637585efca3c8060b86930f2b2a51d3d03e1671
+branch: main
+3637585 chore(gateway): accept aaos home screen slice
+3c4bb6b chore(gateway): archive aaos cockpit screen evidence
+9640ce0 feat(aaos): build cockpit home screen
+--- RM2-07B changed files ---
+ M apps/cloud-api-go/internal/authorityruntime/eligibility_adapter.go
+ M apps/cloud-api-go/internal/http/router.go
+?? apps/cloud-api-go/internal/authorityruntime/oem_approval_gate.go
+?? apps/cloud-api-go/internal/authorityruntime/oem_approval_gate_integration_test.go
+?? apps/cloud-api-go/internal/authorityruntime/oem_approval_gate_test.go
+?? apps/cloud-api-go/internal/http/handlers/ota_oem.go
+?? apps/cloud-api-go/internal/http/handlers/ota_oem_http_integration_test.go
+?? apps/cloud-api-go/internal/infrastructure/migrations/up87.go
+?? apps/cloud-api-go/internal/infrastructure/migrations/up87_integration_test.go
+?? docker-rm2-07b.Dockerfile
+?? evidence/rm2/rm2-07b/
+?? tasks/active/RM2-07B-OEM.md
+?? tools/e2e_ota_oem_test.py

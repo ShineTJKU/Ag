@@ -1,0 +1,8 @@
+﻿MAX(version)= 87
+ota_approvers exists= True
+ota_release_proposals exists= True
+ota_release_approvals exists= True
+ota_release_approvals cols= ['approval_id', 'release_id', 'supplier_id', 'release_digest', 'policy_version', 'oem_approver_id', 'identity_id', 'decision', 'approval_replay_guard', 'approved_at']
+replay-guard UNIQUE present= True
+approval rows in live DB= 4
+
