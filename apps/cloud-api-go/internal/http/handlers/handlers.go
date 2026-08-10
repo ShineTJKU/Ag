@@ -44,6 +44,7 @@ type Handlers struct {
 	V2XOpsSvc           *v2xopssvc.Service          // V2X candidate/event/reputation ops
 	OperationSvc        *operationssvc.Service      // P0-1 operations ledger
 	AuthorizationHost   *authorityruntime.AuthorizationHost
+	OTAPermitSigner     authorityruntime.OTAPermitSigner
 }
 
 // NewHandlers creates a Handlers with the provided dependencies.
@@ -87,5 +88,6 @@ func NewHandlers(
 		V2XOpsSvc:           v2xOpsSvc,
 		OperationSvc:        operationSvc,
 		AuthorizationHost:   authorityruntime.NewAuthorizationHost(authorityruntime.NewProductionRuntime(db)),
+		OTAPermitSigner:     authorityruntime.MustPermitSigner(cfg.OTAPermitSignerPrivateKey),
 	}
 }

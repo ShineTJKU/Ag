@@ -52,23 +52,24 @@ func ValidateSecrets() error {
 
 // Config holds all application configuration loaded from environment variables.
 type Config struct {
-	DSN                    string
-	MinIOEndpoint          string
-	MinIOAccessKey         string
-	MinIOSecretKey         string
-	MinIOBucket            string
-	OTAKeyWrapSecret       string
-	JWTSecret              string
-	BesuRPCURL             string
-	ChainMode              string
-	ChainID                string
-	ContractAddressesPath  string
-	DeploymentManifestPath string
-	AnchorSignerPrivateKey string
-	OTAChunkSize           int64
-	OTAMaxUploadMB         int64
-	ServerPort             string
-	ReportsDir             string
+	DSN                       string
+	MinIOEndpoint             string
+	MinIOAccessKey            string
+	MinIOSecretKey            string
+	MinIOBucket               string
+	OTAKeyWrapSecret          string
+	JWTSecret                 string
+	BesuRPCURL                string
+	ChainMode                 string
+	ChainID                   string
+	ContractAddressesPath     string
+	DeploymentManifestPath    string
+	AnchorSignerPrivateKey    string
+	OTAPermitSignerPrivateKey string
+	OTAChunkSize              int64
+	OTAMaxUploadMB            int64
+	ServerPort                string
+	ReportsDir                string
 }
 
 // Load reads configuration from environment variables, applying defaults
@@ -77,23 +78,24 @@ type Config struct {
 // known defaults) refuses to start rather than running forgeable.
 func Load() *Config {
 	cfg := &Config{
-		DSN:                    parseDatabaseURL(getEnv("DATABASE_URL", "mysql+pymysql://root:root@127.0.0.1:3307/aegisdrive")),
-		MinIOEndpoint:          stripScheme(getEnv("MINIO_ENDPOINT", "127.0.0.1:9000")),
-		MinIOAccessKey:         getEnv("MINIO_ACCESS_KEY", "minioadmin"),
-		MinIOSecretKey:         getEnv("MINIO_SECRET_KEY", "minioadmin"),
-		MinIOBucket:            getEnv("MINIO_BUCKET", "aegisdrive-ota"),
-		OTAKeyWrapSecret:       getEnv("OTA_KEY_WRAP_SECRET", ""),
-		JWTSecret:              getEnv("JWT_SECRET", ""),
-		BesuRPCURL:             getEnv("BESU_RPC_URL", getEnv("CHAIN_RPC_URL", getEnv("AEGIS_CHAIN_RPC_URL", "http://127.0.0.1:8545"))),
-		ChainMode:              getEnv("CHAIN_MODE", "local"),
-		ChainID:                getEnv("CHAIN_ID", getEnv("AEGIS_CHAIN_ID", "20261209")),
-		ContractAddressesPath:  getEnv("CONTRACT_ADDRESSES_PATH", getEnv("AEGIS_CONTRACT_ADDRESSES_PATH", "configs/chain/contract_addresses.besu.json")),
-		DeploymentManifestPath: getEnv("DEPLOYMENT_MANIFEST_PATH", "deploy/contracts/deployment-manifest.json"),
-		AnchorSignerPrivateKey: getEnv("ANCHOR_SIGNER_PRIVATE_KEY", ""),
-		OTAChunkSize:           getEnvInt64("OTA_CHUNK_SIZE", 268435456),
-		OTAMaxUploadMB:         getEnvInt64("OTA_MAX_UPLOAD_MB", 512),
-		ServerPort:             getEnv("SERVER_PORT", "8000"),
-		ReportsDir:             getEnv("REPORTS_DIR", "reports/GO_FINAL"),
+		DSN:                       parseDatabaseURL(getEnv("DATABASE_URL", "mysql+pymysql://root:root@127.0.0.1:3307/aegisdrive")),
+		MinIOEndpoint:             stripScheme(getEnv("MINIO_ENDPOINT", "127.0.0.1:9000")),
+		MinIOAccessKey:            getEnv("MINIO_ACCESS_KEY", "minioadmin"),
+		MinIOSecretKey:            getEnv("MINIO_SECRET_KEY", "minioadmin"),
+		MinIOBucket:               getEnv("MINIO_BUCKET", "aegisdrive-ota"),
+		OTAKeyWrapSecret:          getEnv("OTA_KEY_WRAP_SECRET", ""),
+		JWTSecret:                 getEnv("JWT_SECRET", ""),
+		BesuRPCURL:                getEnv("BESU_RPC_URL", getEnv("CHAIN_RPC_URL", getEnv("AEGIS_CHAIN_RPC_URL", "http://127.0.0.1:8545"))),
+		ChainMode:                 getEnv("CHAIN_MODE", "local"),
+		ChainID:                   getEnv("CHAIN_ID", getEnv("AEGIS_CHAIN_ID", "20261209")),
+		ContractAddressesPath:     getEnv("CONTRACT_ADDRESSES_PATH", getEnv("AEGIS_CONTRACT_ADDRESSES_PATH", "configs/chain/contract_addresses.besu.json")),
+		DeploymentManifestPath:    getEnv("DEPLOYMENT_MANIFEST_PATH", "deploy/contracts/deployment-manifest.json"),
+		AnchorSignerPrivateKey:    getEnv("ANCHOR_SIGNER_PRIVATE_KEY", ""),
+		OTAPermitSignerPrivateKey: getEnv("OTA_PERMIT_SIGNER_PRIVATE_KEY", ""),
+		OTAChunkSize:              getEnvInt64("OTA_CHUNK_SIZE", 268435456),
+		OTAMaxUploadMB:            getEnvInt64("OTA_MAX_UPLOAD_MB", 512),
+		ServerPort:                getEnv("SERVER_PORT", "8000"),
+		ReportsDir:                getEnv("REPORTS_DIR", "reports/GO_FINAL"),
 	}
 	// RM2-00A fail-closed on known insecure defaults. Checked explicitly by
 	// production entrypoints via ValidateSecrets(); Load itself does not panic
