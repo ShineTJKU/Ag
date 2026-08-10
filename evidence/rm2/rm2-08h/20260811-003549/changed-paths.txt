@@ -1,0 +1,7 @@
+﻿git log --oneline -1 --name-only fcb85ef..HEAD -- apps/cloud-api-go/internal/http/handlers/digital_key_offline_reconcile.go apps/cloud-workers-go/internal/settlement/verifier.go tools/e2e_offline_dk_full_test.py tools/e2e_offline_dk_negative_test.py evidence/rm2/rm2-08h/
+Changed (this closure round):
+apps/cloud-api-go/internal/http/handlers/digital_key_offline_reconcile.go   (EVIDENCED advance)
+apps/cloud-workers-go/internal/settlement/verifier.go                        (adverse domain refinement + OFFLINE_DK mapping)
+tools/e2e_offline_dk_full_test.py                                           (poll to SETTLED + canonical-row read)
+tools/e2e_offline_dk_negative_test.py                                       (new negative driver)
+evidence/rm2/rm2-08h/20260811-003549/                                       (this evidence set)

@@ -1,0 +1,10 @@
+=== RM2-08H offline-DK real-chain settlement evidence (run 003555) ===
+operation: op-003555
+settlement_record (canonical worker row, on-chain):
+  ('3deb614de9875c4e4ca8c85e2b5adf70a10cce3ffdc07ec440e0277584ff8c6d', 'op-003555', 'SETTLED_TRUSTED', 'SETTLED_TRUSTED', 83006, '0xf55c5da555b3b3e93351c0905fd96145854b8faeb7087e4c22f9e35ca8f88ea7', 'ae53485c27272d4638cc069d91ca6c5a89008c2a82af37ff051d44767a7cf06e', 1786379759)
+settlement_outbox (handoff):
+  (101, 'op-003555', 'SETTLED', 'BATCH-1786379755838905938-evidence-worker', 'ae53485c27272d4638cc069d91ca6c5a89008c2a82af37ff051d44767a7cf06e', '0xf55c5da555b3b3e93351c0905fd96145854b8faeb7087e4c22f9e35ca8f88ea7', 83006)
+evidence_batches (anchored):
+  ('BATCH-1786379755838905938-evidence-worker', 'ANCHORED', '0xf55c5da555b3b3e93351c0905fd96145854b8faeb7087e4c22f9e35ca8f88ea7', 83006, 'ae53485c27272d4638cc069d91ca6c5a89008c2a82af37ff051d44767a7cf06e', 'anchor-worker')
+operations (ledger):
+  ('op-003555', 'OFFLINE_DK_RECONCILE', 'COMPLETED')

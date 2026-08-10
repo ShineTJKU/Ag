@@ -1,0 +1,34 @@
+﻿RM2-08H no-manual-SQL confirmation
+=================================
+The full offline-DK chain ran through PRODUCTION callers only. No test-only
+oracle, no manual SQL to form the SETTLED outcome. Evidence:
+
+1. online issue  -> POST /api/v1/digital-key/offline-lease/issue  (HTTP, production handler)
+2. reconnect      -> POST /api/v1/digital-key/offline-lease/reconcile (HTTP, production handler
+                     digital_key_offline_reconcile.go) which itself performs, in process:
+   - RegisterOperation RECEIVED  (operations INSERT inside the handler, 1ee1770)
+   - bridgeReconcileToEvidence   -> evidencesvc.PostEvent (OFFLINE_DK_RECONCILE_OK)
+   - advanceOfflineDKOperationEVIDENCED (idempotent CAS UPDATE in the handler, f83e77a)
+   - persistOfflineDKSettlement  (settlement_record ODK-... PENDING_CHAIN + transition_requirements)
+3. evidence       -> evidence-worker batches the OFFLINE_DK_RECONCILE_OK event into
+                     evidence_batches and the anchor-worker anchors it on-chain
+                     (registerBatch) with a REAL Besu tx + block.
+4. settlement     -> settlement-worker reconcile() publishes the ANCHOR_FINALIZED
+                     settlement_outbox row (ReconcileAnchoredHandoffs, DB-poll
+                     recovery); consumes it; real-chain D2 verify (RebuildAnchorReceipt
+                     FromChain reads the on-chain merkle root == local root); writes
+                     canonical settlement_record SETTLED_TRUSTED + advances the op
+                     EVIDENCED->SETTLED->TRANSITIONED->COMPLETED; MarkSettled.
+
+The e2e driver (tools/e2e_offline_dk_full_test.py) only OBSERVES the DB to assert
+(evidence_events / settlement_outbox / settlement_record / operations / leases);
+it never writes business state to form the result except seeding the device A+
+key in gateway_identities (the documented production enrollment prerequisite) and
+a FINALIZED key_state_checkpoint (both are the normal issue-time prerequisites,
+matching the positive driver). The SETTLED outcome is produced entirely by the
+settlement worker after real-chain verification -- never by manual SQL.
+
+Chain finality leg (chain.txt): evidence_root from evidence_batches.merkle_root
+== settlement_record.evidence_root == settlement_outbox.evidence_root; the worker
+re-read the on-chain root via eth_getCode/eth_call on GatewayEvidenceAnchorRegistry
+0xda325e0f (QBFT chain, genesis 0xd39b74dc) and it matches local -> D2 passed.
