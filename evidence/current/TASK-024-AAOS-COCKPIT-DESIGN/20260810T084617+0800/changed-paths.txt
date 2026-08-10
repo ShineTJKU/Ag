@@ -1,0 +1,16 @@
+docs/architecture/aaos_cockpit_runtime_architecture.md
+docs/design/aaos_cockpit_ui_engineering_design.md
+docs/project-management/gateway-v2/AAOS_IMPLEMENTATION_PLAN.md
+docs/project-management/gateway-v2/DECISIONS.md
+docs/project-management/gateway-v2/RAID_REGISTER.md
+docs/project-management/gateway-v2/README.md
+docs/project-management/gateway-v2/RTM.md
+docs/project-management/gateway-v2/STATUS.md
+docs/project-management/gateway-v2/WBS.md
+tasks/blocked/TASK-025-AAOS-UI-GOVERNANCE.md
+tasks/blocked/TASK-026-AAOS-UI-FOUNDATION.md
+tasks/blocked/TASK-027-AAOS-GATEWAY-DATA.md
+tasks/blocked/TASK-028-AAOS-VHAL-UX.md
+tasks/blocked/TASK-029-AAOS-DOMAIN-SCREENS.md
+tasks/blocked/TASK-030-AAOS-RUNTIME-ACCEPTANCE.md
+

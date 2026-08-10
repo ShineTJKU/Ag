@@ -1,0 +1,12 @@
+task=TASK-024-AAOS-COCKPIT-DESIGN
+captured_at=2026-08-10T08:46:17+08:00
+timezone=Asia/Shanghai
+os=Windows
+shell=PowerShell 7.6.4
+git=git version 2.53.0.windows.2
+ripgrep=ripgrep 15.2.0 (rev e89fff89ac)
+base_commit=bf0f3805fe6fba2b6cab1354a898bb7942437c26
+authorization_commit=91dfb4f
+design_commit=ee5b620f210aa9fc8dee56ecd72508c8487f3ec3
+runtime_product_changes=none
+
