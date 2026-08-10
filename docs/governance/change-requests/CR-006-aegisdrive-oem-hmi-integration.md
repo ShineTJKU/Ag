@@ -6,8 +6,9 @@
 | decision_status | RATIFIED |
 | implementation_status | NOT_STARTED |
 | validation_status | UNTESTED |
-| integration_status | NOT_COMMITTED |
+| integration_status | COMMITTED |
 | acceptance_status | ACCEPTED（仅指变更授权） |
+| governance_commit | `ff4e414` |
 | 提交人 | Codex 规划/收敛 Agent（依据 Product Owner 委托授权） |
 | 授权日期 | 2026-08-10 |
 | 关联能力 | aaos-cockpit / automotive-system-ui / vehicle-state / ota / digital-key / v2x |
@@ -197,6 +198,9 @@ changed-paths、提交元数据与 `manifest.sha256`。失败运行同样保留�
 
 AUTHORIZED。Product Owner 已明确委托 Codex 按既定项目路径自行规划和授权。本授权只
 允许按 TASK-043 → TASK-048 的 gate 顺序实施，不代表任何代码、镜像或视觉验收已完成。
+
+治理授权已由提交 `ff4e414` 纳入主线；设计、实施计划和首发任务包分别由
+`a2516e4`、`fbb894c`、`8ef9951` 记录。
 
 授权人：Codex 规划/收敛 Agent（Product Owner 委托）
 
