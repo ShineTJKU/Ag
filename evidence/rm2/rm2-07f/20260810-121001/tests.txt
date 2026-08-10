@@ -1,0 +1,20 @@
+# go test ./internal/ota/... (unit) + -tags=integration (real DB) + RM2-07F verbose
+Time: 2026-08-10 12:10:58 +08:00  cwd: apps/cloud-workers-go
+DSN: aegis_rm2_test:...@tcp(127.0.0.1:33308)/aegisdrive_rm2_test
+---- unit (go test ./internal/ota/... -count=1) ----
+ok  	aegisdrive/cloud-workers-go/internal/ota	1.158s
+
+---- full integration package (go test -tags=integration ./internal/ota/... -count=1) ----
+ok  	aegisdrive/cloud-workers-go/internal/ota	4.290s
+
+---- RM2-07F verbose (go test -tags=integration -run TestRM2_07F -v) ----
+=== RUN   TestRM2_07F_FirstStepRecheck
+--- PASS: TestRM2_07F_FirstStepRecheck (0.61s)
+=== RUN   TestRM2_07F_AllowPersists
+--- PASS: TestRM2_07F_AllowPersists (0.18s)
+=== RUN   TestRM2_07F_WorkerDispatch
+2026/08/10 12:10:58 ota-worker first-step stream_id=m-rm2f-1 operation=op-rm2fw allow=false slot_written=false reason=§20.2-RM2: supplier sup-rm2fw final state is REVOKED (not ACTIVE) — accept DENIED
+--- PASS: TestRM2_07F_WorkerDispatch (0.22s)
+PASS
+ok  	aegisdrive/cloud-workers-go/internal/ota	2.508s
+

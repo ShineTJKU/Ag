@@ -1,0 +1,8 @@
+﻿# db.txt — Gate C (RM2-07F) decisions persisted in ota_install_tasks (up46) by the
+# production write (persistFirstStepDecision). Auditable via precheck_status='FIRST_STEP_RECHECK'.
+# ALLOW  -> status READY  phase FIRST_STEP_RECHECK_ALLOW  reason FIRST_STEP_OK    slot_written=1 (slot writable)
+# DENY   -> status FROZEN phase FIRST_STEP_RECHECK_DENIED reason FIRST_STEP_DENIED slot_written=0 (slot NOT written)
+# Capture Time: 2026-08-10 12:11:24 +08:00
+task=86090990f3910fc67302711e4f8436c00f3586a3d5e8897dd810a93a2be784ed status=READY phase=FIRST_STEP_RECHECK_ALLOW reason=FIRST_STEP_OK precheck={"gate": "\u00a720.3-RM2", "allow": 1, "slot_written": 1}
+task=59cf3b03646da7f6db1ab24ec05c50947a47d5bac53f52a0b7475199100c647a status=FROZEN phase=FIRST_STEP_RECHECK_DENIED reason=FIRST_STEP_DENIED precheck={"gate": "\u00a720.3-RM2", "allow": 0, "slot_written": 0}
+task=b889d9e94650eff2c5ac190368c1d11525878ce75df1038c6ac52a1ec86763b1 status=FROZEN phase=FIRST_STEP_RECHECK_DENIED reason=FIRST_STEP_DENIED precheck={"gate": "\u00a720.3-RM2", "allow": 0, "slot_written": 0}

@@ -318,6 +318,26 @@ type RM2PermitState struct {
 	// FINALIZED (KERI checkpoint with an on-chain anchor); PROPOSED/VERIFIED/
 	// DISPUTED/SUPERSEDED => stale/deny.
 	ControlCheckpointStatus string
+
+	// ---- RM2-07F Gate C (first irreversible step) freshness fields ----
+	// These re-read the FULL ota_permits row (not just status) so the
+	// first-irreversible-step recheck can prove the permit is still the SAME
+	// permit the worker accepted: no expiry, no key-state sequence advance, no
+	// capability-epoch advance, no binding-version drift (RM2-07F negatives).
+	// Every value is a fresh SELECT; a zero/empty hit is fail-closed.
+	// PermitExpiresAtEpoch is ota_permits.expires_at as unix seconds.
+	PermitExpiresAtEpoch int64
+	// KeyStateSequence is ota_permits.key_state_sequence (the KERI control-state
+	// sequence the permit bound at issuance).
+	KeyStateSequence int64
+	// PermitCapabilityEpoch is ota_permits.capability_epoch (the execution
+	// capability epoch the permit bound at issuance). The current capability-head
+	// epoch is carried separately in CapabilityEpoch (RM2-07E step 4), so the
+	// first-irreversible-step gate can detect a post-issuance epoch advance.
+	PermitCapabilityEpoch int64
+	// BindingVersions is ota_permits.binding_versions (the JSON binding-version
+	// set the permit bound at issuance).
+	BindingVersions string
 }
 
 // RecheckRM2Permit re-reads the RM2 permit-authority chain for an operation.
@@ -340,9 +360,14 @@ func (r *sqlAcceptAuthorityReader) RecheckRM2Permit(ctx context.Context, req Gat
 		argPermit = any(rctx.PermitID)
 	}
 	err := r.db.QueryRowContext(ctx, `
-		SELECT permit_id, status
+		SELECT permit_id, status,
+		       COALESCE(UNIX_TIMESTAMP(expires_at), 0),
+		       COALESCE(key_state_sequence, 0),
+		       COALESCE(capability_epoch, 0),
+		       binding_versions
 		FROM ota_permits WHERE `+wherePermit+` LIMIT 1`, argPermit).
-		Scan(&st.PermitID, &st.PermitStatus)
+		Scan(&st.PermitID, &st.PermitStatus, &st.PermitExpiresAtEpoch,
+			&st.KeyStateSequence, &st.PermitCapabilityEpoch, &st.BindingVersions)
 	if err == sql.ErrNoRows {
 		st.PermitFound = false
 		st.PermitStatus = "MISSING"

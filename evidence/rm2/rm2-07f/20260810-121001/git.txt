@@ -1,0 +1,18 @@
+﻿# git.txt — RM2-07F base + working-tree change scope
+Base: main @ 857d0a4
+Recent commits:
+857d0a4 docs(rm2-07e): integration acceptance evidence (production-wired accept recheck, F-03 closed)
+943a148 feat(rm2-07e): production-wire OTA gateway accept recheck (closes CA F-03)
+a40cdf7 chore(rm2-07d): drop incomplete partial evidence timestamp 113518 (kept full 113522 bundle)
+8d61486 docs(rm2-07d): integration acceptance evidence (git/build/tests/e2e/db/negatives/production-callers/migration/final-report/manifest)
+7662d54 feat(rm2-07d): pre-state + unambiguous OTA permit (OTA governance 4th step)
+80bfc92 feat(rm2-07c): multi-ECU target binding (B2: vehicle->gateway->ecu-adas/body/ivi; Release->TargetECU with hardware/from/to compat digest; SIMULATED_ECU_PROVIDER)
+
+RM2-07F touched paths (exclusive commit scope):
+ M apps/cloud-workers-go/internal/ota/acceptgate.go
+ M apps/cloud-workers-go/internal/ota/envelope.go
+ M apps/cloud-workers-go/internal/ota/worker.go
+?? apps/cloud-workers-go/internal/ota/firststepgate.go
+?? apps/cloud-workers-go/internal/ota/rm2_07f_first_step_integration_test.go
+?? tools/e2e_ota_first_step_recheck_test.py
+

@@ -1,0 +1,18 @@
+﻿# negative.txt — RM2-07F Gate C DENY negatives (each verified by the real-DB
+# integration test TestRM2_07F_FirstStepRecheck, which asserts the exact denial
+# reason substring + SlotWritten=false). Capture Time: 2026-08-10 12:11:32 +08:00
+#
+# Accept ALLOW -> post-accept change -> install step DENY (fail-closed, no slot write):
+#   (1) Supplier REVOKED after accept  : reason contains "supplier ... (not ACTIVE) — accept DENIED", SlotWritten=false
+#   (2) Capability epoch SUSPENDED     : reason contains "OTA capability epoch SUSPENDED — accept DENIED", SlotWritten=false
+#   (3) Permit EXPIRED (> expires_at)  : reason contains "expired at <ts> (now <ts>) — install DENIED", SlotWritten=false
+#   (4) key_state_sequence changed     : reason contains "key_state_sequence changed (current 2 != accepted 1) — install DENIED", SlotWritten=false
+#   (5) capability epoch advanced      : reason contains "capability epoch advanced (permit bound 3, current head 4) — install DENIED", SlotWritten=false
+#   (6) binding_versions drifted       : reason contains "binding_versions drifted after accept — install DENIED", SlotWritten=false
+#
+# Every DENY persisted: ota_install_tasks status=FROZEN, phase=FIRST_STEP_RECHECK_DENIED,
+# reason_code=FIRST_STEP_DENIED, precheck_result_json={"allow":0,"slot_written":0} => "DENY 且未写 slot".
+#
+# Worker-level proof (TestRM2_07F_WorkerDispatch): OTA_FIRST_STEP_REQUEST routed
+# via ProcessMessage -> ProcessFirstIrreversibleStep; revoked supplier yields a
+# REFUSED error so the batch caller dead-letters rather than flash.

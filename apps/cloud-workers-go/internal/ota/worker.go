@@ -99,6 +99,28 @@ func (w *Worker) ProcessMessage(ctx context.Context, msg bus.Message) error {
 		}
 		return nil
 	}
+	// RM2-07F production wiring: an OTA_FIRST_STEP_REQUEST reaches the worker
+	// immediately before the first irreversible step (writing the inactive slot /
+	// changing the boot partition). It MUST re-run the RM2 permit-authority
+	// recheck FRESH (CheckFirstIrreversibleStepProduction) — never reuse the old
+	// Accept AuthorizationDecision or a cached permit — and refuse the install
+	// step (FROZEN, slot not written) when the chain drifted or expired after
+	// accept (fail-closed).
+	if env.EventType == "OTA_FIRST_STEP_REQUEST" {
+		dec, ferr := w.ProcessFirstIrreversibleStep(ctx, msg)
+		if ferr != nil {
+			return fmt.Errorf("ota first-step recheck dead-lettered: %w", ferr)
+		}
+		w.log.Printf("ota-worker first-step stream_id=%s operation=%s allow=%v slot_written=%v reason=%s",
+			msg.ID, dec.OperationID, dec.Allow, dec.SlotWritten, truncateForLog(dec.Reason, 200))
+		if !dec.Allow {
+			// Fail-closed: the first irreversible write must NOT proceed. The
+			// decision is already persisted (FROZEN + reason_code); surface the
+			// refusal so the batch caller can dead-letter an unrecorded gate.
+			return fmt.Errorf("OTA first irreversible step REFUSED for operation %s: %s (slot NOT written)", dec.OperationID, dec.Reason)
+		}
+		return nil
+	}
 	result, err := BuildResult(msg, env, payload)
 	if err != nil {
 		return err
@@ -290,6 +312,90 @@ func (w *Worker) ProcessAccept(ctx context.Context, msg bus.Message) (*AcceptDec
 	})
 	if err != nil {
 		return nil, fmt.Errorf("OTA accept recheck failed (fail-closed): %w", err)
+	}
+	return dec, nil
+}
+
+// FirstStepRequest carries the OTA first-irreversible-step context the worker
+// holds immediately before writing the inactive slot / changing the boot
+// partition. It repeats the RM2 operation context (operation_id / permit_id /
+// supplier / target / capability / control checkpoint) and ALSO the permit's
+// issued freshness values (key_state_sequence / binding_versions) captured at
+// Accept time, so Gate C (RM2-07F) can prove the permit is still the SAME permit
+// the worker accepted. Every field is fail-closed: an empty mandatory field
+// refuses the install step rather than assuming "no change".
+type FirstStepRequest struct {
+	// GrantID / ReleaseID / VehicleID / GatewayID are the legacy §20.2 accept
+	// identity (same shape as the accept request).
+	GrantID   string `json:"grant_id"`
+	ReleaseID string `json:"release_id"`
+	VehicleID string `json:"vehicle_id"`
+	GatewayID string `json:"gateway_id"`
+	// OperationID is the RM2 operation whose permit governs this install step
+	// (the audit root). MANDATORY (fail-closed if empty).
+	OperationID string `json:"operation_id"`
+	// PermitID optionally names the specific permit.
+	PermitID string `json:"permit_id"`
+	// SupplierID / TargetECU / CapabilityDomain / CapabilityType /
+	// ControlCheckpointRef mirror the RM2AcceptContext the accept recheck used.
+	SupplierID           string `json:"supplier_id"`
+	TargetECU            string `json:"target_ecu_id"`
+	CapabilityDomain     string `json:"capability_domain"`
+	CapabilityType       string `json:"capability_type"`
+	ControlCheckpointRef string `json:"control_checkpoint_ref"`
+	// ExpectedKeyStateSequence / ExpectedBindingVersions are the freshness values
+	// the permit was issued with (captured at Accept time). Gate C re-reads the
+	// authoritative row FRESH and DENIES on any drift.
+	ExpectedKeyStateSequence int64  `json:"expected_key_state_sequence"`
+	ExpectedBindingVersions  string `json:"expected_binding_versions"`
+}
+
+// ProcessFirstIrreversibleStep decodes an OTA first-step-request message and
+// runs the RM2-07F production Gate C (CheckFirstIrreversibleStepProduction),
+// persisting the decision. It returns an error only when the message is
+// malformed or the recheck/persistence cannot complete (the caller dead-letters
+// then). A drifted/expired/revoked chain yields a DENY decision (Allow=false,
+// SlotWritten=false), NOT an error — the caller must refuse the first
+// irreversible write and freeze the operation.
+func (w *Worker) ProcessFirstIrreversibleStep(ctx context.Context, msg bus.Message) (*FirstStepDecision, error) {
+	rawEnvelope := msg.Fields["envelope"]
+	if rawEnvelope == "" {
+		return nil, fmt.Errorf("envelope field is required for OTA first-step request")
+	}
+	env, payload, err := DecodeEnvelope(rawEnvelope)
+	if err != nil {
+		return nil, err
+	}
+	if env.EventType != "OTA_FIRST_STEP_REQUEST" {
+		return nil, fmt.Errorf("unexpected event type %q for first-step recheck (want OTA_FIRST_STEP_REQUEST)", env.EventType)
+	}
+	var req FirstStepRequest
+	if err := json.Unmarshal(payload.PayloadSummary, &req); err != nil {
+		return nil, fmt.Errorf("decode OTA first-step request context: %w", err)
+	}
+	if req.OperationID == "" || req.SupplierID == "" {
+		return nil, fmt.Errorf("OTA first-step request missing operation_id/supplier_id (fail-closed)")
+	}
+	dec, err := w.CheckFirstIrreversibleStepProduction(ctx, GatewayAcceptRequest{
+		GrantID:   req.GrantID,
+		ReleaseID: req.ReleaseID,
+		VehicleID: req.VehicleID,
+		GatewayID: req.GatewayID,
+	}, RM2AcceptContext{
+		OperationID:          req.OperationID,
+		PermitID:             req.PermitID,
+		SupplierID:           req.SupplierID,
+		TargetECU:            req.TargetECU,
+		CapabilityDomain:     req.CapabilityDomain,
+		CapabilityType:       req.CapabilityType,
+		ControlCheckpointRef: req.ControlCheckpointRef,
+	}, RM2FirstStepExpected{
+		PermitID:           req.PermitID,
+		KeyStateSequence:   req.ExpectedKeyStateSequence,
+		BindingVersions:    req.ExpectedBindingVersions,
+	})
+	if err != nil {
+		return nil, fmt.Errorf("OTA first-step recheck failed (fail-closed): %w", err)
 	}
 	return dec, nil
 }

@@ -1,0 +1,3 @@
+# go build ./... + go vet ./internal/ota/...
+Time: 2026-08-10 12:10:21 +08:00
+DSN: aegis_rm2_test:rm2_test_pw_2026@tcp(127.0.0.1:33308)/aegisdrive_rm2_test?parseTime=true&multiStatements=true
