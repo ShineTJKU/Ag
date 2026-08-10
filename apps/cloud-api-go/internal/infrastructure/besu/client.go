@@ -686,10 +686,19 @@ func (c *Client) GetQBFTPendingVotes(ctx context.Context) (map[string]interface{
 
 // GetCode calls eth_getCode and returns the deployed bytecode at the given address.
 // Returns "0x" if the address has no code (empty contract or EOA).
+// Distinguishes RPC/JSON-null anomalies from a true empty code result (RM2-00A
+// manifest checker accuracy fix): a JSON `null` result or an RPC error is NOT
+// treated as "no code" — callers must surface BLOCKED_INDETERMINATE /
+// BLOCKED_RPC_ERROR instead of CONTRACT_CODE_MISSING.
 func (c *Client) GetCode(ctx context.Context, address string) (string, error) {
 	result, err := c.call(ctx, "eth_getCode", address, "latest")
 	if err != nil {
 		return "", err
+	}
+	// JSON `null` result (e.g. Besu node without world state for the block, or
+	// a node that cannot answer state queries) is NOT the same as "0x" (no code).
+	if len(result) == 0 || string(result) == "null" {
+		return "", fmt.Errorf("eth_getCode returned null for %s: node state unavailable or indeterminate (BLOCKED_INDETERMINATE)", address)
 	}
 	var code string
 	if err := json.Unmarshal(result, &code); err != nil {

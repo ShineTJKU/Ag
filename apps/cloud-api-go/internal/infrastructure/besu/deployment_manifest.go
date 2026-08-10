@@ -164,6 +164,7 @@ func applyManifestContractAddresses(contracts map[string]ManifestContract) {
 type ContractCheck struct {
 	AddressSet     bool   // manifest address is non-empty
 	HasCode        bool   // eth_getCode != 0x
+	CodeError      string // RPC/indeterminate error (NOT "no code") - RM2-00A classification
 	RuntimeHashOK  bool   // recomputed keccak matches manifest
 	ManifestHash   string // manifest runtime_code_hash
 	RecomputedHash string // recomputed keccak256(eth_getCode)
@@ -216,6 +217,11 @@ func (c *Client) VerifyChainIdentity(ctx context.Context, m *DeploymentManifest)
 		}
 		code, err := c.GetCode(ctx, mc.ContractAddress)
 		if err != nil {
+			// RM2-00A classification fix: an RPC error / JSON-null (node state
+			// unavailable / indeterminate) is NOT "no code". Record it so the
+			// BLOCKED report distinguishes CONTRACT_CODE_MISSING from
+			// BLOCKED_RPC_ERROR / BLOCKED_INDETERMINATE.
+			cc.CodeError = err.Error()
 			out.ContractResults[name] = cc
 			continue
 		}
@@ -259,13 +265,20 @@ func (c *Client) VerifyChainIdentityFailClosed(ctx context.Context, m *Deploymen
 			problems = append(problems, fmt.Sprintf("contract %s: manifest address empty", name))
 			continue
 		}
+		if cc.CodeError != "" {
+			// RM2-00A classification: RPC error / JSON-null is NOT "no code".
+			// Report BLOCKED_RPC_ERROR / BLOCKED_INDETERMINATE distinctly so a
+			// bad node or unavailable world state is not misdiagnosed as a
+			// missing/removed contract.
+			problems = append(problems, fmt.Sprintf("contract %s: code unavailable (BLOCKED_INDETERMINATE): %s", name, cc.CodeError))
+			continue
+		}
 		if !cc.HasCode {
-			problems = append(problems, fmt.Sprintf("contract %s: no code (eth_getCode empty)", name))
+			problems = append(problems, fmt.Sprintf("contract %s: no code (eth_getCode = 0x, CONTRACT_CODE_MISSING)", name))
 			continue
 		}
 		if !cc.RuntimeHashOK {
-			problems = append(problems, fmt.Sprintf("contract %s: runtime_code_hash mismatch (manifest=%s onchain=%s)",
-				name, cc.ManifestHash, cc.RecomputedHash))
+			problems = append(problems, fmt.Sprintf("contract %s: runtime_code_hash mismatch (manifest=%s onchain=%s)", name, cc.ManifestHash, cc.RecomputedHash))
 		}
 	}
 	if len(problems) > 0 {
