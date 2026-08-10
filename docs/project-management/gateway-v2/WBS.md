@@ -17,7 +17,7 @@
 | 8.1 | Gateway V2 镜像构建完整性 | TASK-023 | 8.0 | S | ACCEPTED (`2732a43`; build PASS) |
 | 7.1 | AAOS Cockpit 工程设计与拆分 | TASK-024 | 7.0 | M | ACCEPTED / DESIGN_ONLY (`ee5b620`) |
 | 7.2 | UI 技术/协议/权限治理 | TASK-025 | 7.1 | M | BLOCKED |
-| 7.3 | UI foundation | TASK-026 | 7.2 | L | BLOCKED |
+| 7.3 | UI foundation | TASK-026 | 7.2 | L | ACCEPTED / HOME_SLICE_ONLY (`9640ce0`) |
 | 7.4 | Gateway Presentation data | TASK-027 | 7.2, 7.3 | L | BLOCKED |
 | 7.5 | VHAL/CarUxRestrictions | TASK-028 | 7.2, 7.3 | L | BLOCKED |
 | 7.6 | 领域页面 | TASK-029 | 7.4, 7.5 | XL | BLOCKED |

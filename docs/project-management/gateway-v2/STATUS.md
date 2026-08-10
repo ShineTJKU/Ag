@@ -27,7 +27,8 @@ Acceptance: FOUNDATION_ACCEPTED / AUTHORITY_ACCEPTED / OTA_ACCEPTED / DK_ACCEPTE
 | System/cutover | TASK-020 | BLOCKED_FOR_CUTOVER | `70ad164`, `evidence/current/TASK-020-GATEWAY-V2-CUTOVER/20260809T183340Z/` | 补齐运行时/部署外部环境后重审 |
 | Image build integrity | TASK-023 | ACCEPTED | `2732a43`, `evidence/current/TASK-023-GATEWAY-V2-IMAGE-BUILD/20260809T190000Z/` | 构建门禁已关闭 |
 | AAOS Cockpit design | TASK-024 | ACCEPTED / DESIGN_ONLY | `ee5b620`, `evidence/current/TASK-024-AAOS-COCKPIT-DESIGN/20260810T084617+0800/` | 进入 TASK-025 治理审批 |
-| AAOS Cockpit delivery | TASK-025..030 | BLOCKED | 无实现证据 | 先批准依赖/API/权限 CR，再按任务链释放 |
+| AAOS UI foundation | TASK-026 | ACCEPTED / HOME_SLICE_ONLY | `9640ce0`, `evidence/current/TASK-026-AAOS-UI-FOUNDATION/20260810T091603+0800/` | 接入 TASK-027 Gateway data |
+| AAOS Cockpit remaining | TASK-025, TASK-027..030 | BLOCKED | 无完整闭环证据 | 先治理 Presentation/权限，再补真实 Gateway/VHAL/runtime |
 
 ## Current Blockers
 
@@ -41,8 +42,8 @@ Acceptance: FOUNDATION_ACCEPTED / AUTHORITY_ACCEPTED / OTA_ACCEPTED / DK_ACCEPTE
 ## Next Three Actions
 
 1. 批准 TASK-025 的依赖、Presentation schema、权限、AVD 和配对 CR/ADR。
-2. 按依赖顺序释放 TASK-026..029，实现 UI、Gateway data、VHAL/CarUx 和领域页面。
-3. TASK-030 取得 runtime 证据后重跑 TASK-020；此前旧 Gateway 保持不变。
+2. 批准后释放 TASK-027/028，接入真实 Gateway data 和 VHAL/CarUx。
+3. TASK-029/030 取得领域页面与 runtime 证据后重跑 TASK-020；此前旧 Gateway 保持不变。
 
 ## Status Integrity
 
@@ -50,4 +51,5 @@ Acceptance: FOUNDATION_ACCEPTED / AUTHORITY_ACCEPTED / OTA_ACCEPTED / DK_ACCEPTE
 - `BLOCKED` 不是失败，也不是进行中。
 - Foundation、Authority/KERI、OTA、Digital Key、Evidence、AAOS build/source contract 与镜像构建已进入受控提交；系统切换因 runtime AAOS、live compose、性能和部署证据缺失保持 BLOCKED。
 - 旧 Gateway 的已有代码和历史报告不能作为 Gateway V2 的完成证据。
-- TASK-024 仅设计已接受，TASK-025..030 均未实现；现有单文本 AAOS shell 不等于完整 Cockpit。
+- TASK-024 设计已接受，TASK-026 首页视觉壳已接受；TASK-025、TASK-027..030 未完成，
+  现有首页预览不等于完整 Cockpit 闭环。

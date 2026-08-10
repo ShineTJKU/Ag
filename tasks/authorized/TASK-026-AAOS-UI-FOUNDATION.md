@@ -5,11 +5,13 @@
 | 字段 | 值 |
 |------|-----|
 | decision_status | RATIFIED |
-| implementation_status | IN_PROGRESS |
-| validation_status | UNTESTED |
-| integration_status | NOT_COMMITTED |
-| acceptance_status | NOT_REVIEWED |
-| final_status | ACTIVE |
+| implementation_status | COMPLETED |
+| validation_status | VALIDATED |
+| integration_status | COMMITTED |
+| acceptance_status | ACCEPTED |
+| final_status | ACCEPTED |
+| commit | 9640ce0b9d2e93b2e415bc8e7b5cdb8d6d313f9f |
+| evidence | evidence/current/TASK-026-AAOS-UI-FOUNDATION/20260810T091603+0800/ |
 | cr | CR-004（沿用现有 AndroidX；不新增依赖/API） |
 | base_commit | a990a93 |
 | max_remediation_rounds | 2 |
@@ -57,3 +59,13 @@ git diff --check
 
 真实 Gateway snapshot、VHAL/CarUxRestrictions、领域详情页和 runtime 截图分别由
 TASK-027..030 处理；本任务完成不代表 AAOS Cockpit 已实现闭环。
+
+## 收敛结果（2026-08-10）
+
+- 授权提交：`1eededb`
+- 实现提交：`9640ce0`
+- 证据提交：`3c4bb6b`
+- assembleDebug：PASS
+- lintDebug：PASS
+- 静态边界检查：PASS
+- 运行时 AVD/VHAL/截图：未执行，留给 TASK-030
