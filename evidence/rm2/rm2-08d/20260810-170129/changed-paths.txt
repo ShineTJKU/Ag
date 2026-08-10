@@ -1,0 +1,5 @@
+apps/gateway-cpp/include/aegisdrive_gateway/consumption_store.hpp (new)
+apps/gateway-cpp/src/consumption_store.cpp (new)
+apps/gateway-cpp/tests/test_consumption_store.cpp (new)
+apps/gateway-cpp/CMakeLists.txt (modified: main target + test target + ctest)
+apps/gateway-cpp/src/ecdsa_p256_verify.cpp (modified: #include <cstdint> real-defect fix)

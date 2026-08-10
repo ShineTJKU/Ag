@@ -1,0 +1,26 @@
+[  4%] Built target aegisdrive_gateway_v2x_policy_tests
+[  8%] Built target aegisdrive_gateway_digital_key_tests
+[ 13%] Built target aegisdrive_gateway_identity_tests
+[ 14%] Building CXX object CMakeFiles/aegisdrive_gateway.dir/src/ecdsa_p256_verify.cpp.obj
+[ 15%] Building CXX object CMakeFiles/aegisdrive_gateway.dir/src/consumption_store.cpp.obj
+[ 21%] Built target aegisdrive_gateway_evidence_hash_tests
+[ 26%] Built target aegisdrive_gateway_evidence_policy_tests
+[ 29%] Built target aegisdrive_gateway_time_utils_tests
+[ 33%] Built target aegisdrive_gateway_message_envelope_tests
+[ 37%] Built target aegisdrive_gateway_protocol_contract_tests
+[ 38%] Building CXX object CMakeFiles/aegisdrive_gateway_ecdsa_p256_verify_tests.dir/src/ecdsa_p256_verify.cpp.obj
+[ 39%] Building CXX object CMakeFiles/aegisdrive_gateway_offline_dk_verifier_tests.dir/src/ecdsa_p256_verify.cpp.obj
+[ 40%] Building CXX object CMakeFiles/aegisdrive_gateway_offline_dk_decision_tests.dir/src/ecdsa_p256_verify.cpp.obj
+[ 41%] Linking CXX executable aegisdrive_gateway_ecdsa_p256_verify_tests.exe
+[ 42%] Linking CXX executable aegisdrive_gateway_offline_dk_verifier_tests.exe
+[ 43%] Built target aegisdrive_gateway_ecdsa_p256_verify_tests
+[ 44%] Building CXX object CMakeFiles/aegisdrive_gateway_offline_dk_receipt_tests.dir/src/ecdsa_p256_verify.cpp.obj
+[ 45%] Linking CXX executable aegisdrive_gateway_offline_dk_decision_tests.exe
+[ 48%] Built target aegisdrive_gateway_offline_dk_verifier_tests
+[ 54%] Built target aegisdrive_gateway_consumption_store_tests
+[ 57%] Built target aegisdrive_gateway_offline_dk_decision_tests
+[ 58%] Linking CXX executable aegisdrive_gateway_offline_dk_receipt_tests.exe
+[ 62%] Built target aegisdrive_gateway_offline_dk_receipt_tests
+[ 63%] Linking CXX executable aegisdrive_gateway.exe
+[100%] Built target aegisdrive_gateway
+BUILD_EXIT=0

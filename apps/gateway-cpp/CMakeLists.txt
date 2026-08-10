@@ -31,6 +31,7 @@ add_executable(aegisdrive_gateway
   src/ecdsa_p256_verify.cpp
   src/offline_dk_verifier.cpp
   src/offline_dk_receipt.cpp
+  src/consumption_store.cpp
   src/ingress_client.cpp
   src/message_envelope.cpp
   src/ota_decryptor.cpp
@@ -172,9 +173,22 @@ add_executable(aegisdrive_gateway_offline_dk_receipt_tests
 )
 target_include_directories(aegisdrive_gateway_offline_dk_receipt_tests PRIVATE include third_party)
 
+
+# RM2-08D durable, crash-safe local store for the offline DK ConsumptionLedger
+# (atomic snapshot file + SHA-256 integrity footer; fail-closed on corruption).
+add_executable(aegisdrive_gateway_consumption_store_tests
+  tests/test_consumption_store.cpp
+  src/consumption_store.cpp
+  src/offline_dk_verifier.cpp
+  src/ecdsa_p256_verify.cpp
+  src/hash_utils.cpp
+)
+target_include_directories(aegisdrive_gateway_consumption_store_tests PRIVATE include third_party)
+
 # Enable CTest discovery for all test executables (separate CMake test names).
 enable_testing()
 add_test(NAME ecdsa_p256_verify COMMAND $<TARGET_FILE:aegisdrive_gateway_ecdsa_p256_verify_tests>)
 add_test(NAME offline_dk_verifier COMMAND $<TARGET_FILE:aegisdrive_gateway_offline_dk_verifier_tests>)
 add_test(NAME offline_dk_decision COMMAND $<TARGET_FILE:aegisdrive_gateway_offline_dk_decision_tests>)
 add_test(NAME offline_dk_receipt COMMAND $<TARGET_FILE:aegisdrive_gateway_offline_dk_receipt_tests>)
+add_test(NAME consumption_store COMMAND $<TARGET_FILE:aegisdrive_gateway_consumption_store_tests>)

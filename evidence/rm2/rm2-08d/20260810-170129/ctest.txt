@@ -1,0 +1,16 @@
+Test project C:/Users/29170/Desktop/AegisDrive/apps/gateway-cpp/build-rm2-08d
+    Start 1: ecdsa_p256_verify
+1/5 Test #1: ecdsa_p256_verify ................   Passed    5.57 sec
+    Start 2: offline_dk_verifier
+2/5 Test #2: offline_dk_verifier ..............   Passed    0.13 sec
+    Start 3: offline_dk_decision
+3/5 Test #3: offline_dk_decision ..............   Passed   18.58 sec
+    Start 4: offline_dk_receipt
+4/5 Test #4: offline_dk_receipt ...............   Passed    0.11 sec
+    Start 5: consumption_store
+5/5 Test #5: consumption_store ................   Passed    7.41 sec
+
+100% tests passed, 0 tests failed out of 5
+
+Total Test time (real) =  31.84 sec
+CTEST_EXIT=0

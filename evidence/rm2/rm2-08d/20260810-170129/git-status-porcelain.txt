@@ -1,0 +1,7 @@
+ M apps/gateway-cpp/CMakeLists.txt
+ M apps/gateway-cpp/src/ecdsa_p256_verify.cpp
+?? apps/gateway-cpp/build-rm2-08c/
+?? apps/gateway-cpp/build-rm2-08d/
+?? apps/gateway-cpp/include/aegisdrive_gateway/consumption_store.hpp
+?? apps/gateway-cpp/src/consumption_store.cpp
+?? apps/gateway-cpp/tests/test_consumption_store.cpp

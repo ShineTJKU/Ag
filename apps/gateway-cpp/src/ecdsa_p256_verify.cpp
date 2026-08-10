@@ -1,5 +1,6 @@
 #include "aegisdrive_gateway/ecdsa_p256_verify.hpp"
 
+#include <cstdint>
 #include <cstring>
 
 // ecdsa_p256_verify.cpp - dependency-free, cross-platform (MSVC + g++)
