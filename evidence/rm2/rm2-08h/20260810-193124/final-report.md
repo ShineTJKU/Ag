@@ -54,3 +54,15 @@ NONE granted for further code this round. The integrator/auditor must drive the
 worker-stack real-chain settlement leg (anchor + settlement-feedback workers)
 and the tools/e2e_offline_dk_full_test.py E2E against the rebuilt stack to move
 RM2-08 from PARTIAL toward FULL CLOSED.
+
+## Postscript (board disposition)
+- Added tools/e2e_offline_dk_full_test.py (e2e driver, commit 218b6e5) driving the
+  full reconnect chain. It CANNOT reach green on the CURRENT live stack because:
+  (a) the live cloud-api-rm2a-local image predates the reconcile route, and
+  (b) the production Handlers has no wired device-key source
+      (OfflineDKResolveKey nil -> reconcile fails closed to
+      INVALID_DEVICE_KEY_UNRESOLVED, no credited slot). Wiring a production
+      device-key registry is a scope decision beyond this round; the real-chain
+      SETTLED leg additionally needs the anchor + settlement-feedback workers.
+- BOARD: blocked (needs_input) so the integrator/auditor can close the
+  device-key-wiring + real-chain-settlement legs and run the E2E to green.
