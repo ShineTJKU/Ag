@@ -7,7 +7,7 @@
 | implementation_status | COMPLETED |
 | validation_status | VALIDATED |
 | integration_status | COMMITTED |
-| acceptance_status | ACCEPTED（独立审计通过后 CLOSED） |
+| acceptance_status | ACCEPTED（2026-08-11 独立审计 ACCEPT，见 `docs/governance/audits/2026-08-11_g2-m13_ovb_adapter_final_audit.md`） |
 | governance_commit | 见本 CR 提交记录 |
 | 提交人 | 规划/收敛 Agent（依据 Product Owner 委托授权，G2-M13 任务书） |
 | 授权日期 | 2026-08-11 |
