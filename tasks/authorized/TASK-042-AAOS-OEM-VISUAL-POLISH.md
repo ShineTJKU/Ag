@@ -10,7 +10,7 @@
 | integration_status | COMMITTED |
 | acceptance_status | READY_FOR_AUDIT |
 | final_status | ACTIVE |
-| base_commit | 8a8f90dbd8a8aafd83f72ed5e2243d0e4771fac1 |
+| base_commit | 064e02a888ca73a71c5d8a23416845fa24fae498 |
 | parent | TASK-037 |
 | max_remediation_rounds | 2 |
 
@@ -20,6 +20,8 @@ Closure record:
 
 - implementation_commit: `0dc92c5`
 - evidence_commit: `7564bb3`
+- base_repin: implementation began from `064e02a` after a concurrent RM2 commit landed
+  between task authorization and the AAOS feature commit; the task diff remains AAOS-only
 - validation: assembleDebug PASS; lintDebug PASS; five-state AAOS runtime replay PASS
 - deferred boundary: Vehicle Service, VHAL, OTA/V2X event transport, and production
   actuation remain deferred until the OVB integration slice
