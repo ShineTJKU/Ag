@@ -1,0 +1,9 @@
+health: 200
+--- backend ---
+{"backend":{"backend":"legacy"},"selection":"legacy","construction_error":null,"api_version":1}
+--- write ---
+{"success":true,"signals":{"Vehicle.Speed":42,"Vehicle.Powertrain.Transmission.CurrentGear":"P","Vehicle.Powertrain.Trac
+--- state speed ---
+speed: 42
+--- uds legacy (DISABLED expected) ---
+{"success":false,"diagnostic":{"state":"DISABLED","reason_code":"LEGACY_BACKEND_NO_DIAGNOSTICS","detail":"legacy simulation backend has no UDS stack; select AEGIS_OVB_VEHICLE_BACKEND=ovb"}}

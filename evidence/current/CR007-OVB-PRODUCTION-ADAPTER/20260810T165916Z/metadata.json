@@ -1,0 +1,7 @@
+{"run_id": "20260810T165916Z", "task": "CR007-OVB-PRODUCTION-ADAPTER", "slice": "G2-M13",
+ "commands": {
+  "e2e": e2e exit: 0,
+  "environment": env exit: 0,
+  "unit-tests": unit exit: 0,
+  "_end": 0
+ }}

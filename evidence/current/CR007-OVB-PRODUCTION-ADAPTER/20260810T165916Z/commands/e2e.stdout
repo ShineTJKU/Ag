@@ -1,0 +1,64 @@
+
+=== 1. AegisDrive starts OVB-backed vehicle session (topology+DBC+runtime RUNNING) ===
+  [PASS] backend selection = ovb
+  [PASS] adapter backend is OVB_RUNTIME
+  [PASS] session state RUNNING (topology+DBC bound, runtime RUNNING)
+
+=== 2. signal read / write / read-after-write via OVB ===
+  [PASS] write Vehicle.Speed=40
+  [PASS] read-after-write Vehicle.Speed == 40
+  [PASS] write Vehicle.Speed=0 (reset)
+  [PASS] read-after-write Vehicle.Speed == 0
+  [PASS] write FrontLeft.IsLocked=1
+  [PASS] read-after-write FrontLeft.IsLocked == 1
+
+=== 3. traffic observation (SOURCE_INGRESS + DESTINATION_RECEIVE) ===
+  [PASS] traffic-generating write
+  [PASS] traffic shows SOURCE_INGRESS + DESTINATION_RECEIVE
+
+=== 4. UDS 0x10 ExtendedSession (positive) ===
+  [PASS] UDS 0x10 ExtendedSession positive (response SID 0x50)
+
+=== 5. UDS 0x27 SecurityAccess test profile (seed/key) ===
+  [PASS] UDS 0x27 seed (deterministic test seed 11223341)
+  [PASS] UDS 0x27 key positive
+
+=== 6. UDS 0x22 protected DID (after unlock) + NRC before unlock ===
+  [PASS] UDS 0x22 protected DID positive (DID echo + 4 bytes)
+
+=== 7. MULTI-FRAME UDS proof (>7 bytes over ISO-TP/CAN) ===
+  [PASS] UDS 0x22 DID F190 returns 18-byte response (multi-frame through ISO-TP/CAN)
+
+=== 8. record -> op -> stop -> replay -> verdict -> result -> evidence ===
+  [PASS] recording start
+  [PASS] operation while recording
+  [PASS] recording stop returns sealed trace on disk
+  [PASS] replay run -> operation id
+  [PASS] replay verdict PASS
+  [PASS] authoritative operation result PASS
+  [PASS] evidence artifact correlates to operation
+
+=== 9. UDS NRC preservation (protected DID locked on a fresh session) ===
+  [PASS] fresh session start (section 9 precondition)
+  [PASS] protected DID locked -> NRC preserved (valid diagnostic result)
+  [PASS] same session: 0x10 -> 0x27 seed/key -> protected DID positive
+
+=== 10. MULTI-SESSION isolation (two independent OVB-backed sessions) ===
+  [PASS] both sessions RUNNING (independent ids)
+  [PASS] signal state isolated (A=100 does not leak to B; B still 10)
+  [PASS] UDS security state isolated (B locked while A unlocked)
+  [PASS] recordings isolated (B cannot stop A's recording)
+  [PASS] stopping A leaves B RUNNING
+
+=== 11. API version failure (no silent downgrade) ===
+  [PASS] api_version=2 rejected at config level
+  [PASS] runtime_open(99) -> OVB_ERR_API_VERSION
+
+=== 12. fail-closed (backend unavailable / DBC mismatch) ===
+  [PASS] missing OVB library -> BLOCKED
+  [PASS] corrupted DBC asset -> explicit failure (no execution)
+
+=== 13. clean session stop ===
+  [PASS] session stopped cleanly
+
+OVB_E2E_ACCEPTANCE: ALL PASS (real AegisDrive app, real OVB Runtime API v1, real vcan path)
