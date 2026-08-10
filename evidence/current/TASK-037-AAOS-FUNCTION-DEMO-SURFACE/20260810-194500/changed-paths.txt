@@ -1,0 +1,3 @@
+apps/aaos-cockpit/app/src/main/java/com/aegisdrive/cockpit/MainActivity.kt
+tasks/authorized/TASK-037-AAOS-FUNCTION-DEMO-SURFACE.md
+evidence/current/TASK-037-AAOS-FUNCTION-DEMO-SURFACE/20260810-194500/**
