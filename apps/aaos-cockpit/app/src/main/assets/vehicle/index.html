@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+  <title>AegisDrive vehicle view</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: transparent; }
+    body { font-family: sans-serif; }
+    #vehicle-canvas { width: 100%; height: 100%; display: block; }
+    #model-loading {
+      position: absolute; left: 50%; bottom: 15%; transform: translateX(-50%);
+      color: rgba(190, 238, 247, .72); font-size: 12px; letter-spacing: .18em;
+      text-transform: uppercase; white-space: nowrap;
+    }
+    #model-loading.hidden { display: none; }
+  </style>
+</head>
+<body>
+  <canvas id="vehicle-canvas" aria-label="Interactive Tesla Model Y vehicle view"></canvas>
+  <div id="model-loading">Loading vehicle model</div>
+  <script src="vehicle_viewer.js"></script>
+</body>
+</html>

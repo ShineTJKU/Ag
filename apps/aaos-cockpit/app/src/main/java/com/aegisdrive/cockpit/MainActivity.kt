@@ -8,7 +8,13 @@ import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.view.Gravity
 import android.view.View
+import android.webkit.WebSettings
+import android.webkit.WebView
+import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
+import android.webkit.WebViewClient
 import android.widget.HorizontalScrollView
+import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -155,6 +161,189 @@ class MainActivity : Activity() {
     }
 
     private fun buildCockpit(context: Context): View {
+        val root = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(palette.background)
+            contentDescription = "AegisDrive immersive vehicle cockpit"
+        }
+
+        root.addView(immersiveHeader(context), LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, dp(76)
+        ))
+
+        val stage = FrameLayout(context).apply {
+            setBackgroundColor(palette.background)
+        }
+        val vehicleView = WebView(context).apply {
+            setBackgroundColor(Color.TRANSPARENT)
+            setLayerType(View.LAYER_TYPE_HARDWARE, null)
+            settings.javaScriptEnabled = true
+            settings.domStorageEnabled = true
+            settings.allowFileAccess = true
+            settings.cacheMode = WebSettings.LOAD_DEFAULT
+            isVerticalScrollBarEnabled = false
+            isHorizontalScrollBarEnabled = false
+            overScrollMode = View.OVER_SCROLL_NEVER
+            webViewClient = object : WebViewClient() {
+                override fun shouldInterceptRequest(view: WebView?, request: WebResourceRequest?): WebResourceResponse? {
+                    val url = request?.url ?: return null
+                    if (url.host != "aegisdrive.local") return super.shouldInterceptRequest(view, request)
+                    val assetPath = url.path.orEmpty().removePrefix("/")
+                    if (!assetPath.startsWith("vehicle/")) return null
+                    return try {
+                        val mime = when {
+                            assetPath.endsWith(".html") -> "text/html"
+                            assetPath.endsWith(".js") -> "application/javascript"
+                            assetPath.endsWith(".gltf") -> "model/gltf+json"
+                            assetPath.endsWith(".bin") -> "application/octet-stream"
+                            assetPath.endsWith(".png") -> "image/png"
+                            assetPath.endsWith(".jpeg") || assetPath.endsWith(".jpg") -> "image/jpeg"
+                            else -> "application/octet-stream"
+                        }
+                        WebResourceResponse(mime, if (mime.startsWith("text/") || mime.endsWith("javascript")) "UTF-8" else null, assets.open(assetPath))
+                    } catch (_: Exception) {
+                        null
+                    }
+                }
+            }
+            loadUrl("https://aegisdrive.local/vehicle/index.html")
+        }
+        stage.addView(vehicleView, FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT
+        ))
+
+        val leftRail = telemetryRail(context)
+        stage.addView(leftRail, FrameLayout.LayoutParams(dp(244), FrameLayout.LayoutParams.MATCH_PARENT).apply {
+            gravity = Gravity.START
+            setMargins(dp(24), dp(22), 0, dp(22))
+        })
+
+        val rightRail = trustRail(context)
+        stage.addView(rightRail, FrameLayout.LayoutParams(dp(290), FrameLayout.LayoutParams.MATCH_PARENT).apply {
+            gravity = Gravity.END
+            setMargins(0, dp(22), dp(24), dp(22))
+        })
+        root.addView(stage, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f
+        ))
+        root.addView(bottomDock(context), LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, dp(86)
+        ))
+        return root
+    }
+
+    private fun immersiveHeader(context: Context): View {
+        val bar = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(28), dp(14), dp(28), dp(10))
+        }
+        val brand = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+        brand.addView(label("AEGISDRIVE", 12f, palette.cyan, true))
+        brand.addView(label("VEHICLE TRUST CONSOLE", 18f, palette.text, true).apply {
+            setPadding(0, dp(3), 0, 0)
+        })
+        bar.addView(brand, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        bar.addView(label("LOCAL GATEWAY  ·  READ-ONLY", 11f, palette.muted, true).apply {
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(0, 0, dp(18), 0)
+        })
+        bar.addView(pill("CONNECTING", palette.amber, palette.amberSurface).apply { liveBadge = this })
+        return bar
+    }
+
+    private fun telemetryRail(context: Context): View {
+        val rail = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(18), dp(18), dp(18), dp(18))
+            background = rounded(palette.panel, 22)
+            contentDescription = "Vehicle telemetry"
+        }
+        rail.addView(label("DRIVE STATUS", 11f, palette.cyan, true))
+        rail.addView(label("Gateway signal surface", 12f, palette.muted, false).apply {
+            setPadding(0, dp(4), 0, dp(20))
+        })
+        rail.addView(label("--", 48f, palette.text, true).apply {
+            vehiclePillView = this
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(0, dp(2), 0, dp(4))
+        })
+        rail.addView(label("GEAR", 10f, palette.muted, true).apply { gravity = Gravity.CENTER_HORIZONTAL })
+        rail.addView(label("-- km/h", 20f, palette.text, true).apply {
+            vehicleContextView = this
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(0, dp(18), 0, dp(18))
+        })
+        rail.addView(metric("--%", "BATTERY", palette.cyan) { vehicleBatteryView = it })
+        rail.addView(space(12))
+        rail.addView(label("VEHICLE CONTEXT", 10f, palette.muted, true))
+        rail.addView(label("Awaiting live signal", 12f, palette.muted, false).apply {
+            setPadding(0, dp(5), 0, 0)
+        })
+        return rail
+    }
+
+    private fun trustRail(context: Context): View {
+        val rail = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(18), dp(18), dp(18), dp(18))
+            background = rounded(palette.panel, 22)
+            contentDescription = "Gateway trust status"
+        }
+        rail.addView(label("TRUST SPINE", 11f, palette.cyan, true))
+        rail.addView(label("One trace · no business actions", 12f, palette.muted, false).apply {
+            setPadding(0, dp(4), 0, dp(18))
+        })
+        rail.addView(row("Source", "Gateway V2", palette.cyan) { gatewaySourceValue = it })
+        rail.addView(row("Connection", "Connecting", palette.amber) { gatewayConnectionValue = it })
+        rail.addView(row("Freshness", "Waiting", palette.muted) { gatewayFreshnessValue = it })
+        rail.addView(row("Interaction", "Read-only", palette.muted) { gatewayInteractionValue = it })
+        rail.addView(space(16))
+        rail.addView(spineStep("01", "AUTHORITY", "Awaiting snapshot", palette.cyan, true) { trustAuthorityDetail = it })
+        rail.addView(spineStep("02", "EXECUTION", "Awaiting live event", palette.amber, false) { trustExecutionDetail = it })
+        rail.addView(spineStep("03", "EVIDENCE", "Awaiting receipt", palette.violet, false) { trustEvidenceDetail = it })
+        rail.addView(spineStep("04", "TRANSITION", "No verified terminal", palette.muted, false) { trustTransitionDetail = it })
+        rail.addView(space(10))
+        rail.addView(label("RECENT EVENT", 10f, palette.muted, true))
+        rail.addView(label("No operation event", 12f, palette.muted, false).apply {
+            recentEventValue = this
+            setPadding(0, dp(5), 0, 0)
+        })
+        return rail
+    }
+
+    private fun bottomDock(context: Context): View {
+        val dock = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(24), dp(8), dp(24), dp(14))
+        }
+        listOf(
+            Triple("01", "OTA / FIRMWARE", palette.cyan),
+            Triple("02", "DIGITAL KEY", palette.violet),
+            Triple("03", "V2X TRUST", palette.amber),
+            Triple("04", "SAFETY LAB", palette.muted)
+        ).forEachIndexed { index, item ->
+            val card = LinearLayout(context).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(dp(14), dp(9), dp(14), dp(9))
+                background = rounded(if (index == 0) palette.panelRaised else palette.panel, 14)
+                contentDescription = "${item.second} read-only module"
+            }
+            card.addView(label(item.first, 10f, item.third, true))
+            card.addView(label(item.second, 11f, palette.text, true).apply {
+                setPadding(dp(10), 0, dp(10), 0)
+            })
+            card.addView(label(if (index == 0) "READY" else "LOCKED", 10f, if (index == 0) palette.green else palette.muted, true))
+            dock.addView(card, LinearLayout.LayoutParams(0, dp(48), 1f).apply {
+                if (index > 0) leftMargin = dp(8)
+            })
+        }
+        return dock
+    }
+
+    private fun buildLegacyCockpit(context: Context): View {
         val scroll = ScrollView(context).apply {
             setBackgroundColor(palette.background)
             isFillViewport = true
@@ -383,6 +572,8 @@ class MainActivity : Activity() {
         val background: Int = Color.rgb(10, 16, 24),
         val surface: Int = Color.rgb(18, 27, 38),
         val surfaceRaised: Int = Color.rgb(28, 40, 53),
+        val panel: Int = Color.rgb(14, 23, 33),
+        val panelRaised: Int = Color.rgb(22, 35, 47),
         val text: Int = Color.rgb(236, 243, 248),
         val muted: Int = Color.rgb(145, 163, 179),
         val cyan: Int = Color.rgb(101, 215, 232),
