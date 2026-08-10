@@ -6,15 +6,15 @@
 |------|-----|
 | decision_status | RATIFIED |
 | implementation_status | IMPLEMENTED_VERIFIED |
-| validation_status | BLOCKED_GATEWAY_SCHEMA_DRIFT |
-| integration_status | BLOCKED |
-| acceptance_status | BLOCKED |
-| final_status | BLOCKED |
+| validation_status | VALIDATED |
+| integration_status | COMMITTED |
+| acceptance_status | READY_FOR_AUDIT |
+| final_status | ACTIVE |
 | parent | TASK-031 / CR-004 |
 | base_commit | d651aff |
 | max_remediation_rounds | 2 |
 | implementation_commit | e404ef3 |
-| evidence | evidence/current/TASK-027-AAOS-GATEWAY-DATA/20260810-133841/ |
+| evidence | evidence/current/TASK-027-AAOS-GATEWAY-DATA/20260810-174200/ |
 
 ## 授权来源
 
@@ -89,8 +89,9 @@ InvalidPayload/NoEndpoint/Error 状态、只读首页绑定、debug-only emulato
 Gateway-only 静态边界检查。`assembleDebug`、`lintDebug`、`go test ./internal/presentation`
 和 `git diff --check` 均通过。
 
-集成验收被阻塞：当前 `apps/aegistrust-gateway-go/internal/service/service.go` 的 snapshot
-handler 仍返回旧的 `gateway-journal` 载荷，缺少本任务约定的 `source=gateway-v2`、
-`connectivity`、`signals`、`events`、`interactive` 和 `terminal_verified`。AAOS 按设计拒绝该
-载荷，不显示 LIVE 或 Preview 成功状态。该路径不在本任务授权范围内，需由 TASK-025 或新 CR
-对齐 Gateway 公共实现后再重放集成与验收。
+集成阻断已解除：TASK-033 已将 Gateway handler 对齐 V2 snapshot 契约。真实 Gateway
+进程在 `127.0.0.1:8081` 返回 `gateway_id=gateway-live-1`、`source=gateway-v2`、
+`observed_at`、`connectivity=ONLINE`、安全未知档位和只读字段；AAOS 通过 ADB reverse
+消费该响应并显示 `gateway-v2`、`ONLINE · gateway-live-1` 与 `Read-only / blocked`。
+由于当前 AVD 没有到 `10.0.2.2` 的网络路由，debug endpoint 改为 loopback，发布构建仍不
+提供该 endpoint。独立审计仍需重放本证据后才能提升为 ACCEPTED。
