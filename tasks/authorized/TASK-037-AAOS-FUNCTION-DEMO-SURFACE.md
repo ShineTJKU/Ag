@@ -5,14 +5,22 @@
 | Field | Value |
 |---|---|
 | decision_status | RATIFIED |
-| implementation_status | NOT_STARTED |
-| validation_status | UNTESTED |
-| integration_status | NOT_COMMITTED |
-| acceptance_status | NOT_REVIEWED |
-| final_status | AUTHORIZED |
+| implementation_status | COMPLETED |
+| validation_status | VALIDATED |
+| integration_status | COMMITTED |
+| acceptance_status | READY_FOR_AUDIT |
+| final_status | ACTIVE |
 | base_commit | a5c1c1efc0e36da29d3f92f4fe3b6a5d9bfd85d1 |
 | parent | TASK-036 |
 | max_remediation_rounds | 2 |
+
+Evidence: `evidence/current/TASK-037-AAOS-FUNCTION-DEMO-SURFACE/20260810-194500/`
+
+Closure record:
+
+- implementation_commit: `e26f1da`
+- evidence_commit: `31c19bb`
+- validation: assembleDebug PASS; lintDebug PASS; five-mode AAOS replay PASS
 
 ## Goal
 
