@@ -1,0 +1,3 @@
+PASS: Android assembleDebug completed successfully.
+APK: apps/aaos-cockpit/app/build/outputs/apk/debug/app-debug.apk
+Warnings: only existing Android status/navigation bar deprecations.

@@ -1,0 +1,3 @@
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\verify_gateway_v2_aaos.ps1
+PASS: AAOS consumes only the Gateway V2 snapshot boundary and renders fail-closed states.
+git diff --check: PASS before implementation commit.

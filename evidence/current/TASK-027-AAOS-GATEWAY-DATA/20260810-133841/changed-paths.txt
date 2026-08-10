@@ -1,0 +1,7 @@
+apps/aaos-cockpit/app/src/debug/res/values/gateway_endpoint.xml
+apps/aaos-cockpit/app/src/main/java/com/aegisdrive/cockpit/GatewayClient.kt
+apps/aaos-cockpit/app/src/main/java/com/aegisdrive/cockpit/MainActivity.kt
+apps/aaos-cockpit/app/src/main/java/com/aegisdrive/cockpit/data/gateway/GatewayRepository.kt
+apps/aaos-cockpit/app/src/main/java/com/aegisdrive/cockpit/data/gateway/GatewaySnapshotParser.kt
+apps/aaos-cockpit/app/src/main/java/com/aegisdrive/cockpit/domain/model/GatewaySnapshot.kt
+scripts/verify_gateway_v2_aaos.ps1

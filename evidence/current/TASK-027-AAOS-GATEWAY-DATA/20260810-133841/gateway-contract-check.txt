@@ -1,0 +1,2 @@
+BLOCKED: source inspection of apps/aegistrust-gateway-go/internal/service/service.go shows the registered snapshot handler returns gateway_state, source=gateway-journal, observed_at as RFC3339 time, and no connectivity/signals/events/interactive/terminal_verified fields.
+The AAOS parser correctly rejects this legacy payload as an untrusted/missing-field snapshot. No Gateway Go change was made because TASK-027 forbids that path; follow-up must be TASK-025 or a new CR.
