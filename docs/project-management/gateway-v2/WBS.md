@@ -15,7 +15,7 @@
 | 7.0 | AAOS/VHAL/展示 | TASK-019 | 6.0 | L | ACCEPTED (`70ad164`; APK/lint/build PASS, emulator pending) |
 | 8.0 | 系统验收与切换建议 | TASK-020 | 7.0 | L | BLOCKED_FOR_CUTOVER (`70ad164`) |
 | 8.1 | Gateway V2 镜像构建完整性 | TASK-023 | 8.0 | S | ACCEPTED (`2732a43`; build PASS) |
-| 7.1 | AAOS Cockpit 工程设计与拆分 | TASK-024 | 7.0 | M | ACTIVE / NOT_IMPLEMENTED |
+| 7.1 | AAOS Cockpit 工程设计与拆分 | TASK-024 | 7.0 | M | ACCEPTED / DESIGN_ONLY (`ee5b620`) |
 | 7.2 | UI 技术/协议/权限治理 | TASK-025 | 7.1 | M | BLOCKED |
 | 7.3 | UI foundation | TASK-026 | 7.2 | L | BLOCKED |
 | 7.4 | Gateway Presentation data | TASK-027 | 7.2, 7.3 | L | BLOCKED |

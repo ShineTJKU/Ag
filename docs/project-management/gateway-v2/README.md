@@ -20,7 +20,7 @@ Last updated: 2026-08-10
 | TASK-019 | ACCEPTED；commit `70ad164`，证据 `20260809T183340Z` |
 | TASK-020 | BLOCKED_FOR_CUTOVER；commit `70ad164`，审计 `20260809T183340Z` |
 | TASK-023 | ACCEPTED；commit `2732a43`，证据 `20260809T190000Z` |
-| TASK-024 AAOS 工程设计 | ACTIVE；设计/架构/实施拆分中，不代表 UI 已实现 |
+| TASK-024 AAOS 工程设计 | ACCEPTED；commit `ee5b620`，证据 `20260810T084617+0800`；不代表 UI 已实现 |
 | TASK-025..030 | BLOCKED；依次等待 CR、实现和运行时环境 |
 | TASK-021 规划文档 | COMMITTED / 待独立审阅 |
 | TASK-022 授权任务 | COMMITTED / 待独立审阅 |

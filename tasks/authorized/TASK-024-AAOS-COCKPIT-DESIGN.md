@@ -5,12 +5,13 @@
 | 字段 | 值 |
 |------|-----|
 | decision_status | RATIFIED |
-| implementation_status | IN_PROGRESS |
-| validation_status | UNTESTED |
-| integration_status | NOT_COMMITTED |
-| acceptance_status | NOT_REVIEWED |
-| final_status | ACTIVE |
-| commit | - |
+| implementation_status | DESIGN_COMPLETED |
+| validation_status | VERIFIED |
+| integration_status | COMMITTED |
+| acceptance_status | ACCEPTED |
+| final_status | ACCEPTED |
+| commit | ee5b620f210aa9fc8dee56ecd72508c8487f3ec3 |
+| evidence | evidence/current/TASK-024-AAOS-COCKPIT-DESIGN/20260810T084617+0800/ |
 | cr | CR-004（仅设计；新增依赖/API 仍需后续 CR） |
 | 能力切片 | console/aaos-cockpit / project-management |
 | base_commit | bf0f3805fe6fba2b6cab1354a898bb7942437c26 |
@@ -93,3 +94,12 @@ manifest.sha256、final-report.md。
 ## 停止条件
 
 max_remediation_rounds = 2。
+
+## 收敛结果（2026-08-10）
+
+- 授权提交：`91dfb4f`
+- 设计提交：`ee5b620f210aa9fc8dee56ecd72508c8487f3ec3`
+- 证据提交：`be08a9e`，格式补正 `3ae38a3`
+- 验收：PASS（文档差异、必备安全语义、任务追溯、路径白名单、manifest）
+- 边界：未修改产品代码、公共 API、依赖、车辆权限或构建配置。
+- 后续：TASK-025..030 保持 BLOCKED；本任务接受不代表 Cockpit 已实现。
