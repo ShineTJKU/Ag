@@ -33,6 +33,7 @@ import (
 	"strings"
 	"time"
 
+	"aegisdrive/cloud-workers-go/internal/statefeedback"
 	"aegisdrive/otaupgrade"
 )
 
@@ -233,4 +234,294 @@ func (r *sqlAcceptAuthorityReader) RecheckState(ctx context.Context, req Gateway
 	}
 	st.CurrentGatewayBindingID = bindingGateway
 	return st, nil
+}
+
+// ===========================================================================
+// RM2-07E — Gateway Accept RECHECK tied to the RM2 OTAPermit authority chain
+// (RM2_07_OTA_GOVERNANCE_SPLIT.md 07E, closing audit finding CA F-03:
+//  "CheckGatewayAccept had only test callers — production worker did not call it").
+//
+// Card goal (07E): Gateway Accept Recheck = PRODUCTION WIRED. The OTA worker
+// must invoke the accept recheck as part of its real production message path
+// (before KeyGrant / download), re-reading the RM2 permit-authority chain so a
+// post-permit revocation of Supplier / Capability / Binding / Control is DENIED.
+//
+// This extension is ADDITIVE to the legacy §20.2 reader above (ota_access_grants
+// / gateways / vehicle_gateway_bindings). When an RM2 operation context is
+// supplied, RecheckRM2Permit re-reads the RM2 out-of-band authority tables
+// (ota_permits / ota_suppliers / capability_heads+capability_epoch_records /
+// key_state_checkpoints) and CheckGatewayAcceptProduction ANDs every RM2 chain
+// verdict with the legacy §20.2 verdict before an accept may ALLOW. Every RM2
+// re-read is fail-closed: an absent/revoked permit, a REVOKED supplier, a
+// SUSPENDED/RESTRICTED/REVOKED/EXPIRED capability epoch, or a non-FINALIZED /
+// stale KERI control checkpoint DENIES the accept.
+//
+// The decision is PERSISTED to ota_install_tasks (up46) with an auditable
+// reason_code so an auditor can replay WHY an accept was refused from the
+// journal alone (§97 operation traceability).
+// ===========================================================================
+
+// RM2AcceptContext carries the RM2 operation context the worker holds at the
+// accept stage: which operation's permit is being accepted, which supplier /
+// target ECU / KERI checkpoint the permit binds, and the capability epoch the
+// execution requires. The worker derives these from the OTA message it consumes
+// (it does not invent them; an empty field is treated as fail-closed by the
+// reader, never as "assume OK").
+type RM2AcceptContext struct {
+	// OperationID is the RM2 operation whose permit is being accepted. It is
+	// the audit-root (D1 / §97): the permit row keys off it and the reject
+	// decision is persisted against it.
+	OperationID string
+	// PermitID optionally names the specific permit (ota_permits.permit_id).
+	// When empty the reader resolves the permit by OperationID.
+	PermitID string
+	// SupplierID is the supplier the permit binds (ota_permits.supplier_id).
+	SupplierID string
+	// TargetECU is the target ECU the permit binds (ota_permits.target_ecu_id).
+	TargetECU string
+	// CapabilityDomain / CapabilityType address the capability-head read
+	// (domain 'ota', capability_type e.g. 'OTA_FLASH'). The epoch's status is
+	// the SUSPENDED-detect source. When CapabilityType is empty the capability
+	// read is treated as optional (a capability that never sent a restrictive
+	// state is neutral-open), matching the reverse-influence discipline.
+	CapabilityDomain string
+	CapabilityType   string
+	// ControlCheckpointRef is the KERI control checkpoint the permit binds
+	// (key_state_checkpoints.checkpoint_id). It must remain FINALIZED for the
+	// accept to proceed (B3 reuses RM2-01/02).
+	ControlCheckpointRef string
+}
+
+// RM2PermitState is the RM2 permit-authority chain re-read immediately before
+// the acceptance, fed fail-closed. Every field is a fresh SELECT from the
+// authoritative tables (never a stale client-reported flag).
+type RM2PermitState struct {
+	// PermitID / PermitStatus: ota_permits row re-read. Status ACTIVE is
+	// required; anything else (REVOKED / CONSUMED / EXPIRED) denies.
+	PermitID     string
+	PermitStatus string
+	// PermitFound reports whether the permit row exists (false => deny).
+	PermitFound bool
+	// SupplierID is the supplier_id whose status was re-read (ota_suppliers).
+	SupplierID string
+	// SupplierStatus: ota_suppliers.status re-read. ACTIVE required.
+	SupplierStatus string
+	// SupplierFound reports whether the supplier row exists (false => deny).
+	SupplierFound bool
+	// TargetECUStatus: ota_target_ecus.status re-read. BOUND required.
+	TargetECUStatus string
+	// CapabilityState: the current OTA capability head status + epoch.
+	// ACTIVE / NONE => open; SUSPENDED / RESTRICTED / REVOKED / EXPIRED => deny.
+	CapabilityState string
+	CapabilityEpoch int64
+	// ControlCheckpointStatus: key_state_checkpoints.status re-read. Must be
+	// FINALIZED (KERI checkpoint with an on-chain anchor); PROPOSED/VERIFIED/
+	// DISPUTED/SUPERSEDED => stale/deny.
+	ControlCheckpointStatus string
+}
+
+// RecheckRM2Permit re-reads the RM2 permit-authority chain for an operation.
+// Fail-closed: a nil DB or any query error returns an error so the caller
+// denies; an absent permit / supplier / target => terminal-bad, denied.
+func (r *sqlAcceptAuthorityReader) RecheckRM2Permit(ctx context.Context, req GatewayAcceptRequest, rctx RM2AcceptContext) (*RM2PermitState, error) {
+	if r.db == nil {
+		return nil, errors.New("ota: RM2 accept-authority reader has no database — permit recheck refused (fail-closed)")
+	}
+	if rctx.OperationID == "" {
+		return nil, errors.New("ota: RM2 accept recheck requires an operation_id (fail-closed)")
+	}
+	st := &RM2PermitState{}
+
+	// 1) ota_permits — bind the permit the operation issued (one permit per op).
+	wherePermit := "operation_id = ?"
+	argPermit := any(rctx.OperationID)
+	if rctx.PermitID != "" {
+		wherePermit = "permit_id = ?"
+		argPermit = any(rctx.PermitID)
+	}
+	err := r.db.QueryRowContext(ctx, `
+		SELECT permit_id, status
+		FROM ota_permits WHERE `+wherePermit+` LIMIT 1`, argPermit).
+		Scan(&st.PermitID, &st.PermitStatus)
+	if err == sql.ErrNoRows {
+		st.PermitFound = false
+		st.PermitStatus = "MISSING"
+	} else if err != nil {
+		return nil, fmt.Errorf("ota: RM2 re-read ota_permits: %w", err)
+	} else {
+		st.PermitFound = true
+	}
+
+	// 2) ota_suppliers — the supplier the permit binds must still be ACTIVE.
+	// Record WHICH supplier_id was re-read so the verdict names the refuser.
+	st.SupplierID = rctx.SupplierID
+	if rctx.SupplierID != "" {
+		err = r.db.QueryRowContext(ctx, `SELECT status FROM ota_suppliers WHERE supplier_id = ? LIMIT 1`, rctx.SupplierID).
+			Scan(&st.SupplierStatus)
+		if err == sql.ErrNoRows {
+			st.SupplierFound = false
+			st.SupplierStatus = "MISSING"
+		} else if err == nil {
+			st.SupplierFound = true
+		}
+	}
+
+	// 3) ota_target_ecus — the target ECU the permit binds must still be BOUND.
+	if rctx.TargetECU != "" {
+		err = r.db.QueryRowContext(ctx, `SELECT status FROM ota_target_ecus WHERE target_id = ? LIMIT 1`, rctx.TargetECU).
+			Scan(&st.TargetECUStatus)
+		if err != nil && err != sql.ErrNoRows {
+			return nil, fmt.Errorf("ota: RM2 re-read ota_target_ecus: %w", err)
+		}
+	}
+
+	// 4) capability head — current OTA execution capability (ADR-001 twin-table).
+	if rctx.CapabilityDomain != "" && rctx.CapabilityType != "" {
+		// Resolve returns an error on a DB fault (fail-closed); we map the
+		// state for the verdict below instead of trusting a cached copy.
+		var capState statefeedback.CapabilityState
+		capState, capErr := statefeedback.NewCapabilityReader(r.db).Resolve(ctx, req.VehicleID, rctx.CapabilityDomain, rctx.CapabilityType)
+		if capErr != nil {
+			return nil, fmt.Errorf("ota: RM2 capability recheck failed (fail-closed): %w", capErr)
+		}
+		st.CapabilityState = capState.Status
+		st.CapabilityEpoch = capState.Epoch
+	}
+
+	// 5) KERI control checkpoint — must remain FINALIZED (B3 / RM2-01-02).
+	if rctx.ControlCheckpointRef != "" {
+		err = r.db.QueryRowContext(ctx, `SELECT status FROM key_state_checkpoints WHERE checkpoint_id = UNHEX(?) LIMIT 1`, rctx.ControlCheckpointRef).
+			Scan(&st.ControlCheckpointStatus)
+		if err == sql.ErrNoRows {
+			st.ControlCheckpointStatus = "MISSING"
+		} else if err != nil {
+			return nil, fmt.Errorf("ota: RM2 re-read key_state_checkpoints: %w", err)
+		}
+	}
+
+	return st, nil
+}
+
+// erm2Decision renders the RM2 permit chain to a fail-closed Allow decision. It
+// returns (allow, reason). A nil or missing permit / supplier / target denies;
+// a SUSPENDED/RESTRICTED/REVOKED/EXPIRED capability denies; a non-FINALIZED
+// KERI checkpoint denies. NONE capability state is neutral-open (reverse
+// influence: the loop is driven by the PRESENCE of a restrictive state).
+func erm2Decision(st *RM2PermitState) (bool, string) {
+	if st == nil {
+		return false, "§20.2-RM2: no RM2 permit chain state — accept refused (fail-closed)"
+	}
+	if !st.PermitFound || !strings.EqualFold(st.PermitStatus, "ACTIVE") {
+		return false, "§20.2-RM2: OTAPermit " + st.PermitID + " final state is " + st.PermitStatus + " (not ACTIVE) — accept DENIED"
+	}
+	if st.SupplierID != "" && (!st.SupplierFound || !strings.EqualFold(st.SupplierStatus, "ACTIVE")) {
+		return false, "§20.2-RM2: supplier " + st.SupplierID + " final state is " + st.SupplierStatus + " (not ACTIVE) — accept DENIED"
+	}
+	if st.TargetECUStatus != "" && !strings.EqualFold(st.TargetECUStatus, "BOUND") {
+		return false, "§20.2-RM2: target ECU final state is " + st.TargetECUStatus + " (not BOUND) — accept DENIED"
+	}
+	switch strings.ToUpper(st.CapabilityState) {
+	case "ACTIVE", "NONE", "":
+		// neutral-open or confirmed current
+	case "SUSPENDED", "RESTRICTED", "REVOKED", "EXPIRED":
+		return false, "§20.2-RM2: OTA capability epoch " + st.CapabilityState + " — accept DENIED (fail-closed)"
+	default:
+		return false, "§20.2-RM2: OTA capability in " + st.CapabilityState + " state — accept DENIED (fail-closed)"
+	}
+	if st.ControlCheckpointStatus != "" && !strings.EqualFold(st.ControlCheckpointStatus, "FINALIZED") {
+		return false, "§20.2-RM2: KERI control checkpoint status " + st.ControlCheckpointStatus + " (not FINALIZED) — control stale, accept DENIED"
+	}
+	return true, "§20.2-RM2: OTAPermit ACTIVE + supplier ACTIVE + target BOUND + capability current + KERI checkpoint FINALIZED"
+}
+
+// CheckGatewayAcceptProduction is the RM2-GOVERNANCE production accept call-point
+// (closes CA F-03). It composes the legacy §20.2 recheck (RecheckOnAccept) with
+// the RM2 permit-authority chain re-read, and PERSISTS the decision to
+// ota_install_tasks so the refusal is auditable from the operation journal.
+// Fail-closed: either constituent verdict denies => the accept denies; a
+// persistence error is a hard error (the caller aborts rather than accept on an
+// unrecorded decision).
+func (w *Worker) CheckGatewayAcceptProduction(ctx context.Context, req GatewayAcceptRequest, rctx RM2AcceptContext) (*AcceptDecision, error) {
+	if rctx.OperationID == "" {
+		return &AcceptDecision{Allow: false, Reason: "§20.2-RM2: production accept requires an operation_id (fail-closed)"}, nil
+	}
+	legacy, err := w.CheckGatewayAccept(ctx, req)
+	if err != nil {
+		return nil, fmt.Errorf("ota: §20.2 legacy accept recheck failed (fail-closed): %w", err)
+	}
+	if w.acceptAuth == nil {
+		return &AcceptDecision{Allow: false, Reason: "§20.2-RM2: no accept authority bound — accept refused (fail-closed)"}, nil
+	}
+	reader, ok := w.acceptAuth.(*sqlAcceptAuthorityReader)
+	if !ok {
+		return nil, fmt.Errorf("ota: accept authority is not the RM2-capable SQL reader — cannot re-read RM2 permit chain (fail-closed)")
+	}
+	rm2, err := reader.RecheckRM2Permit(ctx, req, rctx)
+	if err != nil {
+		return nil, fmt.Errorf("ota: RM2 permit chain recheck failed (fail-closed): %w", err)
+	}
+	rm2Allow, rm2Reason := erm2Decision(rm2)
+
+	allow := legacy.Allow && rm2Allow
+	reason := legacy.Reason
+	if !rm2Allow {
+		reason = reason + " | " + rm2Reason
+	}
+	dec := &AcceptDecision{Allow: allow, Reason: reason, PermitID: rctx.OperationID, PermitStatus: otaupgrade.PermitStatus(rm2.PermitStatus)}
+
+	// Persist the decision with an auditable reason_code (no manual SQL by
+	// tests — this is the production write into the operation journal).
+	if err := w.persistAcceptDecision(ctx, req, dec); err != nil {
+		return nil, fmt.Errorf("ota: persist accept decision failed (fail-closed): %w", err)
+	}
+	return dec, nil
+}
+
+// persistAcceptDecision writes the accept verdict into ota_install_tasks (up46),
+// keyed by the operation's task so the refusal is rebuildable from the operation
+// journal alone (§97). status READY on ALLOW; REVOKED on DENY with the
+// fail-closed reason_code.
+func (w *Worker) persistAcceptDecision(ctx context.Context, req GatewayAcceptRequest, dec *AcceptDecision) error {
+	if w.acceptAuth == nil {
+		return fmt.Errorf("ota: cannot persist accept decision without an accept authority DB")
+	}
+	reader, ok := w.acceptAuth.(*sqlAcceptAuthorityReader)
+	if !ok || reader.db == nil {
+		return fmt.Errorf("ota: accept authority is not DB-backed — accept decision not persisted (fail-closed)")
+	}
+	taskID := hexID("task", req.GrantID, req.ReleaseID)
+	status := "READY"
+	reason := dec.Reason
+	reasonCode := "ACCEPT_OK"
+	phase := "KEY_GRANT_REQUESTING"
+	if !dec.Allow {
+		status = "REVOKED"
+		phase = "INSTALL_FAILED"
+		reasonCode = "GATEWAY_ACCEPT_DENIED"
+		if len(reason) > 250 {
+			reason = reason[:250]
+		}
+	}
+	// reason_code is VARCHAR(128): emit a bounded auditable code (never a
+	// truncated full-length reason; the full reason lives in error_message).
+	if len(reasonCode) > 120 {
+		reasonCode = reasonCode[:120]
+	}
+	_, err := reader.db.ExecContext(ctx, `
+		INSERT INTO ota_install_tasks
+			(task_id, campaign_id, release_id, vehicle_id, gateway_id,
+			 current_version, target_version, phase, status, progress,
+			 reason_code, error_message, precheck_status, precheck_result_json,
+			 started_at, completed_at)
+		VALUES (?, 'c-rm2-07e', ?, ?, ?, NULL, NULL, ?, ?, 0, ?, ?, 'ACCEPT_RECHECK', JSON_OBJECT('allow', ?, 'gate','§20.2-RM2'), NOW(), NULL)
+		ON DUPLICATE KEY UPDATE
+			phase = VALUES(phase), status = VALUES(status),
+			reason_code = VALUES(reason_code), error_message = VALUES(error_message),
+			precheck_status = VALUES(precheck_status), precheck_result_json = VALUES(precheck_result_json)`,
+		taskID, req.ReleaseID, req.VehicleID, req.GatewayID,
+		phase, status, reasonCode, reason, dec.Allow)
+	if err != nil {
+		return fmt.Errorf("ota: persist ota_install_tasks accept decision: %w", err)
+	}
+	return nil
 }

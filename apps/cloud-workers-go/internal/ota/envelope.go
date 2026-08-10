@@ -54,7 +54,7 @@ func DecodeEnvelope(raw string) (Envelope, InstallPayload, error) {
 	if env.EnvelopeVersion != EnvelopeVersion {
 		return env, InstallPayload{}, fmt.Errorf("unsupported envelope_version %q", env.EnvelopeVersion)
 	}
-	if env.EventType != "OTA_INSTALL_RESULT" && env.EventType != "OTA_VERIFY_RESULT" && env.EventType != "OTA_KEY_GRANT_AUDIT" {
+	if env.EventType != "OTA_INSTALL_RESULT" && env.EventType != "OTA_VERIFY_RESULT" && env.EventType != "OTA_KEY_GRANT_AUDIT" && env.EventType != "OTA_ACCEPT_REQUEST" {
 		return env, InstallPayload{}, fmt.Errorf("unsupported ota event_type %q", env.EventType)
 	}
 	actualHash, err := CanonicalPayloadHash(env.Payload)

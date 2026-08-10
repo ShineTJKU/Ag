@@ -79,6 +79,26 @@ func (w *Worker) ProcessMessage(ctx context.Context, msg bus.Message) error {
 	if err != nil {
 		return err
 	}
+	// RM2-07E production wiring: an OTA_ACCEPT_REQUEST is the pre-KeyGrant /
+	// pre-download accept stage. It MUST run the composed §20.2 + RM2 permit-chain
+	// accept recheck (CheckGatewayAcceptProduction) and refuse the KeyGrant when
+	// the chain is revoked/suspended/stale (fail-closed). The decision is
+	// persisted with an auditable reason_code to ota_install_tasks.
+	if env.EventType == "OTA_ACCEPT_REQUEST" {
+		dec, aerr := w.ProcessAccept(ctx, msg)
+		if aerr != nil {
+			return fmt.Errorf("ota accept recheck dead-lettered: %w", aerr)
+		}
+		w.log.Printf("ota-worker accept stream_id=%s operation=%s allow=%v reason=%s",
+			msg.ID, stringFromMap(map[string]interface{}{"o": dec.PermitID}, "o"), dec.Allow, truncateForLog(dec.Reason, 200))
+		if !dec.Allow {
+			// Fail-closed: the Gateway must NOT proceed to KeyGrant / download.
+			// Signal the refusal as an error after the decision is persisted so
+			// the batch caller can act (dead-letter on an unrecorded accept).
+			return fmt.Errorf("OTA accept REFUSED for operation %s: %s", dec.PermitID, dec.Reason)
+		}
+		return nil
+	}
 	result, err := BuildResult(msg, env, payload)
 	if err != nil {
 		return err
@@ -187,4 +207,97 @@ func (w *Worker) WithUpgradeAuthority(up authorityruntime.UpgradePort) *Worker {
 // holds that state; it returns the otaupgrade gate decision unchanged.
 func (w *Worker) RecheckOnAccept(ctx context.Context, in *otaupgrade.AcceptRecheckInput) (*otaupgrade.GateDecision, error) {
 	return w.upgrade.VerifyAcceptPreconditions(in)
+}
+
+// ProcessAccept is the RM2-07E production accept call-point (closes CA F-03:
+//
+//	CheckGatewayAccept had only test callers). It is invoked from the worker's
+//
+// real message path when the worker consumes an OTA accept request — i.e.
+// BEFORE the KeyGrant / download proceeds. It:
+//
+//  1. decodes the accept request context (grant/release/vehicle/gateway +
+//     the RM2 operation context the cloud-authority provisioned),
+//  2. runs the composed §20.2 + RM2 permit-chain accept recheck
+//     (CheckGatewayAcceptProduction) — Supplier / Capability / Binding /
+//     Control re-read from the authoritative tables,
+//  3. PERSISTS the decision to ota_install_tasks (reason_code auditable),
+//  4. returns Allow=false (fail-closed) on any revoked/suspended/stale chain
+//     member so the caller refuses the KeyGrant / download.
+//
+// This is the production wiring: it is reachable on the deployed OTA worker via
+// ProcessMessage for an OTA_ACCEPT_REQUEST message, not a test-only orchestrator.
+type AcceptRequest struct {
+	// GrantID / ReleaseID / VehicleID / GatewayID are the legacy §20.2 accept
+	// identity (the grant being accepted by the gateway).
+	GrantID   string `json:"grant_id"`
+	ReleaseID string `json:"release_id"`
+	VehicleID string `json:"vehicle_id"`
+	GatewayID string `json:"gateway_id"`
+	// OperationID is the RM2 operation whose OTAPermit is being accepted
+	// (the audit root). MANDATORY for the RM2 chain re-read (fail-closed if empty).
+	OperationID string `json:"operation_id"`
+	// PermitID optionally names the specific permit.
+	PermitID string `json:"permit_id"`
+	// SupplierID / TargetECU are the permit-bound supplier + target the RM2
+	// recheck re-reads; they MUST be supplied (the worker does not invent them).
+	SupplierID string `json:"supplier_id"`
+	TargetECU  string `json:"target_ecu_id"`
+	// CapabilityDomain / CapabilityType address the capability-head read.
+	CapabilityDomain string `json:"capability_domain"`
+	CapabilityType   string `json:"capability_type"`
+	// ControlCheckpointRef is the KERI control checkpoint the permit binds.
+	ControlCheckpointRef string `json:"control_checkpoint_ref"`
+}
+
+// ProcessAccept decodes an OTA accept-request message and runs the production
+// RM2 accept recheck, persisting the decision. It returns an error only when the
+// message is malformed or the recheck/persistence cannot complete (the caller
+// dead-letters then). A revoked/suspended/stale chain yields a DENY decision
+// (Allow=false), not an error — the caller must refuse the KeyGrant.
+func (w *Worker) ProcessAccept(ctx context.Context, msg bus.Message) (*AcceptDecision, error) {
+	rawEnvelope := msg.Fields["envelope"]
+	if rawEnvelope == "" {
+		return nil, fmt.Errorf("envelope field is required for OTA accept request")
+	}
+	env, payload, err := DecodeEnvelope(rawEnvelope)
+	if err != nil {
+		return nil, err
+	}
+	if env.EventType != "OTA_ACCEPT_REQUEST" {
+		return nil, fmt.Errorf("unexpected event type %q for accept recheck (want OTA_ACCEPT_REQUEST)", env.EventType)
+	}
+	var req AcceptRequest
+	if err := json.Unmarshal(payload.PayloadSummary, &req); err != nil {
+		return nil, fmt.Errorf("decode OTA accept request context: %w", err)
+	}
+	if req.OperationID == "" || req.SupplierID == "" {
+		return nil, fmt.Errorf("OTA accept request missing operation_id/supplier_id (fail-closed)")
+	}
+	dec, err := w.CheckGatewayAcceptProduction(ctx, GatewayAcceptRequest{
+		GrantID:   req.GrantID,
+		ReleaseID: req.ReleaseID,
+		VehicleID: req.VehicleID,
+		GatewayID: req.GatewayID,
+	}, RM2AcceptContext{
+		OperationID:          req.OperationID,
+		PermitID:             req.PermitID,
+		SupplierID:           req.SupplierID,
+		TargetECU:            req.TargetECU,
+		CapabilityDomain:     req.CapabilityDomain,
+		CapabilityType:       req.CapabilityType,
+		ControlCheckpointRef: req.ControlCheckpointRef,
+	})
+	if err != nil {
+		return nil, fmt.Errorf("OTA accept recheck failed (fail-closed): %w", err)
+	}
+	return dec, nil
+}
+
+// truncateForLog caps a long reason string for the worker log line.
+func truncateForLog(s string, n int) string {
+	if len(s) <= n {
+		return s
+	}
+	return s[:n]
 }
