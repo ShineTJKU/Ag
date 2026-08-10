@@ -1,0 +1,6 @@
+apps/aaos-cockpit/app/src/main/java/com/aegisdrive/cockpit/MainActivity.kt
+apps/aaos-cockpit/app/src/main/assets/vehicle/index.html
+apps/aaos-cockpit/app/src/main/assets/vehicle/vehicle_viewer_entry.js
+apps/aaos-cockpit/app/src/main/assets/vehicle/vehicle_viewer.js
+tasks/authorized/TASK-036-AAOS-VEHICLE-HOME-REDESIGN.md
+evidence/current/TASK-036-AAOS-VEHICLE-HOME-REDESIGN/20260810-191500/**
