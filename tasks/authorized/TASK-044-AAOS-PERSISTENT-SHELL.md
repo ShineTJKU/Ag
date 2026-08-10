@@ -5,15 +5,26 @@
 | 字段 | 值 |
 |---|---|
 | decision_status | RATIFIED |
-| implementation_status | AUTHORIZED |
-| validation_status | NOT_RUN |
-| integration_status | NOT_APPLIED |
+| implementation_status | COMPLETED |
+| validation_status | VALIDATED |
+| integration_status | APPLIED |
 | acceptance_status | NOT_REVIEWED |
-| final_status | AUTHORIZED |
+| final_status | READY_FOR_AUDIT |
 | cr | CR-006 |
 | parent | TASK-043R1（VALIDATED / APPLIED） |
 | base_commit | 1394d07 |
 | max_remediation_rounds | 2 |
+
+Closure record:
+
+- feature commits: `26958b0`, `6025a9e`;
+- evidence commit: `d7e9a13`;
+- final evidence: `evidence/current/TASK-044-AAOS-PERSISTENT-SHELL/20260810T155001Z/`;
+- build/install/clean-device reboot/visual result: PASS;
+- deliverable: `deliverables/aaos-cockpit/AegisDrive-Cockpit-Horizon-v0.1.0-debug.apk`;
+- SHA-256: `B0ECBECB71B08F5BE91BC3DBA3B3FAFAF4F23929E4A2B2E8B59915B55C357CFB`;
+- original AVD backup retained at
+  `C:\Users\29170\.android\avd\Automotive_1408p_landscape.backup-20260811T0012.avd`.
 
 ## 目标
 

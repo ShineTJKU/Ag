@@ -1,6 +1,6 @@
 # AAOS OEM HMI 整改实施计划
 
-Status: IN_IMPLEMENTATION / H1_AUTHORIZED
+Status: IN_IMPLEMENTATION / H1_VALIDATED
 
 Parent: CR-006
 
@@ -42,7 +42,7 @@ Car UI 主题包 ─────┼─→ 统一的 AegisDrive AAOS product imag
 | Gate | Task | 工程意图 | 前置 | 计划状态 |
 |---|---|---|---|---|
 | H0 | TASK-043R1 | 通过目标镜像内置 immersive persistency overlay 消除双层系统栏 | CR-006 | VALIDATED / APPLIED |
-| H1 | TASK-044 | 实现 Aegis Status Whisper、车辆首页与 Control Shelf 持久壳层 | TASK-043R1 VALIDATED | AUTHORIZED |
+| H1 | TASK-044 | 实现 Aegis Status Whisper、车辆首页与 Control Shelf 持久壳层 | TASK-043R1 VALIDATED | VALIDATED / APPLIED |
 | H2 | TASK-045 | 接入 Home/Maps/Media/Phone/Apps/Climate facets 与平台会话 | TASK-044 VALIDATED | HOLD |
 | H3 | TASK-046 | 建立 shared tokens、per-target RRO 与必要 Car UI plugin | TASK-045 VALIDATED | HOLD |
 | H4 | TASK-047 | 完成事件动效、昼夜/尺寸/旋钮/中文和驾驶限制表现 | TASK-046 VALIDATED | HOLD |
