@@ -1,0 +1,6 @@
+changed-paths.txt:
+- No tracked source/git files changed this round (evidence only).
+- Build artifacts NOT tracked in git (rule 4 / evidence discipline): rebuilt image aegisdrive-cloud-api-go:rm2-08h;
+  single spawned container cloud-api-rm2a-08h-final (127.0.0.1:8002) to avoid disturbing the running
+  cloud-api-rm2a-local. temp Dockerfile in C:\Users\29170\AppData\Local\Temp (deleted afterward). Prior round already committed
+  fe59fe2 (up91) + 064e02a (operation_id bridge).

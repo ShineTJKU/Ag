@@ -1,0 +1,8 @@
+=== negative.txt (scope note) ===
+This round's scope = team-lead's CASE 1 confirm (valid MATCHED->setEvidence->outbox->worker). The full negative
+suite (forged key DISPUTED+REVOKED, replay reject, budget exhaust, dual-receipt mismatch, offline-expiry,
+device-clone) was PASSED in the prior round and its evidence+driver are unchanged by 064e02a (which only sets
+EvidenceEvent.OperationID on the reconcile path; negative devices never reach a RECONCILED lease). Reference:
+evidence/rm2/rm2-08h/20260810-210059/negative.txt — forged-key case: settlement DISPUTED/PENDING_CHAIN,
+lease REVOKED, never SETTLED (the only [FAIL] there is a cosmetic API-response LeaseStatus snapshot vs the
+authoritative DB row which is REVOKED).

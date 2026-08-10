@@ -1,0 +1,13 @@
+=== OFFLINE_DK settlement_record (live) ===
+subject_id	settlement_type	state	decision	blk	tx	created_at
+DEV-214528	OFFLINE_DK	PENDING_CHAIN	RECONCILED	0		1786369529
+DEV-214243	OFFLINE_DK	PENDING_CHAIN	RECONCILED	0		1786369363
+DEV-210441	OFFLINE_DK	PENDING_CHAIN	RECONCILED	0		1786367082
+=== settlement_outbox msg 87 (offline op) ===
+*************************** 1. row ***************************
+      msg_id: 87
+    msg_type: ANCHOR_FINALIZED
+operation_id: op-214243
+      status: BLOCKED
+     attempt: 1
+     lasterr: operationssvc: operation op-214243 not found (fail-closed)

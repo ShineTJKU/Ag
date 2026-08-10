@@ -1,0 +1,8 @@
+=== no-manual-sql ===
+Reference: prior round 20260810-210059/no-manual-sql.txt (unchanged handlers this round).
+This round's production call points driven: POST /api/v1/digital-key/offline-lease/issue and
+POST /api/v1/digital-key/offline-lease/reconcile (tools/e2e_offline_dk_full_test.py). The reconcile handler
+(digital_key_offline_reconcile.go) and issue handler use parameterized prepared statements; the ONLY SQL in
+this round is the e2e driver's test-seed INSERTs into key_state_checkpoints / gateway_identities (test fixture)
+and the read-only SELECT evidence/settlement/outbox used to capture chain.txt/settlement.txt — no manual SQL
+in any production handler. 064e02a adding 4 lines (set EvidenceEvent.OperationID) adds no SQL.

@@ -1,0 +1,12 @@
+== RM2-08H offline DK full E2E (run 214528) ==
+  lease=L-08H-214528 device=DEV-214528 vehicle=VEH-214528 gateway=GW-214528
+  [PASS] issue lease -> 200 status=200
+  [PASS] reconcile -> 200 status=200 body={"success": true, "ok": true, "code": "OK", "message": "ok", "correlation_id": "", "data": {"chain_finality": "PENDING_CHAIN", "disputed": false, "evidence": ["c95f885c-10e0-47db-90c2-82d16c7b7777"], 
+  [PASS] reconcile reconciled=1 reconciled=1
+  [PASS] reconcile budget offset remaining=1
+  [PASS] evidence OFFLINE_DK_RECONCILE_OK emitted 
+  [PASS] settlement_record written row=('PENDING_CHAIN', 'RECONCILED')
+  [PASS] settlement state PENDING_CHAIN (honest, not fake SETTLED) state=PENDING_CHAIN
+  [PASS] settlement decision RECONCILED decision=RECONCILED
+  [PASS] lease transition budget offset rem=1
+RESULT PASS=9 FAIL=0

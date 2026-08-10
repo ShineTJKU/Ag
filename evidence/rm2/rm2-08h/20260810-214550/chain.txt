@@ -1,0 +1,8 @@
+=== OFFLINE_DK evidence anchored (live Besu) ===
+*************************** 1. row ***************************
+     event_id: 77d6c712-e45f-4e3c-9d76-cdaffc1d38cc
+ operation_id: op-214243
+        batch: BATCH-1786369364043082443-ota-wo
+anchor_status: ANCHORED
+           tx: 0x9cf41f97fccd7d5d48869feeda7c40f8ff66f721799ba57323ba5c1a9bbef52b
+          blk: 88727

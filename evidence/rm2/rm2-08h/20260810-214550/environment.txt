@@ -1,0 +1,11 @@
+env summary:
+- cloud-api image: aegisdrive-cloud-api-go:rm2-08h (rebuilt this run, from working tree, repo-root temp Dockerfile)
+- driven instance: cloud-api-rm2a-08h-final on aegisdrive-net, 127.0.0.1:8002 (same env/binds as cloud-api-rm2a-local)
+- worker stack: aegisdrive-cloud-evidence-worker / cloud-anchor-worker / cloud-settlement-feedback-worker:latest
+  (entrypoints evidence-worker / anchor-worker / settlement-feedback-worker), REDIS_URL=redis://redis:6379/0
+- chain: Besu QBFT {AEGIS}CHAIN_ID=20261209, RPC http://aegisdrive-besu-rpc:8545, ANCHOR_PROVIDER=besu-real
+  anchor received at block 88727 (see chain.txt)
+- DB: live aegisdrive on aegisdrive-mysql (127.0.0.1:3307 -> 3306), user aegisdrive_app
+- offline-DK settlement_record stays PENDING_CHAIN (honest); settlement_outbox msg=87 BLOCKED (operationssvc not found)
+- e2e target: AEGIS_OFFLINE_DK_BASE=http://127.0.0.1:8002
+- python: system python 3.14.0 with cryptography(pyNaCl-free) + pymysql; ecdsa not installed (script uses cryptography fallback)

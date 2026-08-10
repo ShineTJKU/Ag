@@ -1,0 +1,6 @@
+=== settlement worker log (container) ===
+2026/08/10 12:59:35 starting ota-worker chain_rpc=http://aegisdrive-besu-rpc:8545 chain_id=20261209 poll_interval=500ms once=false
+2026/08/10 13:42:47 settlement-worker recovered_handoffs=1
+2026/08/10 13:42:47 settlement-worker msg=87 operation=op-214243 BLOCKED: operationssvc: operation op-214243 not found (fail-closed)
+2026/08/10 13:45:32 settlement-worker recovered_handoffs=1
+2026/08/10 13:45:32 settlement-worker msg=88 operation=op-214528 BLOCKED: operationssvc: operation op-214528 not found (fail-closed)
