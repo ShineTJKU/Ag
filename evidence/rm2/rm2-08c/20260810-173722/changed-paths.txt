@@ -1,0 +1,11 @@
+ M apps/gateway-cpp/CMakeLists.txt
+?? apps/gateway-cpp/include/aegisdrive_gateway/ecdsa_p256_verify.hpp
+?? apps/gateway-cpp/include/aegisdrive_gateway/offline_dk_receipt.hpp
+?? apps/gateway-cpp/include/aegisdrive_gateway/offline_dk_verifier.hpp
+?? apps/gateway-cpp/src/ecdsa_p256_verify.cpp
+?? apps/gateway-cpp/src/offline_dk_receipt.cpp
+?? apps/gateway-cpp/src/offline_dk_verifier.cpp
+?? apps/gateway-cpp/tests/test_ecdsa_p256_verify.cpp
+?? apps/gateway-cpp/tests/test_offline_dk_decision.cpp
+?? apps/gateway-cpp/tests/test_offline_dk_receipt.cpp
+?? apps/gateway-cpp/tests/test_offline_dk_verifier.cpp

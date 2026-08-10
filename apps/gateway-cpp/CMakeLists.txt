@@ -28,6 +28,9 @@ add_executable(aegisdrive_gateway
   src/gateway_response_mapper.cpp
   src/gateway_signing.cpp
   src/hash_utils.cpp
+  src/ecdsa_p256_verify.cpp
+  src/offline_dk_verifier.cpp
+  src/offline_dk_receipt.cpp
   src/ingress_client.cpp
   src/message_envelope.cpp
   src/ota_decryptor.cpp
@@ -131,3 +134,47 @@ add_executable(aegisdrive_gateway_protocol_contract_tests
   src/hash_utils.cpp
 )
 target_include_directories(aegisdrive_gateway_protocol_contract_tests PRIVATE include third_party)
+
+# ---- RM2-08C Offline Digital Key Verifier tests ----
+
+# Dependency-free low-S ECDSA-P256 strict verifier (golden known-answer vectors).
+add_executable(aegisdrive_gateway_ecdsa_p256_verify_tests
+  tests/test_ecdsa_p256_verify.cpp
+  src/ecdsa_p256_verify.cpp
+)
+target_include_directories(aegisdrive_gateway_ecdsa_p256_verify_tests PRIVATE include third_party)
+
+# Protocol-vector digest conformance vs the Go reference (frozen golden).
+add_executable(aegisdrive_gateway_offline_dk_verifier_tests
+  tests/test_offline_dk_verifier.cpp
+  src/offline_dk_verifier.cpp
+  src/ecdsa_p256_verify.cpp
+  src/hash_utils.cpp
+)
+target_include_directories(aegisdrive_gateway_offline_dk_verifier_tests PRIVATE include third_party)
+
+# Frozen 8-step offline DK decision (identical reason codes to the Go reference).
+add_executable(aegisdrive_gateway_offline_dk_decision_tests
+  tests/test_offline_dk_decision.cpp
+  src/offline_dk_verifier.cpp
+  src/ecdsa_p256_verify.cpp
+  src/hash_utils.cpp
+)
+target_include_directories(aegisdrive_gateway_offline_dk_decision_tests PRIVATE include third_party)
+
+# GatewayReceipt generation.
+add_executable(aegisdrive_gateway_offline_dk_receipt_tests
+  tests/test_offline_dk_receipt.cpp
+  src/offline_dk_receipt.cpp
+  src/offline_dk_verifier.cpp
+  src/ecdsa_p256_verify.cpp
+  src/hash_utils.cpp
+)
+target_include_directories(aegisdrive_gateway_offline_dk_receipt_tests PRIVATE include third_party)
+
+# Enable CTest discovery for all test executables (separate CMake test names).
+enable_testing()
+add_test(NAME ecdsa_p256_verify COMMAND $<TARGET_FILE:aegisdrive_gateway_ecdsa_p256_verify_tests>)
+add_test(NAME offline_dk_verifier COMMAND $<TARGET_FILE:aegisdrive_gateway_offline_dk_verifier_tests>)
+add_test(NAME offline_dk_decision COMMAND $<TARGET_FILE:aegisdrive_gateway_offline_dk_decision_tests>)
+add_test(NAME offline_dk_receipt COMMAND $<TARGET_FILE:aegisdrive_gateway_offline_dk_receipt_tests>)

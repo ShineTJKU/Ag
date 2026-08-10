@@ -1,0 +1,2 @@
+env: OS=Microsoft Windows NT 10.0.26200.0 cmake vs19.50 host-AMD64
+python interp version for vector gen: Python 3.14.0
