@@ -1,0 +1,3 @@
+0dc92c5 (HEAD -> main) feat(aaos): polish vehicle home interaction surface
+064e02a fix(rm2-08h): bridge reconcile evidence with OperationID so settlement publishes ANCHOR_FINALIZED outbox -> real SETTLED
+b26d4b1 chore(governance): authorize AAOS OEM visual polish

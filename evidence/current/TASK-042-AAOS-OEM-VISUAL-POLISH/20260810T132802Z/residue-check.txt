@@ -1,0 +1,5 @@
+result=PASS
+Expected runtime residue: com.aegisdrive.cockpit remains installed and running on emulator-5554 for visual acceptance.
+No production Gateway, VHAL, Vehicle Service, CarUxRestrictions, or write endpoint was added.
+No task-owned temporary file remains at repository root.
+Generated Gradle output remains under the ignored apps/aaos-cockpit/app/build directory.

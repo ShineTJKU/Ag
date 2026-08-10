@@ -1,0 +1,4 @@
+apps/aaos-cockpit/app/src/main/assets/vehicle/index.html
+apps/aaos-cockpit/app/src/main/java/com/aegisdrive/cockpit/MainActivity.kt
+apps/cloud-api-go/internal/http/handlers/digital_key_offline_reconcile.go
+tasks/authorized/TASK-042-AAOS-OEM-VISUAL-POLISH.md

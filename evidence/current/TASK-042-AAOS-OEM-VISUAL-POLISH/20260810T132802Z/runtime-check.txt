@@ -1,0 +1,5 @@
+screen-home.png size=606187 sha256=a4ba484d11a2218f426ba25af5e8e613e305dcf5470cd972e726aecff2bf782e
+screen-digital-key.png size=607853 sha256=15a5211ebf29bf53dbc3d99086df84e7b93b6ff36c5179ec0678507baa92a3b3
+screen-ota-progress.png size=597766 sha256=45faa40256fb3d63c4d5f69acc7d04282b7d2f740f9242ff61f4c771e3942af2
+screen-ota-ready.png size=615917 sha256=f136777c17898dd7d2ac94de5891b94c94921e7bd1306c0ffbd2733b1c3d3a00
+screen-v2x-alert.png size=610784 sha256=3b8ac53c6650868204b8d8cee5d0f53d4b0f4c121e71869d2691fbeb5773effe
