@@ -1,0 +1,4 @@
+Exit code: 0
+BUILD SUCCESSFUL in 1m 16s
+26 actionable tasks: 6 executed, 20 up-to-date
+Lint report: apps/aaos-cockpit/app/build/reports/lint-results-debug.html

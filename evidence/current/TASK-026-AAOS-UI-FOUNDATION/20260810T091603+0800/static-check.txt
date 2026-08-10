@@ -1,0 +1,10 @@
+Command: git diff 9640ce0^ 9640ce0 --check
+Exit code: 0
+Output: empty
+
+Command: rg -n "DEMO PREVIEW|GATEWAY READINESS|TRUST SPINE|OTA / FIRMWARE|DIGITAL KEY|V2X TRUST" apps/aaos-cockpit/app/src/main/java/com/aegisdrive/cockpit/MainActivity.kt
+Exit code: 0
+Output: all six required screen anchors found
+
+Boundary review: no new implementation dependency, no GatewayClient modification, no public API,
+no Cloud/Simulator/VHAL call, no secret material.

@@ -1,0 +1,26 @@
+{
+  "task": "TASK-026-AAOS-UI-FOUNDATION",
+  "cr": "CR-004",
+  "base_commit": "a990a93",
+  "candidate_commit": "9640ce0b9d2e93b2e415bc8e7b5cdb8d6d313f9f",
+  "result": "PASS",
+  "started_at": "2026-08-10T08:58:00+08:00",
+  "completed_at": "2026-08-10T09:16:03+08:00",
+  "changed_paths": [
+    "apps/aaos-cockpit/app/src/main/java/com/aegisdrive/cockpit/MainActivity.kt",
+    "apps/aaos-cockpit/app/src/main/res/values/styles.xml"
+  ],
+  "failed_checks": [],
+  "environment": {
+    "os": "Windows",
+    "shell": "PowerShell",
+    "gradle": "8.9",
+    "android_sdk": "platform android-35",
+    "java": "21"
+  },
+  "notes": [
+    "SDK location was supplied through temporary uncommitted local.properties.",
+    "No Gateway, VHAL, CarUxRestrictions, public API or dependency files were changed.",
+    "No runtime AVD screenshot is claimed; runtime evidence remains TASK-030."
+  ]
+}

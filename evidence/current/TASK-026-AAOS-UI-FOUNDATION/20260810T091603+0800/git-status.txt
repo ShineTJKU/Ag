@@ -1,0 +1,7 @@
+candidate_commit=9640ce0b9d2e93b2e415bc8e7b5cdb8d6d313f9f
+committed_paths:
+apps/aaos-cockpit/app/src/main/java/com/aegisdrive/cockpit/MainActivity.kt
+apps/aaos-cockpit/app/src/main/res/values/styles.xml
+uncommitted_generated_residue=apps/aaos-cockpit/.gradle/** (Gradle cache only; not staged or committed)
+uncommitted_local_properties=none
+unrelated_workspace_changes=preserved and not staged

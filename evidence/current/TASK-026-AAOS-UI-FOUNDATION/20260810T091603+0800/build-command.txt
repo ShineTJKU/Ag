@@ -1,0 +1,2 @@
+Temporary local setup (not committed): local.properties pointed sdk.dir at the installed Android SDK.
+./gradlew.bat --offline --no-daemon --console=plain assembleDebug

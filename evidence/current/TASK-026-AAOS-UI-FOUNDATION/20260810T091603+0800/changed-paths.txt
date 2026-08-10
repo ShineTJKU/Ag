@@ -1,0 +1,2 @@
+apps/aaos-cockpit/app/src/main/java/com/aegisdrive/cockpit/MainActivity.kt
+apps/aaos-cockpit/app/src/main/res/values/styles.xml

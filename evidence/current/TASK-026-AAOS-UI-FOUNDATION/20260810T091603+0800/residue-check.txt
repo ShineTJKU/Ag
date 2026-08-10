@@ -1,0 +1,5 @@
+Java/Gradle processes after verification: none.
+Temporary local.properties: removed and not committed.
+Generated Gradle cache: apps/aaos-cockpit/.gradle/** remains untracked; it is build residue only
+and was excluded from the implementation commit.
+Runtime AVD/VHAL/screenshot: not run; deferred to TASK-030.
