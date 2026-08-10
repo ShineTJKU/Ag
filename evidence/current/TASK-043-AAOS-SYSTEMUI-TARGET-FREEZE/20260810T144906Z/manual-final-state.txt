@@ -1,0 +1,8 @@
+captured_at_utc=2026-08-10T14:56:36.0889447Z
+boot=1
+current_user=10
+systemui_pid=2232
+[x] com.android.car.systemui.systembar.transparency.statusbar.translucent
+[x] com.android.car.systemui.systembar.transparency.navbar.translucent
+priority=0 preferredOrder=0 match=0x108000 specificIndex=-1 isDefault=true
+com.aegisdrive.cockpit/.MainActivity

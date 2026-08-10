@@ -1,0 +1,21 @@
+﻿com.android.systemui
+[x] com.android.systemui.car.rro
+[x] com.android.systemui.auto_generated_rro_product__
+[x] com.android.car.aaesystemui.rro
+--- com.android.car.ui.overlay.sdk.carsystemui
+[x] com.android.systemui.rro.landscape
+[ ] com.android.systemui.rro.bottom.rounded
+[ ] com.android.systemui.rro.bottom
+[ ] com.android.systemui.rro.left
+[ ] com.android.systemui.googlecarui.theme.orange.rro
+[ ] com.android.systemui.googlecarui.theme.pink.rro
+[ ] com.android.systemui.emulation.automotive_ultrawide_cutout
+[ ] com.android.systemui.rro.right
+[ ] com.android.car.systemui.systembar.persistency.immersive_with_nav
+[ ] com.android.car.systemui.systembar.persistency.non_immersive
+[ ] com.android.systemui.emulation.automotive_round
+[ ] com.android.car.systemui.systembar.persistency.immersive
+[ ] com.android.systemui.emulation.automotive_large_portrait
+[ ] com.android.car.systemui.systembar.persistency.barpolicy
+[x] com.android.car.systemui.systembar.transparency.statusbar.translucent
+[x] com.android.car.systemui.systembar.transparency.navbar.translucent

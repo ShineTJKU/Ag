@@ -1,0 +1,12 @@
+﻿{
+    "captured_at_utc":  "2026-08-10T14:42:14.9191002Z",
+    "serial":  "emulator-5554",
+    "adb":  "C:\\Users\\29170\\AppData\\Local\\Android\\Sdk\\platform-tools\\adb.exe",
+    "fingerprint":  "google/sdk_gcar_x86_64/emulator_car64_x86_64:15/AAI5.260516.001.A1/15446886:userdebug/test-keys",
+    "product":  "sdk_gcar_x86_64",
+    "current_user":  "10",
+    "physical_size":  "Physical size: 1408x792",
+    "physical_density":  "Physical density: 160",
+    "primary_display_id":  "4619827259835644672",
+    "systemui_path":  "package:/system_ext/priv-app/CarSystemUI/CarSystemUI.apk"
+}

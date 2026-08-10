@@ -1,0 +1,6 @@
+﻿{
+    "result":  "ERROR",
+    "failed_at_utc":  "2026-08-10T14:47:48.5004750Z",
+    "error":  "A positional parameter cannot be found that accepts argument \u0027shell\u0027.",
+    "final_overlay_restore_attempted":  true
+}

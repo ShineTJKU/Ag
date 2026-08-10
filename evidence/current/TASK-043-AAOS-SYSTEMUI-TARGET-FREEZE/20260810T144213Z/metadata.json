@@ -1,0 +1,6 @@
+{
+  "result": "ERROR",
+  "failed_at_utc": "2026-08-10T14:43:59+08:00",
+  "error": "PowerShell positional binding rejected argument shell",
+  "final_overlay_restore": "performed manually and verified enabled"
+}

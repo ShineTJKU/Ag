@@ -1,0 +1,1 @@
+﻿powershell -ExecutionPolicy Bypass -File scripts/verification/aaos_systemui_inventory.ps1 -Serial emulator-5554 -OutputDir evidence/current/TASK-043-AAOS-SYSTEMUI-TARGET-FREEZE/20260810T144213Z -RunOverlayProbe
