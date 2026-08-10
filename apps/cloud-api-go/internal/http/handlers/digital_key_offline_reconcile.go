@@ -33,6 +33,7 @@ package handlers
 import (
 	"context"
 	"crypto/ecdsa"
+	"crypto/elliptic"
 	"crypto/sha256"
 	"database/sql"
 	"encoding/hex"
@@ -40,6 +41,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"math/big"
 	"net/http"
 	"strings"
 	"time"
@@ -141,9 +143,37 @@ func (h *Handlers) ReconcileOfflineDK(w http.ResponseWriter, r *http.Request) {
 
 	resolveKey := h.OfflineDKResolveKey
 	if resolveKey == nil {
-		// Fail-closed: no trusted device-key source -> every slot that needs a
-		// key becomes INVALID_DEVICE_KEY_UNRESOLVED (never a self-presented key).
-		resolveKey = func(deviceID string) (*ecdsa.PublicKey, bool) { return nil, false }
+		// Production wiring (A+ RM2_08H_RM1_KEY_SNAPSHOT.md): resolve the
+		// issuance-time key snapshot bound to THIS lease, not a current-key
+		// registry. The lease row carries device_public_key_snapshot +
+		// device_public_key_digest; verify digest over canonical bytes, then
+		// parse SEC1 uncompressed (0x04||X||Y) -> ECDSA P-256 public key.
+		resolveKey = func(deviceID string) (*ecdsa.PublicKey, bool) {
+			var snap []byte
+			var digest string
+			err := h.DB.QueryRowContext(r.Context(),
+				`SELECT device_public_key_snapshot, device_public_key_digest
+				 FROM offline_dk_leases WHERE lease_id = ?`,
+				req.LeaseID).Scan(&snap, &digest)
+			if err != nil || len(snap) == 0 || digest == "" {
+				return nil, false
+			}
+			// Digest guard: SHA256(canonical bytes) must equal the frozen digest.
+			sum := sha256.Sum256(snap)
+			if !strings.EqualFold(hex.EncodeToString(sum[:]), digest) {
+				return nil, false
+			}
+			if len(snap) != 65 || snap[0] != 0x04 {
+				return nil, false
+			}
+			pub := &ecdsa.PublicKey{Curve: elliptic.P256()}
+			pub.X = new(big.Int).SetBytes(snap[1:33])
+			pub.Y = new(big.Int).SetBytes(snap[33:65])
+			if !pub.Curve.IsOnCurve(pub.X, pub.Y) {
+				return nil, false
+			}
+			return pub, true
+		}
 	}
 
 	binding, err := offlineDKLeaseBinding(r.Context(), h.DB, req.LeaseID)

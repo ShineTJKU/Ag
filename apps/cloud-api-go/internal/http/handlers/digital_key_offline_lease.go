@@ -1,10 +1,15 @@
 package handlers
 
 import (
+	"context"
+	"crypto/ecdsa"
 	"crypto/sha256"
+	"crypto/x509"
 	"database/sql"
 	"encoding/hex"
 	"encoding/json"
+	"encoding/pem"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"strings"
@@ -44,6 +49,86 @@ type OfflineDKLeaseRequest struct {
 	MaxUseCount            int      `json:"max_use_count"`
 	CapabilityEpochAtIssue int64    `json:"capability_epoch_at_issue"`
 	TrustEpochAtIssue      int64    `json:"trust_epoch_at_issue"`
+	// DeviceKeyID is the device operation key id bound at issuance. It is
+	// resolved from the existing Identity/Binding authority (gateway_identities)
+	// — the client MUST NOT submit the public key itself (A+ decision
+	// RM2_08H_RM1_KEY_SNAPSHOT.md). If empty, the server resolves the key by
+	// device_id via gateway_identities.
+	DeviceKeyID string `json:"device_key_id,omitempty"`
+}
+
+// resolveIssuanceKeySnapshot resolves the device operation key from the
+// existing Identity authority and returns the canonical SEC1-uncompressed
+// public key bytes + SHA256 digest. A+ decision: the lease freezes the
+// issuance-time key snapshot; key identity stays under gateway_identities.
+func resolveIssuanceKeySnapshot(ctx context.Context, db *sql.DB, deviceID, deviceKeyID string) (keyID, algo string, snap []byte, digest string, err error) {
+	// Prefer explicit key id; else resolve by device identity.
+	q := `SELECT gateway_id, COALESCE(public_key_pem,''), COALESCE(key_algorithm,''), COALESCE(key_status,''), COALESCE(status,'')
+	      FROM gateway_identities WHERE gateway_id = ? ORDER BY created_at DESC LIMIT 1`
+	if deviceKeyID != "" {
+		q = `SELECT gateway_id, COALESCE(public_key_pem,''), COALESCE(key_algorithm,''), COALESCE(key_status,''), COALESCE(status,'')
+		     FROM gateway_identities WHERE identity_id = ? ORDER BY created_at DESC LIMIT 1`
+	}
+	var gwID, pemStr, alg, keyStatus, status string
+	lookup := deviceID
+	if deviceKeyID != "" {
+		lookup = deviceKeyID
+	}
+	if err := db.QueryRowContext(ctx, q, lookup).Scan(&gwID, &pemStr, &alg, &keyStatus, &status); err != nil {
+		return "", "", nil, "", fmt.Errorf("resolve device key: %w", err)
+	}
+	if keyStatus != "ACTIVE" || status != "ACTIVE" {
+		return "", "", nil, "", fmt.Errorf("device key not ACTIVE (key_status=%s status=%s)", keyStatus, status)
+	}
+	keyID = gwID
+	if deviceKeyID != "" {
+		keyID = deviceKeyID
+	}
+	if alg == "" {
+		alg = "ECDSA_P256"
+	}
+	// canonical public key bytes: SEC1 uncompressed (0x04 || X || Y), never PEM text.
+	blk, _ := pem.Decode([]byte(pemStr))
+	raw := []byte(pemStr)
+	if blk != nil {
+		raw = blk.Bytes
+	}
+	canonical, cerr := canonicalPubBytes(raw, alg)
+	if cerr != nil {
+		return "", "", nil, "", cerr
+	}
+	sum := sha256.Sum256(canonical)
+	return keyID, alg, canonical, hex.EncodeToString(sum[:]), nil
+}
+
+// canonicalPubBytes converts a parsed PEM/DER public key into canonical SEC1
+// uncompressed bytes (0x04||X||Y) for digest stability.
+func canonicalPubBytes(raw []byte, algo string) ([]byte, error) {
+	if algo == "" {
+		algo = "ECDSA_P256"
+	}
+	// Try PKIX first.
+	if pub, err := x509.ParsePKIXPublicKey(raw); err == nil {
+		switch typed := pub.(type) {
+		case *ecdsa.PublicKey:
+			return sec1Uncompressed(typed), nil
+		default:
+			return nil, fmt.Errorf("unsupported public key type %T for algorithm %s", pub, algo)
+		}
+	}
+	// Fallback: SEC1 raw (0x04||X||Y) already.
+	if len(raw) == 65 && raw[0] == 0x04 {
+		return raw, nil
+	}
+	return nil, fmt.Errorf("unsupported public key encoding for algorithm %s", algo)
+}
+
+func sec1Uncompressed(pub *ecdsa.PublicKey) []byte {
+	out := make([]byte, 65)
+	out[0] = 0x04
+	pub.X.FillBytes(out[1:33])
+	pub.Y.FillBytes(out[33:65])
+	return out
 }
 
 // IssueOfflineDKLease issues a bounded offline Digital Key lease (RM2-08A #5).
@@ -125,17 +210,31 @@ func (h *Handlers) IssueOfflineDKLease(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// 4. Issuance-key snapshot (A+ decision RM2_08H_RM1_KEY_SNAPSHOT.md):
+	// resolve the device operation key from the existing Identity/Binding
+	// authority (gateway_identities), NOT from client-supplied public key.
+	keyID, keyAlgo, keySnap, keyDigest, err := resolveIssuanceKeySnapshot(r.Context(), h.DB, p.DeviceID, p.DeviceKeyID)
+	if err != nil {
+		slog.Error("offline dk lease key snapshot error", "err", err.Error())
+		response.ErrorDetail(w, r, http.StatusForbidden, "DENY",
+			"device operation key could not be resolved from identity authority",
+			"DEVICE_KEY_UNAVAILABLE", err.Error())
+		return
+	}
+
 	_, err = h.DB.ExecContext(r.Context(), `
 INSERT INTO offline_dk_leases
 	(lease_id, device_id, vehicle_id, gateway_id, binding_digest,
 	 authority_checkpoint_id, allowed_actions, validity_start, validity_end,
 	 remaining_use_count, max_use_count, use_slot_counter,
-	 capability_epoch_at_issue, trust_epoch_at_issue, status)
-VALUES (?, ?, ?, ?, ?, UNHEX(?), ?, ?, ?, ?, ?, 0, ?, ?, 'ACTIVE')`,
+	 capability_epoch_at_issue, trust_epoch_at_issue, status,
+	 device_key_id, device_key_algorithm, device_public_key_snapshot, device_public_key_digest)
+VALUES (?, ?, ?, ?, ?, UNHEX(?), ?, ?, ?, ?, ?, 0, ?, ?, 'ACTIVE', ?, ?, ?, ?)`,
 		p.LeaseID, p.DeviceID, p.VehicleID, p.GatewayID, bindingDigest,
 		strings.TrimPrefix(p.AuthorityCheckpointID, "0x"), string(actionsJSON),
 		validityStart, validityEnd, p.MaxUseCount, p.MaxUseCount,
-		p.CapabilityEpochAtIssue, p.TrustEpochAtIssue)
+		p.CapabilityEpochAtIssue, p.TrustEpochAtIssue,
+		keyID, keyAlgo, keySnap, keyDigest)
 	if err != nil {
 		slog.Error("offline dk lease insert error", "err", err.Error())
 		response.ErrorDetail(w, r, http.StatusServiceUnavailable, "BLOCKED",

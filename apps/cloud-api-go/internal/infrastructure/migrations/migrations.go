@@ -107,6 +107,7 @@ var migrations = []Migration{
 	{Version: 88, Name: "create_ota_multi_ecu_target_binding", Up: up88},
 	{Version: 89, Name: "create_ota_pre_state_and_permit", Up: up89},
 	{Version: 90, Name: "create_offline_dk_model", Up: up90},
+	{Version: 91, Name: "offline_dk_issuance_key_snapshot", Up: up91},
 }
 
 // RunMigrations executes all pending migrations in order.
