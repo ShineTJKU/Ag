@@ -1,0 +1,8 @@
+RM2-08B MIGRATION EVIDENCE
+=========================
+本卡【未新增】任何 database migration（新增文件不触碰迁移链）。依赖 RM2-08A 的 up90
+offline_dk_leases / offline_dk_use_slots 数据模型。up60-62 预留槽未被占用；未申请新迁移号。
+
+Real-DB 场景：service 集成测试对 aegisdrive-rm2-mysql(127.0.0.1:33308) 全量重置后跑
+RunMigrations（up1..up90）成功，schema_migrations 含 90_create_offline_dk_model。
+集成测试日志: integration-test.txt（见 up90 已 applied）。

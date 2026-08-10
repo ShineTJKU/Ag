@@ -1,0 +1,36 @@
+﻿=== RUN   TestProtocolVectorDeterministicDigest
+--- PASS: TestProtocolVectorDeterministicDigest (0.00s)
+=== RUN   TestProtocolVectorVerdictFreeze
+--- PASS: TestProtocolVectorVerdictFreeze (0.00s)
+=== RUN   TestHappyPathAllows
+--- PASS: TestHappyPathAllows (0.00s)
+=== RUN   TestLeaseNotActiveDenied
+--- PASS: TestLeaseNotActiveDenied (0.00s)
+=== RUN   TestBindingTripleMismatchDenied
+--- PASS: TestBindingTripleMismatchDenied (0.00s)
+=== RUN   TestKeyUnresolvedDenied
+--- PASS: TestKeyUnresolvedDenied (0.00s)
+=== RUN   TestTamperedSignatureDenied
+--- PASS: TestTamperedSignatureDenied (0.00s)
+=== RUN   TestBindingDigestMismatchDenied
+--- PASS: TestBindingDigestMismatchDenied (0.00s)
+=== RUN   TestCheckpointMismatchDenied
+--- PASS: TestCheckpointMismatchDenied (0.00s)
+=== RUN   TestOutsideValidityDenied
+--- PASS: TestOutsideValidityDenied (0.00s)
+=== RUN   TestActionNotAllowedDenied
+--- PASS: TestActionNotAllowedDenied (0.00s)
+=== RUN   TestBudgetExhaustedDenied
+--- PASS: TestBudgetExhaustedDenied (0.00s)
+=== RUN   TestCounterRollbackDenied
+--- PASS: TestCounterRollbackDenied (0.00s)
+=== RUN   TestEqualCounterReplayedDenied
+--- PASS: TestEqualCounterReplayedDenied (0.00s)
+=== RUN   TestSlotDoubleConsumeDenied
+--- PASS: TestSlotDoubleConsumeDenied (0.00s)
+=== RUN   TestMarkConsumedIncrementsAndRejectsReplay
+--- PASS: TestMarkConsumedIncrementsAndRejectsReplay (0.00s)
+=== RUN   TestLowSEnforcedOnVerify
+--- PASS: TestLowSEnforcedOnVerify (0.00s)
+PASS
+ok  	aegisdrive/cloud-api-go/internal/application/digitalkeyoffline	1.247s

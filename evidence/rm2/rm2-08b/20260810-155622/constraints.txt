@@ -1,0 +1,8 @@
+RM2-08B CONSTRAINTS / BOUNDARY
+=============================
+- 范围只来自受控文档（§3 08B + Decision I + 父卡 production-callers），非阶段名猜测。
+- 不实现 08C/C++ verifier、08D 本地持久化、08E 双回执、08F 对账 —— 边界明确。
+- 协议 reason code 冻结为协议契约，修改需跨子卡协调。
+- checkpoint hex 规范小写后参与 binding digest（本卡修复，见 final-report 发现#1）。
+- 未占用 up60-62 预留 / 未申请新迁移号。
+- high-S 签名强制 DENY（算法 allowlist 仅 P-256）。
