@@ -7,9 +7,9 @@
 | decision_status | RATIFIED |
 | implementation_status | COMPLETED |
 | validation_status | VALIDATED |
-| integration_status | READY_FOR_COMMIT |
+| integration_status | COMMITTED (d94643d) |
 | acceptance_status | EVIDENCE_RECORDED |
-| final_status | READY_FOR_COMMIT |
+| final_status | READY_FOR_REVIEW |
 | depends_on | TASK-027, TASK-030 |
 | max_remediation_rounds | 2 |
 
