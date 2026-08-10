@@ -5,10 +5,10 @@
 | Field | Value |
 |------|------|
 | decision_status | RATIFIED |
-| implementation_status | IN_PROGRESS |
-| validation_status | UNTESTED |
-| integration_status | NOT_COMMITTED |
-| acceptance_status | NOT_REVIEWED |
+| implementation_status | COMPLETED |
+| validation_status | VALIDATED |
+| integration_status | COMMITTED |
+| acceptance_status | READY_FOR_AUDIT |
 | final_status | ACTIVE |
 | parent | RM2-08E / RM2-08D |
 | max_remediation_rounds | 2 |
