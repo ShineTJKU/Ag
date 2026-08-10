@@ -21,6 +21,8 @@ import android.widget.TextView
 import com.aegisdrive.cockpit.data.gateway.GatewayRepository
 import com.aegisdrive.cockpit.domain.model.GatewaySnapshot
 import com.aegisdrive.cockpit.domain.model.GatewayState
+import java.text.SimpleDateFormat
+import java.util.Date
 import java.util.Locale
 
 /**
@@ -82,34 +84,34 @@ class MainActivity : Activity() {
     private fun renderGateway(state: GatewayState) {
         when (state) {
             GatewayState.Loading -> {
-                setBadge("CONNECTING", palette.amber, palette.amberSurface)
+                setBadge("正在连接", palette.amber, palette.amberSurface)
                 setGatewayValues("Gateway V2", "Connecting…", "Waiting for observed_at", "Read-only while loading")
-                vehicleContextView.text = "-- km/h   ·   --   ·   Gateway context loading"
+                vehicleContextView.text = "-- km/h"
                 vehiclePillView.text = "--"
                 vehicleBatteryView.text = "--%"
                 recentEventValue.text = "No operation event"
                 setTrustValues("Awaiting snapshot", "Awaiting live event", "Awaiting receipt", "No verified terminal")
             }
             GatewayState.NoEndpoint -> {
-                setBadge("NOT CONNECTED", palette.amber, palette.amberSurface)
+                setBadge("未连接", palette.amber, palette.amberSurface)
                 setGatewayValues("Gateway V2 only", "No endpoint configured", "Unavailable", "Blocked")
                 setTrustValues("Endpoint required", "No execution context", "No evidence", "No verified terminal")
             }
             is GatewayState.Online -> renderSnapshot(state.snapshot, true)
             is GatewayState.Stale -> renderSnapshot(state.snapshot, false)
             is GatewayState.Offline -> {
-                setBadge("GATEWAY OFFLINE", palette.amber, palette.amberSurface)
+                setBadge("网关离线", palette.amber, palette.amberSurface)
                 setGatewayValues("Gateway V2", "Offline", "Last known snapshot", "Read-only / blocked")
                 state.snapshot?.let { renderSnapshot(it, false) }
                 if (state.snapshot == null) setTrustValues("No snapshot", "No execution context", "No evidence", "No verified terminal")
             }
             is GatewayState.InvalidPayload -> {
-                setBadge("INVALID SNAPSHOT", palette.amber, palette.amberSurface)
+                setBadge("快照异常", palette.amber, palette.amberSurface)
                 setGatewayValues("Gateway V2", state.reason, "Payload not verifiable", "Blocked")
                 setTrustValues("Source not trusted", "Execution blocked", "Evidence unavailable", "No verified terminal")
             }
             is GatewayState.Error -> {
-                setBadge("GATEWAY ERROR", palette.amber, palette.amberSurface)
+                setBadge("网关异常", palette.amber, palette.amberSurface)
                 setGatewayValues("Gateway V2", state.reason, "Unavailable", "Blocked")
                 setTrustValues("Source unavailable", "Execution blocked", "Evidence unavailable", "No verified terminal")
             }
@@ -118,14 +120,14 @@ class MainActivity : Activity() {
 
     private fun renderSnapshot(snapshot: GatewaySnapshot, live: Boolean) {
         val now = System.currentTimeMillis() / 1000L
-        setBadge(if (live) "GATEWAY LIVE" else "HISTORICAL SNAPSHOT", if (live) palette.green else palette.amber, if (live) palette.greenSurface else palette.amberSurface)
+        setBadge(if (live) "网关在线" else "历史快照", if (live) palette.green else palette.amber, if (live) palette.greenSurface else palette.amberSurface)
         val connection = "${snapshot.connectivity.name} · ${snapshot.gatewayId}"
         val freshness = "observed_at ${snapshot.observedAtEpochSec}"
         val interaction = if (live && snapshot.interactive) "Server allows · UI read-only" else "Read-only / blocked"
         setGatewayValues(snapshot.source, connection, freshness, interaction)
         val speed = snapshot.signals.speedKph?.let { String.format(Locale.US, "%.0f", it) } ?: "--"
         val gear = snapshot.signals.gear ?: "--"
-        vehicleContextView.text = "$speed km/h   ·   $gear   ·   Gateway context"
+        vehicleContextView.text = "$speed km/h"
         vehiclePillView.text = gear
         snapshot.signals.batteryPct?.let { vehicleBatteryView.text = String.format(Locale.US, "%.0f%%", it) } ?: run { vehicleBatteryView.text = "--%" }
         val event = snapshot.events.maxByOrNull { it.observedAtEpochSec }
@@ -161,18 +163,9 @@ class MainActivity : Activity() {
     }
 
     private fun buildCockpit(context: Context): View {
-        val root = LinearLayout(context).apply {
-            orientation = LinearLayout.VERTICAL
-            setBackgroundColor(palette.background)
-            contentDescription = "AegisDrive immersive vehicle cockpit"
-        }
-
-        root.addView(immersiveHeader(context), LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT, dp(76)
-        ))
-
-        val stage = FrameLayout(context).apply {
-            setBackgroundColor(palette.background)
+        val root = FrameLayout(context).apply {
+            setBackgroundColor(Color.rgb(4, 44, 76))
+            contentDescription = "AegisDrive vehicle digital twin home"
         }
         val vehicleView = WebView(context).apply {
             setBackgroundColor(Color.TRANSPARENT)
@@ -208,28 +201,181 @@ class MainActivity : Activity() {
             }
             loadUrl("https://aegisdrive.local/vehicle/index.html")
         }
-        stage.addView(vehicleView, FrameLayout.LayoutParams(
+        root.addView(vehicleView, FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT
         ))
 
-        val leftRail = telemetryRail(context)
-        stage.addView(leftRail, FrameLayout.LayoutParams(dp(244), FrameLayout.LayoutParams.MATCH_PARENT).apply {
-            gravity = Gravity.START
-            setMargins(dp(24), dp(22), 0, dp(22))
+        root.addView(vehicleStatusStrip(context), FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT, dp(42)
+        ).apply {
+            gravity = Gravity.TOP
+            setMargins(dp(18), dp(8), dp(18), 0)
         })
 
-        val rightRail = trustRail(context)
-        stage.addView(rightRail, FrameLayout.LayoutParams(dp(290), FrameLayout.LayoutParams.MATCH_PARENT).apply {
-            gravity = Gravity.END
-            setMargins(0, dp(22), dp(24), dp(22))
+        root.addView(clockPanel(context), FrameLayout.LayoutParams(
+            dp(210), dp(170)
+        ).apply {
+            gravity = Gravity.TOP or Gravity.START
+            setMargins(dp(28), dp(58), 0, 0)
         })
-        root.addView(stage, LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f
-        ))
-        root.addView(bottomDock(context), LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT, dp(86)
-        ))
+
+        root.addView(trustCapsule(context), FrameLayout.LayoutParams(
+            dp(210), dp(84)
+        ).apply {
+            gravity = Gravity.TOP or Gravity.END
+            setMargins(0, dp(58), dp(26), 0)
+        })
+
+        root.addView(lightingControls(context), FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.WRAP_CONTENT, dp(58)
+        ).apply {
+            gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
+            bottomMargin = dp(18)
+        })
+
+        root.addView(hiddenGatewayBindings(context), FrameLayout.LayoutParams(1, 1).apply {
+            gravity = Gravity.BOTTOM or Gravity.END
+        })
         return root
+    }
+
+    private fun vehicleStatusStrip(context: Context): View {
+        val strip = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(10), 0, dp(10), 0)
+            background = rounded(Color.argb(72, 5, 47, 78), 14)
+            contentDescription = "Vehicle status strip"
+        }
+
+        strip.addView(label("A", 12f, Color.WHITE, true).apply {
+            gravity = Gravity.CENTER
+            background = rounded(Color.rgb(68, 142, 180), 18)
+            contentDescription = "Driver profile"
+        }, LinearLayout.LayoutParams(dp(26), dp(26)))
+        strip.addView(label("AEGISDRIVE", 10f, Color.WHITE, true).apply {
+            setPadding(dp(10), 0, dp(18), 0)
+        })
+        strip.addView(label("续航", 10f, Color.argb(210, 226, 246, 252), false))
+        strip.addView(label("--%", 12f, Color.rgb(89, 226, 242), true).apply {
+            vehicleBatteryView = this
+            setPadding(dp(6), 0, dp(18), 0)
+        })
+        strip.addView(label("P  R  N  D", 12f, Color.argb(205, 238, 249, 252), true))
+        strip.addView(label("--", 13f, Color.rgb(89, 226, 242), true).apply {
+            vehiclePillView = this
+            gravity = Gravity.CENTER
+            setPadding(dp(12), 0, dp(12), 0)
+        })
+        strip.addView(label("-- km/h", 12f, Color.WHITE, true).apply {
+            vehicleContextView = this
+        })
+        strip.addView(View(context), LinearLayout.LayoutParams(0, 1, 1f))
+        strip.addView(label("●  本地安全链", 11f, Color.rgb(117, 234, 193), true).apply {
+            setPadding(dp(12), 0, dp(12), 0)
+        })
+        strip.addView(label("5G", 11f, Color.WHITE, true))
+        return strip
+    }
+
+    private fun clockPanel(context: Context): View {
+        val now = Date()
+        val time = SimpleDateFormat("HH:mm", Locale.getDefault()).format(now)
+        val weekday = SimpleDateFormat("EEEE", Locale.CHINA).format(now)
+        val date = SimpleDateFormat("M月d日", Locale.CHINA).format(now)
+        return LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(6), dp(4), dp(6), dp(4))
+            addView(label(time, 34f, Color.WHITE, false))
+            addView(label(weekday, 20f, Color.argb(235, 255, 255, 255), false))
+            addView(label(date, 20f, Color.argb(235, 255, 255, 255), false))
+            addView(label("车辆数字孪生", 10f, Color.argb(190, 226, 246, 252), true).apply {
+                setPadding(0, dp(10), 0, 0)
+            })
+        }
+    }
+
+    private fun trustCapsule(context: Context): View {
+        val capsule = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.END
+            setPadding(dp(12), dp(8), dp(12), dp(8))
+            background = rounded(Color.argb(82, 5, 43, 71), 16)
+            contentDescription = "Gateway trust capsule"
+        }
+        capsule.addView(pill("正在连接", Color.rgb(255, 205, 122), Color.argb(110, 98, 62, 20)).apply {
+            liveBadge = this
+            gravity = Gravity.CENTER
+        }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, dp(28)).apply {
+            gravity = Gravity.END
+        })
+        capsule.addView(label("Gateway V2", 12f, Color.rgb(89, 226, 242), true).apply {
+            gatewaySourceValue = this
+            gravity = Gravity.END
+            setPadding(0, dp(7), 0, 0)
+        })
+        capsule.addView(label("等待车辆快照", 11f, Color.WHITE, false).apply {
+            gatewayConnectionValue = this
+            gravity = Gravity.END
+            maxLines = 1
+        })
+        return capsule
+    }
+
+    private fun lightingControls(context: Context): View {
+        val controls = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            setPadding(dp(7), dp(6), dp(7), dp(6))
+            background = rounded(Color.argb(138, 4, 42, 69), 18)
+            contentDescription = "Read-only lighting controls"
+        }
+        listOf(
+            Triple("外灯控制", "", false),
+            Triple("◒", "关闭", false),
+            Triple("◉", "近光灯", true),
+            Triple("A", "自动", false),
+            Triple("◌", "后雾灯", false)
+        ).forEachIndexed { index, item ->
+            val control = LinearLayout(context).apply {
+                orientation = if (index == 0) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL
+                gravity = Gravity.CENTER
+                setPadding(dp(14), dp(5), dp(14), dp(5))
+                background = rounded(if (item.third) Color.rgb(10, 142, 220) else Color.TRANSPARENT, 12)
+                contentDescription = "${item.first} ${item.second}，只读"
+                isClickable = false
+            }
+            control.addView(label(item.first, if (index == 0) 11f else 15f, Color.WHITE, index == 0).apply {
+                gravity = Gravity.CENTER
+            })
+            if (item.second.isNotEmpty()) {
+                control.addView(label(item.second, 9f, Color.argb(225, 255, 255, 255), false).apply {
+                    gravity = Gravity.CENTER
+                })
+            }
+            controls.addView(control, LinearLayout.LayoutParams(
+                if (index == 0) dp(100) else dp(86), dp(46)
+            ))
+        }
+        return controls
+    }
+
+    private fun hiddenGatewayBindings(context: Context): View = LinearLayout(context).apply {
+        visibility = View.GONE
+        gatewayFreshnessValue = TextView(context)
+        gatewayInteractionValue = TextView(context)
+        recentEventValue = TextView(context)
+        trustAuthorityDetail = TextView(context)
+        trustExecutionDetail = TextView(context)
+        trustEvidenceDetail = TextView(context)
+        trustTransitionDetail = TextView(context)
+        addView(gatewayFreshnessValue)
+        addView(gatewayInteractionValue)
+        addView(recentEventValue)
+        addView(trustAuthorityDetail)
+        addView(trustExecutionDetail)
+        addView(trustEvidenceDetail)
+        addView(trustTransitionDetail)
     }
 
     private fun immersiveHeader(context: Context): View {
