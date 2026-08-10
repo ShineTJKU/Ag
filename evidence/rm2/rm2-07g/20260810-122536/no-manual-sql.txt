@@ -1,0 +1,6 @@
+# RM2-07G no-manual-sql evidence
+# composed tool must NOT direct-write authoritative GATE-OUTPUT state
+# (install task terminal status / permit issuance outcome / target-ECU EXECUTED);
+# prerrequisite INPUT fixtures seeded per RM2-07A..D, gate OUTPUT is gate-produced.
+banned gate-output SQL fragments in tool source: 0
+=> no-manual-sql gate-output check: PASS

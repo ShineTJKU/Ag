@@ -1,0 +1,9 @@
+# RM2-07G negative scenario evidence
+# Mid-chain revocation -> downstream DENY/FREEZE, driven by production gates.
+# accept recheck: Supplier/Control/Capability/Binding DENY -> ota_install_tasks REVOKED.
+# first-step Gate C: post-accept revoke -> DENY + FROZEN.
+  PASS: P3-neg: accept DENY persisted REVOKED (post-permit revoke) revoked=1
+  PASS: S10 Gateway Accept Recheck (production) exit=0
+  PASS: S11 First-Step Recheck Gate C (production) exit=0
+  PASS: S7 OTAPermit issued (unambiguous, signed) digest=0x2ffe9d85ddb0d378064bf5f39c5b8ddef1e519a3fde482a23d28ab3da0e9680c
+  PASS: S6-production TypedAuthorization host (RM2-04P) exit=0

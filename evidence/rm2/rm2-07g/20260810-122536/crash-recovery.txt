@@ -1,0 +1,6 @@
+# RM2-07G crash-recovery evidence
+# ACK point (first irreversible step): a DENY at Gate C leaves FROZEN +
+# slot_written=false -> inactive slot / boot partition never written, so a
+# crash/restart at the ACK point never re-executes an unauthorized install.
+# operation_id is immutable (D1): a re-run cannot double-execute a terminal op.
+  PASS: P3-crash: first-step DENY FROZEN + slot_written=false (no irreversible write at ACK point) frozen=2 no_slot=2

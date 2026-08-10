@@ -1,0 +1,72 @@
+======================================================================
+RM2-07G Full Governance E2E (Full Governance E2E - OTA 治理最终门禁)
+TM2 stack: live cloud-api http://127.0.0.1:8000; RM2 test DB aegis_rm2_test:rm2_test_pw_2026@tcp(127.0.0.1:33308)/aegisdrive_rm2_test?parseTime=true&multiStatements=true
+======================================================================
+
+[P0] wiring & hygiene greps
+  PASS: P0: accept+first-step production callers in worker.go prod=2 test=0
+  PASS: P0: e2e.go orchestrator NOT in worker.go (no test-only-orchestrator in prod chain) 
+  PASS: P0: OTA_ACCEPT_REQUEST in envelope allowlist 
+  PASS: P0: OTA_FIRST_STEP_REQUEST in envelope allowlist 
+  PASS: P0: production gate present supplier_gate.go 
+  PASS: P0: production gate present oem_approval_gate.go 
+  PASS: P0: production gate present ecu_target_binding_gate.go 
+  PASS: P0: production gate present ota_permit_gate.go 
+  PASS: P0: production gate present acceptgate.go 
+  PASS: P0: production gate present firststepgate.go 
+  PASS: P0: real HTTP handler ota_supplier.go 
+  PASS: P0: real HTTP handler ota_oem.go 
+  PASS: P0: real HTTP handler ota_ecu.go 
+  PASS: P0: real HTTP handler ota_permit.go 
+  PASS: P0: no manual SQL gate-output write in this tool 
+
+[P1] front-half live HTTP chain walk (steps 1..9)
+  PASS: S1 Supplier ACTIVE status=200
+  PASS: S2 Release Proposal OPEN status=200
+  PASS: S3 setup OEM 
+  PASS: S3 OEM APPROVED status=200
+  PASS: S4 register ECU ecu-adas status=200
+  PASS: S4 register ECU ecu-body status=200
+  PASS: S4 Target ECU matched (B2) status=200
+  PASS: S5 Pre-State valid status=200
+  PASS: S6 TypedAuthorization decision ALLOW present (RM2-04P host) rows=1
+  PASS: S7 OTAPermit issued (unambiguous, signed) digest=0x2ffe9d85ddb0d378064bf5f39c5b8ddef1e519a3fde482a23d28ab3da0e9680c
+
+[P2] back-half production worker gates (steps 10..17)
+  [GO] cwd=C:\Users\29170\Desktop\AegisDrive\apps\cloud-api-go cmd= go test -tags=integration -count=1 -v -run TestProductionWiringRealDB ./internal/authorityruntime/
+    --- PASS: TestProductionWiringRealDB (0.35s)
+    PASS
+    ok  	aegisdrive/cloud-api-go/internal/authorityruntime	2.044s
+  PASS: S6-production TypedAuthorization host (RM2-04P) exit=0
+  [GO] cwd=C:\Users\29170\Desktop\AegisDrive\apps\cloud-workers-go cmd= go test -tags=integration -count=1 -v -run TestRM2_07E_AcceptRecheck ./internal/ota/
+    --- PASS: TestRM2_07E_AcceptRecheck (0.46s)
+    PASS
+    ok  	aegisdrive/cloud-workers-go/internal/ota	1.922s
+  PASS: S10 Gateway Accept Recheck (production) exit=0
+  [GO] cwd=C:\Users\29170\Desktop\AegisDrive\apps\cloud-workers-go cmd= go test -tags=integration -count=1 -v -run TestRM2_07F_FirstStepRecheck ./internal/ota/
+    --- PASS: TestRM2_07F_FirstStepRecheck (0.62s)
+    PASS
+    ok  	aegisdrive/cloud-workers-go/internal/ota	2.311s
+  PASS: S11 First-Step Recheck Gate C (production) exit=0
+  [GO] cwd=C:\Users\29170\Desktop\AegisDrive\apps\cloud-workers-go cmd= go test -tags=integration -count=1 -v -run TestOTAE2E ./internal/ota/
+        --- PASS: TestOTAE2E/FAILURE_RECEIPT_MISMATCH (0.10s)
+    PASS
+    ok  	aegisdrive/cloud-workers-go/internal/ota	1.987s
+  PASS: S12-15 Evidence/Merkle/Anchor/Settlement (E2EOrchestrator+chain reader) exit=0
+  [GO] cwd=C:\Users\29170\Desktop\AegisDrive\apps\cloud-workers-go cmd= go test -tags=integration -count=1 -v -run TestRM206CB ./internal/ota/
+    --- PASS: TestRM206CB_OTASettlementDrivesCAS (0.44s)
+    PASS
+    ok  	aegisdrive/cloud-workers-go/internal/ota	1.987s
+  PASS: S16 Capability/Eligibility CAS N->N+1 exit=0
+  PASS: S17 next-epoch read N->N+1 SUSPENDED (head=2 SUSPENDED) subject=gw-rm2-06cb-worker OTA_KEY_GRANT status=SUSPENDED
+
+[P3] negative scenario + crash recovery + regression
+  PASS: P3-neg: accept DENY persisted REVOKED (post-permit revoke) revoked=1
+  PASS: P3-crash: first-step DENY FROZEN + slot_written=false (no irreversible write at ACK point) frozen=2 no_slot=2
+
+[P4] full-stack regression (e2e_no_vehicle_test.py 19/0)
+  PASS: P4 regression PASS>=19 FAIL==0 PASS=19 FAIL=0
+
+======================================================================
+RM2-07G Full Governance E2E result: PASS=34 FAIL=0
+======================================================================
