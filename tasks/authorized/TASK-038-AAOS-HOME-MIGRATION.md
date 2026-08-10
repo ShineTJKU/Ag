@@ -5,12 +5,12 @@
 | 字段 | 值 |
 |---|---|
 | decision_status | RATIFIED |
-| implementation_status | IN_PROGRESS |
-| validation_status | UNTESTED |
-| integration_status | NOT_COMMITTED |
-| acceptance_status | NOT_REVIEWED |
+| implementation_status | COMPLETED |
+| validation_status | VALIDATED |
+| integration_status | COMMITTED |
+| acceptance_status | READY_FOR_AUDIT |
 | final_status | ACTIVE |
-| commit | NONE |
+| commit | b510a8d |
 | cr | CR-005 |
 | 能力切片 | aaos-cockpit / automotive-shell |
 | base_commit | 2716709f63dfd8a58017e6ceeb28e570bbcd4a7e |
@@ -24,6 +24,17 @@ Re-pin note: the task was resumed after TASK-042 completed the customer-facing v
 surface. The Android 15 Google AAOS image does not publish `android.car` as a required
 shared library, so TASK-038 declares it optional. This preserves installation on the
 current emulator without claiming VHAL access; Car API/VHAL remains deferred.
+
+Evidence: `evidence/current/TASK-038-AAOS-HOME-MIGRATION/20260810T135300Z/`
+
+Closure record:
+
+- implementation_commit: `b510a8d`
+- evidence_commits: `eb66c03`, normalized by `62b9ea5`
+- validation: assembleDebug PASS; lintDebug PASS; install PASS; HOME role PASS; Home key
+  focus PASS; cold-reboot resolver and foreground activity PASS
+- remediation: one manifest round added direct-boot awareness after AAOS initially retained
+  `FallbackHome` during the headless-system-user transition
 
 ## 任务目标
 
@@ -62,6 +73,7 @@ tasks/completed/**
 ./gradlew.bat :app:assembleDebug --offline
 ./gradlew.bat :app:lintDebug --offline
 adb install -r app/build/outputs/apk/debug/app-debug.apk
+adb shell cmd role add-role-holder --user 10 android.app.role.HOME com.aegisdrive.cockpit 0
 adb shell cmd package set-home-activity --user 10 com.aegisdrive.cockpit/.MainActivity
 adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME
 adb shell input keyevent KEYCODE_HOME
