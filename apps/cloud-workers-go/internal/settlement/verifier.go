@@ -179,6 +179,14 @@ func settlementTypeOf(businessType string) evidencev29.SettlementType {
 		return evidencev29.SettlementUpgrade
 	case "DIGITAL_KEY", "DIGITALKEY":
 		return evidencev29.SettlementDigitalKey
+	case "OFFLINE_DK", "OFFLINE_DK_RECONCILE":
+		// RM2-08H offline digital-key reconcile is a digital-key settlement
+		// (not a generic UPGRADE): the offline-DK reconcile handler registers the
+		// operation with business_type=OFFLINE_DK_RECONCILE (digital_key_offline
+		// _reconcile.go). Mapping it to SettlementDigitalKey keeps the on-chain
+		// settlement semantically typed as DIGITAL_KEY so an auditor reading
+		// settlement_record sees the correct domain.
+		return evidencev29.SettlementDigitalKey
 	case "V2X":
 		return evidencev29.SettlementV2XEvent
 	default:

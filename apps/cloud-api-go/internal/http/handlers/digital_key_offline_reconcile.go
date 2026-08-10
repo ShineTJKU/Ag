@@ -222,6 +222,18 @@ ON DUPLICATE KEY UPDATE operation_id = operation_id`, req.OperationID, req.Lease
 
 	// Decision #2: evidence bridge.
 	evidenceIDs, evErr := h.bridgeReconcileToEvidence(r.Context(), req, res, binding)
+	// Advance the reconcile operation RECEIVED -> EVIDENCED (the canonical OTA
+	// chain contract: an orchestrator advances the ledger only to EVIDENCED -
+	// evidence recorded; the shared settlement-feedback-worker drives SETTLED ..
+	// COMPLETED after re-verifying real-chain finality). Without this, the
+	// worker's monotone canAdvance() rejects RECEIVED -> SETTLED and the
+	// offline-DK settlement can never leave PENDING_CHAIN. Idempotent: an
+	// already-advanced operation is a no-op (at-least-once re-delivery).
+	if req.OperationID != "" && evErr == nil {
+		if aerr := h.advanceOfflineDKOperationEVIDENCED(r.Context(), req.OperationID); aerr != nil {
+			slog.Error("offline dk reconcile: advance operation to EVIDENCED", "op", req.OperationID, "err", aerr.Error())
+		}
+	}
 
 	// Decision #3: settlement/transition.
 	stmt, seErr := h.persistOfflineDKSettlement(r.Context(), req.LeaseID, req.OperationID, res, binding)
@@ -444,4 +456,52 @@ func reasonFromReconcile(res digitalkeyofflinereconciler.ReconcileResult) string
 		return fmt.Sprintf("reconcile produced %d reconciled slots; lease status %s", res.Reconciled, res.LeaseStatus)
 	}
 	return fmt.Sprintf("reconcile produced no settled slots; lease status %s", res.LeaseStatus)
+}
+
+// advanceOfflineDKOperationEVIDENCED moves the reconcile operation from RECEIVED
+// to EVIDENCED (monotone, mirroring OTA's opCanAdvance): evidence for the
+// reconcile batch was recorded, so EVIDENCED is the truthful current lifecycle
+// state and is the exact pre-state the settlement-feedback-worker's
+// canAdvance(EVIDENCED, SETTLED) accepts (settlement/store.go). Idempotent and
+// fail-safe: an operation already at EVIDENCED or later, or with an unknown
+// earlier current status, is left unchanged (no regression, no BLOCK on
+// re-delivery). Uses a CAS guard (WHERE status = ?) so a concurrent advance is
+// never double-applied.
+func (h *Handlers) advanceOfflineDKOperationEVIDENCED(ctx context.Context, operationID string) error {
+	if h.DB == nil {
+		return errors.New("offline dk reconcile: db not configured")
+	}
+	var cur string
+	err := h.DB.QueryRowContext(ctx,
+		`SELECT status FROM operations WHERE operation_id = ?`, operationID).Scan(&cur)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil // no operation row registered - nothing to advance
+	}
+	if err != nil {
+		return err
+	}
+	const evidenced = "EVIDENCED"
+	if cur == evidenced {
+		return nil
+	}
+	// forward-order guard: only a status that precedes EVIDENCED in the up83
+	// 16-state machine is advanced (up83.go order: RECEIVED .. EVIDENCED). Any
+	// later current status is a no-op (at-least-once re-delivery).
+	preceded := false
+	for _, s := range []string{"RECEIVED", "AUTHORIZING", "AUTHORIZED", "DENIED",
+		"EXECUTING", "EXECUTED", "EVIDENCED"} {
+		if s == cur {
+			preceded = true
+			break
+		}
+	}
+	if !preceded {
+		return nil
+	}
+	if _, err = h.DB.ExecContext(ctx,
+		`UPDATE operations SET status = ? WHERE operation_id = ? AND status = ?`,
+		evidenced, operationID, cur); err != nil {
+		return fmt.Errorf("offline dk reconcile: advance operation %s to EVIDENCED: %w", operationID, err)
+	}
+	return nil
 }
