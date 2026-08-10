@@ -1,0 +1,27 @@
+
+      Window #3: WindowStateAnimator{156c5be TopCarSystemBar}
+      Window #6: WindowStateAnimator{5b7f35 BottomCarSystemBar}
+  mCurrentFocus=null
+  mObscuringWindow=Window{eb5f744 u0 com.android.car.cluster.home/com.android.car.cluster.home.ClusterHomeActivity}
+  mCurrentFocus=Window{7f3b029 u0 com.android.car.cluster.osdouble/com.android.car.cluster.osdouble.ClusterOsDoubleActivity}
+  mObscuringWindow=null
+  mCurrentFocus=Window{2a88e8d u10 com.aegisdrive.cockpit/com.aegisdrive.cockpit.MainActivity}
+  mObscuringWindow=Window{2a88e8d u10 com.aegisdrive.cockpit/com.aegisdrive.cockpit.MainActivity}
+    mTopGestureHost=Window{c98ddf8 u0 TopCarSystemBar}
+        mWindowContainer=Window{f5e4ac2 u0 BottomCarSystemBar}
+        mWindowContainer=Window{c98ddf8 u0 TopCarSystemBar}
+        mControl=InsetsSourceControl mId=295b0001 mType=navigationBars mLeash=Surface(name=Surface(name=f5e4ac2 BottomCarSystemBar)/@0xe78c381 - animation-leash of insets_animation)/@0x6010458 mInitiallyVisible=true mSurfacePosition=Point(0, 696) mInsetsHint=Insets{left=0, top=0, right=0, bottom=0} mSkipAnimationOnce=false mImeStatsToken=null
+        mWindowContainer=Window{f5e4ac2 u0 BottomCarSystemBar}
+        mAdapter=ControlAdapter mCapturedLeash=Surface(name=Surface(name=f5e4ac2 BottomCarSystemBar)/@0xe78c381 - animation-leash of insets_animation)/@0x6010458
+        mControl=InsetsSourceControl mId=295b0000 mType=statusBars mLeash=Surface(name=Surface(name=c98ddf8 TopCarSystemBar)/@0xbc2bc26 - animation-leash of insets_animation)/@0x1d1d9b1 mInitiallyVisible=true mSurfacePosition=Point(0, 0) mInsetsHint=Insets{left=0, top=76, right=0, bottom=0} mSkipAnimationOnce=false mImeStatsToken=null
+        mWindowContainer=Window{c98ddf8 u0 TopCarSystemBar}
+        mAdapter=ControlAdapter mCapturedLeash=Surface(name=Surface(name=c98ddf8 TopCarSystemBar)/@0xbc2bc26 - animation-leash of insets_animation)/@0x1d1d9b1
+  Window #2 Window{f5e4ac2 u0 BottomCarSystemBar}:
+      mLeash=Surface(name=Surface(name=f5e4ac2 BottomCarSystemBar)/@0xe78c381 - animation-leash of insets_animation)/@0x6010458 mAnimationType=insets_animation
+        ControlAdapter mCapturedLeash=Surface(name=Surface(name=f5e4ac2 BottomCarSystemBar)/@0xe78c381 - animation-leash of insets_animation)/@0x6010458
+    WindowStateAnimator{5b7f35 BottomCarSystemBar}:
+  Window #5 Window{c98ddf8 u0 TopCarSystemBar}:
+      mLeash=Surface(name=Surface(name=c98ddf8 TopCarSystemBar)/@0xbc2bc26 - animation-leash of insets_animation)/@0x1d1d9b1 mAnimationType=insets_animation
+        ControlAdapter mCapturedLeash=Surface(name=Surface(name=c98ddf8 TopCarSystemBar)/@0xbc2bc26 - animation-leash of insets_animation)/@0x1d1d9b1
+    WindowStateAnimator{156c5be TopCarSystemBar}:
+

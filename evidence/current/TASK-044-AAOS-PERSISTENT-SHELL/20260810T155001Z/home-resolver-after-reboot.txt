@@ -1,0 +1,37 @@
+priority=0 preferredOrder=0 match=0x108000 specificIndex=-1 isDefault=true
+ActivityInfo:
+  name=com.aegisdrive.cockpit.MainActivity
+  packageName=com.aegisdrive.cockpit
+  enabled=true exported=true directBootAware=false
+  taskAffinity=com.aegisdrive.cockpit targetActivity=null persistableMode=PERSIST_ROOT_ONLY
+  launchMode=LAUNCH_SINGLE_TASK flags=0x10234 privateFlags=0x2 theme=0x0
+  screenOrientation=0 configChanges=0x3 softInputMode=0x0
+  lockTaskLaunchMode=LOCK_TASK_LAUNCH_MODE_DEFAULT
+  resizeMode=RESIZE_MODE_RESIZEABLE_VIA_SDK_VERSION
+  knownActivityEmbeddingCerts={}
+  requireContentUriPermissionFromCaller=CONTENT_URI_PERMISSION_NONE
+  ApplicationInfo:
+    packageName=com.aegisdrive.cockpit
+    labelRes=0x0 nonLocalizedLabel=AegisDrive icon=0x0 banner=0x0
+    processName=com.aegisdrive.cockpit
+    taskAffinity=com.aegisdrive.cockpit
+    uid=1010248 flags=0x28883e46 privateFlags=0x8c001000 theme=0x7f0d0005
+    requiresSmallestWidthDp=0 compatibleWidthLimitDp=0 largestWidthLimitDp=0
+    sourceDir=/data/app/~~8QrN6oTJotyVMOlxuOSqaA==/com.aegisdrive.cockpit-F975WxDpIggClhJJ0LEhxA==/base.apk
+    seinfo=default:targetSdkVersion=35
+    seinfoUser=:complete
+    dataDir=/data/user/10/com.aegisdrive.cockpit
+    deviceProtectedDataDir=/data/user_de/10/com.aegisdrive.cockpit
+    credentialProtectedDataDir=/data/user/10/com.aegisdrive.cockpit
+    enabled=true minSdkVersion=29 targetSdkVersion=35 versionCode=1 targetSandboxVersion=1
+    supportsRtl=false
+    fullBackupContent=true
+    crossProfile=false
+    networkSecurityConfigRes=0x7f0f0000
+    HiddenApiEnforcementPolicy=2
+    usesNonSdkApi=false
+    allowsPlaybackCapture=true
+    nativeHeapZeroInitialized=0
+    enableOnBackInvokedCallback=false
+    allowCrossUidActivitySwitchFromBelow=true
+    createTimestamp=178741

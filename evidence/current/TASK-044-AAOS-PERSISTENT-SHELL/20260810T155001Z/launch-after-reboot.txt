@@ -1,0 +1,8 @@
+Starting: Intent { cmp=com.aegisdrive.cockpit/.MainActivity }
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.aegisdrive.cockpit/.MainActivity
+TotalTime: 0
+WaitTime: 901
+Complete

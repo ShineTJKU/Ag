@@ -1,0 +1,5 @@
+
+Algorithm : SHA256
+Hash      : B0ECBECB71B08F5BE91BC3DBA3B3FAFAF4F23929E4A2B2E8B59915B55C357CFB
+Path      : C:\Users\29170\Desktop\AegisDrive\deliverables\aaos-cockpit\AegisDrive-Cockpit-Horizon-v0.1.0-debug.apk
+

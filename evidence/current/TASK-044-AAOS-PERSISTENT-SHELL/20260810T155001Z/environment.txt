@@ -1,0 +1,15 @@
+host_os=Windows
+timezone=Asia/Shanghai
+avd=Automotive_1408p_landscape
+display_0=1408x792
+android=15
+build_fingerprint=google/sdk_gcar_x86_64/emulator_car64_x86_64:15/AAI5.260516.001.A1/15446886:userdebug/test-keys
+foreground_user=10
+systemui_user=0
+application_id=com.aegisdrive.cockpit
+activity=com.aegisdrive.cockpit/.MainActivity
+task_base_commit=1394d07
+authorization_commit=9583c65
+feature_commit=26958b0
+polish_commit=6025a9e
+

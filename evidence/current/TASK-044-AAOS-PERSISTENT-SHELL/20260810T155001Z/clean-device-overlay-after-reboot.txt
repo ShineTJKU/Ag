@@ -1,0 +1,6 @@
+
+[ ] com.android.car.systemui.systembar.persistency.immersive_with_nav
+[x] com.android.car.systemui.systembar.transparency.statusbar.translucent
+[x] com.android.car.systemui.systembar.transparency.navbar.translucent
+[x] com.android.car.systemui.systembar.persistency.immersive
+

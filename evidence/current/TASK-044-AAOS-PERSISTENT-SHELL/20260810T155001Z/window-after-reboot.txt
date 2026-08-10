@@ -1,0 +1,16 @@
+
+      Window #1: WindowStateAnimator{38c33b1 TopCarSystemBar}
+      Window #4: WindowStateAnimator{c87b004 BottomCarSystemBar}
+  mCurrentFocus=null
+  mObscuringWindow=null
+  mCurrentFocus=null
+  mObscuringWindow=null
+        mWindowContainer=Window{9f0ebb0 u0 BottomCarSystemBar}
+        mWindowContainer=Window{3f0fcfe u0 TopCarSystemBar}
+        mWindowContainer=Window{9f0ebb0 u0 BottomCarSystemBar}
+        mWindowContainer=Window{3f0fcfe u0 TopCarSystemBar}
+  Window #2 Window{9f0ebb0 u0 BottomCarSystemBar}:
+    WindowStateAnimator{c87b004 BottomCarSystemBar}:
+  Window #5 Window{3f0fcfe u0 TopCarSystemBar}:
+    WindowStateAnimator{38c33b1 TopCarSystemBar}:
+

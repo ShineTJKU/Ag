@@ -1,0 +1,9 @@
+apps/aaos-cockpit/app/src/main/java/com/aegisdrive/cockpit/MainActivity.kt
+apps/aaos-cockpit/app/src/main/assets/vehicle/index.html
+apps/aaos-cockpit/app/src/main/res/values/styles.xml
+deliverables/aaos-cockpit/AegisDrive-Cockpit-Horizon-v0.1.0-debug.apk
+deliverables/aaos-cockpit/README.md
+docs/project-management/AAOS_OEM_HMI_REMEDIATION_PLAN.md
+tasks/authorized/TASK-044-AAOS-PERSISTENT-SHELL.md
+evidence/current/TASK-044-AAOS-PERSISTENT-SHELL/20260810T155001Z/**
+

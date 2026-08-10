@@ -1,0 +1,25 @@
+TASK-044 acceptance commands (PowerShell)
+
+apps/aaos-cockpit/gradlew.bat testDebugUnitTest assembleDebug --console=plain
+adb install -r deliverables/aaos-cockpit/AegisDrive-Cockpit-Horizon-v0.1.0-debug.apk
+adb shell cmd package set-home-activity --user 10 com.aegisdrive.cockpit/.MainActivity
+adb shell am start --display 0 --user 10 -W -n com.aegisdrive.cockpit/.MainActivity
+adb shell cmd overlay enable --user 0 com.android.car.systemui.systembar.transparency.statusbar.translucent
+adb shell cmd overlay enable --user 0 com.android.car.systemui.systembar.transparency.navbar.translucent
+adb shell cmd overlay enable --user 0 com.android.car.systemui.systembar.persistency.immersive
+adb reboot
+adb shell getprop sys.boot_completed
+adb shell cmd user list
+adb shell cmd package resolve-activity --user 10 -a android.intent.action.MAIN -c android.intent.category.HOME
+adb shell cmd overlay list --user 0
+adb shell pidof com.android.systemui
+adb shell dumpsys window windows
+adb shell screencap -p /sdcard/task044-clean-reboot-pass.png
+adb pull /sdcard/task044-clean-reboot-pass.png evidence/current/TASK-044-AAOS-PERSISTENT-SHELL/20260810T155001Z/clean-device-home-after-reboot.png
+Get-FileHash -Algorithm SHA256 deliverables/aaos-cockpit/AegisDrive-Cockpit-Horizon-v0.1.0-debug.apk
+
+Environment remediation replay:
+adb emu kill
+emulator -avd Automotive_1408p_landscape -no-snapshot-load
+emulator -avd Automotive_1408p_landscape -wipe-data -no-snapshot-load
+
