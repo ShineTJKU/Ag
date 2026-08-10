@@ -107,8 +107,12 @@ def main():
     ok("N2 forged receipt NOT matched (reconciled=0)",data.get("reconciled")==0,"reconciled=%s msg=%s"%(data.get("reconciled"),data.get("message") or ""))
     ok("N2 forged receipt flags dispute",data.get("disputed") is True,"disputed=%s"%data.get("disputed"))
     c2=conn.cursor()
-    c2.execute("SELECT event_type FROM evidence_events WHERE operation_id=%s",(op_forged,))
-    ev=[r[0] for r in c2.fetchall()]
+    ev=[]
+    for _ in range(8):
+        c2.execute("SELECT event_type FROM evidence_events WHERE operation_id=%s",(op_forged,))
+        ev=[r[0] for r in c2.fetchall()]
+        if ev: break
+        time.sleep(1)
     ok("N2 emits OFFLINE_DK_RECONCILE_INVALID (not _OK)","OFFLINE_DK_RECONCILE_INVALID" in ev and "OFFLINE_DK_RECONCILE_OK" not in ev,"ev=%s"%ev)
     c2.execute("SELECT status FROM offline_dk_leases WHERE lease_id=%s",(lease_id,))
     lrow=c2.fetchone()
