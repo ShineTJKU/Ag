@@ -137,7 +137,8 @@ func NewRouter(h *handlers.Handlers, chainRegistry *besu.Registry, outboxWorker 
 			r.Post("/digital-key/authorizations", h.CreateDigitalKeyAuthorization)
 			r.Get("/digital-key/authorizations", h.ListDigitalKeyAuthorizations)
 			r.Post("/digital-key/authorizations/{key_id}/revoke", h.RevokeDigitalKeyAuthorization)
-		r.Post("/digital-key/offline-lease/issue", h.IssueOfflineDKLease)
+			r.Post("/digital-key/offline-lease/issue", h.IssueOfflineDKLease)
+			r.Post("/digital-key/offline-lease/reconcile", h.ReconcileOfflineDK) // RM2-08H reconnect reconciliation HTTP surface
 
 			// OTA protected routes (admin operations)
 			r.Route("/ota/releases", func(r chi.Router) {

@@ -7,6 +7,7 @@ import (
 	"aegisdrive/cloud-api-go/internal/application/auditunifiedsvc"
 	"aegisdrive/cloud-api-go/internal/application/audstatussvc"
 	"aegisdrive/cloud-api-go/internal/application/authsvc"
+	"aegisdrive/cloud-api-go/internal/application/digitalkeyoffline"
 	"aegisdrive/cloud-api-go/internal/application/digitalkeyopssvc"
 	"aegisdrive/cloud-api-go/internal/application/evidencesvc"
 	"aegisdrive/cloud-api-go/internal/application/healthmatrixsvc"
@@ -45,6 +46,12 @@ type Handlers struct {
 	OperationSvc        *operationssvc.Service      // P0-1 operations ledger
 	AuthorizationHost   *authorityruntime.AuthorizationHost
 	OTAPermitSigner     authorityruntime.OTAPermitSigner
+
+	// OfflineDKResolveKey is the trusted device-key source for offline DK reconcile
+	// (RM2-08H). It MUST NOT be a self-presented key. When nil, offline reconciliation
+	// fails closed (every slot resolving a key -> INVALID_DEVICE_KEY_UNRESOLVED).
+	// The expected field type (soft alias) -- cloud-api-go offline resolver signature.
+	OfflineDKResolveKey digitalkeyoffline.KeyResolver
 }
 
 // NewHandlers creates a Handlers with the provided dependencies.
