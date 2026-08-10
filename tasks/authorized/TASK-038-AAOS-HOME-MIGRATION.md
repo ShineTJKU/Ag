@@ -13,12 +13,12 @@
 | commit | NONE |
 | cr | CR-005 |
 | 能力切片 | aaos-cockpit / automotive-shell |
-| base_commit | 36a59b5 |
+| base_commit | ea740c11cd0cde655deeca2eb9cfbd1c0cd66d06 |
 | max_remediation_rounds | 2 |
 
 ## 基础提交
 
-BASE_COMMIT = `36a59b5`
+BASE_COMMIT = `ea740c11cd0cde655deeca2eb9cfbd1c0cd66d06`
 
 ## 任务目标
 
