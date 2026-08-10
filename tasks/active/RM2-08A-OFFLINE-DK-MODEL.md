@@ -13,7 +13,7 @@
 | cr | RM2_P2_SEQUENCING_FULL_CLOSURE（§3）+ RM2_P2_SCOPE_DECISIONS（H/I） |
 | 能力切片 | digital-key/offline-dk-model |
 | 授权 | kanban RM2-08A claimed 时；开发授权 = YES（本卡明确含开发授权字样） |
-| migration | RM2 RESERVED 80..82 ∪ 84..89 域内 claim 新号（离线 DK 用 M8 域） |
+| migration | **up90**（RM2 reserved 已扩展 90..99；登记 claim：90=RM2-08A offline_dk_leases/use_slots，治理文件 RM2_MIGRATION_LINE_DECISION.md 2026-08-10 更新） |
 | max_remediation_rounds | 2 |
 
 ## 基础提交

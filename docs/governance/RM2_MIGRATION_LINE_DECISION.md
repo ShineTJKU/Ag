@@ -17,7 +17,13 @@ CANONICAL CURRENT:
 1..59 ∪ 64..79 ∪ 83
 
 RM2 RESERVED:
-80..82 ∪ 84..89
+  80..82 ∪ 84..89  →  全部消耗（80 control_state / 81 checkpoint / 82 eligibility / 83 typed_auth /
+  84 risk / 85 capability_epoch / 86 suppliers / 87 oem / 88 ecu / 89 pre_state+permit）
+  90..99 = RM2 reserved namespace（EXTENDED 2026-08-10，RM2-08A 起）
+
+RM2 ASSIGNED (2026-08-10 更新):
+  83: RM2-04       85: RM2-06       86: RM2-07A      87: RM2-07B
+  88: RM2-07C      89: RM2-07D      90: RM2-08A（offline_dk_leases/use_slots）← CLAIMED
 
 LEGACY 63..67:
 must not be replayed, renumbered, or silently merged.
