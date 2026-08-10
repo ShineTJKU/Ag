@@ -1,3 +1,1 @@
-
-      topResumedActivity=ActivityRecord{8c671ca u10 com.aegisdrive.cockpit/.MainActivity t1000036}
-
+topResumedActivity=ActivityRecord{8c671ca u10 com.aegisdrive.cockpit/.MainActivity t1000036}
