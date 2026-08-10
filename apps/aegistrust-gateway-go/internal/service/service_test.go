@@ -103,6 +103,71 @@ func TestUnsignedIngressDenied(t *testing.T) {
 	}
 }
 
+func TestSnapshotReturnsGatewayV2Contract(t *testing.T) {
+	ctx := context.Background()
+	path := filepath.Join(t.TempDir(), "gateway.db")
+	j, err := journal.Open(ctx, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer j.Close()
+	cloudKey, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	if err != nil {
+		t.Fatal(err)
+	}
+	controlServer := activeControlServer()
+	defer controlServer.Close()
+	cfg := config.Config{
+		DatabasePath:         path,
+		GatewayID:            "gateway-snapshot-1",
+		AuthorityTrustAnchor: publicKeyPEM(t, &cloudKey.PublicKey),
+		KeriVerifierURL:      controlServer.URL,
+		VehicleAdapter:       "simulator",
+		KeyProvider:          "file-explicit",
+	}
+	g, err := New(cfg, j)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer g.Close()
+
+	resp := httptest.NewRecorder()
+	g.Handler().ServeHTTP(resp, httptest.NewRequest(http.MethodGet, "/api/v2/gateway/presentation/snapshot", nil))
+	if resp.Code != http.StatusOK {
+		t.Fatalf("snapshot status=%d body=%s", resp.Code, resp.Body.String())
+	}
+	var payload map[string]json.RawMessage
+	if err := json.Unmarshal(resp.Body.Bytes(), &payload); err != nil {
+		t.Fatalf("snapshot json: %v", err)
+	}
+	for _, field := range []string{"gateway_id", "source", "observed_at", "connectivity", "signals", "events", "interactive", "terminal_verified"} {
+		if _, ok := payload[field]; !ok {
+			t.Fatalf("snapshot missing %q: %s", field, resp.Body.String())
+		}
+	}
+	if _, legacy := payload["gateway_state"]; legacy {
+		t.Fatalf("snapshot returned legacy gateway_state: %s", resp.Body.String())
+	}
+	var source string
+	if err := json.Unmarshal(payload["source"], &source); err != nil || source != "gateway-v2" {
+		t.Fatalf("snapshot source=%q err=%v", source, err)
+	}
+	var observedAt int64
+	if err := json.Unmarshal(payload["observed_at"], &observedAt); err != nil || observedAt <= 0 {
+		t.Fatalf("snapshot observed_at=%d err=%v", observedAt, err)
+	}
+	var signals struct {
+		Gear string `json:"gear"`
+	}
+	if err := json.Unmarshal(payload["signals"], &signals); err != nil || signals.Gear != "UNKNOWN" {
+		t.Fatalf("snapshot signals=%+v err=%v", signals, err)
+	}
+	var interactive bool
+	if err := json.Unmarshal(payload["interactive"], &interactive); err != nil || interactive {
+		t.Fatalf("snapshot must be non-interactive until vehicle signals are available: %v", err)
+	}
+}
+
 func publicKeyPEM(t *testing.T, pub *ecdsa.PublicKey) string {
 	t.Helper()
 	b, err := x509.MarshalPKIXPublicKey(pub)

@@ -15,6 +15,7 @@ import (
 	"aegisdrive/aegistrust-gateway/internal/authority"
 	"aegisdrive/aegistrust-gateway/internal/config"
 	"aegisdrive/aegistrust-gateway/internal/journal"
+	"aegisdrive/aegistrust-gateway/internal/presentation"
 	protocol "aegisdrive/authorityprotocol"
 )
 
@@ -180,11 +181,28 @@ func (g *Gateway) snapshot(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusMethodNotAllowed, "METHOD_NOT_ALLOWED")
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]any{
-		"gateway_state": map[string]any{"gateway_id": g.cfg.GatewayID, "ready": g.Readiness(r.Context()).Ready},
-		"source":        "gateway-journal",
-		"observed_at":   time.Now().UTC(),
-	})
+	now := time.Now().UTC()
+	readiness := g.Readiness(r.Context())
+	connectivity := presentation.ConnectivityOffline
+	if readiness.Ready {
+		connectivity = presentation.ConnectivityOnline
+	}
+	// The current Gateway runtime has no vehicle signal provider attached to this
+	// read-only presentation endpoint. Use explicit unknown values so the client
+	// cannot infer parked/interactive or terminal success from zero values.
+	snapshot := presentation.BuildSnapshot(presentation.GatewayInput{
+		GatewayID:    g.cfg.GatewayID,
+		Source:       presentation.GatewaySource,
+		ObservedAt:   now,
+		Connectivity: connectivity,
+		Signals:      presentation.VehicleSignals{Gear: "UNKNOWN"},
+		Events:       []presentation.OperationEvent{},
+	}, now)
+	if err := presentation.ValidateSnapshot(snapshot); err != nil {
+		writeError(w, http.StatusServiceUnavailable, "SNAPSHOT_UNAVAILABLE")
+		return
+	}
+	writeJSON(w, http.StatusOK, snapshot)
 }
 
 func parsePublicKey(pemText string) (*ecdsa.PublicKey, error) {
