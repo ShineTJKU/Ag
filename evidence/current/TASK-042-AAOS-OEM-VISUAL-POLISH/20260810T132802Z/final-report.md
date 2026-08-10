@@ -26,6 +26,8 @@ Gateway, Vehicle Service, or VHAL actuation.
 
 ## Boundary assessment
 
-Only the authorized task document, AAOS activity UI, vehicle environment styling, and
-current evidence were changed. No VHAL, Vehicle Service, Gateway transport, public schema,
-dependency, manifest, or build configuration change is included.
+The implementation diff from `064e02a` to `0dc92c5` contains only the AAOS activity UI and
+vehicle environment styling. The task base was repinned to the actual feature parent after
+a concurrent RM2 commit landed between authorization and implementation. No VHAL, Vehicle
+Service, Gateway transport, public schema, dependency, manifest, or build configuration
+change is included.
