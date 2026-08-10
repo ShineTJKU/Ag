@@ -50,6 +50,16 @@ class MainActivity : Activity() {
     private lateinit var trustExecutionDetail: TextView
     private lateinit var trustEvidenceDetail: TextView
     private lateinit var trustTransitionDetail: TextView
+    private lateinit var lightingControlsView: View
+    private lateinit var featureSheetView: View
+    private lateinit var featureTitleValue: TextView
+    private lateinit var featureStatusValue: TextView
+    private lateinit var featureFlowValue: TextView
+    private lateinit var featureDetailValue: TextView
+    private lateinit var featureReceiptValue: TextView
+    private val featureTabViews = linkedMapOf<String, TextView>()
+    private var selectedFeature = "VEHICLE"
+    private var currentSnapshot: GatewaySnapshot? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -84,6 +94,7 @@ class MainActivity : Activity() {
     private fun renderGateway(state: GatewayState) {
         when (state) {
             GatewayState.Loading -> {
+                currentSnapshot = null
                 setBadge("正在连接", palette.amber, palette.amberSurface)
                 setGatewayValues("Gateway V2", "Connecting…", "Waiting for observed_at", "Read-only while loading")
                 vehicleContextView.text = "-- km/h"
@@ -91,11 +102,14 @@ class MainActivity : Activity() {
                 vehicleBatteryView.text = "--%"
                 recentEventValue.text = "No operation event"
                 setTrustValues("Awaiting snapshot", "Awaiting live event", "Awaiting receipt", "No verified terminal")
+                refreshFeatureSheet()
             }
             GatewayState.NoEndpoint -> {
+                currentSnapshot = null
                 setBadge("未连接", palette.amber, palette.amberSurface)
                 setGatewayValues("Gateway V2 only", "No endpoint configured", "Unavailable", "Blocked")
                 setTrustValues("Endpoint required", "No execution context", "No evidence", "No verified terminal")
+                refreshFeatureSheet()
             }
             is GatewayState.Online -> renderSnapshot(state.snapshot, true)
             is GatewayState.Stale -> renderSnapshot(state.snapshot, false)
@@ -104,21 +118,30 @@ class MainActivity : Activity() {
                 setGatewayValues("Gateway V2", "Offline", "Last known snapshot", "Read-only / blocked")
                 state.snapshot?.let { renderSnapshot(it, false) }
                 if (state.snapshot == null) setTrustValues("No snapshot", "No execution context", "No evidence", "No verified terminal")
+                if (state.snapshot == null) {
+                    currentSnapshot = null
+                    refreshFeatureSheet()
+                }
             }
             is GatewayState.InvalidPayload -> {
+                currentSnapshot = null
                 setBadge("快照异常", palette.amber, palette.amberSurface)
                 setGatewayValues("Gateway V2", state.reason, "Payload not verifiable", "Blocked")
                 setTrustValues("Source not trusted", "Execution blocked", "Evidence unavailable", "No verified terminal")
+                refreshFeatureSheet()
             }
             is GatewayState.Error -> {
+                currentSnapshot = null
                 setBadge("网关异常", palette.amber, palette.amberSurface)
                 setGatewayValues("Gateway V2", state.reason, "Unavailable", "Blocked")
                 setTrustValues("Source unavailable", "Execution blocked", "Evidence unavailable", "No verified terminal")
+                refreshFeatureSheet()
             }
         }
     }
 
     private fun renderSnapshot(snapshot: GatewaySnapshot, live: Boolean) {
+        currentSnapshot = snapshot
         val now = System.currentTimeMillis() / 1000L
         setBadge(if (live) "网关在线" else "历史快照", if (live) palette.green else palette.amber, if (live) palette.greenSurface else palette.amberSurface)
         val connection = "${snapshot.connectivity.name} · ${snapshot.gatewayId}"
@@ -139,6 +162,7 @@ class MainActivity : Activity() {
             if (receipt) "Receipt present · ${event?.receiptId}" else "Awaiting receipt",
             if (snapshot.safeTerminalVerified(now)) "Terminal receipt verified" else "No verified terminal"
         )
+        refreshFeatureSheet()
     }
 
     private fun setBadge(text: String, color: Int, background: Int) {
@@ -176,6 +200,10 @@ class MainActivity : Activity() {
             settings.cacheMode = WebSettings.LOAD_DEFAULT
             isVerticalScrollBarEnabled = false
             isHorizontalScrollBarEnabled = false
+            isClickable = false
+            isFocusable = false
+            isFocusableInTouchMode = false
+            setOnTouchListener { _, _ -> true }
             overScrollMode = View.OVER_SCROLL_NEVER
             webViewClient = object : WebViewClient() {
                 override fun shouldInterceptRequest(view: WebView?, request: WebResourceRequest?): WebResourceResponse? {
@@ -226,16 +254,36 @@ class MainActivity : Activity() {
             setMargins(0, dp(58), dp(26), 0)
         })
 
-        root.addView(lightingControls(context), FrameLayout.LayoutParams(
+        lightingControlsView = lightingControls(context)
+        root.addView(lightingControlsView, FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.WRAP_CONTENT, dp(58)
         ).apply {
-            gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
+            gravity = Gravity.BOTTOM or Gravity.END
+            rightMargin = dp(24)
+            bottomMargin = dp(18)
+        })
+
+        featureSheetView = featureSheet(context)
+        root.addView(featureSheetView, FrameLayout.LayoutParams(
+            dp(520), dp(116)
+        ).apply {
+            gravity = Gravity.BOTTOM or Gravity.END
+            rightMargin = dp(24)
+            bottomMargin = dp(18)
+        })
+
+        root.addView(functionNavigation(context), FrameLayout.LayoutParams(
+            dp(360), dp(58)
+        ).apply {
+            gravity = Gravity.BOTTOM or Gravity.START
+            leftMargin = dp(24)
             bottomMargin = dp(18)
         })
 
         root.addView(hiddenGatewayBindings(context), FrameLayout.LayoutParams(1, 1).apply {
             gravity = Gravity.BOTTOM or Gravity.END
         })
+        selectFeature("VEHICLE")
         return root
     }
 
@@ -244,7 +292,7 @@ class MainActivity : Activity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(10), 0, dp(10), 0)
-            background = rounded(Color.argb(72, 5, 47, 78), 14)
+            background = glass(48, 72, 14)
             contentDescription = "Vehicle status strip"
         }
 
@@ -300,7 +348,7 @@ class MainActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.END
             setPadding(dp(12), dp(8), dp(12), dp(8))
-            background = rounded(Color.argb(82, 5, 43, 71), 16)
+            background = glass(58, 84, 16)
             contentDescription = "Gateway trust capsule"
         }
         capsule.addView(pill("正在连接", Color.rgb(255, 205, 122), Color.argb(110, 98, 62, 20)).apply {
@@ -327,7 +375,7 @@ class MainActivity : Activity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
             setPadding(dp(7), dp(6), dp(7), dp(6))
-            background = rounded(Color.argb(138, 4, 42, 69), 18)
+            background = glass(82, 92, 18)
             contentDescription = "Read-only lighting controls"
         }
         listOf(
@@ -341,7 +389,7 @@ class MainActivity : Activity() {
                 orientation = if (index == 0) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
                 setPadding(dp(14), dp(5), dp(14), dp(5))
-                background = rounded(if (item.third) Color.rgb(10, 142, 220) else Color.TRANSPARENT, 12)
+                background = rounded(if (item.third) Color.argb(186, 10, 142, 220) else Color.TRANSPARENT, 12)
                 contentDescription = "${item.first} ${item.second}，只读"
                 isClickable = false
             }
@@ -358,6 +406,140 @@ class MainActivity : Activity() {
             ))
         }
         return controls
+    }
+
+    private fun functionNavigation(context: Context): View {
+        val navigation = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            setPadding(dp(5), dp(5), dp(5), dp(5))
+            background = glass(88, 104, 18)
+            contentDescription = "AegisDrive function island"
+        }
+        listOf(
+            "VEHICLE" to "车辆",
+            "OTA" to "OTA升级",
+            "DK" to "数字钥匙",
+            "V2X" to "V2X",
+            "TRUST" to "信任链"
+        ).forEach { (key, title) ->
+            val tab = label(title, 10f, Color.argb(220, 239, 250, 253), true).apply {
+                gravity = Gravity.CENTER
+                isClickable = true
+                isFocusable = true
+                contentDescription = "$title，只读功能演示"
+                setOnClickListener { selectFeature(key) }
+            }
+            featureTabViews[key] = tab
+            navigation.addView(tab, LinearLayout.LayoutParams(0, dp(46), 1f))
+        }
+        return navigation
+    }
+
+    private fun featureSheet(context: Context): View {
+        val sheet = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16), dp(12), dp(16), dp(10))
+            background = glass(104, 118, 18)
+            contentDescription = "Read-only Gateway function detail"
+            visibility = View.GONE
+        }
+        val header = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        header.addView(label("OTA升级", 15f, Color.WHITE, true).apply {
+            featureTitleValue = this
+        }, LinearLayout.LayoutParams(0, dp(28), 1f))
+        header.addView(pill("等待真实事件", palette.amber, Color.argb(92, 89, 58, 20)).apply {
+            featureStatusValue = this
+        })
+        sheet.addView(header)
+        sheet.addView(label("签名验证  →  云端许可  →  分块校验  →  安装证明", 11f, Color.rgb(151, 234, 246), true).apply {
+            featureFlowValue = this
+            setPadding(0, dp(7), 0, dp(5))
+        })
+        sheet.addView(label("当前快照尚无该域事件", 11f, Color.WHITE, false).apply {
+            featureDetailValue = this
+        })
+        sheet.addView(label("仅展示 Gateway 证据，不在车机执行写操作", 10f, Color.argb(205, 218, 239, 245), false).apply {
+            featureReceiptValue = this
+            setPadding(0, dp(3), 0, 0)
+        })
+        return sheet
+    }
+
+    private fun selectFeature(key: String) {
+        selectedFeature = key
+        featureTabViews.forEach { (tabKey, tab) ->
+            val selected = tabKey == key
+            tab.setTextColor(if (selected) Color.WHITE else Color.argb(205, 222, 241, 247))
+            tab.background = rounded(if (selected) Color.argb(184, 10, 143, 220) else Color.TRANSPARENT, 13)
+            tab.isSelected = selected
+        }
+        val vehicleMode = key == "VEHICLE"
+        lightingControlsView.visibility = if (vehicleMode) View.VISIBLE else View.GONE
+        featureSheetView.visibility = if (vehicleMode) View.GONE else View.VISIBLE
+        refreshFeatureSheet()
+    }
+
+    private fun refreshFeatureSheet() {
+        if (!::featureSheetView.isInitialized || selectedFeature == "VEHICLE") return
+        val (title, flow) = when (selectedFeature) {
+            "OTA" -> "OTA升级" to "签名验证  →  云端许可  →  分块校验  →  安装证明"
+            "DK" -> "数字钥匙" to "身份验证  →  权限租约  →  计数检查  →  使用回执"
+            "V2X" -> "V2X可信通信" to "伪名轮换  →  信任查询  →  法定人数  →  证据记录"
+            else -> "信任链" to "授权决策  →  车辆执行  →  证据回执  →  可信终态"
+        }
+        featureTitleValue.text = title
+        featureFlowValue.text = flow
+
+        val snapshot = currentSnapshot
+        if (snapshot == null) {
+            setFeatureStatus("等待 Gateway", palette.amber, palette.amberSurface)
+            featureDetailValue.text = "尚未收到真实 Gateway V2 快照"
+            featureReceiptValue.text = "流程图仅说明系统路径，不代表已经执行"
+            return
+        }
+
+        if (selectedFeature == "TRUST") {
+            val now = System.currentTimeMillis() / 1000L
+            val terminalVerified = snapshot.safeTerminalVerified(now)
+            setFeatureStatus(if (terminalVerified) "终态已验证" else "等待可信终态", if (terminalVerified) palette.green else palette.amber, if (terminalVerified) palette.greenSurface else palette.amberSurface)
+            featureDetailValue.text = "${snapshot.source} · ${snapshot.connectivity.name} · ${snapshot.events.size} 条事件"
+            featureReceiptValue.text = if (terminalVerified) "终态回执满足 Gateway 安全校验" else "未将缺少回执的终态标记为完成"
+            return
+        }
+
+        val event = snapshot.events
+            .filter { eventMatchesFeature(it.domain, selectedFeature) }
+            .maxByOrNull { it.observedAtEpochSec }
+        if (event == null) {
+            setFeatureStatus("等待真实事件", palette.amber, palette.amberSurface)
+            featureDetailValue.text = "Gateway 已连接，当前快照没有 $title 事件"
+            featureReceiptValue.text = "触发对应云端流程后，车机将自动显示最新阶段"
+            return
+        }
+
+        setFeatureStatus(event.state, if (event.hasReceipt) palette.green else palette.cyan, if (event.hasReceipt) palette.greenSurface else palette.cyanSurface)
+        featureDetailValue.text = "操作 ${event.operationId} · observed_at ${event.observedAtEpochSec}"
+        featureReceiptValue.text = event.receiptId?.let { "证据回执 $it" } ?: "等待 Gateway 回执；不声明业务完成"
+    }
+
+    private fun eventMatchesFeature(domain: String, feature: String): Boolean {
+        val normalized = domain.uppercase(Locale.US).replace('-', '_')
+        return when (feature) {
+            "OTA" -> normalized.contains("OTA") || normalized.contains("FIRMWARE")
+            "DK" -> normalized == "DK" || normalized.contains("DIGITAL_KEY") || normalized.contains("DIGITALKEY")
+            "V2X" -> normalized.contains("V2X")
+            else -> false
+        }
+    }
+
+    private fun setFeatureStatus(text: String, color: Int, background: Int) {
+        featureStatusValue.text = text
+        featureStatusValue.setTextColor(color)
+        featureStatusValue.background = rounded(background, 12)
     }
 
     private fun hiddenGatewayBindings(context: Context): View = LinearLayout(context).apply {
@@ -707,6 +889,12 @@ class MainActivity : Activity() {
 
     private fun rounded(color: Int, radius: Int): GradientDrawable = GradientDrawable().apply {
         setColor(color)
+        cornerRadius = dp(radius).toFloat()
+    }
+
+    private fun glass(fillAlpha: Int, strokeAlpha: Int, radius: Int): GradientDrawable = GradientDrawable().apply {
+        setColor(Color.argb(fillAlpha, 3, 37, 63))
+        setStroke(dp(1), Color.argb(strokeAlpha, 99, 224, 241))
         cornerRadius = dp(radius).toFloat()
     }
 
