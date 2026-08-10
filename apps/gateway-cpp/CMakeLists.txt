@@ -7,6 +7,10 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 # (e.g. gateway_ota_runtime.cpp). Use the big-obj format to lift it.
 if(WIN32 AND CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
   add_compile_options(-Wa,-mbig-obj)
+  # Keep Explorer/CI execution independent of whichever MinGW runtime happens
+  # to win PATH resolution (Git, MSYS2, or another toolchain). Without these
+  # flags a mismatched libstdc++ can fail before main with 0xc0000139.
+  add_link_options(-static-libgcc -static-libstdc++)
 endif()
 
 add_executable(aegisdrive_gateway
