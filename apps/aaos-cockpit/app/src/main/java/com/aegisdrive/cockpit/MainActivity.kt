@@ -62,6 +62,7 @@ class MainActivity : Activity() {
     private lateinit var eventBodyValue: TextView
     private lateinit var eventProgressTrack: View
     private lateinit var eventProgressFill: View
+    private lateinit var vehicleSheetView: View
     private lateinit var lockGlyphValue: TextView
     private lateinit var lockStateValue: TextView
     private var previewUnlocked = false
@@ -140,14 +141,14 @@ class MainActivity : Activity() {
             }
             GatewayState.NoEndpoint -> {
                 currentSnapshot = null
-                setBadge("未连接", palette.amber, palette.amberSurface)
+                setBadge("待配置", palette.amber, palette.amberSurface)
                 setGatewayValues("Gateway V2 only", "No endpoint configured", "Unavailable", "Blocked")
                 setTrustValues("Endpoint required", "No execution context", "No evidence", "No verified terminal")
             }
             is GatewayState.Online -> renderSnapshot(state.snapshot, true)
             is GatewayState.Stale -> renderSnapshot(state.snapshot, false)
             is GatewayState.Offline -> {
-                setBadge("网关离线", palette.amber, palette.amberSurface)
+                setBadge("服务离线", palette.amber, palette.amberSurface)
                 setGatewayValues("Gateway V2", "Offline", "Last known snapshot", "Read-only / blocked")
                 state.snapshot?.let { renderSnapshot(it, false) }
                 if (state.snapshot == null) setTrustValues("No snapshot", "No execution context", "No evidence", "No verified terminal")
@@ -157,13 +158,13 @@ class MainActivity : Activity() {
             }
             is GatewayState.InvalidPayload -> {
                 currentSnapshot = null
-                setBadge("快照异常", palette.amber, palette.amberSurface)
+                setBadge("服务异常", palette.amber, palette.amberSurface)
                 setGatewayValues("Gateway V2", state.reason, "Payload not verifiable", "Blocked")
                 setTrustValues("Source not trusted", "Execution blocked", "Evidence unavailable", "No verified terminal")
             }
             is GatewayState.Error -> {
                 currentSnapshot = null
-                setBadge("网关异常", palette.amber, palette.amberSurface)
+                setBadge("服务离线", palette.amber, palette.amberSurface)
                 setGatewayValues("Gateway V2", state.reason, "Unavailable", "Blocked")
                 setTrustValues("Source unavailable", "Execution blocked", "Evidence unavailable", "No verified terminal")
             }
@@ -217,7 +218,7 @@ class MainActivity : Activity() {
 
     private fun buildCockpit(context: Context): View {
         val root = FrameLayout(context).apply {
-            setBackgroundColor(Color.rgb(4, 39, 67))
+            setBackgroundColor(Color.rgb(3, 37, 61))
             contentDescription = "AegisDrive vehicle digital twin home"
         }
         val vehicleView = WebView(context).apply {
@@ -271,45 +272,53 @@ class MainActivity : Activity() {
             }
             contentDescription = "Vehicle state feedback pulse"
         }
-        root.addView(statePulseView, FrameLayout.LayoutParams(dp(590), dp(230)).apply {
+        root.addView(statePulseView, FrameLayout.LayoutParams(dp(640), dp(246)).apply {
             gravity = Gravity.CENTER
-            topMargin = dp(64)
+            topMargin = dp(54)
         })
 
         root.addView(vehicleStatusStrip(context), FrameLayout.LayoutParams(
-            FrameLayout.LayoutParams.MATCH_PARENT, dp(38)
+            FrameLayout.LayoutParams.MATCH_PARENT, dp(46)
         ).apply {
             gravity = Gravity.TOP
-            setMargins(dp(20), dp(8), dp(20), 0)
+            setMargins(dp(24), dp(10), dp(24), 0)
         })
 
         root.addView(clockPanel(context), FrameLayout.LayoutParams(
-            dp(190), dp(156)
+            dp(210), dp(160)
         ).apply {
             gravity = Gravity.TOP or Gravity.START
-            setMargins(dp(30), dp(58), 0, 0)
+            setMargins(dp(34), dp(72), 0, 0)
         })
 
         root.addView(trustCapsule(context), FrameLayout.LayoutParams(
-            dp(176), dp(44)
+            dp(196), dp(46)
         ).apply {
             gravity = Gravity.TOP or Gravity.END
-            setMargins(0, dp(58), dp(26), 0)
+            setMargins(0, dp(72), dp(30), 0)
         })
 
         eventCardView = eventCard(context)
         root.addView(eventCardView, FrameLayout.LayoutParams(
-            dp(430), dp(104)
+            dp(448), dp(108)
         ).apply {
             gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
-            topMargin = dp(62)
+            topMargin = dp(72)
+        })
+
+        vehicleSheetView = vehicleControlSheet(context)
+        root.addView(vehicleSheetView, FrameLayout.LayoutParams(
+            dp(520), dp(116)
+        ).apply {
+            gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
+            bottomMargin = dp(112)
         })
 
         root.addView(vehicleQuickDock(context), FrameLayout.LayoutParams(
-            dp(602), dp(72)
+            dp(1060), dp(84)
         ).apply {
             gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
-            bottomMargin = dp(14)
+            bottomMargin = dp(18)
         })
 
         root.addView(hiddenGatewayBindings(context), FrameLayout.LayoutParams(1, 1).apply {
@@ -322,38 +331,41 @@ class MainActivity : Activity() {
         val strip = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(10), 0, dp(10), 0)
-            background = glass(34, 58, 13)
+            setPadding(dp(8), 0, dp(8), 0)
             contentDescription = "Vehicle status strip"
         }
 
-        strip.addView(label("A", 11f, Color.WHITE, true).apply {
+        strip.addView(label("A", 10f, Color.WHITE, true).apply {
             gravity = Gravity.CENTER
-            background = rounded(Color.argb(180, 42, 130, 174), 18)
+            background = glassTint(21, 112, 151, 225, 86, 227, 242, 120, 15)
             contentDescription = "Driver profile"
-        }, LinearLayout.LayoutParams(dp(24), dp(24)))
-        strip.addView(label("AEGISDRIVE", 9f, Color.argb(235, 244, 251, 255), true).apply {
-            setPadding(dp(9), 0, dp(18), 0)
+        }, LinearLayout.LayoutParams(dp(30), dp(30)))
+        strip.addView(label("AEGISDRIVE", 10f, Color.argb(245, 244, 251, 255), true).apply {
+            setPadding(dp(10), 0, dp(22), 0)
         })
-        strip.addView(label("续航", 9f, Color.argb(200, 226, 246, 252), false))
+        strip.addView(label("电量", 9f, Color.argb(188, 226, 246, 252), false))
         strip.addView(label("--%", 11f, Color.rgb(104, 225, 176), true).apply {
             vehicleBatteryView = this
-            setPadding(dp(5), 0, dp(20), 0)
+            setPadding(dp(6), 0, dp(24), 0)
         })
-        strip.addView(label("P  R  N  D", 11f, Color.argb(190, 238, 249, 252), true))
-        strip.addView(label("--", 12f, Color.rgb(86, 227, 242), true).apply {
+        strip.addView(label("--", 11f, Color.rgb(3, 37, 61), true).apply {
             vehiclePillView = this
             gravity = Gravity.CENTER
-            setPadding(dp(12), 0, dp(12), 0)
+            background = rounded(Color.rgb(86, 227, 242), 12)
+        }, LinearLayout.LayoutParams(dp(30), dp(28)))
+        strip.addView(label("P   R   N   D", 10f, Color.argb(166, 238, 249, 252), true).apply {
+            setPadding(dp(10), 0, dp(18), 0)
         })
         strip.addView(label("-- km/h", 11f, Color.WHITE, true).apply {
             vehicleContextView = this
         })
         strip.addView(View(context), LinearLayout.LayoutParams(0, 1, 1f))
-        strip.addView(label("◆  安全链", 10f, Color.rgb(104, 225, 176), true).apply {
-            setPadding(dp(12), 0, dp(14), 0)
+        strip.addView(label("◆  安全底座", 10f, Color.rgb(104, 225, 176), true).apply {
+            setPadding(dp(12), 0, dp(18), 0)
         })
-        strip.addView(label("5G  ▮▮▮", 10f, Color.WHITE, true))
+        strip.addView(label("5G   ▮▮▮", 10f, Color.WHITE, true).apply {
+            setPadding(0, 0, dp(6), 0)
+        })
         return strip
     }
 
@@ -365,11 +377,11 @@ class MainActivity : Activity() {
         return LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(6), dp(4), dp(6), dp(4))
-            addView(label(time, 38f, Color.WHITE, false))
-            addView(label("$weekday  $date", 17f, Color.argb(228, 255, 255, 255), false).apply {
+            addView(label(time, 42f, Color.WHITE, false))
+            addView(label("$weekday   $date", 16f, Color.argb(228, 255, 255, 255), false).apply {
                 setPadding(0, dp(2), 0, 0)
             })
-            addView(label("欢迎回来", 10f, Color.argb(185, 226, 246, 252), true).apply {
+            addView(label("早上好，欢迎回来", 10f, Color.argb(185, 226, 246, 252), true).apply {
                 setPadding(0, dp(10), 0, 0)
             })
         }
@@ -379,13 +391,13 @@ class MainActivity : Activity() {
         val capsule = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(9), dp(6), dp(9), dp(6))
-            background = glass(42, 68, 15)
+            setPadding(dp(8), dp(7), dp(8), dp(7))
+            background = glass(58, 86, 17)
             contentDescription = "Gateway trust capsule"
         }
-        capsule.addView(label("◆", 12f, Color.rgb(104, 225, 176), true).apply {
+        capsule.addView(label("◆", 11f, Color.rgb(104, 225, 176), true).apply {
             gravity = Gravity.CENTER
-        }, LinearLayout.LayoutParams(dp(26), dp(26)))
+        }, LinearLayout.LayoutParams(dp(30), dp(30)))
         capsule.addView(pill("正在连接", Color.rgb(255, 205, 122), Color.TRANSPARENT).apply {
             liveBadge = this
             setPadding(dp(2), 0, dp(2), 0)
@@ -442,42 +454,124 @@ class MainActivity : Activity() {
         val dock = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
-            setPadding(dp(7), dp(7), dp(7), dp(7))
-            background = glass(92, 104, 22)
-            contentDescription = "Vehicle quick controls, visual preview mode"
+            setPadding(dp(14), dp(9), dp(14), dp(9))
+            background = glassTint(3, 30, 51, 188, 86, 227, 242, 92, 26)
+            elevation = dp(8).toFloat()
+            contentDescription = "AegisDrive control shelf"
         }
-        dock.addView(dockControl("⌂", "主页", Color.WHITE, selected = true) {})
-        val lock = dockControl("◇", "已上锁", Color.rgb(86, 227, 242)) { toggleLockPreview() }
-        lockGlyphValue = lock.getChildAt(0) as TextView
-        lockStateValue = lock.getChildAt(1) as TextView
-        dock.addView(lock)
-        dock.addView(dockControl("↥", "系统更新", Color.rgb(104, 225, 176)) { startOtaPreview() })
-        dock.addView(dockControl("△", "道路感知", Color.rgb(255, 181, 74)) { showV2xPreview() })
-        dock.addView(dockControl("22°", "自动空调", Color.WHITE) {
-            showEvent("视觉预演", "座舱温度 22°C", "自动空调已保持舒适区间", Color.rgb(86, 227, 242), 2300L)
+        dock.addView(climateControl("22°", "主驾 · 自动"), LinearLayout.LayoutParams(dp(170), dp(64)))
+        dock.addView(shelfDivider(context), LinearLayout.LayoutParams(dp(1), dp(42)).apply {
+            leftMargin = dp(10); rightMargin = dp(14)
         })
+        dock.addView(dockControl("◇", "车辆", Color.rgb(86, 227, 242), selected = true) { toggleVehicleSheet() })
+        dock.addView(dockControl("⌖", "地图", Color.WHITE) { showComingSoon("地图") })
+        dock.addView(dockControl("♫", "媒体", Color.WHITE) { showComingSoon("媒体") })
+        dock.addView(dockControl("◡", "电话", Color.WHITE) { showComingSoon("电话") })
+        dock.addView(dockControl("∷", "应用", Color.WHITE) { showComingSoon("应用") })
+        dock.addView(shelfDivider(context), LinearLayout.LayoutParams(dp(1), dp(42)).apply {
+            leftMargin = dp(14); rightMargin = dp(12)
+        })
+        dock.addView(climateControl("22°", "副驾 · 自动"), LinearLayout.LayoutParams(dp(170), dp(64)))
         return dock
+    }
+
+    private fun climateControl(value: String, caption: String): View = LinearLayout(this).apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.CENTER
+        isClickable = true
+        contentDescription = "$caption，未接 VHAL"
+        setOnClickListener {
+            showEvent("座舱环境 · 视觉预演", "温度 $value", "物理空调将在 OVB/VHAL 接入后可控", Color.rgb(86, 227, 242), 2800L)
+        }
+        addView(label("−", 22f, Color.argb(180, 244, 251, 255), false).apply { gravity = Gravity.CENTER }, LinearLayout.LayoutParams(dp(34), dp(52)))
+        val copy = LinearLayout(this@MainActivity).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER }
+        copy.addView(label(value, 21f, Color.WHITE, false).apply { gravity = Gravity.CENTER })
+        copy.addView(label(caption, 8f, Color.argb(165, 226, 246, 252), true).apply { gravity = Gravity.CENTER })
+        addView(copy, LinearLayout.LayoutParams(dp(84), dp(54)))
+        addView(label("+", 21f, Color.argb(210, 244, 251, 255), false).apply { gravity = Gravity.CENTER }, LinearLayout.LayoutParams(dp(34), dp(52)))
+    }
+
+    private fun shelfDivider(context: Context): View = View(context).apply {
+        setBackgroundColor(Color.argb(62, 191, 235, 244))
     }
 
     private fun dockControl(glyph: String, title: String, accent: Int, selected: Boolean = false, action: () -> Unit): LinearLayout =
         LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
-            setPadding(dp(8), dp(4), dp(8), dp(4))
-            background = rounded(if (selected) Color.argb(108, 71, 176, 213) else Color.TRANSPARENT, 16)
+            setPadding(dp(8), dp(3), dp(8), dp(3))
+            background = if (selected) glassTint(32, 123, 157, 136, 86, 227, 242, 96, 18) else rounded(Color.TRANSPARENT, 18)
             isClickable = true
             isFocusable = true
-            contentDescription = "$title，视觉预演"
+            contentDescription = title
             setOnClickListener { action() }
             addView(label(glyph, if (glyph.length > 2) 13f else 20f, accent, true).apply {
                 gravity = Gravity.CENTER
-            }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(28)))
+            }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(30)))
             addView(label(title, 9f, Color.argb(225, 244, 251, 255), true).apply {
                 gravity = Gravity.CENTER
                 letterSpacing = 0.03f
             }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(22)))
-            layoutParams = LinearLayout.LayoutParams(dp(116), dp(58)).apply { marginEnd = dp(2) }
+            layoutParams = LinearLayout.LayoutParams(dp(118), dp(62)).apply { marginEnd = dp(2) }
         }
+
+    private fun vehicleControlSheet(context: Context): View {
+        val sheet = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(14), dp(10), dp(14), dp(10))
+            background = glassTint(4, 36, 59, 236, 86, 227, 242, 88, 20)
+            visibility = View.GONE
+            alpha = 0f
+            elevation = dp(10).toFloat()
+            contentDescription = "车辆快捷控制，视觉预演"
+        }
+        val title = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        title.addView(label("车辆控制", 11f, Color.WHITE, true), LinearLayout.LayoutParams(0, dp(24), 1f))
+        title.addView(label("预演模式", 8f, Color.rgb(255, 205, 122), true).apply { gravity = Gravity.END })
+        sheet.addView(title)
+        val actions = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
+        val lock = sheetAction("◇", "已上锁", Color.rgb(86, 227, 242)) { toggleLockPreview() }
+        lockGlyphValue = lock.getChildAt(0) as TextView
+        lockStateValue = lock.getChildAt(1) as TextView
+        actions.addView(lock)
+        actions.addView(sheetAction("↥", "系统更新", Color.rgb(104, 225, 176)) { startOtaPreview() })
+        actions.addView(sheetAction("△", "道路感知", Color.rgb(255, 181, 74)) { showV2xPreview() })
+        actions.addView(sheetAction("×", "收起", Color.argb(190, 244, 251, 255)) { hideVehicleSheet() })
+        sheet.addView(actions, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(70)))
+        return sheet
+    }
+
+    private fun sheetAction(glyph: String, title: String, accent: Int, action: () -> Unit): LinearLayout =
+        LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            isClickable = true
+            contentDescription = "$title，视觉预演"
+            setOnClickListener { action() }
+            addView(label(glyph, 18f, accent, true).apply { gravity = Gravity.CENTER }, LinearLayout.LayoutParams(dp(112), dp(31)))
+            addView(label(title, 9f, Color.argb(220, 244, 251, 255), true).apply { gravity = Gravity.CENTER }, LinearLayout.LayoutParams(dp(112), dp(28)))
+            layoutParams = LinearLayout.LayoutParams(dp(120), dp(62))
+        }
+
+    private fun toggleVehicleSheet() {
+        if (vehicleSheetView.visibility == View.VISIBLE) hideVehicleSheet() else {
+            vehicleSheetView.visibility = View.VISIBLE
+            vehicleSheetView.alpha = 0f
+            vehicleSheetView.translationY = dp(12).toFloat()
+            vehicleSheetView.animate().alpha(1f).translationY(0f).setDuration(220L).setInterpolator(DecelerateInterpolator()).start()
+        }
+    }
+
+    private fun hideVehicleSheet() {
+        vehicleSheetView.animate().cancel()
+        vehicleSheetView.animate().alpha(0f).translationY(dp(10).toFloat()).setDuration(180L)
+            .withEndAction { vehicleSheetView.visibility = View.GONE }.start()
+    }
+
+    private fun showComingSoon(name: String) {
+        hideVehicleSheet()
+        showEvent("$name · 系统入口", "${name}服务准备就绪", "平台应用接入将在下一前端任务完成；当前不伪造运行状态", Color.rgb(86, 227, 242), 3000L)
+    }
 
     private fun toggleLockPreview() {
         otaAnimator?.cancel()
@@ -980,7 +1074,7 @@ class MainActivity : Activity() {
         val cyan: Int = Color.rgb(101, 215, 232),
         val cyanSurface: Int = Color.rgb(24, 67, 78),
         val amber: Int = Color.rgb(245, 180, 74),
-        val amberSurface: Int = Color.rgb(77, 58, 28),
+        val amberSurface: Int = Color.argb(168, 77, 58, 28),
         val violet: Int = Color.rgb(180, 157, 255),
         val green: Int = Color.rgb(111, 224, 154),
         val greenSurface: Int = Color.rgb(25, 74, 51)
