@@ -1,0 +1,6 @@
+read-only replay after immersive-overlay reboot
+verify device/boot/user/SystemUI/HOME
+verify overlay matrix
+verify TopCarSystemBar isVisible=false
+verify BottomCarSystemBar isVisible=false
+capture HWC display 0

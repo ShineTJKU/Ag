@@ -1,0 +1,36 @@
+TopCarSystemBar}:
+    mDisplayId=0 mSession=Session{306e3ca 3085:u0a10223} mClient=android.os.BinderProxy@76fd482
+    mOwnerUid=10223 showForAllUsers=true package=com.android.systemui appop=NONE
+    mAttrs={(0,0)(fillx76) gr=TOP CENTER_VERTICAL sim={adjust=pan} layoutInDisplayCutoutMode=always ty=STATUS_BAR_ADDITIONAL fmt=TRANSLUCENT
+      fl=NOT_FOCUSABLE NOT_TOUCH_MODAL WATCH_OUTSIDE_TOUCH SPLIT_TOUCH HARDWARE_ACCELERATED
+      pfl=FIT_INSETS_CONTROLLED INTERCEPT_GLOBAL_DRAG_AND_DROP
+      bhv=DEFAULT
+      providedInsets:
+        InsetsFrameProvider: {id=#23940000, index=0, type=statusBars, source=FRAME, flags=[]}
+        InsetsFrameProvider: {id=#23940005, index=0, type=mandatorySystemGestures, source=FRAME, flags=[]}
+      frameRateBoostOnTouch=true
+      dvrrWindowFrameRateHint=true}
+    Requested w=1408 h=76 mLayoutSeq=67
+    mBaseLayer=161000 mSubLayer=0    mToken=WindowToken{64ab6ce type=2041 android.os.BinderProxy@21f05b4}
+    mViewVisibility=0x0 mHaveFrame=true mObscured=false
+    mGivenContentInsets=[0,0][0,0] mGivenVisibleInsets=[0,0][0,0]
+    mFullConfiguration={1.0 310mcc260mnc [en_US] ldltr sw792dp w1408dp h792dp 160dpi xlrg long land car finger qwerty/v/v dpad/v winConfig={ mBounds=Rect(0, 0 - 1408, 792) mAppBounds=Rect(0, 0 - 1408, 792) mMaxBounds=Rect(0, 0 - 1408, 792) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} s.11 fontWeightAdjustment=0}
+    mLastReportedConfiguration={1.0 310mcc260mnc [en_US] ldltr sw792dp w1408dp h792dp 160dpi xlrg long land car finger qwerty/v/v dpad/v winConfig={ mBounds=Rect(0, 0 - 1408, 792) mAppBounds=Rect(0, 0 - 1408, 792) mMaxBounds=Rect(0, 0 - 1408, 792) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} s.11 fontWeightAdjustment=0}
+    mHasSurface=true isReadyForDisplay()=false mWindowRemovalAllowed=false
+    Frames: parent=[0,0][1408,792] display=[0,0][1408,792] frame=[0,0][1408,76] last=[0,0][1408,76] insetsChanged=false
+     surface=[0,0][0,0]
+    ContainerAnimator:
+      mLeash=Surface(name=Surface(name=be94793 TopCarSystemBar)/@0x8ab736 - animation-leash of insets_animation)/@0x6145c5a mAnimationType=insets_animation
+      Animation: com.android.server.wm.InsetsSourceProvider$ControlAdapter@26aee8b
+        ControlAdapter mCapturedLeash=Surface(name=Surface(name=be94793 TopCarSystemBar)/@0x8ab736 - animation-leash of insets_animation)/@0x6145c5a
+    null SafeRegionBounds
+    WindowStateAnimator{6b81b68 TopCarSystemBar}:
+      mSurface=Surface(name=TopCarSystemBar)/@0xf2d8b81
+      Surface: shown=true      mDrawState=HAS_DRAWN       mLastHidden=false
+      mEnterAnimationPending=false      mSystemDecorRect=[0,0][0,0]
+    mForceSeamlesslyRotate=false seamlesslyRotate: pending=null
+    isOnScreen=true
+    isVisible=false
+    keepClearAreas: restricted=[], unrestricted=[]
+    mPrepareSyncSeqId=0
+  

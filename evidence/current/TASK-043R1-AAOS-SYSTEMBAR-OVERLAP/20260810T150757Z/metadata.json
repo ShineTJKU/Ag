@@ -1,0 +1,10 @@
+{
+  "result": "PASS",
+  "completed_at_utc": "2026-08-10T15:08:05.3183356Z",
+  "validation_replay_of_rebooted_state": true,
+  "immersive_overlay": "ENABLED",
+  "top_car_system_bar": "NOT_VISIBLE",
+  "bottom_car_system_bar": "NOT_VISIBLE",
+  "systemui_process": "RUNNING",
+  "user10_home": "com.aegisdrive.cockpit/.MainActivity"
+}

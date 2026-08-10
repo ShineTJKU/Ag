@@ -1,0 +1,6 @@
+{
+  "result": "ERROR",
+  "error": "PowerShell collection used reserved variables and queried ActivityManager before service registration",
+  "runtime_change": "immersive overlay enabled; reboot completed",
+  "remediation_round": 0
+}

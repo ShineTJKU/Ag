@@ -1,0 +1,8 @@
+adb get-state
+adb shell getprop sys.boot_completed
+adb shell am get-current-user
+adb shell pidof com.android.systemui
+adb shell cmd package resolve-activity --brief --user 10 -a android.intent.action.MAIN -c android.intent.category.HOME
+adb shell cmd overlay list --user 0 com.android.systemui
+adb shell dumpsys window windows
+capture HWC display 0

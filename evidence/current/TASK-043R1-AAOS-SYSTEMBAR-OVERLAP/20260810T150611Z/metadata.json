@@ -1,0 +1,5 @@
+{
+  "result": "FAIL",
+  "error": "Window assertion required NO_SURFACE although task requirement is not-visible; window had surface allocated but isVisible=false",
+  "remediation_round": 1
+}

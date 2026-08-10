@@ -1,0 +1,7 @@
+cmd overlay disable --user 0 com.android.car.systemui.systembar.persistency.non_immersive
+cmd overlay disable --user 0 com.android.car.systemui.systembar.persistency.immersive_with_nav
+cmd overlay disable --user 0 com.android.car.systemui.systembar.persistency.barpolicy
+cmd overlay enable --user 0 com.android.car.systemui.systembar.persistency.immersive
+reboot
+wait-for-device
+verify boot/user/SystemUI/HOME/windows/screenshot

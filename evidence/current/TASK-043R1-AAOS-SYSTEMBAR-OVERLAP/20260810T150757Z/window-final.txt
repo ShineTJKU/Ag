@@ -1,0 +1,375 @@
+WINDOW MANAGER WINDOWS (dumpsys window windows)
+  Window #0 Window{b20672b u0 ScreenDecorOverlayBottom}:
+    mDisplayId=0 mSession=Session{306e3ca 3085:u0a10223} mClient=android.os.BinderProxy@d913a5
+    mOwnerUid=10223 showForAllUsers=true package=com.android.systemui appop=NONE
+    mAttrs={(0,0)(fillxwrap) gr=BOTTOM CENTER_VERTICAL sim={adjust=pan} layoutInDisplayCutoutMode=always ty=NAVIGATION_BAR_PANEL fmt=TRANSLUCENT
+      fl=NOT_FOCUSABLE NOT_TOUCHABLE NOT_TOUCH_MODAL LAYOUT_IN_SCREEN SPLIT_TOUCH HARDWARE_ACCELERATED FLAG_SLIPPERY
+      pfl=SHOW_FOR_ALL_USERS NO_MOVE_ANIMATION IS_ROUNDED_CORNERS_OVERLAY COLOR_SPACE_AGNOSTIC FIT_INSETS_CONTROLLED TRUSTED_OVERLAY
+      vsysui=LAYOUT_STABLE
+      bhv=DEFAULT
+      frameRateBoostOnTouch=true
+      dvrrWindowFrameRateHint=true}
+    Requested w=1408 h=10 mLayoutSeq=43
+    mBaseLayer=251000 mSubLayer=0    mToken=WindowToken{707d37a type=2024 android.os.BinderProxy@d913a5}
+    mViewVisibility=0x4 mHaveFrame=true mObscured=false
+    mGivenContentInsets=[0,0][0,0] mGivenVisibleInsets=[0,0][0,0]
+    mTouchableInsets=3 mGivenInsetsPending=false
+    touchable region=SkRegion()
+    mFullConfiguration={1.0 310mcc260mnc [en_US] ldltr sw792dp w1408dp h792dp 160dpi xlrg long land car finger qwerty/v/v dpad/v winConfig={ mBounds=Rect(0, 0 - 1408, 792) mAppBounds=Rect(0, 0 - 1408, 792) mMaxBounds=Rect(0, 0 - 1408, 792) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} s.11 fontWeightAdjustment=0}
+    mLastReportedConfiguration={0.0 ?mcc0mnc ?localeList ?layoutDir ?swdp ?wdp ?hdp ?density ?lsize ?long ?ldr ?wideColorGamut ?orien ?uimode ?night ?touch ?keyb/?/? ?nav/? winConfig={ mBounds=Rect(0, 0 - 0, 0) mAppBounds=null mMaxBounds=Rect(0, 0 - 0, 0) mDisplayRotation=undefined mWindowingMode=undefined mActivityType=undefined mAlwaysOnTop=undefined mRotation=undefined} ?fontWeightAdjustment}
+    mHasSurface=false isReadyForDisplay()=false mWindowRemovalAllowed=false
+    Frames: parent=[0,0][1408,792] display=[0,0][1408,792] frame=[0,782][1408,792] last=[0,782][1408,792] insetsChanged=false
+     surface=[0,0][0,0]
+    null SafeRegionBounds
+    WindowStateAnimator{2763176 ScreenDecorOverlayBottom}:
+      mDrawState=NO_SURFACE       mLastHidden=false
+      mEnterAnimationPending=false      mSystemDecorRect=[0,0][0,0]
+      mShownAlpha=0.0 mAlpha=1.0 mLastAlpha=0.0
+    mForceSeamlesslyRotate=true seamlesslyRotate: pending=null
+    isOnScreen=false
+    isVisible=false
+    keepClearAreas: restricted=[], unrestricted=[]
+    mPrepareSyncSeqId=0
+  Window #1 Window{75114b3 u0 ScreenDecorOverlay}:
+    mDisplayId=0 mSession=Session{306e3ca 3085:u0a10223} mClient=android.os.BinderProxy@7c53ed
+    mOwnerUid=10223 showForAllUsers=true package=com.android.systemui appop=NONE
+    mAttrs={(0,0)(fillxwrap) gr=TOP CENTER_VERTICAL sim={adjust=pan} layoutInDisplayCutoutMode=always ty=NAVIGATION_BAR_PANEL fmt=TRANSLUCENT
+      fl=NOT_FOCUSABLE NOT_TOUCHABLE NOT_TOUCH_MODAL LAYOUT_IN_SCREEN SPLIT_TOUCH HARDWARE_ACCELERATED FLAG_SLIPPERY
+      pfl=SHOW_FOR_ALL_USERS NO_MOVE_ANIMATION IS_ROUNDED_CORNERS_OVERLAY COLOR_SPACE_AGNOSTIC FIT_INSETS_CONTROLLED TRUSTED_OVERLAY
+      vsysui=LAYOUT_STABLE
+      bhv=DEFAULT
+      frameRateBoostOnTouch=true
+      dvrrWindowFrameRateHint=true}
+    Requested w=1408 h=10 mLayoutSeq=41
+    mBaseLayer=251000 mSubLayer=0    mToken=WindowToken{cd02222 type=2024 android.os.BinderProxy@7c53ed}
+    mViewVisibility=0x4 mHaveFrame=true mObscured=false
+    mGivenContentInsets=[0,0][0,0] mGivenVisibleInsets=[0,0][0,0]
+    mTouchableInsets=3 mGivenInsetsPending=false
+    touchable region=SkRegion()
+    mFullConfiguration={1.0 310mcc260mnc [en_US] ldltr sw792dp w1408dp h792dp 160dpi xlrg long land car finger qwerty/v/v dpad/v winConfig={ mBounds=Rect(0, 0 - 1408, 792) mAppBounds=Rect(0, 0 - 1408, 792) mMaxBounds=Rect(0, 0 - 1408, 792) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} s.11 fontWeightAdjustment=0}
+    mLastReportedConfiguration={0.0 ?mcc0mnc ?localeList ?layoutDir ?swdp ?wdp ?hdp ?density ?lsize ?long ?ldr ?wideColorGamut ?orien ?uimode ?night ?touch ?keyb/?/? ?nav/? winConfig={ mBounds=Rect(0, 0 - 0, 0) mAppBounds=null mMaxBounds=Rect(0, 0 - 0, 0) mDisplayRotation=undefined mWindowingMode=undefined mActivityType=undefined mAlwaysOnTop=undefined mRotation=undefined} ?fontWeightAdjustment}
+    mHasSurface=false isReadyForDisplay()=false mWindowRemovalAllowed=false
+    Frames: parent=[0,0][1408,792] display=[0,0][1408,792] frame=[0,0][1408,10] last=[0,0][1408,10] insetsChanged=false
+     surface=[0,0][0,0]
+    null SafeRegionBounds
+    WindowStateAnimator{6a93377 ScreenDecorOverlay}:
+      mDrawState=NO_SURFACE       mLastHidden=false
+      mEnterAnimationPending=false      mSystemDecorRect=[0,0][0,0]
+      mShownAlpha=0.0 mAlpha=1.0 mLastAlpha=0.0
+    mForceSeamlesslyRotate=true seamlesslyRotate: pending=null
+    isOnScreen=false
+    isVisible=false
+    keepClearAreas: restricted=[], unrestricted=[]
+    mPrepareSyncSeqId=0
+  Window #2 Window{aacaf85 u0 BottomCarSystemBar}:
+    mDisplayId=0 mSession=Session{306e3ca 3085:u0a10223} mClient=android.os.BinderProxy@4d4fcfc
+    mOwnerUid=10223 showForAllUsers=true package=com.android.systemui appop=NONE
+    mAttrs={(0,0)(fillx96) gr=BOTTOM CENTER_VERTICAL sim={adjust=resize} layoutInDisplayCutoutMode=always ty=NAVIGATION_BAR_PANEL fmt=TRANSLUCENT
+      fl=NOT_FOCUSABLE NOT_TOUCH_MODAL WATCH_OUTSIDE_TOUCH SPLIT_TOUCH HARDWARE_ACCELERATED
+      pfl=FIT_INSETS_CONTROLLED INTERCEPT_GLOBAL_DRAG_AND_DROP
+      bhv=DEFAULT
+      providedInsets:
+        InsetsFrameProvider: {id=#23940001, index=0, type=navigationBars, source=FRAME, flags=[]}
+        InsetsFrameProvider: {id=#23940025, index=1, type=mandatorySystemGestures, source=FRAME, flags=[]}
+      frameRateBoostOnTouch=true
+      dvrrWindowFrameRateHint=true}
+    Requested w=1408 h=96 mLayoutSeq=67
+    mBaseLayer=251000 mSubLayer=0    mToken=WindowToken{270160b type=2024 android.os.BinderProxy@4052287}
+    mViewVisibility=0x0 mHaveFrame=true mObscured=false
+    mGivenContentInsets=[0,0][0,0] mGivenVisibleInsets=[0,0][0,0]
+    mFullConfiguration={1.0 310mcc260mnc [en_US] ldltr sw792dp w1408dp h792dp 160dpi xlrg long land car finger qwerty/v/v dpad/v winConfig={ mBounds=Rect(0, 0 - 1408, 792) mAppBounds=Rect(0, 0 - 1408, 792) mMaxBounds=Rect(0, 0 - 1408, 792) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} s.11 fontWeightAdjustment=0}
+    mLastReportedConfiguration={1.0 310mcc260mnc [en_US] ldltr sw792dp w1408dp h792dp 160dpi xlrg long land car finger qwerty/v/v dpad/v winConfig={ mBounds=Rect(0, 0 - 1408, 792) mAppBounds=Rect(0, 0 - 1408, 792) mMaxBounds=Rect(0, 0 - 1408, 792) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} s.11 fontWeightAdjustment=0}
+    mHasSurface=true isReadyForDisplay()=false mWindowRemovalAllowed=false
+    Frames: parent=[0,0][1408,792] display=[0,0][1408,792] frame=[0,696][1408,792] last=[0,696][1408,792] insetsChanged=false
+     surface=[0,0][0,0]
+    ContainerAnimator:
+      mLeash=Surface(name=Surface(name=aacaf85 BottomCarSystemBar)/@0x36680d1 - animation-leash of insets_animation)/@0xf8bef02 mAnimationType=insets_animation
+      Animation: com.android.server.wm.InsetsSourceProvider$ControlAdapter@ef39013
+        ControlAdapter mCapturedLeash=Surface(name=Surface(name=aacaf85 BottomCarSystemBar)/@0x36680d1 - animation-leash of insets_animation)/@0xf8bef02
+    null SafeRegionBounds
+    WindowStateAnimator{54c5250 BottomCarSystemBar}:
+      mSurface=Surface(name=BottomCarSystemBar)/@0xc739c49
+      Surface: shown=true      mDrawState=HAS_DRAWN       mLastHidden=false
+      mEnterAnimationPending=false      mSystemDecorRect=[0,0][0,0]
+    mForceSeamlesslyRotate=false seamlesslyRotate: pending=null
+    isOnScreen=true
+    isVisible=false
+    keepClearAreas: restricted=[], unrestricted=[]
+    mPrepareSyncSeqId=0
+  Window #3 Window{e676eb7 u0 HeadsUpNotification}:
+    mDisplayId=0 mSession=Session{306e3ca 3085:u0a10223} mClient=android.os.BinderProxy@e82f551
+    mOwnerUid=10223 showForAllUsers=true package=com.android.systemui appop=NONE
+    mAttrs={(0,0)(fillxwrap) gr=TOP CENTER_VERTICAL sim={adjust=pan} ty=STATUS_BAR_SUB_PANEL fmt=TRANSLUCENT
+      fl=NOT_FOCUSABLE LAYOUT_IN_SCREEN HARDWARE_ACCELERATED
+      pfl=TRUSTED_OVERLAY
+      bhv=DEFAULT
+      fitTypes=NAVIGATION_BARS CAPTION_BAR
+      frameRateBoostOnTouch=true
+      dvrrWindowFrameRateHint=true}
+    Requested w=1408 h=464 mLayoutSeq=58
+    mBaseLayer=181000 mSubLayer=0    mToken=WindowToken{22751b6 type=2017 android.os.BinderProxy@e82f551}
+    mViewVisibility=0x4 mHaveFrame=true mObscured=false
+    mGivenContentInsets=[0,0][0,0] mGivenVisibleInsets=[0,0][0,0]
+    mFullConfiguration={1.0 310mcc260mnc [en_US] ldltr sw792dp w1408dp h792dp 160dpi xlrg long land car finger qwerty/v/v dpad/v winConfig={ mBounds=Rect(0, 0 - 1408, 792) mAppBounds=Rect(0, 0 - 1408, 792) mMaxBounds=Rect(0, 0 - 1408, 792) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} s.11 fontWeightAdjustment=0}
+    mLastReportedConfiguration={0.0 ?mcc0mnc ?localeList ?layoutDir ?swdp ?wdp ?hdp ?density ?lsize ?long ?ldr ?wideColorGamut ?orien ?uimode ?night ?touch ?keyb/?/? ?nav/? winConfig={ mBounds=Rect(0, 0 - 0, 0) mAppBounds=null mMaxBounds=Rect(0, 0 - 0, 0) mDisplayRotation=undefined mWindowingMode=undefined mActivityType=undefined mAlwaysOnTop=undefined mRotation=undefined} ?fontWeightAdjustment}
+    mHasSurface=false isReadyForDisplay()=false mWindowRemovalAllowed=false
+    Frames: parent=[0,0][1408,792] display=[0,0][1408,792] frame=[0,0][1408,464] last=[0,0][1408,464] insetsChanged=false
+     surface=[0,0][0,0]
+    null SafeRegionBounds
+    WindowStateAnimator{4df94e HeadsUpNotification}:
+      mDrawState=NO_SURFACE       mLastHidden=false
+      mEnterAnimationPending=false      mSystemDecorRect=[0,0][0,0]
+      mShownAlpha=0.0 mAlpha=1.0 mLastAlpha=0.0
+    mForceSeamlesslyRotate=false seamlesslyRotate: pending=null
+    isOnScreen=false
+    isVisible=false
+    keepClearAreas: restricted=[], unrestricted=[]
+    mPrepareSyncSeqId=0
+  Window #4 Window{14c6f60 u0 SystemUIOverlayWindow}:
+    mDisplayId=0 mSession=Session{306e3ca 3085:u0a10223} mClient=android.os.BinderProxy@63cb763
+    mOwnerUid=10223 showForAllUsers=true package=com.android.systemui appop=NONE
+    mAttrs={(0,0)(fillxfill) gr=TOP CENTER_VERTICAL sim={adjust=resize} layoutInDisplayCutoutMode=always ty=NOTIFICATION_SHADE fmt=TRANSLUCENT
+      fl=DIM_BEHIND NOT_FOCUSABLE TOUCHABLE_WHEN_WAKING ALT_FOCUSABLE_IM WATCH_OUTSIDE_TOUCH SPLIT_TOUCH HARDWARE_ACCELERATED DRAWS_SYSTEM_BAR_BACKGROUNDS
+      pfl=FIT_INSETS_CONTROLLED
+      bhv=DEFAULT
+      fitTypes=STATUS_BARS
+      frameRateBoostOnTouch=true
+      dvrrWindowFrameRateHint=true}
+    Requested w=1408 h=792 mLayoutSeq=63
+    mBaseLayer=171000 mSubLayer=0    mToken=WindowToken{1f584de type=2040 android.os.BinderProxy@f4ee192}
+    mViewVisibility=0x4 mHaveFrame=true mObscured=false
+    mGivenContentInsets=[0,0][0,0] mGivenVisibleInsets=[0,0][0,0]
+    mFullConfiguration={1.0 310mcc260mnc [en_US] ldltr sw792dp w1408dp h792dp 160dpi xlrg long land car finger qwerty/v/v dpad/v winConfig={ mBounds=Rect(0, 0 - 1408, 792) mAppBounds=Rect(0, 0 - 1408, 792) mMaxBounds=Rect(0, 0 - 1408, 792) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} s.11 fontWeightAdjustment=0}
+    mLastReportedConfiguration={1.0 310mcc260mnc [en_US] ldltr sw792dp w1408dp h792dp 160dpi xlrg long land car finger qwerty/v/v dpad/v winConfig={ mBounds=Rect(0, 0 - 1408, 792) mAppBounds=Rect(0, 0 - 1408, 792) mMaxBounds=Rect(0, 0 - 1408, 792) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} s.11 fontWeightAdjustment=0}
+    mHasSurface=false isReadyForDisplay()=false mWindowRemovalAllowed=false
+    Frames: parent=[0,0][1408,792] display=[0,0][1408,792] frame=[0,0][1408,792] last=[0,0][1408,792] insetsChanged=false
+     surface=[0,0][0,0]
+    null SafeRegionBounds
+    WindowStateAnimator{c50b405 SystemUIOverlayWindow}:
+      mDrawState=NO_SURFACE       mLastHidden=false
+      mEnterAnimationPending=false      mSystemDecorRect=[0,0][0,0]
+    mForceSeamlesslyRotate=false seamlesslyRotate: pending=null
+    isOnScreen=false
+    isVisible=false
+    keepClearAreas: restricted=[], unrestricted=[]
+    mPrepareSyncSeqId=0
+  Window #5 Window{be94793 u0 TopCarSystemBar}:
+    mDisplayId=0 mSession=Session{306e3ca 3085:u0a10223} mClient=android.os.BinderProxy@76fd482
+    mOwnerUid=10223 showForAllUsers=true package=com.android.systemui appop=NONE
+    mAttrs={(0,0)(fillx76) gr=TOP CENTER_VERTICAL sim={adjust=pan} layoutInDisplayCutoutMode=always ty=STATUS_BAR_ADDITIONAL fmt=TRANSLUCENT
+      fl=NOT_FOCUSABLE NOT_TOUCH_MODAL WATCH_OUTSIDE_TOUCH SPLIT_TOUCH HARDWARE_ACCELERATED
+      pfl=FIT_INSETS_CONTROLLED INTERCEPT_GLOBAL_DRAG_AND_DROP
+      bhv=DEFAULT
+      providedInsets:
+        InsetsFrameProvider: {id=#23940000, index=0, type=statusBars, source=FRAME, flags=[]}
+        InsetsFrameProvider: {id=#23940005, index=0, type=mandatorySystemGestures, source=FRAME, flags=[]}
+      frameRateBoostOnTouch=true
+      dvrrWindowFrameRateHint=true}
+    Requested w=1408 h=76 mLayoutSeq=67
+    mBaseLayer=161000 mSubLayer=0    mToken=WindowToken{64ab6ce type=2041 android.os.BinderProxy@21f05b4}
+    mViewVisibility=0x0 mHaveFrame=true mObscured=false
+    mGivenContentInsets=[0,0][0,0] mGivenVisibleInsets=[0,0][0,0]
+    mFullConfiguration={1.0 310mcc260mnc [en_US] ldltr sw792dp w1408dp h792dp 160dpi xlrg long land car finger qwerty/v/v dpad/v winConfig={ mBounds=Rect(0, 0 - 1408, 792) mAppBounds=Rect(0, 0 - 1408, 792) mMaxBounds=Rect(0, 0 - 1408, 792) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} s.11 fontWeightAdjustment=0}
+    mLastReportedConfiguration={1.0 310mcc260mnc [en_US] ldltr sw792dp w1408dp h792dp 160dpi xlrg long land car finger qwerty/v/v dpad/v winConfig={ mBounds=Rect(0, 0 - 1408, 792) mAppBounds=Rect(0, 0 - 1408, 792) mMaxBounds=Rect(0, 0 - 1408, 792) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} s.11 fontWeightAdjustment=0}
+    mHasSurface=true isReadyForDisplay()=false mWindowRemovalAllowed=false
+    Frames: parent=[0,0][1408,792] display=[0,0][1408,792] frame=[0,0][1408,76] last=[0,0][1408,76] insetsChanged=false
+     surface=[0,0][0,0]
+    ContainerAnimator:
+      mLeash=Surface(name=Surface(name=be94793 TopCarSystemBar)/@0x8ab736 - animation-leash of insets_animation)/@0x6145c5a mAnimationType=insets_animation
+      Animation: com.android.server.wm.InsetsSourceProvider$ControlAdapter@26aee8b
+        ControlAdapter mCapturedLeash=Surface(name=Surface(name=be94793 TopCarSystemBar)/@0x8ab736 - animation-leash of insets_animation)/@0x6145c5a
+    null SafeRegionBounds
+    WindowStateAnimator{6b81b68 TopCarSystemBar}:
+      mSurface=Surface(name=TopCarSystemBar)/@0xf2d8b81
+      Surface: shown=true      mDrawState=HAS_DRAWN       mLastHidden=false
+      mEnterAnimationPending=false      mSystemDecorRect=[0,0][0,0]
+    mForceSeamlesslyRotate=false seamlesslyRotate: pending=null
+    isOnScreen=true
+    isVisible=false
+    keepClearAreas: restricted=[], unrestricted=[]
+    mPrepareSyncSeqId=0
+  Window #6 Window{178f41b u10 com.android.car.rotary}:
+    mDisplayId=0 mSession=Session{d39c27a 2856:u10a10160} mClient=android.os.BinderProxy@ac7be2a
+    mOwnerUid=1010160 showForAllUsers=false package=com.android.car.rotary appop=SYSTEM_ALERT_WINDOW
+    mAttrs={(0,0)(0x0) gr=TOP RIGHT CENTER sim={adjust=pan} ty=APPLICATION_OVERLAY fmt=TRANSPARENT
+      fl=NOT_FOCUSABLE WATCH_OUTSIDE_TOUCH HARDWARE_ACCELERATED
+      pfl=TRUSTED_OVERLAY INSET_PARENT_FRAME_BY_IME
+      bhv=DEFAULT
+      fitTypes=STATUS_BARS NAVIGATION_BARS CAPTION_BAR
+      frameRateBoostOnTouch=true
+      dvrrWindowFrameRateHint=true}
+    Requested w=0 h=0 mLayoutSeq=67
+    mBaseLayer=111000 mSubLayer=0    mToken=WindowToken{667391 type=2038 android.os.BinderProxy@31d34d3}
+    mViewVisibility=0x0 mHaveFrame=true mObscured=false
+    mGivenContentInsets=[0,0][0,0] mGivenVisibleInsets=[0,0][0,0]
+    mFullConfiguration={1.0 310mcc260mnc [en_US] ldltr sw792dp w1408dp h792dp 160dpi xlrg long land car finger qwerty/v/v dpad/v winConfig={ mBounds=Rect(0, 0 - 1408, 792) mAppBounds=Rect(0, 0 - 1408, 792) mMaxBounds=Rect(0, 0 - 1408, 792) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} s.11 fontWeightAdjustment=0}
+    mLastReportedConfiguration={1.0 310mcc260mnc [en_US] ldltr sw792dp w1408dp h792dp 160dpi xlrg long land car finger qwerty/v/v dpad/v winConfig={ mBounds=Rect(0, 0 - 1408, 792) mAppBounds=Rect(0, 0 - 1408, 792) mMaxBounds=Rect(0, 0 - 1408, 792) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} s.11 fontWeightAdjustment=0}
+    mHasSurface=true isReadyForDisplay()=true mWindowRemovalAllowed=false
+    Frames: parent=[0,0][1408,792] display=[0,0][1408,792] frame=[1408,0][1408,0] last=[1408,0][1408,0] insetsChanged=false
+     surface=[0,0][0,0]
+    null SafeRegionBounds
+    WindowStateAnimator{dabe426 }:
+      mSurface=Surface(name=)/@0xd17e867
+      Surface: shown=true      mDrawState=HAS_DRAWN       mLastHidden=false
+      mEnterAnimationPending=false      mSystemDecorRect=[0,0][0,0]
+    mForceSeamlesslyRotate=false seamlesslyRotate: pending=null
+    isOnScreen=true
+    isVisible=true
+    keepClearAreas: restricted=[], unrestricted=[]
+    mPrepareSyncSeqId=0
+  Window #7 Window{d34a3f3 u10 InputMethod}:
+    mDisplayId=0 mSession=Session{9b3b9b9 2295:u10a10218} mClient=android.os.BinderProxy@9576662
+    mOwnerUid=1010218 showForAllUsers=false package=com.google.android.apps.automotive.inputmethod appop=NONE
+    mAttrs={(0,0)(wrapxwrap) gr=BOTTOM CENTER_VERTICAL sim={adjust=pan forwardNavigation} ty=INPUT_METHOD fmt=TRANSPARENT wanim=0x1030056 receive insets ignoring z-order
+      fl=NOT_FOCUSABLE LAYOUT_IN_SCREEN SPLIT_TOUCH HARDWARE_ACCELERATED DRAWS_SYSTEM_BAR_BACKGROUNDS
+      pfl=FIT_INSETS_CONTROLLED
+      bhv=DEFAULT
+      fitTypes=STATUS_BARS NAVIGATION_BARS
+      fitSides=LEFT TOP RIGHT
+      frameRateBoostOnTouch=true
+      dvrrWindowFrameRateHint=true}
+    Requested w=0 h=0 mLayoutSeq=18
+    mIsImWindow=true mIsWallpaper=false mIsFloatingLayer=true
+    mBaseLayer=131000 mSubLayer=0    mToken=WindowToken{4975cb7 type=2011 android.os.Binder@8a37b6}
+    mViewVisibility=0x8 mHaveFrame=true mObscured=false
+    mGivenContentInsets=[0,0][0,0] mGivenVisibleInsets=[0,0][0,0]
+    mTouchableInsets=2 mGivenInsetsPending=false
+    touchable region=SkRegion()
+    mFullConfiguration={1.0 310mcc260mnc [en_US] ldltr sw792dp w1408dp h792dp 160dpi xlrg long land car finger qwerty/v/v dpad/v winConfig={ mBounds=Rect(0, 0 - 1408, 792) mAppBounds=Rect(0, 0 - 1408, 792) mMaxBounds=Rect(0, 0 - 1408, 792) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} s.11 fontWeightAdjustment=0}
+    mLastReportedConfiguration={0.0 ?mcc0mnc ?localeList ?layoutDir ?swdp ?wdp ?hdp ?density ?lsize ?long ?ldr ?wideColorGamut ?orien ?uimode ?night ?touch ?keyb/?/? ?nav/? winConfig={ mBounds=Rect(0, 0 - 0, 0) mAppBounds=null mMaxBounds=Rect(0, 0 - 0, 0) mDisplayRotation=undefined mWindowingMode=undefined mActivityType=undefined mAlwaysOnTop=undefined mRotation=undefined} ?fontWeightAdjustment}
+    mHasSurface=false isReadyForDisplay()=false mWindowRemovalAllowed=false
+    Frames: parent=[0,0][1408,792] display=[0,0][1408,792] frame=[704,792][704,792] last=[704,792][704,792] insetsChanged=false
+     surface=[0,0][0,0]
+    ContainerAnimator:
+      mLeash=Surface(name=Surface(name=d34a3f3 InputMethod)/@0xed98329 - animation-leash of insets_animation)/@0x2a78614 mAnimationType=insets_animation
+      Animation: com.android.server.wm.InsetsSourceProvider$ControlAdapter@3a65ebd
+        ControlAdapter mCapturedLeash=Surface(name=Surface(name=d34a3f3 InputMethod)/@0xed98329 - animation-leash of insets_animation)/@0x2a78614
+    null SafeRegionBounds
+    WindowStateAnimator{ac35f14 InputMethod}:
+      mDrawState=NO_SURFACE       mLastHidden=false
+      mEnterAnimationPending=false      mSystemDecorRect=[0,0][0,0]
+      mShownAlpha=0.0 mAlpha=1.0 mLastAlpha=0.0
+    mForceSeamlesslyRotate=false seamlesslyRotate: pending=null
+    isOnScreen=false
+    isVisible=false
+    keepClearAreas: restricted=[], unrestricted=[]
+    mPrepareSyncSeqId=0
+  Window #8 Window{18cfbeb u10 com.aegisdrive.cockpit/com.aegisdrive.cockpit.MainActivity}:
+    mDisplayId=0 taskId=1000036 mSession=Session{25c9dfb 2539:u10a10248} mClient=android.os.BinderProxy@931b22e
+    mOwnerUid=1010248 showForAllUsers=false package=com.aegisdrive.cockpit appop=NONE
+    mAttrs={(0,0)(fillxfill) sim={adjust=resize} layoutInDisplayCutoutMode=shortEdges ty=BASE_APPLICATION wanim=0x1030309
+      fl=LAYOUT_IN_SCREEN FULLSCREEN LAYOUT_INSET_DECOR SPLIT_TOUCH HARDWARE_ACCELERATED DRAWS_SYSTEM_BAR_BACKGROUNDS
+      pfl=NO_MOVE_ANIMATION FORCE_DRAW_STATUS_BAR_BACKGROUND FIT_INSETS_CONTROLLED
+      bhv=SHOW_TRANSIENT_BARS_BY_SWIPE
+      fitSides=
+      frameRateBoostOnTouch=true
+      dvrrWindowFrameRateHint=true}
+    Requested w=1408 h=792 mLayoutSeq=67
+    mBaseLayer=21000 mSubLayer=0    mToken=ActivityRecord{4441e26 u10 com.aegisdrive.cockpit/.MainActivity t1000036}
+    mActivityRecord=ActivityRecord{4441e26 u10 com.aegisdrive.cockpit/.MainActivity t1000036}
+    drawnStateEvaluated=true    mightAffectAllDrawn=true
+    mViewVisibility=0x0 mHaveFrame=true mObscured=false
+    mGivenContentInsets=[0,0][0,0] mGivenVisibleInsets=[0,0][0,0]
+    mFullConfiguration={1.0 310mcc260mnc [en_US] ldltr sw792dp w1408dp h792dp 160dpi xlrg long land car finger qwerty/v/v dpad/v winConfig={ mBounds=Rect(0, 0 - 1408, 792) mAppBounds=Rect(0, 0 - 1408, 792) mMaxBounds=Rect(0, 0 - 1408, 792) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mActivityType=home mAlwaysOnTop=undefined mRotation=ROTATION_0} s.6 fontWeightAdjustment=0}
+    mLastReportedConfiguration={1.0 310mcc260mnc [en_US] ldltr sw792dp w1408dp h792dp 160dpi xlrg long land car finger qwerty/v/v dpad/v winConfig={ mBounds=Rect(0, 0 - 1408, 792) mAppBounds=Rect(0, 0 - 1408, 792) mMaxBounds=Rect(0, 0 - 1408, 792) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mActivityType=home mAlwaysOnTop=undefined mRotation=ROTATION_0} s.6 fontWeightAdjustment=0}
+    mLastReportedActivityWindowInfo=ActivityWindowInfo{isEmbedded=false, taskBounds=Rect(0, 0 - 1408, 792), taskFragmentBounds=Rect(0, 0 - 1408, 792)}
+    mHasSurface=true isReadyForDisplay()=true mWindowRemovalAllowed=false
+    Frames: parent=[0,0][1408,792] display=[0,0][1408,792] frame=[0,0][1408,792] last=[0,0][1408,792] insetsChanged=false
+     surface=[0,0][0,0]
+    null SafeRegionBounds
+    WindowStateAnimator{99fc3bd com.aegisdrive.cockpit/com.aegisdrive.cockpit.MainActivity}:
+      mSurface=Surface(name=com.aegisdrive.cockpit/com.aegisdrive.cockpit.MainActivity)/@0x1e21cb2
+      Surface: shown=true      mDrawState=HAS_DRAWN       mLastHidden=false
+      mEnterAnimationPending=false      mSystemDecorRect=[0,0][0,0]
+    mForceSeamlesslyRotate=false seamlesslyRotate: pending=null
+    isOnScreen=true
+    isVisible=true
+    keepClearAreas: restricted=[], unrestricted=[]
+    Requested non-default-visibility types: statusBars navigationBars captionBar systemOverlays
+    mPrepareSyncSeqId=0
+  Window #9 Window{c50d797 u0 com.android.car.cluster.osdouble/com.android.car.cluster.osdouble.ClusterOsDoubleActivity}:
+    mDisplayId=2 taskId=2 mSession=Session{66acb3b 1522:1000} mClient=android.os.BinderProxy@c635216
+    mOwnerUid=1000 showForAllUsers=false package=com.android.car.cluster.osdouble appop=NONE
+    mAttrs={(0,0)(fillxfill) sim={adjust=pan forwardNavigation} ty=BASE_APPLICATION fmt=TRANSLUCENT wanim=0x1030001
+      fl=LAYOUT_IN_SCREEN FULLSCREEN LAYOUT_INSET_DECOR SPLIT_TOUCH HARDWARE_ACCELERATED
+      pfl=NO_MOVE_ANIMATION FORCE_DRAW_STATUS_BAR_BACKGROUND FIT_INSETS_CONTROLLED
+      bhv=SHOW_TRANSIENT_BARS_BY_SWIPE
+      fitSides=
+      frameRateBoostOnTouch=true
+      dvrrWindowFrameRateHint=true}
+    Requested w=528 h=792 mLayoutSeq=13
+    mBaseLayer=21000 mSubLayer=0    mToken=ActivityRecord{2006c5c u0 com.android.car.cluster.osdouble/.ClusterOsDoubleActivity t2}
+    mActivityRecord=ActivityRecord{2006c5c u0 com.android.car.cluster.osdouble/.ClusterOsDoubleActivity t2}
+    drawnStateEvaluated=true    mightAffectAllDrawn=true
+    mViewVisibility=0x0 mHaveFrame=true mObscured=false
+    mGivenContentInsets=[0,0][0,0] mGivenVisibleInsets=[0,0][0,0]
+    mFullConfiguration={1.0 310mcc260mnc [en_US] ldltr sw528dp w528dp h792dp 160dpi lrg port car finger qwerty/v/v dpad/v winConfig={ mBounds=Rect(0, 0 - 528, 792) mAppBounds=Rect(0, 0 - 528, 792) mMaxBounds=Rect(0, 0 - 528, 792) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mActivityType=standard mAlwaysOnTop=undefined mRotation=ROTATION_0} s.5 fontWeightAdjustment=0}
+    mLastReportedConfiguration={1.0 310mcc260mnc [en_US] ldltr sw528dp w528dp h792dp 160dpi lrg port car finger qwerty/v/v dpad/v winConfig={ mBounds=Rect(0, 0 - 528, 792) mAppBounds=Rect(0, 0 - 528, 792) mMaxBounds=Rect(0, 0 - 528, 792) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mActivityType=standard mAlwaysOnTop=undefined mRotation=ROTATION_0} s.5 fontWeightAdjustment=0}
+    mLastReportedActivityWindowInfo=ActivityWindowInfo{isEmbedded=false, taskBounds=Rect(0, 0 - 528, 792), taskFragmentBounds=Rect(0, 0 - 528, 792)}
+    mHasSurface=true isReadyForDisplay()=true mWindowRemovalAllowed=false
+    Frames: parent=[0,0][528,792] display=[0,0][528,792] frame=[0,0][528,792] last=[0,0][528,792] insetsChanged=false
+     surface=[0,0][0,0]
+    null SafeRegionBounds
+    WindowStateAnimator{9bd1103 com.android.car.cluster.osdouble/com.android.car.cluster.osdouble.ClusterOsDoubleActivity}:
+      mSurface=Surface(name=com.android.car.cluster.osdouble/com.android.car.cluster.osdouble.ClusterOsDoubleActivity)/@0xbdf29b9
+      Surface: shown=true      mDrawState=HAS_DRAWN       mLastHidden=false
+      mEnterAnimationPending=false      mSystemDecorRect=[0,0][0,0]
+    mForceSeamlesslyRotate=false seamlesslyRotate: pending=null
+    isOnScreen=true
+    isVisible=true
+    keepClearAreas: restricted=[], unrestricted=[]
+    Requested non-default-visibility types: statusBars
+    mPrepareSyncSeqId=0
+
+  mGlobalConfiguration={1.0 310mcc260mnc [en_US] ldltr sw792dp w1408dp h792dp 160dpi xlrg long land car finger qwerty/v/v dpad/v winConfig={ mBounds=Rect(0, 0 - 1408, 792) mAppBounds=Rect(0, 0 - 1408, 792) mMaxBounds=Rect(0, 0 - 1408, 792) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} s.11 fontWeightAdjustment=0}
+  mHasPermanentDpad=false
+  mTopFocusedDisplayId=0
+  imeLayeringTarget in display# 0 Window{18cfbeb u10 com.aegisdrive.cockpit/com.aegisdrive.cockpit.MainActivity}
+  imeInputTarget in display# 0 Window{18cfbeb u10 com.aegisdrive.cockpit/com.aegisdrive.cockpit.MainActivity}
+  imeControlTarget in display# 0 Window{18cfbeb u10 com.aegisdrive.cockpit/com.aegisdrive.cockpit.MainActivity}
+  Minimum task size of display#0 220  Minimum task size of display#2 220  Minimum task size of display#3 220  mBlurEnabled=true
+  mLastDisplayFreezeDuration=0 due to new-config
+  mDisableSecureWindows=false
+ mHighResSnapshotScale=1.0
+ mSnapshotEnabled=true
+ SnapshotCache Task
+   Entry token=1000036
+     topApp=ActivityRecord{4441e26 u10 com.aegisdrive.cockpit/.MainActivity t1000036}
+     snapshot=TaskSnapshot{ mId=1786374239036 mCaptureTime=165667090800 mTopActivityComponent=com.aegisdrive.cockpit/.MainActivity mSnapshot=android.hardware.HardwareBuffer@ad151fe (1408x792) mColorSpace=sRGB IEC61966-2.1 (id=0, model=RGB) mOrientation=2 mRotation=0 mTaskSize=Point(1408, 792) mContentInsets=[0,0][0,0] mLetterboxInsets=[0,0][0,0] mIsLowResolution=false mIsRealSnapshot=true mWindowingMode=1 mAppearance=0 mIsTranslucent=false mHasImeSurface=false mInternalReferences=2 mUiMode=13
+   Entry token=2
+     topApp=ActivityRecord{2006c5c u0 com.android.car.cluster.osdouble/.ClusterOsDoubleActivity t2}
+     snapshot=TaskSnapshot{ mId=1786374239805 mCaptureTime=165926590200 mTopActivityComponent=com.android.car.cluster.osdouble/.ClusterOsDoubleActivity mSnapshot=android.hardware.HardwareBuffer@a8f7d5f (528x792) mColorSpace=sRGB IEC61966-2.1 (id=0, model=RGB) mOrientation=1 mRotation=0 mTaskSize=Point(528, 792) mContentInsets=[0,0][0,0] mLetterboxInsets=[0,0][0,0] mIsLowResolution=false mIsRealSnapshot=true mWindowingMode=1 mAppearance=0 mIsTranslucent=true mHasImeSurface=false mInternalReferences=2 mUiMode=13
+ mHighResSnapshotScale=0.6
+ mSnapshotEnabled=true
+ SnapshotCache Activity
+   UserSavedFile userId=10
+   UserSavedFile userId=0
+AccessibilityController:
+  No magnification displays
+  2 windows for accessibility observer(s):
+    WindowsForAccessibilityObserver{mDisplayId=0, mInitialized=true}
+    WindowsForAccessibilityObserver{mDisplayId=2, mInitialized=true}
+  AccessibilityWindowsPopulator
+    mWindowsNotificationEnabled: true
+    2 visible windows: [c50d797 com.android.car.cluster.osdouble/com.android.car.cluster.osdouble.ClusterOsDoubleActivity, frame=[Rect(0, 0 - 528, 792)], touchableRegion=SkRegion((0,0,528,792)), scaleFactor=1.0, transform=Matrix{[1.0, 0.0, -0.0][0.0, 1.0, -0.0][0.0, 0.0, 1.0]}, windowToken=android.os.BinderProxy@c635216, displayId=2, isClone=false, contentSize=528x792, alpha=1.0, canOccludePresentation=false, 18cfbeb com.aegisdrive.cockpit/com.aegisdrive.cockpit.MainActivity, frame=[Rect(0, 0 - 1408, 792)], touchableRegion=SkRegion((0,0,1408,792)), scaleFactor=1.0, transform=Matrix{[1.0, 0.0, -0.0][0.0, 1.0, -0.0][0.0, 0.0, 1.0]}, windowToken=android.os.BinderProxy@931b22e, displayId=0, isClone=false, contentSize=1408x792, alpha=1.0, canOccludePresentation=true]
+    3 display info(s):
+displayId=0, mLogicalSize=1408x792, mTransform=Matrix{[1.0, 0.0, -0.0][0.0, 1.0, -0.0][0.0, 0.0, 1.0]}
+displayId=2, mLogicalSize=528x792, mTransform=Matrix{[1.0, 0.0, -0.0][0.0, 1.0, -0.0][0.0, 0.0, 1.0]}
+displayId=3, mLogicalSize=528x692, mTransform=Matrix{[1.0, 0.0, -0.0][0.0, 1.0, -0.0][0.0, 0.0, 1.0]}
+    2 window handles on display(s):
+  Display #0: [18cfbeb com.aegisdrive.cockpit/com.aegisdrive.cockpit.MainActivity, frame=[Rect(0, 0 - 1408, 792)], touchableRegion=SkRegion((0,0,1408,792)), scaleFactor=1.0, transform=Matrix{[1.0, 0.0, -0.0][0.0, 1.0, -0.0][0.0, 0.0, 1.0]}, windowToken=android.os.BinderProxy@931b22e, displayId=0, isClone=false, contentSize=1408x792, alpha=1.0, canOccludePresentation=true]
+  Display #2: [c50d797 com.android.car.cluster.osdouble/com.android.car.cluster.osdouble.ClusterOsDoubleActivity, frame=[Rect(0, 0 - 528, 792)], touchableRegion=SkRegion((0,0,528,792)), scaleFactor=1.0, transform=Matrix{[1.0, 0.0, -0.0][0.0, 1.0, -0.0][0.0, 0.0, 1.0]}, windowToken=android.os.BinderProxy@c635216, displayId=2, isClone=false, contentSize=528x792, alpha=1.0, canOccludePresentation=false]
+    No magnification spec matrixs
+    No current magnification specs
+    No previous magnification specs
+  mInputMethodWindow=Window{d34a3f3 u10 InputMethod}
+  mTraversalScheduled=false
+  mSystemBooted=true mDisplayEnabled=true
+  mTransactionSequence=133
+  mDisplayFrozen=false windows=0 client=false apps=0
+  mRotation=0
+  mLastOrientation=-1
+  mWaitingForConfig=false
+  mWindowsInsetsChanged=0
+  Animation settings: disabled=false window=1.0 transition=1.0 animator=1.0
+

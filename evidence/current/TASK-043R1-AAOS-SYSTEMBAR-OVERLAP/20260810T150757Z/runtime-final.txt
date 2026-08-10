@@ -1,0 +1,7 @@
+device=device
+boot=1
+current_user=10
+systemui_pid=3085
+cockpit_pid=2539
+home=priority=0 preferredOrder=0 match=0x108000 specificIndex=-1 isDefault=true
+com.aegisdrive.cockpit/.MainActivity
