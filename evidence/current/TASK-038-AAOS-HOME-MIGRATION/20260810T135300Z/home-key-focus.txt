@@ -1,0 +1,3 @@
+
+      topResumedActivity=ActivityRecord{68a4e4f u10 com.aegisdrive.cockpit/.MainActivity t1000041}
+

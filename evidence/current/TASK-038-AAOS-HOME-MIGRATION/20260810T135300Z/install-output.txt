@@ -1,0 +1,4 @@
+Performing Streamed Install
+Success
+exit_code=0
+Package com.aegisdrive.cockpit installed for user: 10

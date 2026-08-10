@@ -1,0 +1,4 @@
+apps/aaos-cockpit/app/build.gradle.kts
+apps/aaos-cockpit/app/src/main/AndroidManifest.xml
+apps/aaos-cockpit/app/src/main/res/values/styles.xml
+tasks/authorized/TASK-038-AAOS-HOME-MIGRATION.md

@@ -1,0 +1,5 @@
+result=PASS
+Expected state retained: AegisDrive is the HOME role holder and default HOME for AAOS user 10.
+Rollback remains available through cmd role and cmd package set-home-activity for com.android.car.carlauncher.
+No VHAL adapter, Vehicle Service, Gateway protocol, Java/Kotlin source, SystemUI, or platform key was changed.
+Gradle outputs remain in ignored build directories; the AAOS emulator remains running for review.

@@ -1,0 +1,7 @@
+adb reboot
+adb wait-for-device
+adb shell getprop sys.boot_completed
+adb shell am get-current-user
+adb shell cmd role get-role-holders --user 10 android.app.role.HOME
+adb shell cmd package resolve-activity --brief --user 10 -a android.intent.action.MAIN -c android.intent.category.HOME
+adb shell dumpsys activity activities

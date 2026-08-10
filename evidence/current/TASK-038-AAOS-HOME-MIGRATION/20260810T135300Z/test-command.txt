@@ -1,0 +1,2 @@
+cd apps/aaos-cockpit
+./gradlew.bat :app:lintDebug --offline

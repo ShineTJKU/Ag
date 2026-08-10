@@ -1,0 +1,2 @@
+b510a8d feat(aaos): promote cockpit to default automotive home
+ac24dce chore(governance): resume AAOS home migration

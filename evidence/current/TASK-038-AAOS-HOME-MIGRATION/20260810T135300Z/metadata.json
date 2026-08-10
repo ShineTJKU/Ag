@@ -1,0 +1,23 @@
+{
+  "task": "TASK-038-AAOS-HOME-MIGRATION",
+  "cr": "CR-005",
+  "base_commit": "2716709f63dfd8a58017e6ceeb28e570bbcd4a7e",
+  "candidate_commit": "b510a8d",
+  "result": "PASS",
+  "started_at": "2026-08-10T21:53:00+08:00",
+  "completed_at": "2026-08-10T21:55:38+08:00",
+  "changed_paths": [
+    "apps/aaos-cockpit/app/build.gradle.kts",
+    "apps/aaos-cockpit/app/src/main/AndroidManifest.xml",
+    "apps/aaos-cockpit/app/src/main/res/values/styles.xml",
+    "tasks/authorized/TASK-038-AAOS-HOME-MIGRATION.md"
+  ],
+  "failed_checks": [],
+  "environment": {
+    "os": "Windows / Android 15 Automotive emulator",
+    "toolchain": "Gradle wrapper + Android SDK 35 + Kotlin",
+    "device": "emulator-5554, Google AAOS, headless system user with foreground user 10",
+    "display": "1408x792",
+    "mode": "HOME role + default resolver + cold reboot validation"
+  }
+}
