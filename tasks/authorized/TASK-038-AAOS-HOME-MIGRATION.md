@@ -5,20 +5,25 @@
 | 字段 | 值 |
 |---|---|
 | decision_status | RATIFIED |
-| implementation_status | NOT_STARTED |
+| implementation_status | IN_PROGRESS |
 | validation_status | UNTESTED |
 | integration_status | NOT_COMMITTED |
 | acceptance_status | NOT_REVIEWED |
-| final_status | AUTHORIZED |
+| final_status | ACTIVE |
 | commit | NONE |
 | cr | CR-005 |
 | 能力切片 | aaos-cockpit / automotive-shell |
-| base_commit | ea740c11cd0cde655deeca2eb9cfbd1c0cd66d06 |
+| base_commit | 2716709f63dfd8a58017e6ceeb28e570bbcd4a7e |
 | max_remediation_rounds | 2 |
 
 ## 基础提交
 
-BASE_COMMIT = `ea740c11cd0cde655deeca2eb9cfbd1c0cd66d06`
+BASE_COMMIT = `2716709f63dfd8a58017e6ceeb28e570bbcd4a7e`
+
+Re-pin note: the task was resumed after TASK-042 completed the customer-facing visual
+surface. The Android 15 Google AAOS image does not publish `android.car` as a required
+shared library, so TASK-038 declares it optional. This preserves installation on the
+current emulator without claiming VHAL access; Car API/VHAL remains deferred.
 
 ## 任务目标
 
@@ -57,7 +62,7 @@ tasks/completed/**
 ./gradlew.bat :app:assembleDebug --offline
 ./gradlew.bat :app:lintDebug --offline
 adb install -r app/build/outputs/apk/debug/app-debug.apk
-adb shell cmd package set-home-activity com.aegisdrive.cockpit/.MainActivity
+adb shell cmd package set-home-activity --user 10 com.aegisdrive.cockpit/.MainActivity
 adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME
 adb shell input keyevent KEYCODE_HOME
 adb shell dumpsys window | Select-String com.aegisdrive.cockpit
