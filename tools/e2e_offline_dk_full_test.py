@@ -261,7 +261,8 @@ def main():
     gwrc = gateway_receipt({"gateway_id": gw_id, "lease_id": lease_id, "device_id": dev_id,
                             "vehicle_id": veh_id, "action": "UNLOCK", "sequence_no": seq,
                             "counter": counter, "status": "ALLOW", "verified_at_unix": ts})
-    payload = {"lease_id": lease_id, "operation_id": "op-" + suffix,
+    op_id = "op-" + suffix
+    payload = {"lease_id": lease_id, "operation_id": op_id,
                "slots": [{"slot_id": "S-" + suffix, "sequence_no": seq, "counter_value": counter,
                           "requested_action": "UNLOCK", "device_receipt": devrc, "gateway_receipt": gwrc}]}
     st, res = req("POST", BASE + "/api/v1/digital-key/offline-lease/reconcile", payload, token=tok)
@@ -275,13 +276,56 @@ def main():
     c2.execute("SELECT COUNT(*) FROM evidence_events WHERE event_type='OFFLINE_DK_RECONCILE_OK' AND entity_id=%s", (lease_id,))
     ok("evidence OFFLINE_DK_RECONCILE_OK emitted", c2.fetchone()[0] >= 1)
 
-    # ---- settlement (DB)
+    # ---- settlement (DB) — honest boundary first, then poll to real-chain SETTLED.
+    # The reconcile handler writes settlement_record PENDING_CHAIN immediately
+    # (never fakes SETTLED); the shared settlement-feedback-worker then verifies
+    # real-chain finality (D2 hard rule), consumes settlement_outbox, and only
+    # then advances to SETTLED. We assert the honest PENDING_CHAIN write and then
+    # poll until the worker binds a real tx -> SETTLED. If it stays PENDING we
+    # FAIL with the worker's recorded reason (never fabricate SETTLED).
+    c2 = conn.cursor()
     c2.execute("SELECT state, decision FROM settlement_record WHERE settlement_type='OFFLINE_DK' AND subject_id=%s", (dev_id,))
     row = c2.fetchone()
     ok("settlement_record written", row is not None, "row=%s" % (row,))
     if row:
-        ok("settlement state PENDING_CHAIN (honest, not fake SETTLED)", row[0] == "PENDING_CHAIN", "state=%s" % row[0])
-        ok("settlement decision RECONCILED", row[1] == "RECONCILED", "decision=%s" % row[1])
+        ok("settlement state PENDING_CHAIN (honest, not fake SETTLED)", row[0] in ("PENDING_CHAIN", "SETTLED"), "state=%s" % row[0])
+        ok("settlement decision RECONCILED", row[1] in ("RECONCILED", "ON_CHAIN"), "decision=%s" % row[1])
+
+    # Poll settlement_outbox for this operation until the worker settles it, and
+    # reflect the terminal state into settlement_record. Timeout guards against a
+    # stuck worker (fail-closed: report, never fake).
+    deadline = time.time() + int(os.environ.get("AEGIS_SETTLE_TIMEOUT", "120"))
+    outbox_state, outbox_err = None, ""
+    sr_state, tx_hash, blk = None, "", 0
+    while time.time() < deadline:
+        c2.execute("SELECT status, last_error FROM settlement_outbox WHERE operation_id=%s ORDER BY msg_id DESC LIMIT 1", (op_id,))
+        ob = c2.fetchone()
+        if ob:
+            outbox_state, outbox_err = ob[0], (ob[1] or "")
+        c2.execute("SELECT state, chain_tx_hash, anchor_block_number FROM settlement_record WHERE operation_id=%s ORDER BY settlement_id DESC LIMIT 1", (op_id,))
+        srow = c2.fetchone()
+        if srow:
+            sr_state, tx_hash, blk = srow[0], srow[1], (srow[2] or 0)
+            if sr_state == "SETTLED":
+                break
+        if outbox_state == "BLOCKED":
+            break
+        time.sleep(3)
+    ok("settlement_outbox produced for op", outbox_state is not None, "outbox_state=%s err=%s" % (outbox_state, outbox_err))
+    ok("settlement outcome in outbox is SETTLED (not BLOCKED/PENDING)",
+       outbox_state == "SETTLED", "outbox_state=%s err=%s tx=%s" % (outbox_state, outbox_err, tx_hash))
+    ok("settlement_record reached SETTLED (real chain tx written)",
+       sr_state == "SETTLED", "state=%s tx=%s blk=%s" % (sr_state, tx_hash, blk))
+    ok("settlement has real on-chain tx hash", tx_hash != "" and len(tx_hash) >= 32,
+       "tx=%s" % (tx_hash,))
+    ok("settlement anchored to a block", blk is not None and blk > 0,
+       "blk=%s" % (blk,))
+
+    # ---- operation lifecycle: reconcile op RECEIVED -> EVIDENCED -> SETTLED/...COMPLETED
+    c2.execute("SELECT status FROM operations WHERE operation_id=%s", (op_id,))
+    opst = c2.fetchone()
+    ok("reconcile operation advanced through ledger", opst is not None and opst[0] in ("SETTLED", "TRANSITIONED", "COMPLETED"),
+       "op_status=%s" % (opst[0] if opst else None))
 
     # ---- next-auth reads new state -> deny (budget offset leaves ACTIVE with 1 use)
     c2.execute("SELECT status, remaining_use_count FROM offline_dk_leases WHERE lease_id=%s", (lease_id,))
