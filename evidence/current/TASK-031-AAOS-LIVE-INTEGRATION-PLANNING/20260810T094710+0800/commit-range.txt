@@ -1,0 +1,3 @@
+base_commit=0cea304
+authorization_commit=25d9263
+candidate_commit=47ab59e604a27ffb8ac323f806bddeca8023f1f6

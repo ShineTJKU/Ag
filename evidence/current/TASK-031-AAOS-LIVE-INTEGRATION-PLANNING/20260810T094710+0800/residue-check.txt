@@ -1,0 +1,4 @@
+Processes started by TASK-031: none.
+Temporary files created by TASK-031: none.
+Task-scoped staged files after design commit: none.
+Unrelated dirty worktree paths: preserved and excluded.

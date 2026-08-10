@@ -1,0 +1,2 @@
+Result: SKIPPED
+Reason: TASK-031 forbids apps/**, public API, dependencies and build configuration.

@@ -1,0 +1,4 @@
+git diff --check
+rg -n "Gateway snapshot|source|observed_at|stale|offline|terminal_verified|receipt" docs/project-management/gateway-v2/AAOS_LIVE_INTEGRATION_PLAN.md
+rg -n "VHAL|CarPropertyManager|CarUxRestrictions|unknown|conflict|fail-closed" docs/project-management/gateway-v2/AAOS_LIVE_INTEGRATION_PLAN.md
+rg -n "TASK-025|TASK-027|TASK-028|TASK-029|TASK-030" docs/project-management/gateway-v2/AAOS_LIVE_INTEGRATION_PLAN.md tasks/blocked

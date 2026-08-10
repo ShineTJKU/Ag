@@ -1,0 +1,5 @@
+authorization_commit=25d9263
+design_commit=47ab59e604a27ffb8ac323f806bddeca8023f1f6
+task_scoped_paths=clean after design commit
+unrelated_workspace_changes=preserved and not staged
+product_code_changes=none

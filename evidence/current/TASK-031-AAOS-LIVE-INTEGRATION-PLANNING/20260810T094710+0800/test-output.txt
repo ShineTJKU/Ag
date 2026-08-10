@@ -1,0 +1,6 @@
+Result: PASS
+Exit code: 0
+git diff --check: no errors
+Gateway snapshot/source/observed_at/stale/offline/terminal_verified/receipt matches: 21
+VHAL/CarPropertyManager/CarUxRestrictions/unknown/conflict/fail-closed matches: 22
+Task traceability matches: plan=30; TASK-025=5; TASK-027=5; TASK-028=5

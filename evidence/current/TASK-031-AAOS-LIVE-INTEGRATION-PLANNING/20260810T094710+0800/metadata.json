@@ -1,0 +1,33 @@
+{
+  "task": "TASK-031-AAOS-LIVE-INTEGRATION-PLANNING",
+  "cr": "CR-004",
+  "base_commit": "0cea304",
+  "candidate_commit": "47ab59e604a27ffb8ac323f806bddeca8023f1f6",
+  "result": "PASS",
+  "started_at": "2026-08-10T09:30:00+08:00",
+  "completed_at": "2026-08-10T09:47:10+08:00",
+  "changed_paths": [
+    "docs/project-management/gateway-v2/AAOS_IMPLEMENTATION_PLAN.md",
+    "docs/project-management/gateway-v2/AAOS_LIVE_INTEGRATION_PLAN.md",
+    "docs/project-management/gateway-v2/DECISIONS.md",
+    "docs/project-management/gateway-v2/RAID_REGISTER.md",
+    "docs/project-management/gateway-v2/README.md",
+    "docs/project-management/gateway-v2/RTM.md",
+    "docs/project-management/gateway-v2/STATUS.md",
+    "docs/project-management/gateway-v2/WBS.md",
+    "tasks/blocked/TASK-025-AAOS-UI-GOVERNANCE.md",
+    "tasks/blocked/TASK-027-AAOS-GATEWAY-DATA.md",
+    "tasks/blocked/TASK-028-AAOS-VHAL-UX.md"
+  ],
+  "failed_checks": [],
+  "environment": {
+    "os": "Windows",
+    "shell": "PowerShell",
+    "git": "2.53.0.windows.2",
+    "ripgrep": "15.2.0"
+  },
+  "notes": [
+    "PASS applies to planning and task-boundary completeness only.",
+    "No Android, Gateway, public API, dependency, VHAL permission or build configuration changed."
+  ]
+}
