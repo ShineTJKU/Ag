@@ -5,14 +5,22 @@
 | Field | Value |
 |---|---|
 | decision_status | RATIFIED |
-| implementation_status | NOT_STARTED |
-| validation_status | UNTESTED |
-| integration_status | NOT_COMMITTED |
-| acceptance_status | NOT_REVIEWED |
-| final_status | AUTHORIZED |
+| implementation_status | COMPLETED |
+| validation_status | VALIDATED |
+| integration_status | COMMITTED |
+| acceptance_status | READY_FOR_AUDIT |
+| final_status | ACTIVE |
 | base_commit | f69e9402cbe9a13fd01f304e7954a8f411c11e6b |
 | parent | TASK-035 |
 | max_remediation_rounds | 2 |
+
+Evidence: `evidence/current/TASK-036-AAOS-VEHICLE-HOME-REDESIGN/20260810-191500/`
+
+Closure record:
+
+- implementation_commit: `b214b57`
+- evidence_commit: `bc9f1c4`
+- validation: assembleDebug PASS; lintDebug PASS; AAOS runtime assertions PASS
 
 ## Goal
 
