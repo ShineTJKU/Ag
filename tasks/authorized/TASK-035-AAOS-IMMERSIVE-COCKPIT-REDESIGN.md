@@ -15,6 +15,14 @@
 
 Evidence: `evidence/current/TASK-035-AAOS-IMMERSIVE-COCKPIT-REDESIGN/20260810-183000/`
 
+## Closure record
+
+- implementation_commit: `5ea6b02`
+- validation: `assembleDebug --offline` PASS; `lintDebug --offline` PASS
+- runtime: APK installed on `emulator-5554`; Model Y rendered upright; read-only rails
+  and Gateway V2 source remained visible while the Gateway endpoint was unavailable
+- status_commit: pending
+
 ## Goal
 
 Replace the flat card wall with an AAOS-ready immersive cockpit: a central interactive 3D
