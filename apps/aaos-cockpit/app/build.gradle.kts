@@ -3,6 +3,7 @@ plugins { id("com.android.application"); kotlin("android") }
 android {
     namespace = "com.aegisdrive.cockpit"
     compileSdk = 35
+    useLibrary("android.car", false)
     defaultConfig { applicationId = "com.aegisdrive.cockpit"; minSdk = 29; targetSdk = 35; versionCode = 1; versionName = "0.1.0" }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_21
