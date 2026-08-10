@@ -1,6 +1,6 @@
 # AAOS OEM HMI 整改实施计划
 
-Status: AUTHORIZED / IMPLEMENTATION_NOT_STARTED
+Status: IN_IMPLEMENTATION / H1_AUTHORIZED
 
 Parent: CR-006
 
@@ -41,15 +41,16 @@ Car UI 主题包 ─────┼─→ 统一的 AegisDrive AAOS product imag
 
 | Gate | Task | 工程意图 | 前置 | 计划状态 |
 |---|---|---|---|---|
-| H0 | TASK-043 | 冻结目标镜像、SystemUI 资源/窗口清单，完成最小 RRO spike | CR-006 | AUTHORIZED |
-| H1 | TASK-044 | 实现 Aegis Status Whisper 与 Control Shelf 持久壳层 | TASK-043 VALIDATED | HOLD |
+| H0 | TASK-043R1 | 通过目标镜像内置 immersive persistency overlay 消除双层系统栏 | CR-006 | VALIDATED / APPLIED |
+| H1 | TASK-044 | 实现 Aegis Status Whisper、车辆首页与 Control Shelf 持久壳层 | TASK-043R1 VALIDATED | AUTHORIZED |
 | H2 | TASK-045 | 接入 Home/Maps/Media/Phone/Apps/Climate facets 与平台会话 | TASK-044 VALIDATED | HOLD |
 | H3 | TASK-046 | 建立 shared tokens、per-target RRO 与必要 Car UI plugin | TASK-045 VALIDATED | HOLD |
 | H4 | TASK-047 | 完成事件动效、昼夜/尺寸/旋钮/中文和驾驶限制表现 | TASK-046 VALIDATED | HOLD |
 | H5 | TASK-048 | 构建产品镜像，完成重启、多用户、多显示和回滚验收 | TASK-047 VALIDATED | HOLD |
 
-只授权 TASK-043 首发。后续任务在前置任务产生 dated evidence 且独立审计通过后逐级释放，
-防止在目标系统栏资源和产品镜像尚未冻结时同时修改 Home、SystemUI 与所有应用。
+TASK-043 的探针工具链失败已封闭记录；TASK-043R1 使用目标镜像的官方 overlay 能力完成
+等效前置并形成 dated evidence。现按 CR-006 与产品负责人授权释放 TASK-044。后续任务仍在
+前置任务产生 dated evidence 后逐级释放，防止同时修改 Home、SystemUI 与所有应用。
 
 ## 4. 各阶段工作包
 
@@ -155,4 +156,3 @@ Gateway Event Service ── OTA / DK / V2X ─→ TrustedUiEvent ────�
 ```
 
 这保证现在可以把前端打磨到 OEM 级，同时不拿模拟数据冒充真实车端闭环。
-
