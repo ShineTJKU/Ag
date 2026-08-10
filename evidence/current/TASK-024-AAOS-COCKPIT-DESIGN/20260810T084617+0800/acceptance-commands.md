@@ -8,7 +8,8 @@ Captured at: 2026-08-10T08:46:17+08:00
 git diff --check
 ```
 
-Exit code: `0`  
+Exit code: `0`
+
 Output: no errors after remediation. Initial staged run reported trailing spaces and extra EOF blank
 lines in newly created Markdown; those formatting issues were removed with `apply_patch` and the
 command was replayed successfully.
@@ -19,7 +20,8 @@ Commit-scoped replay:
 git diff ee5b620^ ee5b620 --check
 ```
 
-Exit code: `0`  
+Exit code: `0`
+
 Output: empty.
 
 ## AC-02 Required security and runtime terms
@@ -77,4 +79,3 @@ PASS: staged paths match TASK-024 allowlist subset
 PASS: required design files exist
 PASS: TASK-025..030 traceability present
 ```
-

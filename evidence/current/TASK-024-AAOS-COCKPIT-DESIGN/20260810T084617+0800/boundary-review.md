@@ -16,4 +16,3 @@ Result: PASS for TASK-024 design scope.
 The design selects native AAOS plus platform `android.car` as the primary route. Android for Cars
 App Library remains conditional on a supported application category; AOSP Car UI/System UI remains
 an OEM system-image concern. Exact versions and permissions are intentionally not authorized here.
-

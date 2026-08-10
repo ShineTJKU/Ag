@@ -40,4 +40,3 @@ One wrapper-script false failure and the initial Markdown whitespace finding are
 TASK-025 must ratify exact Android dependencies, Presentation schema/version, AAOS image/permissions
 and Gateway client identity. TASK-026..030 remain BLOCKED and TASK-020 remains
 BLOCKED_FOR_CUTOVER until real runtime evidence exists.
-

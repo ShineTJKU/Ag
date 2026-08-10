@@ -13,4 +13,3 @@ tasks/blocked/TASK-027-AAOS-GATEWAY-DATA.md
 tasks/blocked/TASK-028-AAOS-VHAL-UX.md
 tasks/blocked/TASK-029-AAOS-DOMAIN-SCREENS.md
 tasks/blocked/TASK-030-AAOS-RUNTIME-ACCEPTANCE.md
-
