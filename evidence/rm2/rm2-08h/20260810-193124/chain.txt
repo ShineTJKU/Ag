@@ -1,0 +1,11 @@
+﻿# RM2-08H chain.txt — settlement / block / receipt status
+- settlement_record state = PENDING_CHAIN (written by persistOfflineDKSettlement).
+  This is NOT a fabricated SETTLED: no real chain anchor was bound this session.
+- A real Besu tx for an OFFLINE_DK settlement requires the evidence-worker
+  (batch), anchor-worker (Besu tx + anchor) and settlement-feedback-worker
+  (finality verify + SETTLED) loop, which is the worker-stack orchestration
+  boundary NOT closed in this session.
+- Proof of the PENDING_CHAIN write at the real-DB layer is in
+  go-test-reconcile-http.txt (matched batch -> settlement state PENDING_CHAIN).
+- Honest verdict: real-chain settlement finality leg = NOT_IMPLEMENTED this
+  session; RM2-08 = PARTIAL (task fallback), not FULL CLOSED.

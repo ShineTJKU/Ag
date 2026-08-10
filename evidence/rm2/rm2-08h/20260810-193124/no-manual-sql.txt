@@ -1,0 +1,28 @@
+﻿# RM2-08H no-manual-SQL / no-fake-handler audit
+E2E-05 rule: full chain goes through PRODUCTION call points; no test-only
+orchestrator, no fake handler, no manual SQL in the production flow.
+
+Production reconcile flow (handler -> reverse):
+  POST /api/v1/digital-key/offline-lease/reconcile (router.go, auth-protected)
+   -> handlers.ReconcileOfflineDK
+   -> digitalkeyofflinereconciler.Reconciler.Reconcile (08F, PRODUCTION worker)
+        atomic tx over offline_dk_leases / offline_dk_use_slots (CAS budget
+        decrement, status W -> EXHAUSTED, INVALID not credited, R610 fail-closed)
+   -> evidencesvc.EvidenceService.PostEvent (PRODUCTION canonical hash-chain)
+   -> persistOfflineDKSettlement (settlement_record + transition_requirements +
+        offline_dk_leases REVOKE on dispute)
+All SQL lives inside the production worker/handler. There is no test-only
+orchestrator and no fake handler in the reconcile path.
+
+The integration TEST (digital_key_offline_reconcile_http_integration_test.go)
+seeds fixtures (checkpoint, lease, device key) via direct SQL ONLY as legitimate
+setup — it never bypasses the production reconcile path, and it drives
+ReconcileOfflineDK over the real HTTP surface (httptest + production router
+wiring). This is the established project pattern (cf. RM2-08F reconciler test,
+RM2-06D DK-feedback test).
+
+Boundary (real-chain leg): the settlement_record is written PENDING_CHAIN. The
+transition to SETTLED requires a real chain confirmation anchored by the
+anchor-worker and processed by the settlement-feedback-worker (Besu tx). That
+leg is the worker-stack orchestration boundary, NOT handled by manual SQL and
+NOT fabricated here.

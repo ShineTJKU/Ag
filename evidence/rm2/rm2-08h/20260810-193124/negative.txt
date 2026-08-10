@@ -1,0 +1,21 @@
+﻿# RM2-08H negative / fail-closed verification (real-DB pass)
+Proven by TestReconcileOfflineDKHTTP sub-tests against aegisdrive-rm2-mysql:
+
+1. DISPUTED (dual-receipt facts conflict)
+   -> slot status INVALID, budget NOT credited (remaining stays 2/2),
+   -> OFFLINE_DK_RECONCILE_INVALID evidence event,
+   -> settlement decision=DISPUTED, transition_requirements SUSPEND_OFFLINE_DK_LEASE,
+   -> lease REVOKED (next Authorization reads REVOKED -> deny).
+2. Non-ACTIVE lease (REVOKED)
+   -> WHOLE batch rejected: 0 reconciled / 1 invalid INVALID_SLOT_REJECTED,
+   -> budget NOT credited.
+3. Budget-exhaustion (up90/reconciler)
+   -> 08F reconciler decrement flips lease to EXHAUSTED at 0 remaining
+   (covered by the 08F suite; matched-batch here proves budget offset 2->1).
+4. Duplicate / lower-counter rollback
+   -> covered by the 08F reconciler real-DB suite (9/9 PASS) — INVALID not credited.
+
+Not covered this session (boundary):
+  - device-clone / replay across the real chain: requires worker stack.
+  - offline-expiry window across the live process: requires live C++ verifier.
+These are the worker/C++ verifier legs -> RM2-08 = PARTIAL on those legs.
