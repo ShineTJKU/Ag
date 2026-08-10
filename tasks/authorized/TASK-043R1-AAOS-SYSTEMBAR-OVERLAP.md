@@ -5,16 +5,25 @@
 | 字段 | 值 |
 |---|---|
 | decision_status | RATIFIED |
-| implementation_status | NOT_STARTED |
-| validation_status | UNTESTED |
-| integration_status | NOT_COMMITTED |
+| implementation_status | COMPLETED |
+| validation_status | VALIDATED |
+| integration_status | APPLIED |
 | acceptance_status | NOT_REVIEWED |
-| final_status | AUTHORIZED |
-| commit | NONE |
+| final_status | READY_FOR_AUDIT |
+| commit | runtime overlay configuration; evidence `14af3b0` |
 | cr | CR-006 |
 | parent | TASK-043（BLOCKED / TOOLING） |
 | base_commit | d9e1893 |
 | max_remediation_rounds | 2 |
+
+Closure record:
+
+- runtime result: PASS; `persistency.immersive` is enabled for user 0 and survives reboot;
+- `TopCarSystemBar` and `BottomCarSystemBar`: `isVisible=false`;
+- SystemUI process remains running; user 10 HOME remains AegisDrive;
+- final evidence: `evidence/current/TASK-043R1-AAOS-SYSTEMBAR-OVERLAP/20260810T150757Z/`;
+- evidence commit: `14af3b0`;
+- first two runs are retained as ERROR/FAIL and were not rewritten.
 
 ## 目标
 
