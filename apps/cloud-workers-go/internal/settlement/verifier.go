@@ -19,6 +19,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"fmt"
+	"strings"
 	"time"
 
 	"aegisdrive/cloud-workers-go/internal/deposition"
@@ -75,12 +76,28 @@ WHERE operation_id = ? ORDER BY id ASC`, handoff.OperationID)
 		}
 		g.Count++
 		r := upperAuth(risk)
-		if r == "HIGH" || r == "CRITICAL" {
-			g.Adverse = true
-		}
 		et := upperAuth(etype)
-		if containsAny(et, "CONFLICT", "UNTRUSTED", "ATTACK", "FAIL", "DENY", "MISMATCH", "ANOMALY") {
+		// RM2-08H domain refinement (settlement layer, offline digital-key):
+		// a clean OFFLINE_DK_RECONCILE_OK event is the "not disputed" path
+		// (the reconcile handler sets disputed=!isOK); it must settle TRUSTED,
+		// not be forced ADVERSE solely by the shared evidence service's blanket
+		// risk_level=HIGH default. The authoritative adverse signal for offline-DK
+		// is the event_type itself: OFFLINE_DK_RECONCILE_INVALID (a receipt/replay/
+		// binding dispute) is adverse. Leave OTA / V2X / typed digital-key events
+		// on the existing risk_level-based determination unchanged.
+		if strings.Contains(et, "OFFLINE_DK_RECONCILE_INVALID") {
+			// dispute/security signal -> adverse (untrusted settlement + lease freeze)
 			g.Adverse = true
+		} else if strings.Contains(et, "OFFLINE_DK_RECONCILE_OK") {
+			// clean matched reconcile -> trusted; do NOT treat the generic HIGH
+			// risk_level default as an incident for this domain.
+		} else {
+			if r == "HIGH" || r == "CRITICAL" {
+				g.Adverse = true
+			}
+			if containsAny(et, "CONFLICT", "UNTRUSTED", "ATTACK", "FAIL", "DENY", "MISMATCH", "ANOMALY") {
+				g.Adverse = true
+			}
 		}
 	}
 	if err := rows.Err(); err != nil {
