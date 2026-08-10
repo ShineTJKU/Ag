@@ -1,0 +1,7 @@
+Manual-SQL grep on production reconcile/issue handlers (should be empty):
+digital_key_offline_reconcile_http_integration_test.go:89: if _, err := db.Exec("DROP TABLE IF EXISTS `" + tn + "`"); err != nil {
+digital_key_offline_reconcile_http_integration_test.go:104: if _, err := db.Exec("TRUNCATE TABLE `" + tbl + "`"); err != nil {
+--- digitalkeyofflinereconciler ---
+reconcile_integration_test.go:69: if _, err := db.Exec("DROP TABLE IF EXISTS `" + tn + "`"); err != nil {
+reconcile_integration_test.go:86: if _, err := db.Exec("TRUNCATE TABLE `" + tbl + "`"); err != nil {
+--- scan complete ---

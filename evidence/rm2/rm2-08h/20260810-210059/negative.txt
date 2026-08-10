@@ -1,0 +1,9 @@
+[PASS] neg issue 200 st=200
+[PASS] neg reconcile 200 st=200
+[PASS] neg disputed disputed=True
+[PASS] neg reconciled=0 
+[FAIL] neg lease REVOKED lease_status=ACTIVE
+[PASS] neg lease row REVOKED row=('REVOKED',)
+[PASS] neg settlement DISPUTED PENDING_CHAIN sr=('PENDING_CHAIN', 'DISPUTED')
+[PASS] neg settlement NOT SETTLED 
+NEG RESULT PASS=7 FAIL=1

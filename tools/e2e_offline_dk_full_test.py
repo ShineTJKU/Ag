@@ -130,15 +130,32 @@ def gen_device_key():
     pub = sk.public_key().public_numbers()
     return sk, (b"\x04" + pub.x.to_bytes(32, "big") + pub.y.to_bytes(32, "big"))
 
-def _low_s_der(priv, digest):
+
+def pubkey_pem(priv):
+    # SPKI DER PEM of the device X.509 public key — matches what
+    # resolveIssuanceKeySnapshot / gateway_identities.public_key_pem stores.
+    if _HAVE_ECDSA:
+        return priv.get_verifying_key().to_pem().decode("ascii")
+    from cryptography.hazmat.primitives import serialization
+    return priv.public_key().public_bytes(
+        encoding=serialization.Encoding.PEM,
+        format=serialization.PublicFormat.SubjectPublicKeyInfo,
+    ).decode("ascii")
+
+def _low_s_der(priv, canonical):
     n = 0xFFFFFFFF00000000FFFFFFFFFFFFFFFFBCE6FAADA7179E84F3B9CAC2FC632551
     half_n = n >> 1
+    # Go signs sha256(canonical_json) via crypto/ecdsa.Sign(rand,priv,digest), i.e.
+    # ECDSA over the 32-byte digest. Both ecdsa.SigningKey.sign(data, hashfunc) and
+    # cryptography priv.sign(data, ECDSA(SHA256())) compute ECDSA(SHA256(canonical))
+    # = ECDSA(digest) for the SAME canonical JSON — so we sign the canonical JSON
+    # bytes here and both libs match the Go reference byte-for-byte.
     if _HAVE_ECDSA:
-        sig = priv.sign(digest, sigencode=ecdsa.util.sigencode_der)
+        sig = priv.sign(canonical, sigencode=ecdsa.util.sigencode_der)
         # decode r,s, normalise S to low-S, re-encode DER
         r, s = ecdsa.util.sigdecode_der(sig, priv.curve.order)
     else:
-        sig = priv.sign(digest, ec.ECDSA(hashes.SHA256()))
+        sig = priv.sign(canonical, ec.ECDSA(hashes.SHA256()))
         r, s = utils.decode_dss_signature(sig)
     if s > half_n:
         s = n - s
@@ -159,14 +176,17 @@ def device_receipt_receipt_id(dev):
     d = hashlib.sha256(json.dumps(pre, separators=(",", ":"), sort_keys=False).encode()).hexdigest()
     return "DV-" + d[:16]
 
-def canonical_device_digest(dev):
+def canonical_device_json(dev):
     obj = {"receipt_id": dev["receipt_id"], "device_id": dev["device_id"],
            "lease_id": dev["lease_id"], "vehicle_id": dev["vehicle_id"],
            "gateway_id": dev["gateway_id"], "action": dev["action"],
            "sequence_no": dev["sequence_no"], "counter": dev["counter"],
            "status": dev["status"], "verified_at_unix": dev["verified_at_unix"]}
     # Go encoding/json struct field order == insertion order; compact separators
-    return hashlib.sha256(json.dumps(obj, separators=(",", ":"), sort_keys=False).encode()).digest()
+    return json.dumps(obj, separators=(",", ":"), sort_keys=False)
+
+def canonical_device_digest(dev):
+    return hashlib.sha256(canonical_device_json(dev).encode()).digest()
 
 def gateway_receipt(gw_req):
     canon = ("AEGIS-GATEWAY-RECEIPT\n" + gw_req["gateway_id"] + "\x1f" + gw_req["lease_id"] + "\x1f" +
@@ -184,8 +204,7 @@ def gateway_receipt(gw_req):
 def mint_device_receipt(priv, dev):
     rid = device_receipt_receipt_id(dev)
     dev["receipt_id"] = rid
-    digest = canonical_device_digest(dev)
-    der = _low_s_der(priv, digest)
+    der = _low_s_der(priv, canonical_device_json(dev).encode())
     return dict(dev, signature_hex=der.hex())
 
 def main():
@@ -209,12 +228,16 @@ def main():
                 "event_digest, current_control_key_hash, state_digest, status) "
                 "VALUES (UNHEX(%s), %s, 'AID', 1, '0xe', '0xk', '0xs', 'FINALIZED') "
                 "ON DUPLICATE KEY UPDATE status='FINALIZED'", (ckpt, "SUB-" + suffix))
-    binding = hashlib.sha256(("AEGIS-OFFLINE-DK-LEASE\n" + dev_id + "\n" + veh_id + "\n" + gw_id + "\n" + ckpt).encode()).hexdigest()
-    cur.execute("INSERT INTO offline_dk_leases (lease_id, device_id, vehicle_id, gateway_id, binding_digest, "
-                "authority_checkpoint_id, allowed_actions, validity_start, validity_end, remaining_use_count, "
-                "max_use_count, capability_epoch_at_issue, trust_epoch_at_issue, status) "
-                "VALUES (%s,%s,%s,%s,%s,UNHEX(%s),'[\"UNLOCK\"]',DATE_SUB(NOW(),INTERVAL 1 HOUR),DATE_ADD(NOW(),INTERVAL 1 HOUR),2,2,42,7,'ACTIVE')",
-                (lease_id, dev_id, veh_id, gw_id, "0x"+binding, ckpt))
+    # Enroll the device operation key in the identity authority (A+ RM2_08H
+    # RM1_KEY_SNAPSHOT): the issue resolves the issuance-time key snapshot from
+    # gateway_identities (keyed by device id in the driver's device model), not
+    # from a client-supplied pubkey. MUST be ACTIVE before /issue so the lease
+    # can freeze the snapshot.
+    cur.execute("INSERT INTO gateway_identities (gateway_id, public_key_pem, key_algorithm, key_status, status) "
+                "VALUES (%s, %s, 'ECDSA_P256', 'ACTIVE', 'ACTIVE') "
+                "ON DUPLICATE KEY UPDATE public_key_pem=VALUES(public_key_pem), "
+                "key_algorithm=VALUES(key_algorithm), key_status='ACTIVE', status='ACTIVE'",
+                (dev_id, pubkey_pem(dev_priv)))
     conn.commit()
 
     print("== RM2-08H offline DK full E2E (run %s) ==" % suffix)

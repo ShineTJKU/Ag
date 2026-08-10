@@ -1,0 +1,3 @@
+settlement_type	subject_id	state	result	decision	anchor_block_number	chain_tx_hash
+OFFLINE_DK	DEV-210109	PENDING_CHAIN	PENDING	RECONCILED	0	
+OFFLINE_DK	DEV-205841	PENDING_CHAIN	PENDING	RECONCILED	0	

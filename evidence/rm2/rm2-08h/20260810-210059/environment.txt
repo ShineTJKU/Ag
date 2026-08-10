@@ -1,0 +1,4 @@
+cloud-api-rm2a-local image=aegisdrive-cloud-api-go:rm2-08h (rebuilt with up91+reconcile handler)
+workers: evidence+anchor+settlement-feedback (correct entrypoints)
+redis alias=redis, mysql alias=mysql on aegisdrive-net
+DB=aegisdrive@127.0.0.1:3307 (migration head 91)
