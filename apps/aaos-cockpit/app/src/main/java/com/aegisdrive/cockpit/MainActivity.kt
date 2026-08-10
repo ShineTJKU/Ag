@@ -315,7 +315,7 @@ class MainActivity : Activity() {
         })
 
         root.addView(vehicleQuickDock(context), FrameLayout.LayoutParams(
-            dp(1060), dp(84)
+            dp(960), dp(84)
         ).apply {
             gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
             bottomMargin = dp(18)
@@ -459,7 +459,7 @@ class MainActivity : Activity() {
             elevation = dp(8).toFloat()
             contentDescription = "AegisDrive control shelf"
         }
-        dock.addView(climateControl("22°", "主驾 · 自动"), LinearLayout.LayoutParams(dp(170), dp(64)))
+        dock.addView(climateControl("22°", "主驾 · 自动"), LinearLayout.LayoutParams(dp(140), dp(64)))
         dock.addView(shelfDivider(context), LinearLayout.LayoutParams(dp(1), dp(42)).apply {
             leftMargin = dp(10); rightMargin = dp(14)
         })
@@ -471,7 +471,7 @@ class MainActivity : Activity() {
         dock.addView(shelfDivider(context), LinearLayout.LayoutParams(dp(1), dp(42)).apply {
             leftMargin = dp(14); rightMargin = dp(12)
         })
-        dock.addView(climateControl("22°", "副驾 · 自动"), LinearLayout.LayoutParams(dp(170), dp(64)))
+        dock.addView(climateControl("22°", "副驾 · 自动"), LinearLayout.LayoutParams(dp(140), dp(64)))
         return dock
     }
 
@@ -512,7 +512,7 @@ class MainActivity : Activity() {
                 gravity = Gravity.CENTER
                 letterSpacing = 0.03f
             }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(22)))
-            layoutParams = LinearLayout.LayoutParams(dp(118), dp(62)).apply { marginEnd = dp(2) }
+            layoutParams = LinearLayout.LayoutParams(dp(98), dp(62)).apply { marginEnd = dp(2) }
         }
 
     private fun vehicleControlSheet(context: Context): View {
