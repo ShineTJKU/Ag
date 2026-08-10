@@ -18,10 +18,11 @@
 | 7.1 | AAOS Cockpit 工程设计与拆分 | TASK-024 | 7.0 | M | ACCEPTED / DESIGN_ONLY (`ee5b620`) |
 | 7.2 | UI 技术/协议/权限治理 | TASK-025 | 7.1 | M | BLOCKED |
 | 7.3 | UI foundation | TASK-026 | 7.2 | L | ACCEPTED / HOME_SLICE_ONLY (`9640ce0`) |
-| 7.4 | Gateway Presentation data | TASK-027 | 7.2, 7.3 | L | BLOCKED |
-| 7.5 | VHAL/CarUxRestrictions | TASK-028 | 7.2, 7.3 | L | BLOCKED |
+| 7.4 | 当前 Gateway snapshot 真实接入 | TASK-027 | 7.3, TASK-031 | L | BLOCKED / READY_AFTER_TASK-031 |
+| 7.5 | VHAL/CarUxRestrictions | TASK-028 | 7.2, 7.4 | L | BLOCKED |
 | 7.6 | 领域页面 | TASK-029 | 7.4, 7.5 | XL | BLOCKED |
 | 7.7 | AAOS runtime acceptance | TASK-030 | 7.6 | L | BLOCKED |
+| 7.8 | Snapshot→VHAL/CarUx 实施规划 | TASK-031 | 7.3 | M | ACTIVE / DESIGN_ONLY |
 
 规模只表示相对复杂度，不表示完成状态：S≤3、M≈5、L≈8、XL≈13 个理想工程日。
 
@@ -101,10 +102,11 @@
 - 7.7 工程 UI/运行时架构设计与官方组件适用性裁决（TASK-024）。
 - 7.8 锁定 UI 依赖、Presentation schema、权限/镜像/配对 CR（TASK-025）。
 - 7.9 主题、响应式 scaffold、导航、统一状态和无障碍（TASK-026）。
-- 7.10 Gateway DTO/repository、schema/freshness 和 golden contract（TASK-027）。
-- 7.11 VHAL/CarUx adapter、冲突与 fail-closed（TASK-028）。
+- 7.10 现有 Gateway snapshot DTO/repository、首页真实绑定和失败降级（TASK-027）。
+- 7.11 VHAL/CarUx adapter、三源合取、冲突与 fail-closed（TASK-028）。
 - 7.12 Home/Timeline/OTA/DK/V2X/Lab/Diagnostics（TASK-029）。
 - 7.13 AVD/设备、VHAL、多分辨率与三域系统证据（TASK-030）。
+- 7.14 定义 snapshot→Presentation v2→VHAL/CarUx 关键路径、DoR/DoD 和证据（TASK-031）。
 
 ## 8. System Acceptance
 

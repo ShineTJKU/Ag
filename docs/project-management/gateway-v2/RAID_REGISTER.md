@@ -25,6 +25,9 @@ Last reviewed: 2026-08-10
 | GW-R17 | UI 依赖或 Presentation schema 未经 CR 直接引入导致双协议/不可复现 | High | High | Critical | TASK-025 先锁版本、schema、vectors；TASK-026..030 保持 blocked | A0 / Architect | Open |
 | GW-R18 | 不同 AAOS image 的 VHAL 属性/权限差异导致演示失真 | Medium | High | High | 冻结 image/设备和 property matrix；unknown fail-closed；真实注入留证 | TASK-025/028/030 / Platform | Open |
 | GW-R19 | UI 将缓存或无回执事件渲染成绿色终态 | Medium | Critical | Critical | Gateway source + fresh + terminal_verified + receipt 四重条件和负向截图 | TASK-027/029/030 / Auditor | Open |
+| GW-R20 | 等待 Presentation v2 使首页长期停留 Preview，失去真实演示增量 | High | Medium | High | TASK-027 先只消费当前 schema；缺失字段保持 Unknown，不补造 | TASK-027/031 / Android | Mitigating |
+| GW-R21 | Android 在网络失败时回退示例数据，造成虚假在线/成功 | Medium | Critical | Critical | Preview 与 runtime 分离；failure→Offline/Stale/NoEndpoint；负向截图 | TASK-027/030 / Auditor | Open |
+| GW-R22 | Gateway/VHAL/CarUx 对驻车状态不一致导致限制被放宽 | Medium | Critical | Critical | 三源 AND、Unknown/conflict=false、SIGNAL_CONFLICT evidence | TASK-028/030 / Security | Open |
 
 ## Assumptions
 
@@ -45,7 +48,7 @@ Last reviewed: 2026-08-10
 | GW-I02 | Gateway 两份旧实现核心文件不一致 | 切换基线不清晰 | V2 并行，TASK-020 后另行收敛 | Open |
 | GW-I03 | AuthorityRuntime 的 envelope seq/epoch 解析存在固定值实现 | Permit 绑定可能失效 | TASK-014 已接入 envelope 字段并有固定零值守卫 | Closed (`988897c`) |
 | GW-I04 | AAOS/Android 工程尚不存在 | UI 依赖和环境未知 | G5 已建 Android Studio 工程；Gradle 8.9 wrapper、APK、lint 已通过；运行时 AVD/VHAL 仍待环境补齐 | Mitigated (`70ad164`) |
-| GW-I05 | 当前 AAOS UI 仍是单 TextView shell，Presentation snapshot 字段不足以展示三域闭环 | 完整演示不可接受 | TASK-024 完成设计；TASK-025 批准 schema/依赖后执行 TASK-026..030 | Open |
+| GW-I05 | AAOS 首页视觉壳已完成但仍为 Preview，当前 snapshot 字段不足以展示完整三域闭环 | 演示尚非真实数据 | TASK-027 先接当前 schema；TASK-025 再扩展 Presentation v2；TASK-028/030 补车辆/runtime | Open |
 
 ## Dependencies
 
@@ -61,6 +64,7 @@ Last reviewed: 2026-08-10
 | GW-D08 | Independent auditor | Project governance | 每 Gate | replay evidence | Unassigned |
 | GW-D09 | 批准的 Android UI dependency set 与 Presentation schema | Product/Architecture | TASK-025 | CR/ADR + golden vectors | Not approved |
 | GW-D10 | 可启动 AAOS AVD/设备、VHAL 注入和 CarUxRestrictions 环境 | Platform/Ops | TASK-028/030 | boot/injection trace | Not available |
+| GW-D11 | 可启动的 Gateway V2 endpoint 与 current snapshot 样本 | Gateway/Ops | TASK-027 | HTTP GET + commit + JSON hash | Required |
 
 ## Review Rules
 

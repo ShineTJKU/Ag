@@ -22,8 +22,10 @@ Last updated: 2026-08-10
 | TASK-023 | ACCEPTED；commit `2732a43`，证据 `20260809T190000Z` |
 | TASK-024 AAOS 工程设计 | ACCEPTED；commit `ee5b620`，证据 `20260810T084617+0800`；不代表 UI 已实现 |
 | TASK-026 AAOS UI foundation | ACCEPTED；commit `9640ce0`，证据 `20260810T091603+0800`；仅首页视觉壳 |
+| TASK-031 AAOS live integration 规划 | ACTIVE；现有 snapshot → VHAL/CarUx 两阶段计划 |
 | TASK-025 | BLOCKED；等待 UI/Presentation/权限治理 CR |
-| TASK-027..030 | BLOCKED；等待 Gateway data、VHAL、领域页面和运行时环境 |
+| TASK-027 | BLOCKED / READY_AFTER_TASK-031；仅接当前只读 snapshot，不等待 v2 schema |
+| TASK-028..030 | BLOCKED；等待治理、VHAL、领域页面和运行时环境 |
 | TASK-021 规划文档 | COMMITTED / 待独立审阅 |
 | TASK-022 授权任务 | COMMITTED / 待独立审阅 |
 | 生产实现 | FOUNDATION_COMPLETED / AUTHORITY_COMPLETED / OTA_COMPLETED / DIGITALKEY_COMPLETED / V2X_COMPLETED / EVIDENCE_COMPLETED / AAOS_CONTRACT_COMPLETED / SYSTEM_IMPLEMENTED |
@@ -47,6 +49,7 @@ Last updated: 2026-08-10
 | `STATUS.md` | 当前状态、下一动作、阻塞项 | 每次周评/门禁变化 |
 | `WEEKLY_REVIEW.md` | 周会输入输出模板 | 每周使用 |
 | `AAOS_IMPLEMENTATION_PLAN.md` | AAOS Cockpit 技术路线、任务链与验收矩阵 | AAOS Gate 变化 |
+| `AAOS_LIVE_INTEGRATION_PLAN.md` | 真实 Gateway snapshot、VHAL/CarUx 顺序、DoR/DoD 与证据矩阵 | TASK-027/028 变化 |
 
 ## 权威优先级
 
@@ -70,7 +73,8 @@ docs/baseline/**
 - 当前规划任务：TASK-021
 - 当前授权任务：TASK-022
 - 当前 AAOS 设计任务：TASK-024
-- 后续 AAOS 任务：TASK-025..TASK-030（blocked）
+- 当前 AAOS live integration 规划：TASK-031
+- 后续 AAOS 任务：TASK-025、TASK-027..TASK-030（blocked）
 - 设计依据：RM2-D2、RM2-00B Authority Model、RM2-ADR-001
 
 ## 维护规则
@@ -88,3 +92,4 @@ docs/baseline/**
 - UI 工程设计：`../../design/aaos_cockpit_ui_engineering_design.md`
 - 运行时架构：`../../architecture/aaos_cockpit_runtime_architecture.md`
 - 实施计划：`AAOS_IMPLEMENTATION_PLAN.md`
+- 真实数据/VHAL 计划：`AAOS_LIVE_INTEGRATION_PLAN.md`

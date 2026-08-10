@@ -28,7 +28,9 @@ Acceptance: FOUNDATION_ACCEPTED / AUTHORITY_ACCEPTED / OTA_ACCEPTED / DK_ACCEPTE
 | Image build integrity | TASK-023 | ACCEPTED | `2732a43`, `evidence/current/TASK-023-GATEWAY-V2-IMAGE-BUILD/20260809T190000Z/` | 构建门禁已关闭 |
 | AAOS Cockpit design | TASK-024 | ACCEPTED / DESIGN_ONLY | `ee5b620`, `evidence/current/TASK-024-AAOS-COCKPIT-DESIGN/20260810T084617+0800/` | 进入 TASK-025 治理审批 |
 | AAOS UI foundation | TASK-026 | ACCEPTED / HOME_SLICE_ONLY | `9640ce0`, `evidence/current/TASK-026-AAOS-UI-FOUNDATION/20260810T091603+0800/` | 接入 TASK-027 Gateway data |
-| AAOS Cockpit remaining | TASK-025, TASK-027..030 | BLOCKED | 无完整闭环证据 | 先治理 Presentation/权限，再补真实 Gateway/VHAL/runtime |
+| AAOS live integration planning | TASK-031 | ACTIVE / DESIGN_ONLY | authorization `25d9263` | 冻结 TASK-027→025→028 实施顺序 |
+| AAOS current snapshot | TASK-027 | BLOCKED / READY_AFTER_TASK-031 | 无实现证据 | 规划接受后授权现有 schema 最小接入 |
+| AAOS vehicle/runtime remaining | TASK-025, TASK-028..030 | BLOCKED | 无完整闭环证据 | 治理 Presentation/权限，再补 VHAL/CarUx/runtime |
 
 ## Current Blockers
 
@@ -37,13 +39,14 @@ Acceptance: FOUNDATION_ACCEPTED / AUTHORITY_ACCEPTED / OTA_ACCEPTED / DK_ACCEPTE
 | GW-BLK-02 | TASK-020 系统门禁需逐项冻结证据 | Converger | TASK-020 审计后决定 |
 | GW-BLK-03 | AAOS 运行时证据尚未完全验证 | Future implementers | Gradle wrapper、APK、lint 已 PASS；无 AVD/设备，VHAL/截图待补 |
 | GW-BLK-04 | 全仓库工作树仍有大量其他未提交文件 | Project governance | 每任务隔离范围与 changed-paths |
-| GW-BLK-05 | 完整 Cockpit 需要新增依赖、Presentation schema 与车辆权限裁决 | Product Owner/Architect | TASK-025 CR/ADR 批准后才释放 TASK-026..030 |
+| GW-BLK-05 | 完整 Cockpit 需要 Presentation v2、生产身份、时间语义与车辆权限裁决 | Product Owner/Architect | TASK-025 批准后释放 TASK-028..030；不阻塞 TASK-027 当前 schema 最小接入 |
+| GW-BLK-06 | VHAL/CarUx 目标 AVD、property/permission matrix 尚无 dated evidence | Platform/Android | TASK-025 冻结 image/权限，TASK-028/030 真实注入验收 |
 
 ## Next Three Actions
 
-1. 批准 TASK-025 的依赖、Presentation schema、权限、AVD 和配对 CR/ADR。
-2. 批准后释放 TASK-027/028，接入真实 Gateway data 和 VHAL/CarUx。
-3. TASK-029/030 取得领域页面与 runtime 证据后重跑 TASK-020；此前旧 Gateway 保持不变。
+1. 接受 TASK-031 后授权 TASK-027，只消费当前 Gateway snapshot 并替换 Preview runtime。
+2. 并行评审 TASK-025 的 Presentation v2、生产身份、时间语义、权限和 AVD CR/ADR。
+3. TASK-027/025 就绪后释放 TASK-028；TASK-030 PASS 后再重跑 TASK-020。
 
 ## Status Integrity
 

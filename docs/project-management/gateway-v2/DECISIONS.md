@@ -23,6 +23,9 @@
 | GW-DN-010 | AOSP Car UI/System UI 留到 OEM 系统镜像阶段 | 当前不制作 OEM image 或资源 overlay | 本轮 standalone app 不引入 OEM UI 栈 | DESIGN_RATIFIED |
 | GW-DN-011 | UI 交互使用 CarUx ∧ VHAL parked ∧ Gateway interactive ∧ fresh | 任一来源失效都不应放宽限制 | unknown/conflict 一律禁止交互 | DESIGN_RATIFIED |
 | GW-DN-012 | 绿色终态要求 Gateway source + fresh + terminal_verified + receipt | 阻止缓存、部分状态或无回执事件冒充闭环 | 需要 additive Presentation schema 和负向 UI 证据 | DESIGN_RATIFIED |
+| GW-DN-013 | TASK-027 先消费当前 snapshot，不等待 Presentation v2 | 尽快把 Preview 替换为真实 Gateway 数据，且不改变公共边界 | 当前缺失字段显示 Unknown；增强留给 TASK-025 | DESIGN_RATIFIED |
+| GW-DN-014 | TASK-025 与 TASK-027 可并行，TASK-028 同时依赖两者 | 治理评审不阻塞最小只读增量，车辆策略必须依赖真实 repository 和已批准权限 | 关键路径变为 027 ∥ 025 → 028 | DESIGN_RATIFIED |
+| GW-DN-015 | TASK-025 前不冻结生产轮询/TTL，只允许 onResume/显式刷新 | 轮询和 freshness 属于时间语义 | TASK-027 不自行创造生产时间契约 | DESIGN_RATIFIED |
 
 ## 已冻结的上游决策
 
@@ -44,7 +47,9 @@
 | OQ-04 | AAOS 最低 API/镜像版本 | TASK-019 开始前 | 使用稳定 AAOS API 34/35，实施时核实 |
 | OQ-05 | SQLite 文件加密/磁盘保护演示范围 | CLOSED 2026-08-09 | 不引入 SQLCipher；秘密不入 DB；文件权限+主机磁盘保护 |
 | OQ-06 | 旧 Gateway 最终归档、兼容或删除 | TASK-020 审计后 | 独立 CR，不在 V2 实现提交中处理 |
-| OQ-07 | AAOS UI 使用 Views 还是 Compose 及精确 dependency set | TASK-025 | 以当前工程兼容性、离线构建和 UI 测试能力裁决 |
+| OQ-07 | AAOS UI 使用 Views 还是 Compose 及精确 dependency set | CLOSED 2026-08-10 | 当前主线保持 Views/Core/AppCompat；任何新依赖走 TASK-025 |
 | OQ-08 | Presentation v2 采用新 endpoint、版本字段还是事件 transport | TASK-025 | additive versioned snapshot，先轮询、缺失 fail-closed |
 | OQ-09 | AAOS 应用身份、车辆权限、AVD image 和最低 API | TASK-025 | 冻结一套可复现 AVD profile，量产权限另行评估 |
 | OQ-10 | Gateway↔AAOS client identity 和证书轮换 | TASK-025 | 受管 endpoint + 双向身份，禁止任意 URL |
+| OQ-11 | TASK-027 debug endpoint 如何进入 emulator | TASK-027 授权前 | debug-only 固定别名；release 无配置 fail-closed；禁止任意 URL |
+| OQ-12 | 目标 AAOS image 的 speed/gear/battery/door property 与权限 | TASK-025 | 以实际 image 查询结果冻结，不按通用文档臆测 |

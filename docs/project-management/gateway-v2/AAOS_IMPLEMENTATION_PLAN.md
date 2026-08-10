@@ -1,6 +1,6 @@
 # AAOS Cockpit 实施计划
 
-Status: PLANNED / NOT_IMPLEMENTED
+Status: IN_PROGRESS / UI_FOUNDATION_ACCEPTED
 
 Parent: CR-004, TASK-024
 
@@ -20,14 +20,15 @@ AegisTrust Cockpit。它展示 Home、operation timeline、OTA、Digital Key、V
 | Gate | Task | 内容 | 前置 | 当前状态 |
 |------|------|------|------|----------|
 | A0 | TASK-025 | CR：UI 技术/版本、Presentation schema、权限、环境 | TASK-024 | BLOCKED / 待批准 |
-| A1 | TASK-026 | 原生 AAOS UI foundation、主题、导航、状态壳 | TASK-025 | BLOCKED |
-| A2 | TASK-027 | Gateway DTO/repository、schema、新鲜度、契约向量 | TASK-025/026 | BLOCKED |
-| A3 | TASK-028 | VHAL 与 CarUxRestrictions、最严格策略 | TASK-025/026 | BLOCKED |
+| A1 | TASK-026 | 原生 AAOS UI foundation、主题、导航、状态壳 | TASK-024 | ACCEPTED / HOME_SLICE_ONLY (`9640ce0`) |
+| A2 | TASK-027 | 现有 Gateway snapshot DTO/repository/首页真实绑定 | TASK-026/031 | BLOCKED / 等待 TASK-031 收敛后授权 |
+| A3 | TASK-028 | VHAL 与 CarUxRestrictions、最严格策略 | TASK-025/027 | BLOCKED |
 | A4 | TASK-029 | Home/Timeline/OTA/DK/V2X/Lab/Diagnostics | TASK-027/028 | BLOCKED |
 | A5 | TASK-030 | AVD/设备运行时、VHAL、多分辨率、系统闭环证据 | TASK-029 | BLOCKED |
 
-TASK-025..TASK-030 的路径和验收分别由 `tasks/blocked/` 中任务包冻结。只有前置任务
-达到任务包规定状态并更新 base commit 后，才可移动到 `tasks/authorized/`。
+TASK-026 首页视觉壳已接受。TASK-027 可先消费现有 snapshot，不必等待 Presentation v2；
+TASK-025 与 TASK-027 可并行推进治理和最小真实增量。TASK-028..030 只有前置任务达到
+任务包规定状态并更新 base commit 后，才可移动到 `tasks/authorized/`。
 
 ## 3. 实施阶段
 
@@ -53,11 +54,17 @@ TASK-025..TASK-030 的路径和验收分别由 `tasks/blocked/` 中任务包冻�
 和退避。Gateway Go golden JSON 与 Android parser 共用可审计向量。所有缺失/未知值
 fail-closed。
 
+详细两阶段计划与字段/状态/验收矩阵见 `AAOS_LIVE_INTEGRATION_PLAN.md`。TASK-027 首轮
+只接当前 schema；additive Presentation v2、生产身份和轮询时间语义仍由 A0 冻结。
+
 ### A3 Vehicle/UX
 
 实现 `CarPropertyManager` 和 `CarUxRestrictionsManager` adapter。测试 speed/gear/电量/
 车门可用、不可用、权限失败、service 重连和 UX/VHAL 冲突。状态合取必须通过表驱动
 测试，未知或冲突不得允许交互。
+
+TASK-028 的 Definition of Ready 包括 TASK-027 repository、TASK-025 权限/AVD/property
+matrix 和可注入 CarUxRestrictions 的运行时环境，不能只用 fake adapter 验收。
 
 ### A4 领域页面
 

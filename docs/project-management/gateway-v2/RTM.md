@@ -40,6 +40,13 @@
 | GW-REQ-034 | compact/standard/wide、touch/rotary、中英文与无障碍可验证 | AAOS UI Design §6 | 026/029/030 | UI/accessibility | device profiles + audit |
 | GW-REQ-035 | AAOS 进程不持有 Cloud token、Authority signer、CEK 或执行器凭据 | Runtime §6 | 025/027/030 | security/caller audit | config/secret/network scan |
 | GW-REQ-036 | 最终展示证据使用真实 Gateway、AVD/设备和可审计 VHAL 输入，不以 mock 截图验收 | Runtime §8 | 030 | system/runtime | full evidence manifest |
+| GW-REQ-037 | 首个真实增量只消费当前 Gateway snapshot，不以缺失 v2 字段阻塞或补造业务事实 | Live Plan §1/3 | 027/031 | contract/UI | current-schema vectors + live GET |
+| GW-REQ-038 | Android parser 对 source/observed_at/connectivity/receipt 非法值 fail-closed | Live Plan §3.1/3.2 | 027 | unit/negative/runtime | parser vectors + state trace |
+| GW-REQ-039 | 请求失败后历史快照立即降级，不回退 Preview 成功数据 | Live Plan §3.2/3.4 | 027/030 | negative/UI | timeout/offline/recovery screenshots |
+| GW-REQ-040 | release 无受信 endpoint 时进入 NoEndpoint，禁止 localhost/Cloud/Simulator fallback | Live Plan §3.3 | 025/027/030 | security/runtime | config/network/source audit |
+| GW-REQ-041 | VHAL 属性 Unknown 不以 0/P/关闭等安全值填充 | Live Plan §4.1 | 028/030 | unit/emulator | unavailable/error/permission trace |
+| GW-REQ-042 | Gateway、VHAL、CarUx 任一拒绝/未知/冲突都禁止交互 | Live Plan §4.3/4.4 | 028/030 | policy/negative | cross-source truth table |
+| GW-REQ-043 | VHAL/CarUx 验收必须使用指定 AVD/设备真实注入，不以 fake adapter 接受 | Live Plan §4.5 | 028/030 | runtime/audit | image/property/injection bundle |
 
 ## 追溯完整性规则
 
