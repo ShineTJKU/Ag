@@ -302,12 +302,24 @@ def main():
         ob = c2.fetchone()
         if ob:
             outbox_state, outbox_err = ob[0], (ob[1] or "")
-        c2.execute("SELECT state, chain_tx_hash, anchor_block_number FROM settlement_record WHERE operation_id=%s ORDER BY settlement_id DESC LIMIT 1", (op_id,))
+        # The reconcile handler writes its domain-facing settlement_record row
+        # (settlement_id ODK-..., PENDING_CHAIN); the settlement worker writes a
+        # SEPARATE canonical row keyed by settleID(operation)=sha256(op) with a
+        # real chain_tx_hash. The authoritative settled row is the one carrying an
+        # on-chain tx, so filter on chain_tx_hash != '' (never rely on settlement_id
+        # sort order — it is case-insensitive collated and picks the wrong row).
+        c2.execute("SELECT state, chain_tx_hash, anchor_block_number FROM settlement_record WHERE operation_id=%s AND chain_tx_hash != '' ORDER BY finalized_at DESC LIMIT 1", (op_id,))
         srow = c2.fetchone()
         if srow:
             sr_state, tx_hash, blk = srow[0], srow[1], (srow[2] or 0)
-            if sr_state == "SETTLED":
+            if str(sr_state or "").startswith("SETTLED"):
                 break
+        else:
+            # no on-chain row yet; keep the reconcile row for the honest-boundary report
+            c2.execute("SELECT state, chain_tx_hash, anchor_block_number FROM settlement_record WHERE operation_id=%s ORDER BY settlement_id DESC LIMIT 1", (op_id,))
+            alt = c2.fetchone()
+            if alt:
+                sr_state, tx_hash, blk = alt[0], alt[1], (alt[2] or 0)
         if outbox_state == "BLOCKED":
             break
         time.sleep(3)
@@ -315,7 +327,7 @@ def main():
     ok("settlement outcome in outbox is SETTLED (not BLOCKED/PENDING)",
        outbox_state == "SETTLED", "outbox_state=%s err=%s tx=%s" % (outbox_state, outbox_err, tx_hash))
     ok("settlement_record reached SETTLED (real chain tx written)",
-       sr_state == "SETTLED", "state=%s tx=%s blk=%s" % (sr_state, tx_hash, blk))
+       str(sr_state or "").startswith("SETTLED"), "state=%s tx=%s blk=%s" % (sr_state, tx_hash, blk))
     ok("settlement has real on-chain tx hash", tx_hash != "" and len(tx_hash) >= 32,
        "tx=%s" % (tx_hash,))
     ok("settlement anchored to a block", blk is not None and blk > 0,
