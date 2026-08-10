@@ -5,10 +5,10 @@
 | Field | Value |
 |------|------|
 | decision_status | RATIFIED |
-| implementation_status | IN_PROGRESS |
-| validation_status | UNTESTED |
-| integration_status | NOT_COMMITTED |
-| acceptance_status | NOT_REVIEWED |
+| implementation_status | COMPLETED |
+| validation_status | VALIDATED |
+| integration_status | COMMITTED |
+| acceptance_status | READY_FOR_INTEGRATION |
 | final_status | ACTIVE |
 | parent | CR-004 / TASK-027 |
 | base_commit | a15ea5db30e5d2d5e30840fd59ccbdc61d6d57b7 |
