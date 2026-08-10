@@ -1,0 +1,6 @@
+﻿go: go version go1.24.13 windows/amd64
+g++: c++.exe (Rev8, Built by MSYS2 project) 15.2.0
+cmake: cmake version 4.3.3
+os: Microsoft Windows NT 10.0.26200.0
+date: 2026-08-10T17:47:58.1520819+08:00
+db container: aegisdrive-rm2-mysql

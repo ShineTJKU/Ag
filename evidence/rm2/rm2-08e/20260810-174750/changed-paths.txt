@@ -1,0 +1,6 @@
+﻿apps/cloud-api-go/internal/application/digitalkeyoffline/receipt.go        (new)
+apps/cloud-api-go/internal/application/digitalkeyoffline/receipt_sig.go    (new)
+apps/cloud-api-go/internal/application/digitalkeyoffline/receipt_test.go   (new)
+apps/gateway-cpp/include/aegisdrive_gateway/offline_dk_receipt.hpp         (modified)
+apps/gateway-cpp/src/offline_dk_receipt.cpp                                (modified)
+apps/gateway-cpp/tests/test_offline_dk_receipt.cpp                         (modified)

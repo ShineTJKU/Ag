@@ -1,0 +1,15 @@
+﻿[ 40%] Built target aegisdrive_gateway
+[ 44%] Built target aegisdrive_gateway_v2x_policy_tests
+[ 49%] Built target aegisdrive_gateway_identity_tests
+[ 53%] Built target aegisdrive_gateway_digital_key_tests
+[ 59%] Built target aegisdrive_gateway_evidence_hash_tests
+[ 64%] Built target aegisdrive_gateway_evidence_policy_tests
+[ 67%] Built target aegisdrive_gateway_time_utils_tests
+[ 71%] Built target aegisdrive_gateway_message_envelope_tests
+[ 75%] Built target aegisdrive_gateway_protocol_contract_tests
+[ 78%] Built target aegisdrive_gateway_ecdsa_p256_verify_tests
+[ 83%] Built target aegisdrive_gateway_offline_dk_verifier_tests
+[ 88%] Built target aegisdrive_gateway_offline_dk_decision_tests
+[ 94%] Built target aegisdrive_gateway_offline_dk_receipt_tests
+[100%] Built target aegisdrive_gateway_consumption_store_tests
+build exit: 0

@@ -1,0 +1,55 @@
+﻿=== RUN   TestProtocolVectorDeterministicDigest
+--- PASS: TestProtocolVectorDeterministicDigest (0.00s)
+=== RUN   TestProtocolVectorVerdictFreeze
+--- PASS: TestProtocolVectorVerdictFreeze (0.01s)
+=== RUN   TestGatewayReceiptDeterministicRecompute
+--- PASS: TestGatewayReceiptDeterministicRecompute (0.00s)
+=== RUN   TestDeviceReceiptSignVerifyRoundTrip
+--- PASS: TestDeviceReceiptSignVerifyRoundTrip (0.00s)
+=== RUN   TestDeviceReceiptTamperFailsClosed
+--- PASS: TestDeviceReceiptTamperFailsClosed (0.00s)
+=== RUN   TestDeviceReceiptWrongKeyFailsClosed
+--- PASS: TestDeviceReceiptWrongKeyFailsClosed (0.00s)
+=== RUN   TestDeviceReceiptSigningDigestDeterministic
+    receipt_test.go:226: device receipt signing digest (v1 schema): ad8b158f4b8e3bec3c85acca4f53497b6ffafced17239084f92cee1527bb50a8
+--- PASS: TestDeviceReceiptSigningDigestDeterministic (0.00s)
+=== RUN   TestPairReceiptsMatched
+--- PASS: TestPairReceiptsMatched (0.00s)
+=== RUN   TestPairReceiptsMismatchFacts
+--- PASS: TestPairReceiptsMismatchFacts (0.00s)
+=== RUN   TestPairReceiptsBadDeviceSignature
+--- PASS: TestPairReceiptsBadDeviceSignature (0.00s)
+=== RUN   TestPairReceiptsBadGatewayDigest
+--- PASS: TestPairReceiptsBadGatewayDigest (0.00s)
+=== RUN   TestHappyPathAllows
+--- PASS: TestHappyPathAllows (0.00s)
+=== RUN   TestLeaseNotActiveDenied
+--- PASS: TestLeaseNotActiveDenied (0.00s)
+=== RUN   TestBindingTripleMismatchDenied
+--- PASS: TestBindingTripleMismatchDenied (0.00s)
+=== RUN   TestKeyUnresolvedDenied
+--- PASS: TestKeyUnresolvedDenied (0.00s)
+=== RUN   TestTamperedSignatureDenied
+--- PASS: TestTamperedSignatureDenied (0.00s)
+=== RUN   TestBindingDigestMismatchDenied
+--- PASS: TestBindingDigestMismatchDenied (0.00s)
+=== RUN   TestCheckpointMismatchDenied
+--- PASS: TestCheckpointMismatchDenied (0.00s)
+=== RUN   TestOutsideValidityDenied
+--- PASS: TestOutsideValidityDenied (0.00s)
+=== RUN   TestActionNotAllowedDenied
+--- PASS: TestActionNotAllowedDenied (0.00s)
+=== RUN   TestBudgetExhaustedDenied
+--- PASS: TestBudgetExhaustedDenied (0.00s)
+=== RUN   TestCounterRollbackDenied
+--- PASS: TestCounterRollbackDenied (0.00s)
+=== RUN   TestEqualCounterReplayedDenied
+--- PASS: TestEqualCounterReplayedDenied (0.00s)
+=== RUN   TestSlotDoubleConsumeDenied
+--- PASS: TestSlotDoubleConsumeDenied (0.00s)
+=== RUN   TestMarkConsumedIncrementsAndRejectsReplay
+--- PASS: TestMarkConsumedIncrementsAndRejectsReplay (0.00s)
+=== RUN   TestLowSEnforcedOnVerify
+--- PASS: TestLowSEnforcedOnVerify (0.00s)
+PASS
+ok  	aegisdrive/cloud-api-go/internal/application/digitalkeyoffline	(cached)
