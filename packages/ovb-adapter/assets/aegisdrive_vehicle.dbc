@@ -1,0 +1,22 @@
+VERSION "AegisDrive OVB Adapter Vehicle 1.0"
+
+NS_ :
+  NS_DESC_
+  CM_
+  BA_DEF_
+  BA_
+  VAL_
+
+BS_:
+
+BU_: AegisDrive_Vehicle OVB_Gateway
+
+BO_ 291 AegisDrive_VehicleState: 8 AegisDrive_Vehicle
+ SG_ FrontLeftDoorLocked : 0|1@1+ (1,0) [0|1] "" OVB_Gateway
+ SG_ FrontRightDoorLocked : 1|1@1+ (1,0) [0|1] "" OVB_Gateway
+ SG_ Row1LeftDoorLocked : 2|1@1+ (1,0) [0|1] "" OVB_Gateway
+ SG_ CurrentGear : 8|8@1+ (1,0) [0|7] "" OVB_Gateway
+ SG_ BrakePedalPosition : 16|8@1+ (1,0) [0|100] "%" OVB_Gateway
+ SG_ VehicleSpeed : 24|16@1+ (0.25,0) [0|16000] "kmh" OVB_Gateway
+ SG_ StateOfCharge : 40|8@1+ (1,0) [0|100] "%" OVB_Gateway
+ SG_ SteeringWheelAngle : 48|16@1+ (1,0) [0|600] "deg" OVB_Gateway

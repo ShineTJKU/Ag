@@ -1,0 +1,52 @@
+{
+  "dbc_id": "aegisdrive-v1",
+  "dbc_asset": "aegisdrive_vehicle.dbc",
+  "signals": {
+    "Vehicle.Speed": {
+      "message_id": 291,
+      "signal_name": "VehicleSpeed",
+      "is_extended": 0
+    },
+    "Vehicle.Powertrain.Transmission.CurrentGear": {
+      "message_id": 291,
+      "signal_name": "CurrentGear",
+      "is_extended": 0,
+      "enum": {
+        "P": 0,
+        "R": 1,
+        "N": 2,
+        "D": 3
+      }
+    },
+    "Vehicle.Powertrain.TractionBattery.StateOfCharge.Current": {
+      "message_id": 291,
+      "signal_name": "StateOfCharge",
+      "is_extended": 0
+    },
+    "Vehicle.Body.Doors.FrontLeft.IsLocked": {
+      "message_id": 291,
+      "signal_name": "FrontLeftDoorLocked",
+      "is_extended": 0
+    },
+    "Vehicle.Body.Doors.FrontRight.IsLocked": {
+      "message_id": 291,
+      "signal_name": "FrontRightDoorLocked",
+      "is_extended": 0
+    },
+    "Vehicle.Cabin.Door.Row1.Left.IsLocked": {
+      "message_id": 291,
+      "signal_name": "Row1LeftDoorLocked",
+      "is_extended": 0
+    },
+    "Vehicle.Chassis.Brake.PedalPosition": {
+      "message_id": 291,
+      "signal_name": "BrakePedalPosition",
+      "is_extended": 0
+    },
+    "Vehicle.Chassis.SteeringWheel.Angle": {
+      "message_id": 291,
+      "signal_name": "SteeringWheelAngle",
+      "is_extended": 0
+    }
+  }
+}
