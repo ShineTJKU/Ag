@@ -141,6 +141,24 @@ func (h *Handlers) ReconcileOfflineDK(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// Register the reconcile operation in the operations ledger (idempotent).
+	// settlement worker LoadOperationMeta requires the operation_id to exist in
+	// operations before it can finalize the ANCHOR_FINALIZED outbox into
+	// SETTLED; without this row the worker fail-closes and the offline-DK
+	// settlement stays PENDING_CHAIN (fail-closed, never fabricated).
+	// Status uses the RM2 16-state machine start state (up83 chk_operations_status_16).
+	if req.OperationID != "" {
+		if _, err := h.DB.ExecContext(r.Context(), `
+INSERT INTO operations (operation_id, business_type, subject_id, status, created_at, terminal_at)
+VALUES (?, 'OFFLINE_DK_RECONCILE', ?, 'RECEIVED', NOW(), NULL)
+ON DUPLICATE KEY UPDATE operation_id = operation_id`, req.OperationID, req.LeaseID); err != nil {
+			slog.Error("offline dk reconcile operations ledger error", "op", req.OperationID, "err", err.Error())
+			response.ErrorDetail(w, r, http.StatusServiceUnavailable, "BLOCKED",
+				"offline dk reconcile unavailable", "DEPENDENCY_UNAVAILABLE", err.Error())
+			return
+		}
+	}
+
 	resolveKey := h.OfflineDKResolveKey
 	if resolveKey == nil {
 		// Production wiring (A+ RM2_08H_RM1_KEY_SNAPSHOT.md): resolve the
