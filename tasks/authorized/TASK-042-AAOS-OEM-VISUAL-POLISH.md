@@ -5,14 +5,24 @@
 | Field | Value |
 |---|---|
 | decision_status | RATIFIED |
-| implementation_status | NOT_STARTED |
-| validation_status | UNTESTED |
-| integration_status | NOT_COMMITTED |
-| acceptance_status | NOT_REVIEWED |
-| final_status | AUTHORIZED |
+| implementation_status | COMPLETED |
+| validation_status | VALIDATED |
+| integration_status | COMMITTED |
+| acceptance_status | READY_FOR_AUDIT |
+| final_status | ACTIVE |
 | base_commit | 8a8f90dbd8a8aafd83f72ed5e2243d0e4771fac1 |
 | parent | TASK-037 |
 | max_remediation_rounds | 2 |
+
+Evidence: `evidence/current/TASK-042-AAOS-OEM-VISUAL-POLISH/20260810T132802Z/`
+
+Closure record:
+
+- implementation_commit: `0dc92c5`
+- evidence_commit: `7564bb3`
+- validation: assembleDebug PASS; lintDebug PASS; five-state AAOS runtime replay PASS
+- deferred boundary: Vehicle Service, VHAL, OTA/V2X event transport, and production
+  actuation remain deferred until the OVB integration slice
 
 ## Goal
 
