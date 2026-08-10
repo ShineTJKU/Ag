@@ -1,13 +1,18 @@
 package com.aegisdrive.cockpit
 
 import android.app.Activity
+import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.os.Build
 import android.os.Bundle
 import android.view.Gravity
 import android.view.View
+import android.view.WindowInsets
+import android.view.WindowInsetsController
+import android.view.animation.DecelerateInterpolator
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebResourceRequest
@@ -50,15 +55,18 @@ class MainActivity : Activity() {
     private lateinit var trustExecutionDetail: TextView
     private lateinit var trustEvidenceDetail: TextView
     private lateinit var trustTransitionDetail: TextView
-    private lateinit var lightingControlsView: View
-    private lateinit var featureSheetView: View
-    private lateinit var featureTitleValue: TextView
-    private lateinit var featureStatusValue: TextView
-    private lateinit var featureFlowValue: TextView
-    private lateinit var featureDetailValue: TextView
-    private lateinit var featureReceiptValue: TextView
-    private val featureTabViews = linkedMapOf<String, TextView>()
-    private var selectedFeature = "VEHICLE"
+    private lateinit var statePulseView: View
+    private lateinit var eventCardView: View
+    private lateinit var eventKickerValue: TextView
+    private lateinit var eventTitleValue: TextView
+    private lateinit var eventBodyValue: TextView
+    private lateinit var eventProgressTrack: View
+    private lateinit var eventProgressFill: View
+    private lateinit var lockGlyphValue: TextView
+    private lateinit var lockStateValue: TextView
+    private var previewUnlocked = false
+    private var eventToken = 0
+    private var otaAnimator: ValueAnimator? = null
     private var currentSnapshot: GatewaySnapshot? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -67,7 +75,13 @@ class MainActivity : Activity() {
         window.statusBarColor = palette.background
         window.navigationBarColor = palette.background
         setContentView(buildCockpit(this))
+        enableImmersiveSurface()
         loadGateway()
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) enableImmersiveSurface()
     }
 
     override fun onResume() {
@@ -76,6 +90,7 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
+        otaAnimator?.cancel()
         gatewayRepository.close()
         super.onDestroy()
     }
@@ -83,6 +98,26 @@ class MainActivity : Activity() {
     private fun resolveGatewayBaseUrl(): String {
         val resourceId = resources.getIdentifier("gateway_base_url", "string", packageName)
         return if (resourceId == 0) "" else getString(resourceId)
+    }
+
+    private fun enableImmersiveSurface() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            window.setDecorFitsSystemWindows(false)
+            window.insetsController?.apply {
+                hide(WindowInsets.Type.systemBars())
+                systemBarsBehavior = WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            }
+        } else {
+            @Suppress("DEPRECATION")
+            window.decorView.systemUiVisibility = (
+                View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or
+                    View.SYSTEM_UI_FLAG_FULLSCREEN or
+                    View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or
+                    View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or
+                    View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION or
+                    View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                )
+        }
     }
 
     private fun loadGateway() {
@@ -102,14 +137,12 @@ class MainActivity : Activity() {
                 vehicleBatteryView.text = "--%"
                 recentEventValue.text = "No operation event"
                 setTrustValues("Awaiting snapshot", "Awaiting live event", "Awaiting receipt", "No verified terminal")
-                refreshFeatureSheet()
             }
             GatewayState.NoEndpoint -> {
                 currentSnapshot = null
                 setBadge("未连接", palette.amber, palette.amberSurface)
                 setGatewayValues("Gateway V2 only", "No endpoint configured", "Unavailable", "Blocked")
                 setTrustValues("Endpoint required", "No execution context", "No evidence", "No verified terminal")
-                refreshFeatureSheet()
             }
             is GatewayState.Online -> renderSnapshot(state.snapshot, true)
             is GatewayState.Stale -> renderSnapshot(state.snapshot, false)
@@ -120,7 +153,6 @@ class MainActivity : Activity() {
                 if (state.snapshot == null) setTrustValues("No snapshot", "No execution context", "No evidence", "No verified terminal")
                 if (state.snapshot == null) {
                     currentSnapshot = null
-                    refreshFeatureSheet()
                 }
             }
             is GatewayState.InvalidPayload -> {
@@ -128,14 +160,12 @@ class MainActivity : Activity() {
                 setBadge("快照异常", palette.amber, palette.amberSurface)
                 setGatewayValues("Gateway V2", state.reason, "Payload not verifiable", "Blocked")
                 setTrustValues("Source not trusted", "Execution blocked", "Evidence unavailable", "No verified terminal")
-                refreshFeatureSheet()
             }
             is GatewayState.Error -> {
                 currentSnapshot = null
                 setBadge("网关异常", palette.amber, palette.amberSurface)
                 setGatewayValues("Gateway V2", state.reason, "Unavailable", "Blocked")
                 setTrustValues("Source unavailable", "Execution blocked", "Evidence unavailable", "No verified terminal")
-                refreshFeatureSheet()
             }
         }
     }
@@ -162,7 +192,6 @@ class MainActivity : Activity() {
             if (receipt) "Receipt present · ${event?.receiptId}" else "Awaiting receipt",
             if (snapshot.safeTerminalVerified(now)) "Terminal receipt verified" else "No verified terminal"
         )
-        refreshFeatureSheet()
     }
 
     private fun setBadge(text: String, color: Int, background: Int) {
@@ -188,7 +217,7 @@ class MainActivity : Activity() {
 
     private fun buildCockpit(context: Context): View {
         val root = FrameLayout(context).apply {
-            setBackgroundColor(Color.rgb(4, 44, 76))
+            setBackgroundColor(Color.rgb(4, 39, 67))
             contentDescription = "AegisDrive vehicle digital twin home"
         }
         val vehicleView = WebView(context).apply {
@@ -233,57 +262,59 @@ class MainActivity : Activity() {
             FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT
         ))
 
+        statePulseView = View(context).apply {
+            alpha = 0f
+            background = GradientDrawable().apply {
+                setColor(Color.TRANSPARENT)
+                setStroke(dp(2), Color.argb(210, 86, 227, 242))
+                shape = GradientDrawable.OVAL
+            }
+            contentDescription = "Vehicle state feedback pulse"
+        }
+        root.addView(statePulseView, FrameLayout.LayoutParams(dp(590), dp(230)).apply {
+            gravity = Gravity.CENTER
+            topMargin = dp(64)
+        })
+
         root.addView(vehicleStatusStrip(context), FrameLayout.LayoutParams(
-            FrameLayout.LayoutParams.MATCH_PARENT, dp(42)
+            FrameLayout.LayoutParams.MATCH_PARENT, dp(38)
         ).apply {
             gravity = Gravity.TOP
-            setMargins(dp(18), dp(8), dp(18), 0)
+            setMargins(dp(20), dp(8), dp(20), 0)
         })
 
         root.addView(clockPanel(context), FrameLayout.LayoutParams(
-            dp(210), dp(170)
+            dp(190), dp(156)
         ).apply {
             gravity = Gravity.TOP or Gravity.START
-            setMargins(dp(28), dp(58), 0, 0)
+            setMargins(dp(30), dp(58), 0, 0)
         })
 
         root.addView(trustCapsule(context), FrameLayout.LayoutParams(
-            dp(210), dp(84)
+            dp(176), dp(44)
         ).apply {
             gravity = Gravity.TOP or Gravity.END
             setMargins(0, dp(58), dp(26), 0)
         })
 
-        lightingControlsView = lightingControls(context)
-        root.addView(lightingControlsView, FrameLayout.LayoutParams(
-            FrameLayout.LayoutParams.WRAP_CONTENT, dp(58)
+        eventCardView = eventCard(context)
+        root.addView(eventCardView, FrameLayout.LayoutParams(
+            dp(430), dp(104)
         ).apply {
-            gravity = Gravity.BOTTOM or Gravity.END
-            rightMargin = dp(24)
-            bottomMargin = dp(18)
+            gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
+            topMargin = dp(62)
         })
 
-        featureSheetView = featureSheet(context)
-        root.addView(featureSheetView, FrameLayout.LayoutParams(
-            dp(520), dp(116)
+        root.addView(vehicleQuickDock(context), FrameLayout.LayoutParams(
+            dp(602), dp(72)
         ).apply {
-            gravity = Gravity.BOTTOM or Gravity.END
-            rightMargin = dp(24)
-            bottomMargin = dp(18)
-        })
-
-        root.addView(functionNavigation(context), FrameLayout.LayoutParams(
-            dp(360), dp(58)
-        ).apply {
-            gravity = Gravity.BOTTOM or Gravity.START
-            leftMargin = dp(24)
-            bottomMargin = dp(18)
+            gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
+            bottomMargin = dp(14)
         })
 
         root.addView(hiddenGatewayBindings(context), FrameLayout.LayoutParams(1, 1).apply {
             gravity = Gravity.BOTTOM or Gravity.END
         })
-        selectFeature("VEHICLE")
         return root
     }
 
@@ -292,37 +323,37 @@ class MainActivity : Activity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(10), 0, dp(10), 0)
-            background = glass(48, 72, 14)
+            background = glass(34, 58, 13)
             contentDescription = "Vehicle status strip"
         }
 
-        strip.addView(label("A", 12f, Color.WHITE, true).apply {
+        strip.addView(label("A", 11f, Color.WHITE, true).apply {
             gravity = Gravity.CENTER
-            background = rounded(Color.rgb(68, 142, 180), 18)
+            background = rounded(Color.argb(180, 42, 130, 174), 18)
             contentDescription = "Driver profile"
-        }, LinearLayout.LayoutParams(dp(26), dp(26)))
-        strip.addView(label("AEGISDRIVE", 10f, Color.WHITE, true).apply {
-            setPadding(dp(10), 0, dp(18), 0)
+        }, LinearLayout.LayoutParams(dp(24), dp(24)))
+        strip.addView(label("AEGISDRIVE", 9f, Color.argb(235, 244, 251, 255), true).apply {
+            setPadding(dp(9), 0, dp(18), 0)
         })
-        strip.addView(label("续航", 10f, Color.argb(210, 226, 246, 252), false))
-        strip.addView(label("--%", 12f, Color.rgb(89, 226, 242), true).apply {
+        strip.addView(label("续航", 9f, Color.argb(200, 226, 246, 252), false))
+        strip.addView(label("--%", 11f, Color.rgb(104, 225, 176), true).apply {
             vehicleBatteryView = this
-            setPadding(dp(6), 0, dp(18), 0)
+            setPadding(dp(5), 0, dp(20), 0)
         })
-        strip.addView(label("P  R  N  D", 12f, Color.argb(205, 238, 249, 252), true))
-        strip.addView(label("--", 13f, Color.rgb(89, 226, 242), true).apply {
+        strip.addView(label("P  R  N  D", 11f, Color.argb(190, 238, 249, 252), true))
+        strip.addView(label("--", 12f, Color.rgb(86, 227, 242), true).apply {
             vehiclePillView = this
             gravity = Gravity.CENTER
             setPadding(dp(12), 0, dp(12), 0)
         })
-        strip.addView(label("-- km/h", 12f, Color.WHITE, true).apply {
+        strip.addView(label("-- km/h", 11f, Color.WHITE, true).apply {
             vehicleContextView = this
         })
         strip.addView(View(context), LinearLayout.LayoutParams(0, 1, 1f))
-        strip.addView(label("●  本地安全链", 11f, Color.rgb(117, 234, 193), true).apply {
-            setPadding(dp(12), 0, dp(12), 0)
+        strip.addView(label("◆  安全链", 10f, Color.rgb(104, 225, 176), true).apply {
+            setPadding(dp(12), 0, dp(14), 0)
         })
-        strip.addView(label("5G", 11f, Color.WHITE, true))
+        strip.addView(label("5G  ▮▮▮", 10f, Color.WHITE, true))
         return strip
     }
 
@@ -334,10 +365,11 @@ class MainActivity : Activity() {
         return LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(6), dp(4), dp(6), dp(4))
-            addView(label(time, 34f, Color.WHITE, false))
-            addView(label(weekday, 20f, Color.argb(235, 255, 255, 255), false))
-            addView(label(date, 20f, Color.argb(235, 255, 255, 255), false))
-            addView(label("车辆数字孪生", 10f, Color.argb(190, 226, 246, 252), true).apply {
+            addView(label(time, 38f, Color.WHITE, false))
+            addView(label("$weekday  $date", 17f, Color.argb(228, 255, 255, 255), false).apply {
+                setPadding(0, dp(2), 0, 0)
+            })
+            addView(label("欢迎回来", 10f, Color.argb(185, 226, 246, 252), true).apply {
                 setPadding(0, dp(10), 0, 0)
             })
         }
@@ -345,201 +377,220 @@ class MainActivity : Activity() {
 
     private fun trustCapsule(context: Context): View {
         val capsule = LinearLayout(context).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.END
-            setPadding(dp(12), dp(8), dp(12), dp(8))
-            background = glass(58, 84, 16)
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(9), dp(6), dp(9), dp(6))
+            background = glass(42, 68, 15)
             contentDescription = "Gateway trust capsule"
         }
-        capsule.addView(pill("正在连接", Color.rgb(255, 205, 122), Color.argb(110, 98, 62, 20)).apply {
-            liveBadge = this
+        capsule.addView(label("◆", 12f, Color.rgb(104, 225, 176), true).apply {
             gravity = Gravity.CENTER
-        }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, dp(28)).apply {
-            gravity = Gravity.END
-        })
-        capsule.addView(label("Gateway V2", 12f, Color.rgb(89, 226, 242), true).apply {
-            gatewaySourceValue = this
-            gravity = Gravity.END
-            setPadding(0, dp(7), 0, 0)
-        })
-        capsule.addView(label("等待车辆快照", 11f, Color.WHITE, false).apply {
-            gatewayConnectionValue = this
-            gravity = Gravity.END
-            maxLines = 1
-        })
+        }, LinearLayout.LayoutParams(dp(26), dp(26)))
+        capsule.addView(pill("正在连接", Color.rgb(255, 205, 122), Color.TRANSPARENT).apply {
+            liveBadge = this
+            setPadding(dp(2), 0, dp(2), 0)
+        }, LinearLayout.LayoutParams(0, dp(28), 1f))
+        gatewaySourceValue = TextView(context)
+        gatewayConnectionValue = TextView(context)
         return capsule
     }
 
-    private fun lightingControls(context: Context): View {
-        val controls = LinearLayout(context).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER
-            setPadding(dp(7), dp(6), dp(7), dp(6))
-            background = glass(82, 92, 18)
-            contentDescription = "Read-only lighting controls"
-        }
-        listOf(
-            Triple("外灯控制", "", false),
-            Triple("◒", "关闭", false),
-            Triple("◉", "近光灯", true),
-            Triple("A", "自动", false),
-            Triple("◌", "后雾灯", false)
-        ).forEachIndexed { index, item ->
-            val control = LinearLayout(context).apply {
-                orientation = if (index == 0) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL
-                gravity = Gravity.CENTER
-                setPadding(dp(14), dp(5), dp(14), dp(5))
-                background = rounded(if (item.third) Color.argb(186, 10, 142, 220) else Color.TRANSPARENT, 12)
-                contentDescription = "${item.first} ${item.second}，只读"
-                isClickable = false
-            }
-            control.addView(label(item.first, if (index == 0) 11f else 15f, Color.WHITE, index == 0).apply {
-                gravity = Gravity.CENTER
-            })
-            if (item.second.isNotEmpty()) {
-                control.addView(label(item.second, 9f, Color.argb(225, 255, 255, 255), false).apply {
-                    gravity = Gravity.CENTER
-                })
-            }
-            controls.addView(control, LinearLayout.LayoutParams(
-                if (index == 0) dp(100) else dp(86), dp(46)
-            ))
-        }
-        return controls
-    }
-
-    private fun functionNavigation(context: Context): View {
-        val navigation = LinearLayout(context).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER
-            setPadding(dp(5), dp(5), dp(5), dp(5))
-            background = glass(88, 104, 18)
-            contentDescription = "AegisDrive function island"
-        }
-        listOf(
-            "VEHICLE" to "车辆",
-            "OTA" to "OTA升级",
-            "DK" to "数字钥匙",
-            "V2X" to "V2X",
-            "TRUST" to "信任链"
-        ).forEach { (key, title) ->
-            val tab = label(title, 10f, Color.argb(220, 239, 250, 253), true).apply {
-                gravity = Gravity.CENTER
-                isClickable = true
-                isFocusable = true
-                contentDescription = "$title，只读功能演示"
-                setOnClickListener { selectFeature(key) }
-            }
-            featureTabViews[key] = tab
-            navigation.addView(tab, LinearLayout.LayoutParams(0, dp(46), 1f))
-        }
-        return navigation
-    }
-
-    private fun featureSheet(context: Context): View {
-        val sheet = LinearLayout(context).apply {
+    private fun eventCard(context: Context): View {
+        val card = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(16), dp(12), dp(16), dp(10))
-            background = glass(104, 118, 18)
-            contentDescription = "Read-only Gateway function detail"
+            setPadding(dp(16), dp(11), dp(16), dp(10))
+            background = glassTint(5, 45, 73, 184, 86, 227, 242, 120, 18)
             visibility = View.GONE
+            alpha = 0f
+            contentDescription = "Contextual vehicle event"
         }
         val header = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
-        header.addView(label("OTA升级", 15f, Color.WHITE, true).apply {
-            featureTitleValue = this
-        }, LinearLayout.LayoutParams(0, dp(28), 1f))
-        header.addView(pill("等待真实事件", palette.amber, Color.argb(92, 89, 58, 20)).apply {
-            featureStatusValue = this
+        header.addView(label("视觉预演", 9f, Color.rgb(86, 227, 242), true).apply {
+            eventKickerValue = this
+        }, LinearLayout.LayoutParams(0, dp(20), 1f))
+        header.addView(label("×", 16f, Color.argb(190, 244, 251, 255), false).apply {
+            gravity = Gravity.CENTER
+            isClickable = true
+            setOnClickListener { hideEventCard() }
+            contentDescription = "关闭提示"
+        }, LinearLayout.LayoutParams(dp(32), dp(28)))
+        card.addView(header)
+        card.addView(label("车辆状态", 16f, Color.WHITE, true).apply {
+            eventTitleValue = this
         })
-        sheet.addView(header)
-        sheet.addView(label("签名验证  →  云端许可  →  分块校验  →  安装证明", 11f, Color.rgb(151, 234, 246), true).apply {
-            featureFlowValue = this
-            setPadding(0, dp(7), 0, dp(5))
+        card.addView(label("", 11f, Color.argb(220, 232, 247, 252), false).apply {
+            eventBodyValue = this
+            setPadding(0, dp(3), 0, dp(6))
         })
-        sheet.addView(label("当前快照尚无该域事件", 11f, Color.WHITE, false).apply {
-            featureDetailValue = this
-        })
-        sheet.addView(label("仅展示 Gateway 证据，不在车机执行写操作", 10f, Color.argb(205, 218, 239, 245), false).apply {
-            featureReceiptValue = this
-            setPadding(0, dp(3), 0, 0)
-        })
-        return sheet
+        eventProgressTrack = FrameLayout(context).apply {
+            background = rounded(Color.argb(78, 225, 245, 250), 3)
+            visibility = View.GONE
+        }.also { track ->
+            eventProgressFill = View(context).apply {
+                background = rounded(Color.rgb(86, 227, 242), 3)
+            }
+            (track as FrameLayout).addView(eventProgressFill, FrameLayout.LayoutParams(0, dp(3)))
+        }
+        card.addView(eventProgressTrack, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(3)))
+        return card
     }
 
-    private fun selectFeature(key: String) {
-        selectedFeature = key
-        featureTabViews.forEach { (tabKey, tab) ->
-            val selected = tabKey == key
-            tab.setTextColor(if (selected) Color.WHITE else Color.argb(205, 222, 241, 247))
-            tab.background = rounded(if (selected) Color.argb(184, 10, 143, 220) else Color.TRANSPARENT, 13)
-            tab.isSelected = selected
+    private fun vehicleQuickDock(context: Context): View {
+        val dock = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            setPadding(dp(7), dp(7), dp(7), dp(7))
+            background = glass(92, 104, 22)
+            contentDescription = "Vehicle quick controls, visual preview mode"
         }
-        val vehicleMode = key == "VEHICLE"
-        lightingControlsView.visibility = if (vehicleMode) View.VISIBLE else View.GONE
-        featureSheetView.visibility = if (vehicleMode) View.GONE else View.VISIBLE
-        refreshFeatureSheet()
+        dock.addView(dockControl("⌂", "主页", Color.WHITE, selected = true) {})
+        val lock = dockControl("◇", "已上锁", Color.rgb(86, 227, 242)) { toggleLockPreview() }
+        lockGlyphValue = lock.getChildAt(0) as TextView
+        lockStateValue = lock.getChildAt(1) as TextView
+        dock.addView(lock)
+        dock.addView(dockControl("↥", "系统更新", Color.rgb(104, 225, 176)) { startOtaPreview() })
+        dock.addView(dockControl("△", "道路感知", Color.rgb(255, 181, 74)) { showV2xPreview() })
+        dock.addView(dockControl("22°", "自动空调", Color.WHITE) {
+            showEvent("视觉预演", "座舱温度 22°C", "自动空调已保持舒适区间", Color.rgb(86, 227, 242), 2300L)
+        })
+        return dock
     }
 
-    private fun refreshFeatureSheet() {
-        if (!::featureSheetView.isInitialized || selectedFeature == "VEHICLE") return
-        val (title, flow) = when (selectedFeature) {
-            "OTA" -> "OTA升级" to "签名验证  →  云端许可  →  分块校验  →  安装证明"
-            "DK" -> "数字钥匙" to "身份验证  →  权限租约  →  计数检查  →  使用回执"
-            "V2X" -> "V2X可信通信" to "伪名轮换  →  信任查询  →  法定人数  →  证据记录"
-            else -> "信任链" to "授权决策  →  车辆执行  →  证据回执  →  可信终态"
-        }
-        featureTitleValue.text = title
-        featureFlowValue.text = flow
-
-        val snapshot = currentSnapshot
-        if (snapshot == null) {
-            setFeatureStatus("等待 Gateway", palette.amber, palette.amberSurface)
-            featureDetailValue.text = "尚未收到真实 Gateway V2 快照"
-            featureReceiptValue.text = "流程图仅说明系统路径，不代表已经执行"
-            return
-        }
-
-        if (selectedFeature == "TRUST") {
-            val now = System.currentTimeMillis() / 1000L
-            val terminalVerified = snapshot.safeTerminalVerified(now)
-            setFeatureStatus(if (terminalVerified) "终态已验证" else "等待可信终态", if (terminalVerified) palette.green else palette.amber, if (terminalVerified) palette.greenSurface else palette.amberSurface)
-            featureDetailValue.text = "${snapshot.source} · ${snapshot.connectivity.name} · ${snapshot.events.size} 条事件"
-            featureReceiptValue.text = if (terminalVerified) "终态回执满足 Gateway 安全校验" else "未将缺少回执的终态标记为完成"
-            return
+    private fun dockControl(glyph: String, title: String, accent: Int, selected: Boolean = false, action: () -> Unit): LinearLayout =
+        LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setPadding(dp(8), dp(4), dp(8), dp(4))
+            background = rounded(if (selected) Color.argb(108, 71, 176, 213) else Color.TRANSPARENT, 16)
+            isClickable = true
+            isFocusable = true
+            contentDescription = "$title，视觉预演"
+            setOnClickListener { action() }
+            addView(label(glyph, if (glyph.length > 2) 13f else 20f, accent, true).apply {
+                gravity = Gravity.CENTER
+            }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(28)))
+            addView(label(title, 9f, Color.argb(225, 244, 251, 255), true).apply {
+                gravity = Gravity.CENTER
+                letterSpacing = 0.03f
+            }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(22)))
+            layoutParams = LinearLayout.LayoutParams(dp(116), dp(58)).apply { marginEnd = dp(2) }
         }
 
-        val event = snapshot.events
-            .filter { eventMatchesFeature(it.domain, selectedFeature) }
-            .maxByOrNull { it.observedAtEpochSec }
-        if (event == null) {
-            setFeatureStatus("等待真实事件", palette.amber, palette.amberSurface)
-            featureDetailValue.text = "Gateway 已连接，当前快照没有 $title 事件"
-            featureReceiptValue.text = "触发对应云端流程后，车机将自动显示最新阶段"
-            return
-        }
-
-        setFeatureStatus(event.state, if (event.hasReceipt) palette.green else palette.cyan, if (event.hasReceipt) palette.greenSurface else palette.cyanSurface)
-        featureDetailValue.text = "操作 ${event.operationId} · observed_at ${event.observedAtEpochSec}"
-        featureReceiptValue.text = event.receiptId?.let { "证据回执 $it" } ?: "等待 Gateway 回执；不声明业务完成"
+    private fun toggleLockPreview() {
+        otaAnimator?.cancel()
+        previewUnlocked = !previewUnlocked
+        lockGlyphValue.text = if (previewUnlocked) "◈" else "◇"
+        lockStateValue.text = if (previewUnlocked) "已解锁" else "已上锁"
+        pulseVehicle(if (previewUnlocked) Color.rgb(86, 227, 242) else Color.rgb(104, 225, 176))
+        showEvent(
+            "数字钥匙 · 视觉预演",
+            if (previewUnlocked) "车辆已解锁" else "车辆已上锁",
+            if (previewUnlocked) "迎宾灯已点亮，车辆可以进入" else "车门与后备箱均已锁止",
+            if (previewUnlocked) Color.rgb(86, 227, 242) else Color.rgb(104, 225, 176),
+            2600L
+        )
     }
 
-    private fun eventMatchesFeature(domain: String, feature: String): Boolean {
-        val normalized = domain.uppercase(Locale.US).replace('-', '_')
-        return when (feature) {
-            "OTA" -> normalized.contains("OTA") || normalized.contains("FIRMWARE")
-            "DK" -> normalized == "DK" || normalized.contains("DIGITAL_KEY") || normalized.contains("DIGITALKEY")
-            "V2X" -> normalized.contains("V2X")
-            else -> false
+    private fun startOtaPreview() {
+        otaAnimator?.cancel()
+        val accent = Color.rgb(104, 225, 176)
+        showEvent("OTA · 视觉预演", "正在准备系统更新", "下载更新 · 0%", accent, null, true)
+        otaAnimator = ValueAnimator.ofInt(0, 100).apply {
+            duration = 4200L
+            interpolator = DecelerateInterpolator()
+            addUpdateListener { animator ->
+                val progress = animator.animatedValue as Int
+                eventBodyValue.text = when {
+                    progress < 78 -> "下载更新 · $progress%"
+                    progress < 96 -> "正在校验更新包 · $progress%"
+                    else -> "正在完成准备 · $progress%"
+                }
+                val width = ((eventProgressTrack.width.coerceAtLeast(dp(380))) * progress / 100f).toInt()
+                eventProgressFill.layoutParams = (eventProgressFill.layoutParams as FrameLayout.LayoutParams).apply {
+                    this.width = width
+                }
+            }
+            addListener(object : android.animation.AnimatorListenerAdapter() {
+                override fun onAnimationEnd(animation: android.animation.Animator) {
+                    eventTitleValue.text = "系统更新已准备好"
+                    eventBodyValue.text = "车辆驻车后可安装 · 预计 18 分钟"
+                    eventProgressFill.layoutParams = (eventProgressFill.layoutParams as FrameLayout.LayoutParams).apply {
+                        width = eventProgressTrack.width
+                    }
+                    pulseVehicle(accent)
+                    scheduleEventHide(3600L)
+                }
+            })
+            start()
         }
     }
 
-    private fun setFeatureStatus(text: String, color: Int, background: Int) {
-        featureStatusValue.text = text
-        featureStatusValue.setTextColor(color)
-        featureStatusValue.background = rounded(background, 12)
+    private fun showV2xPreview() {
+        otaAnimator?.cancel()
+        pulseVehicle(Color.rgb(255, 181, 74))
+        showEvent(
+            "道路感知 · 视觉预演",
+            "前方有临时停车车辆",
+            "450 m · 建议提前减速并留意右侧车道",
+            Color.rgb(255, 181, 74),
+            5200L
+        )
+    }
+
+    private fun showEvent(kicker: String, title: String, body: String, accent: Int, autoHideMs: Long?, progress: Boolean = false) {
+        eventToken += 1
+        eventKickerValue.text = kicker
+        eventKickerValue.setTextColor(accent)
+        eventTitleValue.text = title
+        eventBodyValue.text = body
+        eventProgressTrack.visibility = if (progress) View.VISIBLE else View.GONE
+        eventProgressFill.background = rounded(accent, 3)
+        eventProgressFill.layoutParams = (eventProgressFill.layoutParams as FrameLayout.LayoutParams).apply { width = 0 }
+        eventCardView.background = glassTint(
+            if (accent == Color.rgb(255, 181, 74)) 57 else 5,
+            if (accent == Color.rgb(255, 181, 74)) 42 else 45,
+            if (accent == Color.rgb(255, 181, 74)) 22 else 73,
+            190,
+            Color.red(accent), Color.green(accent), Color.blue(accent), 130, 18
+        )
+        eventCardView.visibility = View.VISIBLE
+        eventCardView.animate().cancel()
+        eventCardView.alpha = 0f
+        eventCardView.translationY = -dp(12).toFloat()
+        eventCardView.animate().alpha(1f).translationY(0f).setDuration(260L).setInterpolator(DecelerateInterpolator()).start()
+        autoHideMs?.let { scheduleEventHide(it) }
+    }
+
+    private fun scheduleEventHide(delayMs: Long) {
+        val token = eventToken
+        eventCardView.postDelayed({ if (token == eventToken) hideEventCard() }, delayMs)
+    }
+
+    private fun hideEventCard() {
+        eventToken += 1
+        eventCardView.animate().cancel()
+        eventCardView.animate().alpha(0f).translationY(-dp(10).toFloat()).setDuration(200L)
+            .withEndAction { eventCardView.visibility = View.GONE }
+            .start()
+    }
+
+    private fun pulseVehicle(accent: Int) {
+        statePulseView.background = GradientDrawable().apply {
+            setColor(Color.TRANSPARENT)
+            setStroke(dp(2), Color.argb(220, Color.red(accent), Color.green(accent), Color.blue(accent)))
+            shape = GradientDrawable.OVAL
+        }
+        statePulseView.animate().cancel()
+        statePulseView.alpha = 0f
+        statePulseView.scaleX = 0.78f
+        statePulseView.scaleY = 0.78f
+        statePulseView.animate().alpha(0.88f).scaleX(1.06f).scaleY(1.06f).setDuration(420L)
+            .withEndAction {
+                statePulseView.animate().alpha(0f).scaleX(1.16f).scaleY(1.16f).setDuration(700L).start()
+            }.start()
     }
 
     private fun hiddenGatewayBindings(context: Context): View = LinearLayout(context).apply {
@@ -882,7 +933,7 @@ class MainActivity : Activity() {
         this.text = text
         textSize = size
         setTextColor(color)
-        typeface = Typeface.create("sans", if (bold) Typeface.BOLD else Typeface.NORMAL)
+        typeface = Typeface.create(if (bold) "sans-serif-medium" else if (size >= 17f) "sans-serif-light" else "sans-serif", Typeface.NORMAL)
         letterSpacing = if (size <= 12f) 0.08f else 0f
         setLineSpacing(0f, 1.05f)
     }
@@ -895,6 +946,22 @@ class MainActivity : Activity() {
     private fun glass(fillAlpha: Int, strokeAlpha: Int, radius: Int): GradientDrawable = GradientDrawable().apply {
         setColor(Color.argb(fillAlpha, 3, 37, 63))
         setStroke(dp(1), Color.argb(strokeAlpha, 99, 224, 241))
+        cornerRadius = dp(radius).toFloat()
+    }
+
+    private fun glassTint(
+        red: Int,
+        green: Int,
+        blue: Int,
+        fillAlpha: Int,
+        strokeRed: Int,
+        strokeGreen: Int,
+        strokeBlue: Int,
+        strokeAlpha: Int,
+        radius: Int
+    ): GradientDrawable = GradientDrawable().apply {
+        setColor(Color.argb(fillAlpha, red, green, blue))
+        setStroke(dp(1), Color.argb(strokeAlpha, strokeRed, strokeGreen, strokeBlue))
         cornerRadius = dp(radius).toFloat()
     }
 
