@@ -273,6 +273,10 @@ func (h *Handlers) bridgeReconcileToEvidence(
 		id, err := h.EvidenceService.PostEvent(ctx, h.DB, &evidence.EvidenceEvent{
 			EventType: eventType, EntityType: "DIGITAL_KEY", EntityID: req.LeaseID,
 			Data: string(payload), VehicleID: binding.VehicleID, GatewayID: binding.GatewayID,
+			// OperationID links this offline-DK evidence to the reconcile
+			// operation so settlement's ReconcileAnchoredHandoffs can publish
+			// the ANCHOR_FINALIZED outbox row -> real SETTLED (never manual).
+			OperationID: req.OperationID,
 		})
 		if err != nil {
 			return ids, fmt.Errorf("offline dk reconcile: evidence bridge: %w", err)
