@@ -5,16 +5,26 @@
 | 字段 | 值 |
 |---|---|
 | decision_status | RATIFIED |
-| implementation_status | NOT_STARTED |
-| validation_status | UNTESTED |
+| implementation_status | IN_PROGRESS |
+| validation_status | REJECTED |
 | integration_status | NOT_COMMITTED |
 | acceptance_status | NOT_REVIEWED |
-| final_status | AUTHORIZED |
+| final_status | BLOCKED |
 | commit | NONE |
 | cr | CR-006 |
 | 能力切片 | aaos-cockpit / automotive-system-ui |
 | base_commit | a2516e4ab94a0007c4eea9cc5983a600dec55e18 |
 | max_remediation_rounds | 2 |
+
+Blocked on 2026-08-10 after the two allowed remediation rounds. Runtime remediation is
+currently applied on the AVD, but the acceptance harness did not complete; no implementation
+commit is permitted. Root cause: `docs/reports/TASK-043_SYSTEMUI_HARNESS_ROOT_CAUSE.md`.
+
+Failed evidence:
+
+- `evidence/current/TASK-043-AAOS-SYSTEMUI-TARGET-FREEZE/20260810T144213Z/`
+- `evidence/current/TASK-043-AAOS-SYSTEMUI-TARGET-FREEZE/20260810T144607Z/`
+- `evidence/current/TASK-043-AAOS-SYSTEMUI-TARGET-FREEZE/20260810T144906Z/`
 
 ## 基础提交
 
@@ -25,9 +35,10 @@ BASE_COMMIT = `a2516e4ab94a0007c4eea9cc5983a600dec55e18`
 
 ## 任务目标
 
-冻结当前 AAOS AVD 的 SystemUI 定制面，并用一个最小、可回滚的 Runtime Resource Overlay
-探针证明目标资源、user 0 生效方式和重启持久性。任务不交付最终视觉，不修改 Home，
-不实现动态 SystemUI 组件。
+冻结当前 AAOS AVD 的 SystemUI 定制面，并用镜像预装、可回滚的 Runtime Resource
+Overlay 探针证明目标资源、user 0 生效方式和重启持久性。完成回滚验证后，把官方
+status/navigation translucent overlay 保持为 ENABLED，作为当前 AVD 的黑栏整改状态。
+任务不交付最终 OEM SystemUI，不修改 Home，不实现动态 SystemUI 组件。
 
 必须回答以下问题并形成机器可读/人可读记录：
 
@@ -70,7 +81,8 @@ tasks/completed/**
 
 - RRO probe 只允许改变一个非安全关键视觉资源，例如 system bar background；不得隐藏
   导航、HVAC、通知或用户控件。
-- probe 必须能单独 disable/uninstall；失败时不得继续修改 product/system 分区。
+- probe 必须能单独 disable；先验证原黑栏状态可恢复，再重新 enable 并以 ENABLED 作为
+  本任务最终 AVD 状态。失败时不得继续修改 product/system 分区。
 - 不提交 debug keystore、platform key 或任何私钥。签名只使用本机既有调试材料，路径只
   记录为脱敏环境元数据。
 - 如目标资源不 overlayable，记录 BLOCKED/NOT_OVERLAYABLE，不通过替换 SystemUI APK
@@ -103,8 +115,8 @@ RRO probe build/install-or-push/enable
 RRO target resource before/after comparison
 AVD reboot
 RRO user-0 state and target resource persistence after reboot
-RRO disable/uninstall
-target resource and original SystemUI recovery verification
+RRO disable and original opaque-bar recovery verification
+RRO re-enable and final translucent state verification
 ```
 
 若目标镜像禁止合法安装/启用 RRO，任务结果必须是 BLOCKED，并归档 policy/signature/
@@ -115,10 +127,9 @@ overlayable 证据；不得将“清单已完成”写成 PASS。
 - `command.txt`：执行原文。
 - `environment.json`：SDK、adb、product、fingerprint、display、users。
 - `packages-and-resolvers.txt`：SystemUI 组件与六类应用 resolver。
-- `overlay-before.txt` / `overlay-enabled.txt` / `overlay-after-reboot.txt` /
-  `overlay-restored.txt`。
-- `window-before.txt` / `window-enabled.txt` / `window-restored.txt`。
-- before/enabled/restored 三张主屏截图。
+- `overlay-before.txt` / `overlay-disabled.txt` / `overlay-final.txt`。
+- `window-disabled.txt` / `window-final.txt`。
+- disabled/final 两张主屏截图。
 - `resource-matrix.json`：每项 `RRO | EXTENSION | CAR_UI_PLUGIN | UNSUPPORTED`。
 - 每步退出码、失败日志、changed-paths、commit metadata、`manifest.sha256`。
 
@@ -137,7 +148,7 @@ overlayable 证据；不得将“清单已完成”写成 PASS。
 1. 变更路径全部在白名单内。
 2. overlay 确实作用于 `com.android.systemui`/实际 CarSystemUI 目标，而不是 Home 截图。
 3. 生效发生在 user 0，并在重启后保持。
-4. disable/uninstall 后原 SystemUI 完整恢复。
+4. disable 后原 SystemUI 完整恢复，重新 enable 后黑栏消失且重启持久。
 5. probe 未隐藏系统职责、未替换 APK、未包含密钥。
 6. manifest 与截图/日志哈希完整。
 
@@ -146,3 +157,6 @@ overlayable 证据；不得将“清单已完成”写成 PASS。
 `max_remediation_rounds = 2`。第 3 轮仍失败时暂停，输出“镜像限制 / overlay policy /
 资源不可覆盖 / 工具链”根因报告，再决定 TASK-044 使用 extension、Car UI plugin 或自建
 product image；禁止无限修改 probe 伪造 PASS。
+
+本停止条件已触发。TASK-043 不得继续补丁；后续只允许由新 remediation task 修复
+Windows PowerShell/ADB stderr 分类并重放本任务验收。
