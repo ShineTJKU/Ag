@@ -12,17 +12,36 @@ import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import com.aegisdrive.cockpit.data.gateway.GatewayRepository
+import com.aegisdrive.cockpit.domain.model.GatewaySnapshot
+import com.aegisdrive.cockpit.domain.model.GatewayState
+import java.util.Locale
 
 /**
  * First screen slice for the AAOS Cockpit.
  *
- * This screen is deliberately preview-only. Gateway truth, VHAL signals and
- * CarUxRestrictions are wired by TASK-027/TASK-028; no local preview value is
- * presented as a completed or verified operation.
+ * The screen is read-only. Gateway V2 is the only source for live vehicle
+ * context; VHAL and CarUxRestrictions remain a later, separately authorized
+ * slice.
  */
 class MainActivity : Activity() {
     private val palette = Palette()
     private var density = 1f
+    private val gatewayRepository by lazy { GatewayRepository(GatewayClient(resolveGatewayBaseUrl())) }
+
+    private lateinit var liveBadge: TextView
+    private lateinit var vehiclePillView: TextView
+    private lateinit var vehicleContextView: TextView
+    private lateinit var vehicleBatteryView: TextView
+    private lateinit var gatewaySourceValue: TextView
+    private lateinit var gatewayConnectionValue: TextView
+    private lateinit var gatewayFreshnessValue: TextView
+    private lateinit var gatewayInteractionValue: TextView
+    private lateinit var recentEventValue: TextView
+    private lateinit var trustAuthorityDetail: TextView
+    private lateinit var trustExecutionDetail: TextView
+    private lateinit var trustEvidenceDetail: TextView
+    private lateinit var trustTransitionDetail: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -30,13 +49,116 @@ class MainActivity : Activity() {
         window.statusBarColor = palette.background
         window.navigationBarColor = palette.background
         setContentView(buildCockpit(this))
+        loadGateway()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (::liveBadge.isInitialized) loadGateway()
+    }
+
+    override fun onDestroy() {
+        gatewayRepository.close()
+        super.onDestroy()
+    }
+
+    private fun resolveGatewayBaseUrl(): String {
+        val resourceId = resources.getIdentifier("gateway_base_url", "string", packageName)
+        return if (resourceId == 0) "" else getString(resourceId)
+    }
+
+    private fun loadGateway() {
+        gatewayRepository.load { state ->
+            runOnUiThread { renderGateway(state) }
+        }
+    }
+
+    private fun renderGateway(state: GatewayState) {
+        when (state) {
+            GatewayState.Loading -> {
+                setBadge("CONNECTING", palette.amber, palette.amberSurface)
+                setGatewayValues("Gateway V2", "Connecting…", "Waiting for observed_at", "Read-only while loading")
+                vehicleContextView.text = "-- km/h   ·   --   ·   Gateway context loading"
+                vehiclePillView.text = "--"
+                vehicleBatteryView.text = "--%"
+                recentEventValue.text = "No operation event"
+                setTrustValues("Awaiting snapshot", "Awaiting live event", "Awaiting receipt", "No verified terminal")
+            }
+            GatewayState.NoEndpoint -> {
+                setBadge("NOT CONNECTED", palette.amber, palette.amberSurface)
+                setGatewayValues("Gateway V2 only", "No endpoint configured", "Unavailable", "Blocked")
+                setTrustValues("Endpoint required", "No execution context", "No evidence", "No verified terminal")
+            }
+            is GatewayState.Online -> renderSnapshot(state.snapshot, true)
+            is GatewayState.Stale -> renderSnapshot(state.snapshot, false)
+            is GatewayState.Offline -> {
+                setBadge("GATEWAY OFFLINE", palette.amber, palette.amberSurface)
+                setGatewayValues("Gateway V2", "Offline", "Last known snapshot", "Read-only / blocked")
+                state.snapshot?.let { renderSnapshot(it, false) }
+                if (state.snapshot == null) setTrustValues("No snapshot", "No execution context", "No evidence", "No verified terminal")
+            }
+            is GatewayState.InvalidPayload -> {
+                setBadge("INVALID SNAPSHOT", palette.amber, palette.amberSurface)
+                setGatewayValues("Gateway V2", state.reason, "Payload not verifiable", "Blocked")
+                setTrustValues("Source not trusted", "Execution blocked", "Evidence unavailable", "No verified terminal")
+            }
+            is GatewayState.Error -> {
+                setBadge("GATEWAY ERROR", palette.amber, palette.amberSurface)
+                setGatewayValues("Gateway V2", state.reason, "Unavailable", "Blocked")
+                setTrustValues("Source unavailable", "Execution blocked", "Evidence unavailable", "No verified terminal")
+            }
+        }
+    }
+
+    private fun renderSnapshot(snapshot: GatewaySnapshot, live: Boolean) {
+        val now = System.currentTimeMillis() / 1000L
+        setBadge(if (live) "GATEWAY LIVE" else "HISTORICAL SNAPSHOT", if (live) palette.green else palette.amber, if (live) palette.greenSurface else palette.amberSurface)
+        val connection = "${snapshot.connectivity.name} · ${snapshot.gatewayId}"
+        val freshness = "observed_at ${snapshot.observedAtEpochSec}"
+        val interaction = if (live && snapshot.interactive) "Server allows · UI read-only" else "Read-only / blocked"
+        setGatewayValues(snapshot.source, connection, freshness, interaction)
+        val speed = snapshot.signals.speedKph?.let { String.format(Locale.US, "%.0f", it) } ?: "--"
+        val gear = snapshot.signals.gear ?: "--"
+        vehicleContextView.text = "$speed km/h   ·   $gear   ·   Gateway context"
+        vehiclePillView.text = gear
+        snapshot.signals.batteryPct?.let { vehicleBatteryView.text = String.format(Locale.US, "%.0f%%", it) } ?: run { vehicleBatteryView.text = "--%" }
+        val event = snapshot.events.maxByOrNull { it.observedAtEpochSec }
+        recentEventValue.text = event?.let { "${it.domain} · ${it.state} · ${it.operationId}" } ?: "No operation event"
+        val receipt = event?.hasReceipt == true
+        setTrustValues(
+            if (snapshot.source == "gateway-v2") "Gateway source verified" else "Source not trusted",
+            event?.state ?: "No live event",
+            if (receipt) "Receipt present · ${event?.receiptId}" else "Awaiting receipt",
+            if (snapshot.safeTerminalVerified(now)) "Terminal receipt verified" else "No verified terminal"
+        )
+    }
+
+    private fun setBadge(text: String, color: Int, background: Int) {
+        liveBadge.text = text
+        liveBadge.setTextColor(color)
+        liveBadge.background = rounded(background, 12)
+        liveBadge.contentDescription = text
+    }
+
+    private fun setGatewayValues(source: String, connection: String, freshness: String, interaction: String) {
+        gatewaySourceValue.text = source
+        gatewayConnectionValue.text = connection
+        gatewayFreshnessValue.text = freshness
+        gatewayInteractionValue.text = interaction
+    }
+
+    private fun setTrustValues(authority: String, execution: String, evidence: String, transition: String) {
+        trustAuthorityDetail.text = authority
+        trustExecutionDetail.text = execution
+        trustEvidenceDetail.text = evidence
+        trustTransitionDetail.text = transition
     }
 
     private fun buildCockpit(context: Context): View {
         val scroll = ScrollView(context).apply {
             setBackgroundColor(palette.background)
             isFillViewport = true
-            contentDescription = "AegisTrust Cockpit preview"
+            contentDescription = "AegisTrust Cockpit"
         }
 
         val page = LinearLayout(context).apply {
@@ -60,7 +182,7 @@ class MainActivity : Activity() {
             setPadding(0, dp(4), 0, 0)
         })
         masthead.addView(titleColumn, LinearLayout.LayoutParams(0, dp(82), 1f))
-        masthead.addView(pill("DEMO PREVIEW", palette.amber, palette.amberSurface))
+        masthead.addView(pill("CONNECTING", palette.amber, palette.amberSurface).apply { liveBadge = this })
         page.addView(masthead)
 
         page.addView(space(18))
@@ -105,7 +227,8 @@ class MainActivity : Activity() {
             background = rounded(palette.surface, 18)
             contentDescription = "Vehicle context preview"
         }
-        strip.addView(label("P", 30f, palette.cyan, true).apply {
+        strip.addView(label("--", 22f, palette.cyan, true).apply {
+            vehiclePillView = this
             gravity = Gravity.CENTER
             background = rounded(palette.cyanSurface, 14)
             setPadding(dp(12), dp(3), dp(12), dp(3))
@@ -114,31 +237,33 @@ class MainActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(14), 0, 0, 0)
         }
-        vehicle.addView(label("PARKED / PREVIEW CONTEXT", 11f, palette.cyan, true))
-        vehicle.addView(label("0 km/h   ·   Gateway context not connected", 16f, palette.text, true).apply {
+        vehicle.addView(label("GATEWAY CONTEXT", 11f, palette.cyan, true))
+        vehicle.addView(label("-- km/h   ·   --   ·   Gateway context loading", 16f, palette.text, true).apply {
+            vehicleContextView = this
             setPadding(0, dp(5), 0, 0)
         })
         strip.addView(vehicle, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-        strip.addView(metric("88%", "battery", palette.text))
+        strip.addView(metric("--%", "battery", palette.text) { vehicleBatteryView = it })
         strip.addView(metric("--", "doors", palette.muted))
         return strip
     }
 
     private fun gatewayCard(context: Context): View {
         val content = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
-        content.addView(row("Source", "Gateway V2 only", palette.cyan))
-        content.addView(row("Connection", "Awaiting live snapshot", palette.amber))
-        content.addView(row("Freshness", "Not established", palette.muted))
-        content.addView(row("Interaction", "Read-only preview", palette.muted))
+        content.addView(row("Source", "Gateway V2 only", palette.cyan) { gatewaySourceValue = it })
+        content.addView(row("Connection", "Awaiting live snapshot", palette.amber) { gatewayConnectionValue = it })
+        content.addView(row("Freshness", "Not established", palette.muted) { gatewayFreshnessValue = it })
+        content.addView(row("Interaction", "Read-only", palette.muted) { gatewayInteractionValue = it })
+        content.addView(row("Recent event", "No operation event", palette.muted) { recentEventValue = it })
         return sectionCard(context, "GATEWAY READINESS", "One boundary · no Cloud or Simulator calls", content)
     }
 
     private fun trustSpineCard(context: Context): View {
         val content = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
-        content.addView(spineStep("01", "AUTHORITY", "Permit is verified by Gateway", palette.cyan, true))
-        content.addView(spineStep("02", "EXECUTION", "Operation waits for vehicle context", palette.amber, false))
-        content.addView(spineStep("03", "EVIDENCE", "Receipt and anchor remain explicit", palette.violet, false))
-        content.addView(spineStep("04", "TRANSITION", "No green terminal state in preview", palette.muted, false))
+        content.addView(spineStep("01", "AUTHORITY", "Awaiting snapshot", palette.cyan, true) { trustAuthorityDetail = it })
+        content.addView(spineStep("02", "EXECUTION", "Awaiting live event", palette.amber, false) { trustExecutionDetail = it })
+        content.addView(spineStep("03", "EVIDENCE", "Awaiting receipt", palette.violet, false) { trustEvidenceDetail = it })
+        content.addView(spineStep("04", "TRANSITION", "No verified terminal", palette.muted, false) { trustTransitionDetail = it })
         return sectionCard(context, "TRUST SPINE", "The signature element: one operation, one trace", content)
     }
 
@@ -198,7 +323,7 @@ class MainActivity : Activity() {
         return card
     }
 
-    private fun spineStep(number: String, title: String, detail: String, color: Int, active: Boolean): View {
+    private fun spineStep(number: String, title: String, detail: String, color: Int, active: Boolean, onDetailReady: ((TextView) -> Unit)? = null): View {
         val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         row.addView(label(number, 11f, color, true).apply {
             gravity = Gravity.CENTER
@@ -210,26 +335,26 @@ class MainActivity : Activity() {
             setPadding(dp(12), 0, 0, 0)
         }
         copy.addView(label(title, 12f, color, true))
-        copy.addView(label(detail, 13f, palette.muted, false).apply { setPadding(0, dp(3), 0, 0) })
+        copy.addView(label(detail, 13f, palette.muted, false).apply { setPadding(0, dp(3), 0, 0); onDetailReady?.invoke(this) })
         row.addView(copy, LinearLayout.LayoutParams(0, dp(48), 1f))
         return row
     }
 
-    private fun row(key: String, value: String, color: Int): View {
+    private fun row(key: String, value: String, color: Int, onValueReady: ((TextView) -> Unit)? = null): View {
         val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(0, dp(7), 0, dp(7)) }
         row.addView(label(key, 13f, palette.muted, false), LinearLayout.LayoutParams(0, dp(28), 1f))
-        row.addView(label(value, 13f, color, true).apply { gravity = Gravity.END }, LinearLayout.LayoutParams(0, dp(28), 1.35f))
+        row.addView(label(value, 13f, color, true).apply { gravity = Gravity.END; onValueReady?.invoke(this) }, LinearLayout.LayoutParams(0, dp(28), 1.35f))
         return row
     }
 
-    private fun metric(value: String, caption: String, color: Int): View {
+    private fun metric(value: String, caption: String, color: Int, onValueReady: ((TextView) -> Unit)? = null): View {
         val metric = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.END; setPadding(dp(16), 0, 0, 0) }
-        metric.addView(label(value, 17f, color, true).apply { gravity = Gravity.END })
+        metric.addView(label(value, 17f, color, true).apply { gravity = Gravity.END; onValueReady?.invoke(this) })
         metric.addView(label(caption, 11f, palette.muted, false).apply { gravity = Gravity.END; setPadding(0, dp(3), 0, 0) })
         return metric
     }
 
-    private fun pill(text: String, color: Int, backgroundColor: Int): View = label(text, 11f, color, true).apply {
+    private fun pill(text: String, color: Int, backgroundColor: Int): TextView = label(text, 11f, color, true).apply {
         gravity = Gravity.CENTER
         setPadding(dp(12), dp(9), dp(12), dp(9))
         background = rounded(backgroundColor, 12)
@@ -264,6 +389,8 @@ class MainActivity : Activity() {
         val cyanSurface: Int = Color.rgb(24, 67, 78),
         val amber: Int = Color.rgb(245, 180, 74),
         val amberSurface: Int = Color.rgb(77, 58, 28),
-        val violet: Int = Color.rgb(180, 157, 255)
+        val violet: Int = Color.rgb(180, 157, 255),
+        val green: Int = Color.rgb(111, 224, 154),
+        val greenSurface: Int = Color.rgb(25, 74, 51)
     )
 }
