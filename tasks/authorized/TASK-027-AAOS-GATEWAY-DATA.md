@@ -5,14 +5,16 @@
 | 字段 | 值 |
 |------|-----|
 | decision_status | RATIFIED |
-| implementation_status | IN_PROGRESS |
-| validation_status | UNTESTED |
-| integration_status | NOT_COMMITTED |
-| acceptance_status | NOT_REVIEWED |
-| final_status | ACTIVE |
+| implementation_status | IMPLEMENTED_VERIFIED |
+| validation_status | BLOCKED_GATEWAY_SCHEMA_DRIFT |
+| integration_status | BLOCKED |
+| acceptance_status | BLOCKED |
+| final_status | BLOCKED |
 | parent | TASK-031 / CR-004 |
 | base_commit | d651aff |
 | max_remediation_rounds | 2 |
+| implementation_commit | e404ef3 |
+| evidence | evidence/current/TASK-027-AAOS-GATEWAY-DATA/20260810-133841/ |
 
 ## 授权来源
 
@@ -79,3 +81,16 @@ git diff --check
 
 若需要新增依赖、公共字段、transport、TLS/client identity、轮询/TTL、VHAL/CarUx 或
 修改 Gateway Go，立即停止并退回 TASK-025/新 CR。
+
+## 实施结果（2026-08-10）
+
+AAOS 侧已完成并验证：严格 Gateway V2 snapshot 解析、Loading/Online/Stale/Offline/
+InvalidPayload/NoEndpoint/Error 状态、只读首页绑定、debug-only emulator endpoint，以及
+Gateway-only 静态边界检查。`assembleDebug`、`lintDebug`、`go test ./internal/presentation`
+和 `git diff --check` 均通过。
+
+集成验收被阻塞：当前 `apps/aegistrust-gateway-go/internal/service/service.go` 的 snapshot
+handler 仍返回旧的 `gateway-journal` 载荷，缺少本任务约定的 `source=gateway-v2`、
+`connectivity`、`signals`、`events`、`interactive` 和 `terminal_verified`。AAOS 按设计拒绝该
+载荷，不显示 LIVE 或 Preview 成功状态。该路径不在本任务授权范围内，需由 TASK-025 或新 CR
+对齐 Gateway 公共实现后再重放集成与验收。
