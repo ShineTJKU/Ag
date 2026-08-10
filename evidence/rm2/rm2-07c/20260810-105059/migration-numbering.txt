@@ -1,0 +1,20 @@
+migration-numbering.txt (RM2-07C numbering governance)
+
+Authority: RM2_MIGRATION_LINE_DECISION.md — RM2 reserved namespace 80..82 ∪ 84..89.
+
+Assigned so far (registry):
+  83  RM2-04  create_typed_authorization_core
+  85  RM2-06  create_capability_epoch_dual_table
+  86  RM2-07A create_ota_suppliers
+  87  RM2-07B create_ota_oem_approval
+  88  RM2-07C create_ota_multi_ecu_target_binding   <-- THIS CARD claims 88
+
+- 88 was free at claim time (registry max = 87 before this card).
+- Reserved slots 80/81/82/84/89 remain untouched.
+- up60-62 are NOT used (governance-reserved, never occupied).
+- NO re-usage / renumbering of any historical migration; NO legacy 63-67 replay.
+
+Real-DB verification: TestUp88RealDB applied the full chain up1..up88 on
+aegisdrive_rm2_test (127.0.0.1:33308) and asserted schema_migrations.version=88
+present + ota_vehicle_ecus / ota_target_ecus columns + CHECK/UNIQUE guards +
+idempotent re-run. See migration.txt (raw output) + db.txt.

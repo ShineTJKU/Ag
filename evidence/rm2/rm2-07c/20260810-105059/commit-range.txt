@@ -1,0 +1,6 @@
+d1f5757 chore(gateway): accept aaos integration plan
+2d5d159 chore(gateway): archive aaos integration planning evidence
+47ab59e docs(gateway): plan live snapshot and vehicle integration
+25d9263 chore(gateway): authorize aaos live integration planning
+0cea304 feat(rm2-07b): OEM approval (OEMIdentity + Approver Binding + Release Proposal + OEMApproval; approval binds digest+supplier+policy_version; replay/wrong-release/admin-impersonation/REVOKED DENY)
+

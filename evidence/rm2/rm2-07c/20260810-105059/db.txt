@@ -1,0 +1,33 @@
+86	create_ota_suppliers
+87	create_ota_oem_approval
+88	create_ota_multi_ecu_target_binding
+6
+3
+ota_access_grants
+ota_approvers
+ota_atomic_update_group
+ota_campaign
+ota_campaign_health_gate
+ota_campaigns
+ota_chain_events
+ota_dual_receipts
+ota_ecu_dependency_graph
+ota_encryption_metadata
+ota_execution_indices
+ota_fleet_rollout_wave
+ota_gateway_auth_epochs
+ota_gateway_key_agreement_epochs
+ota_install_tasks
+ota_key_grant_commitment
+ota_key_grants
+ota_key_wraps
+ota_release_approvals
+ota_release_proposals
+ota_release_trust_view
+ota_settlements
+ota_suppliers
+ota_target_ecus
+ota_tasks
+ota_upgrade_permit
+ota_vehicle_ecus
+ota_vehicle_upgrade_transaction

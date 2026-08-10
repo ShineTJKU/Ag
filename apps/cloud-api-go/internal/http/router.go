@@ -77,6 +77,8 @@ func NewRouter(h *handlers.Handlers, chainRegistry *besu.Registry, outboxWorker 
 		r.Post("/ota/suppliers/precheck-proposal", h.PrecheckSupplierProposal)
 		r.Post("/ota/oem/approve", h.ApplyOEMApproval)
 		r.Post("/ota/oem/release-proposals", h.RegisterReleaseProposal)
+		r.Post("/ota/ecus/bind-target", h.BindTargetECU)
+		r.Post("/ota/ecus/execute-sim", h.ExecuteSimulatedInstall)
 
 		// Signature-protected gateway routes.
 		r.Group(func(r chi.Router) {
@@ -151,6 +153,7 @@ func NewRouter(h *handlers.Handlers, chainRegistry *besu.Registry, outboxWorker 
 			// OTA access grants & campaigns (outside /releases)
 			r.Post("/ota/suppliers", h.RegisterSupplier)
 			r.Post("/ota/oem/approvers", h.RegisterOEMApprover)
+	r.Post("/ota/ecus", h.RegisterVehicleECU)
 			r.Post("/ota/access-grants", h.CreateAccessGrant)
 			r.Get("/ota/campaigns", h.ListCampaigns)
 			r.Post("/ota/campaigns", h.CreateCampaign)

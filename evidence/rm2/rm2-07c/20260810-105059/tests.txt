@@ -1,0 +1,6 @@
+=== RUN   TestCompatDigest_DeterministicAndBindsAllFields
+--- PASS: TestCompatDigest_DeterministicAndBindsAllFields (0.00s)
+=== RUN   TestBindTargetECU_NilDBFailsClosed
+--- PASS: TestBindTargetECU_NilDBFailsClosed (0.00s)
+PASS
+ok  	aegisdrive/cloud-api-go/internal/authorityruntime	1.295s
