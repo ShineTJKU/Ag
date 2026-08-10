@@ -102,10 +102,15 @@ func resolveIssuanceKeySnapshot(ctx context.Context, db *sql.DB, deviceID, devic
 }
 
 // canonicalPubBytes converts a parsed PEM/DER public key into canonical SEC1
-// uncompressed bytes (0x04||X||Y) for digest stability.
+// uncompressed bytes (0x04||X||Y) for digest stability. Accepts PEM text or
+// DER/SEC1 raw bytes (defensive: issuer may store either).
 func canonicalPubBytes(raw []byte, algo string) ([]byte, error) {
 	if algo == "" {
 		algo = "ECDSA_P256"
+	}
+	// Defensive PEM decode: if the input looks like PEM text, unwrap it first.
+	if blk, _ := pem.Decode(raw); blk != nil {
+		raw = blk.Bytes
 	}
 	// Try PKIX first.
 	if pub, err := x509.ParsePKIXPublicKey(raw); err == nil {
