@@ -1,0 +1,3 @@
+?   	aegisdrive/cloud-api-go/internal/application/otasvc	[no test files]
+ok  	aegisdrive/cloud-api-go/internal/authorityruntime	1.329s
+TEST_EXIT=0

@@ -1,0 +1,17 @@
+﻿# RM2-07A Migration 86 (create_ota_suppliers) — real-DB verification
+
+## Registration (source-of-truth)
+- apps/cloud-api-go/internal/infrastructure/migrations/migrations.go:  {Version: 86, Name: "create_ota_suppliers", Up: up86}
+- up86.go header: RM2-07A Supplier Identity & Eligibility (RM2-D2 §50 ota_suppliers + RM2-00B AUTHORITY_MODEL B1).
+- Governance numbering: M7 domain per RM2-00B migration plan; number 86, AFTER current registry max (85), reserved slots 60-63 and M1..M6 numbers 80-85 untouched. First OTA-Governance table for RM2-07A.
+
+## Formal real-DB run (TestUp86RealDB, -tags=integration)
+Command: go test -p 1 -tags=integration -run TestUp86RealDB ./internal/infrastructure/migrations/ -count=1 -v
+Result: PASS (ok, exit 0). See migration.txt.
+Observed: migrations applied 1..86 in order incl. "86_create_ota_suppliers"; no reserved-slot collision.
+
+## Live DB state (127.0.0.1:3307 / aegisdrive, docker aegisdrive-mysql)
+- MAX(version) in schema_migrations = 86
+- ota_suppliers table EXISTS, eligibility_profiles EXISTS
+- ota_suppliers columns verified present: supplier_id, identity_id, status, eligibility_profile_id, organization_digest, created_at
+See db.txt.

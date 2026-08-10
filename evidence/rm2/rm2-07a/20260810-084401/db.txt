@@ -1,0 +1,12 @@
+live DB (127.0.0.1:3307 / aegisdrive) MAX(version) = 86
+ota_suppliers exists = True
+eligibility_profiles exists = True
+ota_suppliers row count = 20
+eligibility_profiles row count = 20
+ota_suppliers.column.supplier_id = 1
+ota_suppliers.column.identity_id = 1
+ota_suppliers.column.status = 1
+ota_suppliers.column.eligibility_profile_id = 1
+ota_suppliers.column.organization_digest = 1
+ota_suppliers.column.created_at = 1
+EXIT=0
