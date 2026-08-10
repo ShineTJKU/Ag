@@ -19,7 +19,7 @@ Evidence: `evidence/current/TASK-042-AAOS-OEM-VISUAL-POLISH/20260810T132802Z/`
 Closure record:
 
 - implementation_commit: `0dc92c5`
-- evidence_commit: `7564bb3`
+- evidence_commit: `7564bb3` (boundary correction: `1e6ebd3`)
 - base_repin: implementation began from `064e02a` after a concurrent RM2 commit landed
   between task authorization and the AAOS feature commit; the task diff remains AAOS-only
 - validation: assembleDebug PASS; lintDebug PASS; five-state AAOS runtime replay PASS
