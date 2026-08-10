@@ -1,0 +1,5 @@
+go: go version go1.24.13 windows/amd64
+mysql container:
+aegisdrive-rm2-mysql Up 25 hours (healthy) 127.0.0.1:33308->3306/tcp
+goproxy: goproxy.cn (proxy.golang.org timeout, goproxy.cn reachable)
+os: Microsoft Windows NT 10.0.26200.0
