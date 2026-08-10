@@ -18,11 +18,11 @@
 | 7.1 | AAOS Cockpit 工程设计与拆分 | TASK-024 | 7.0 | M | ACCEPTED / DESIGN_ONLY (`ee5b620`) |
 | 7.2 | UI 技术/协议/权限治理 | TASK-025 | 7.1 | M | BLOCKED |
 | 7.3 | UI foundation | TASK-026 | 7.2 | L | ACCEPTED / HOME_SLICE_ONLY (`9640ce0`) |
-| 7.4 | 当前 Gateway snapshot 真实接入 | TASK-027 | 7.3, TASK-031 | L | BLOCKED / READY_AFTER_TASK-031 |
+| 7.4 | 当前 Gateway snapshot 真实接入 | TASK-027 | 7.3, TASK-031 | L | READY_FOR_AUTHORIZATION |
 | 7.5 | VHAL/CarUxRestrictions | TASK-028 | 7.2, 7.4 | L | BLOCKED |
 | 7.6 | 领域页面 | TASK-029 | 7.4, 7.5 | XL | BLOCKED |
 | 7.7 | AAOS runtime acceptance | TASK-030 | 7.6 | L | BLOCKED |
-| 7.8 | Snapshot→VHAL/CarUx 实施规划 | TASK-031 | 7.3 | M | ACTIVE / DESIGN_ONLY |
+| 7.8 | Snapshot→VHAL/CarUx 实施规划 | TASK-031 | 7.3 | M | ACCEPTED / DESIGN_ONLY (`47ab59e`) |
 
 规模只表示相对复杂度，不表示完成状态：S≤3、M≈5、L≈8、XL≈13 个理想工程日。
 

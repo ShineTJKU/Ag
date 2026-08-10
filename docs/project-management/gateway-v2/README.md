@@ -22,9 +22,9 @@ Last updated: 2026-08-10
 | TASK-023 | ACCEPTED；commit `2732a43`，证据 `20260809T190000Z` |
 | TASK-024 AAOS 工程设计 | ACCEPTED；commit `ee5b620`，证据 `20260810T084617+0800`；不代表 UI 已实现 |
 | TASK-026 AAOS UI foundation | ACCEPTED；commit `9640ce0`，证据 `20260810T091603+0800`；仅首页视觉壳 |
-| TASK-031 AAOS live integration 规划 | ACTIVE；现有 snapshot → VHAL/CarUx 两阶段计划 |
+| TASK-031 AAOS live integration 规划 | ACCEPTED；commit `47ab59e`，证据 `20260810T094710+0800` |
 | TASK-025 | BLOCKED；等待 UI/Presentation/权限治理 CR |
-| TASK-027 | BLOCKED / READY_AFTER_TASK-031；仅接当前只读 snapshot，不等待 v2 schema |
+| TASK-027 | READY_FOR_AUTHORIZATION；仅接当前只读 snapshot，不等待 v2 schema |
 | TASK-028..030 | BLOCKED；等待治理、VHAL、领域页面和运行时环境 |
 | TASK-021 规划文档 | COMMITTED / 待独立审阅 |
 | TASK-022 授权任务 | COMMITTED / 待独立审阅 |

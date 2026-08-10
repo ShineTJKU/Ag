@@ -21,7 +21,7 @@ AegisTrust Cockpit。它展示 Home、operation timeline、OTA、Digital Key、V
 |------|------|------|------|----------|
 | A0 | TASK-025 | CR：UI 技术/版本、Presentation schema、权限、环境 | TASK-024 | BLOCKED / 待批准 |
 | A1 | TASK-026 | 原生 AAOS UI foundation、主题、导航、状态壳 | TASK-024 | ACCEPTED / HOME_SLICE_ONLY (`9640ce0`) |
-| A2 | TASK-027 | 现有 Gateway snapshot DTO/repository/首页真实绑定 | TASK-026/031 | BLOCKED / 等待 TASK-031 收敛后授权 |
+| A2 | TASK-027 | 现有 Gateway snapshot DTO/repository/首页真实绑定 | TASK-026/031 | READY_FOR_AUTHORIZATION |
 | A3 | TASK-028 | VHAL 与 CarUxRestrictions、最严格策略 | TASK-025/027 | BLOCKED |
 | A4 | TASK-029 | Home/Timeline/OTA/DK/V2X/Lab/Diagnostics | TASK-027/028 | BLOCKED |
 | A5 | TASK-030 | AVD/设备运行时、VHAL、多分辨率、系统闭环证据 | TASK-029 | BLOCKED |

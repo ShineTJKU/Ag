@@ -9,7 +9,7 @@
 | validation_status | UNTESTED |
 | integration_status | NOT_COMMITTED |
 | acceptance_status | NOT_REVIEWED |
-| final_status | BLOCKED |
+| final_status | READY_FOR_AUTHORIZATION |
 | depends_on | TASK-026, TASK-031 |
 | max_remediation_rounds | 2 |
 
@@ -19,10 +19,11 @@
 DTO/parser、统一 repository state、生命周期、首页真实状态绑定与 offline/stale/错误降级。
 本任务不扩展 Gateway schema，不冻结生产轮询/TTL/TLS，不新增依赖；这些进入 TASK-025。
 
-## 当前阻塞原因
+## 当前授权条件
 
-等待 TASK-031 规划验收与授权时 base commit 冻结。它不再因 Presentation v2 而阻塞，
-但若实现发现必须新增 JSON/HTTP/协程/测试依赖或公共字段，应停止并退回 TASK-025。
+TASK-031 已接受。当前没有设计阻塞；进入 `tasks/authorized/` 时必须冻结最新 base commit
+并再次确认工作树边界。它不再因 Presentation v2 而阻塞，但若实现发现必须新增
+JSON/HTTP/协程/测试依赖或公共字段，应停止并退回 TASK-025。
 
 ## 允许路径（授权时按 CR 精确化）
 

@@ -5,11 +5,13 @@
 | 字段 | 值 |
 |------|-----|
 | decision_status | RATIFIED |
-| implementation_status | IN_PROGRESS |
-| validation_status | UNTESTED |
-| integration_status | NOT_COMMITTED |
-| acceptance_status | NOT_REVIEWED |
-| final_status | ACTIVE |
+| implementation_status | COMPLETED |
+| validation_status | VALIDATED |
+| integration_status | COMMITTED |
+| acceptance_status | ACCEPTED |
+| final_status | ACCEPTED |
+| commit | 47ab59e604a27ffb8ac323f806bddeca8023f1f6 |
+| evidence | evidence/current/TASK-031-AAOS-LIVE-INTEGRATION-PLANNING/20260810T094710+0800/ |
 | parent | CR-004 / TASK-024 / TASK-026 |
 | base_commit | 0cea304 |
 | max_remediation_rounds | 2 |
@@ -73,3 +75,12 @@ rg -n "TASK-025|TASK-027|TASK-028|TASK-029|TASK-030" docs/project-management/gat
 
 本任务通过只表示实施计划可执行，不表示 Gateway data、VHAL、CarUx 或运行时验收已经
 完成。任何公共字段、transport、权限或依赖变化仍必须先进入 TASK-025/CR。
+
+## 收敛结果（2026-08-10）
+
+- 授权提交：`25d9263`
+- 设计提交：`47ab59e`
+- 证据提交：`2d5d159`
+- 文档完整性、snapshot/VHAL/CarUx 语义、任务追溯和路径白名单：PASS
+- TASK-027：READY_FOR_AUTHORIZATION（只消费现有 snapshot）
+- TASK-025、TASK-028：继续 BLOCKED

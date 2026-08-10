@@ -28,8 +28,8 @@ Acceptance: FOUNDATION_ACCEPTED / AUTHORITY_ACCEPTED / OTA_ACCEPTED / DK_ACCEPTE
 | Image build integrity | TASK-023 | ACCEPTED | `2732a43`, `evidence/current/TASK-023-GATEWAY-V2-IMAGE-BUILD/20260809T190000Z/` | 构建门禁已关闭 |
 | AAOS Cockpit design | TASK-024 | ACCEPTED / DESIGN_ONLY | `ee5b620`, `evidence/current/TASK-024-AAOS-COCKPIT-DESIGN/20260810T084617+0800/` | 进入 TASK-025 治理审批 |
 | AAOS UI foundation | TASK-026 | ACCEPTED / HOME_SLICE_ONLY | `9640ce0`, `evidence/current/TASK-026-AAOS-UI-FOUNDATION/20260810T091603+0800/` | 接入 TASK-027 Gateway data |
-| AAOS live integration planning | TASK-031 | ACTIVE / DESIGN_ONLY | authorization `25d9263` | 冻结 TASK-027→025→028 实施顺序 |
-| AAOS current snapshot | TASK-027 | BLOCKED / READY_AFTER_TASK-031 | 无实现证据 | 规划接受后授权现有 schema 最小接入 |
+| AAOS live integration planning | TASK-031 | ACCEPTED / DESIGN_ONLY | `47ab59e`, `evidence/current/TASK-031-AAOS-LIVE-INTEGRATION-PLANNING/20260810T094710+0800/` | 进入 TASK-027 授权 |
+| AAOS current snapshot | TASK-027 | READY_FOR_AUTHORIZATION | 无实现证据 | 冻结 base 后授权现有 schema 最小接入 |
 | AAOS vehicle/runtime remaining | TASK-025, TASK-028..030 | BLOCKED | 无完整闭环证据 | 治理 Presentation/权限，再补 VHAL/CarUx/runtime |
 
 ## Current Blockers
