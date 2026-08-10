@@ -6,7 +6,7 @@
 |-----|--------|----------|------|------|----------|
 | 0.1 | 项目章程、范围、RTM、RAID、门禁 | TASK-021 | 用户规划指令 | M | COMPLETED / REVIEW_PENDING |
 | 0.2 | CR-004/设计评审与授权 | TASK-022 | 0.1 | S | COMMITTED / REVIEW_PENDING |
-| 1.0 | 协议与 Gateway 服务骨架 | TASK-013 | 0.2 | L | AUTHORIZED / NOT_STARTED |
+| 1.0 | 协议与 Gateway 服务骨架 | TASK-013 | 0.2 | L | ACCEPTED (`6a2820b`) |
 | 2.0 | AuthorityPermit/KERI/本地复核 | TASK-014 | 1.0 | L | ACCEPTED (`988897c`) |
 | 3.0 | OTA 三 Gate | TASK-015 | 2.0 | XL | ACCEPTED (`de0a70d`) |
 | 4.0 | Digital Key 在线/离线 lease | TASK-016 | 3.0 | XL | ACCEPTED (`e385d71`) |
@@ -15,6 +15,13 @@
 | 7.0 | AAOS/VHAL/展示 | TASK-019 | 6.0 | L | ACCEPTED (`70ad164`; APK/lint/build PASS, emulator pending) |
 | 8.0 | 系统验收与切换建议 | TASK-020 | 7.0 | L | BLOCKED_FOR_CUTOVER (`70ad164`) |
 | 8.1 | Gateway V2 镜像构建完整性 | TASK-023 | 8.0 | S | ACCEPTED (`2732a43`; build PASS) |
+| 7.1 | AAOS Cockpit 工程设计与拆分 | TASK-024 | 7.0 | M | ACTIVE / NOT_IMPLEMENTED |
+| 7.2 | UI 技术/协议/权限治理 | TASK-025 | 7.1 | M | BLOCKED |
+| 7.3 | UI foundation | TASK-026 | 7.2 | L | BLOCKED |
+| 7.4 | Gateway Presentation data | TASK-027 | 7.2, 7.3 | L | BLOCKED |
+| 7.5 | VHAL/CarUxRestrictions | TASK-028 | 7.2, 7.3 | L | BLOCKED |
+| 7.6 | 领域页面 | TASK-029 | 7.4, 7.5 | XL | BLOCKED |
+| 7.7 | AAOS runtime acceptance | TASK-030 | 7.6 | L | BLOCKED |
 
 规模只表示相对复杂度，不表示完成状态：S≤3、M≈5、L≈8、XL≈13 个理想工程日。
 
@@ -91,6 +98,13 @@
 - 7.4 首页、三域详情、operation 时间线。
 - 7.5 CarUxRestrictions 与驻车实验界面。
 - 7.6 多分辨率、断网、stale、旋钮/触控测试。
+- 7.7 工程 UI/运行时架构设计与官方组件适用性裁决（TASK-024）。
+- 7.8 锁定 UI 依赖、Presentation schema、权限/镜像/配对 CR（TASK-025）。
+- 7.9 主题、响应式 scaffold、导航、统一状态和无障碍（TASK-026）。
+- 7.10 Gateway DTO/repository、schema/freshness 和 golden contract（TASK-027）。
+- 7.11 VHAL/CarUx adapter、冲突与 fail-closed（TASK-028）。
+- 7.12 Home/Timeline/OTA/DK/V2X/Lab/Diagnostics（TASK-029）。
+- 7.13 AVD/设备、VHAL、多分辨率与三域系统证据（TASK-030）。
 
 ## 8. System Acceptance
 

@@ -32,6 +32,14 @@
 | GW-REQ-026 | UI 不推断 COMPLETED/ANCHORED/SETTLED | Design §3/10 | 019/020 | negative/UI audit | stale/partial screenshots |
 | GW-REQ-027 | Gateway 崩溃恢复不重复执行 | Design §4/5/12 | 013/015/016/018/020 | crash matrix | restart logs |
 | GW-REQ-028 | fresh clone 可构建、配置可复现、无秘密提交 | Design §11/12 | 020 | release/security | clean clone bundle |
+| GW-REQ-029 | Cockpit 使用统一页面状态并显示来源、观测时间和新鲜度 | AAOS UI Design §3/5/7 | 026/027/029 | unit/UI/runtime | state matrix + screenshots |
+| GW-REQ-030 | 交互许可取 CarUxRestrictions、VHAL parked、Gateway interactive、fresh 的最严格合取 | AAOS UI Design §4; Runtime §4 | 028/030 | unit/emulator/negative | policy table + VHAL/UX trace |
+| GW-REQ-031 | Presentation schema 不支持、非法时间或缺 receipt 时 fail-closed | Runtime §3/4/7 | 025/027/030 | contract/negative | golden vectors + UI evidence |
+| GW-REQ-032 | Home/Timeline/OTA/DK/V2X/Lab/Diagnostics 覆盖完整演示信息架构 | AAOS UI Design §3 | 026/029 | UI/instrumentation | navigation + page screenshots |
+| GW-REQ-033 | Safety Lab 仅 demo profile + 驻车 + UX allow + Gateway allow + fresh 可用 | AAOS UI Design §3.7/4 | 025/028/029/030 | security/runtime | allow/deny matrix |
+| GW-REQ-034 | compact/standard/wide、touch/rotary、中英文与无障碍可验证 | AAOS UI Design §6 | 026/029/030 | UI/accessibility | device profiles + audit |
+| GW-REQ-035 | AAOS 进程不持有 Cloud token、Authority signer、CEK 或执行器凭据 | Runtime §6 | 025/027/030 | security/caller audit | config/secret/network scan |
+| GW-REQ-036 | 最终展示证据使用真实 Gateway、AVD/设备和可审计 VHAL 输入，不以 mock 截图验收 | Runtime §8 | 030 | system/runtime | full evidence manifest |
 
 ## 追溯完整性规则
 

@@ -1,6 +1,6 @@
 # Gateway V2 RAID Register
 
-Last reviewed: 2026-08-09
+Last reviewed: 2026-08-10
 
 ## Risks
 
@@ -21,6 +21,10 @@ Last reviewed: 2026-08-09
 | GW-R13 | 外部依赖/版本变更扩大供应链风险 | Medium | High | High | CR 明列依赖、锁版本、SBOM、离线构建验证 | G1/G6 / Security | Open |
 | GW-R14 | 旧/新 Gateway 同时存在造成路由误接 | Medium | High | High | 独立端口/profile、服务身份、默认不启 legacy adapter | G1/G6 / Ops | Open |
 | GW-R15 | 外部 AAOS/live compose 环境未就绪导致切换证据不完整 | High | Critical | Critical | TASK-019 build 与 TASK-023 image build 已 PASS；补齐 runtime/E2E/performance 后重跑独立审计 | G6 / Ops | Open |
+| GW-R16 | 安全治理 Cockpit 不属于公开 Car App Library 支持类别 | Medium | High | High | 默认原生 AAOS 私有/系统应用路线；类别获批前不承诺 Android Auto/Play 分发 | TASK-025 / Product | Open |
+| GW-R17 | UI 依赖或 Presentation schema 未经 CR 直接引入导致双协议/不可复现 | High | High | Critical | TASK-025 先锁版本、schema、vectors；TASK-026..030 保持 blocked | A0 / Architect | Open |
+| GW-R18 | 不同 AAOS image 的 VHAL 属性/权限差异导致演示失真 | Medium | High | High | 冻结 image/设备和 property matrix；unknown fail-closed；真实注入留证 | TASK-025/028/030 / Platform | Open |
+| GW-R19 | UI 将缓存或无回执事件渲染成绿色终态 | Medium | Critical | Critical | Gateway source + fresh + terminal_verified + receipt 四重条件和负向截图 | TASK-027/029/030 / Auditor | Open |
 
 ## Assumptions
 
@@ -31,6 +35,7 @@ Last reviewed: 2026-08-09
 | GW-A03 | 开发验收可使用本地 QBFT、Simulator 和 AAOS Emulator | G0/G5 | 重新定义环境与门禁 |
 | GW-A04 | Go 是 Gateway V2 可接受的实现语言 | G0 | 重新评估架构与排期 |
 | GW-A05 | 量产硬件能力可通过 Provider 接口保留而非本轮实现 | G0 | 扩大范围并新建任务 |
+| GW-A06 | 首轮 Cockpit 作为私有 AAOS 演示应用，不要求 Play/Android Auto 分发 | TASK-025 | 改走受支持类别并新增合规/模板适配任务 |
 
 ## Issues
 
@@ -40,6 +45,7 @@ Last reviewed: 2026-08-09
 | GW-I02 | Gateway 两份旧实现核心文件不一致 | 切换基线不清晰 | V2 并行，TASK-020 后另行收敛 | Open |
 | GW-I03 | AuthorityRuntime 的 envelope seq/epoch 解析存在固定值实现 | Permit 绑定可能失效 | TASK-014 已接入 envelope 字段并有固定零值守卫 | Closed (`988897c`) |
 | GW-I04 | AAOS/Android 工程尚不存在 | UI 依赖和环境未知 | G5 已建 Android Studio 工程；Gradle 8.9 wrapper、APK、lint 已通过；运行时 AVD/VHAL 仍待环境补齐 | Mitigated (`70ad164`) |
+| GW-I05 | 当前 AAOS UI 仍是单 TextView shell，Presentation snapshot 字段不足以展示三域闭环 | 完整演示不可接受 | TASK-024 完成设计；TASK-025 批准 schema/依赖后执行 TASK-026..030 | Open |
 
 ## Dependencies
 
@@ -53,6 +59,8 @@ Last reviewed: 2026-08-09
 | GW-D06 | Evidence/anchor/settlement workers | cloud-workers-go | G4 | true-chain E2E | Existing/Partial |
 | GW-D07 | Android SDK + AAOS image | Development environment | G5 | emulator boot/test | Not checked |
 | GW-D08 | Independent auditor | Project governance | 每 Gate | replay evidence | Unassigned |
+| GW-D09 | 批准的 Android UI dependency set 与 Presentation schema | Product/Architecture | TASK-025 | CR/ADR + golden vectors | Not approved |
+| GW-D10 | 可启动 AAOS AVD/设备、VHAL 注入和 CarUxRestrictions 环境 | Platform/Ops | TASK-028/030 | boot/injection trace | Not available |
 
 ## Review Rules
 

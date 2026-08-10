@@ -14,6 +14,16 @@
 | GW-DN-006 | AAOS 只连接 Gateway；VHAL 只提供车辆属性 | 防止 UI 绕过 Gateway 或成为 Authority | Gateway 要提供 Presentation API | RATIFIED |
 | GW-DN-007 | Legacy adapter 默认关闭且不能直达执行器 | 防止旧无签名接口进入 V2 | 兼容工具需显式迁移 | RATIFIED |
 
+## TASK-024 设计裁决（需 TASK-025 冻结实现参数）
+
+| ID | 决策 | 理由 | 后果 | 状态 |
+|----|------|------|------|------|
+| GW-DN-008 | 完整 Cockpit 主线采用原生 AAOS + `android.car` | 安全治理控制台需 VHAL/CarUx 与自由的信息架构 | UI 技术/依赖/权限仍需 CR 精确批准 | DESIGN_RATIFIED |
+| GW-DN-009 | Car App Library 仅在受支持应用类别获批后作为可选 adapter | 官方模板存在类别和分发边界 | 本轮不承诺 Android Auto/Play 上架 | DESIGN_RATIFIED |
+| GW-DN-010 | AOSP Car UI/System UI 留到 OEM 系统镜像阶段 | 当前不制作 OEM image 或资源 overlay | 本轮 standalone app 不引入 OEM UI 栈 | DESIGN_RATIFIED |
+| GW-DN-011 | UI 交互使用 CarUx ∧ VHAL parked ∧ Gateway interactive ∧ fresh | 任一来源失效都不应放宽限制 | unknown/conflict 一律禁止交互 | DESIGN_RATIFIED |
+| GW-DN-012 | 绿色终态要求 Gateway source + fresh + terminal_verified + receipt | 阻止缓存、部分状态或无回执事件冒充闭环 | 需要 additive Presentation schema 和负向 UI 证据 | DESIGN_RATIFIED |
+
 ## 已冻结的上游决策
 
 | ID | 来源 | 内容 | 对 Gateway V2 的约束 |
@@ -34,3 +44,7 @@
 | OQ-04 | AAOS 最低 API/镜像版本 | TASK-019 开始前 | 使用稳定 AAOS API 34/35，实施时核实 |
 | OQ-05 | SQLite 文件加密/磁盘保护演示范围 | CLOSED 2026-08-09 | 不引入 SQLCipher；秘密不入 DB；文件权限+主机磁盘保护 |
 | OQ-06 | 旧 Gateway 最终归档、兼容或删除 | TASK-020 审计后 | 独立 CR，不在 V2 实现提交中处理 |
+| OQ-07 | AAOS UI 使用 Views 还是 Compose 及精确 dependency set | TASK-025 | 以当前工程兼容性、离线构建和 UI 测试能力裁决 |
+| OQ-08 | Presentation v2 采用新 endpoint、版本字段还是事件 transport | TASK-025 | additive versioned snapshot，先轮询、缺失 fail-closed |
+| OQ-09 | AAOS 应用身份、车辆权限、AVD image 和最低 API | TASK-025 | 冻结一套可复现 AVD profile，量产权限另行评估 |
+| OQ-10 | Gateway↔AAOS client identity 和证书轮换 | TASK-025 | 受管 endpoint + 双向身份，禁止任意 URL |

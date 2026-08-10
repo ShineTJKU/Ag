@@ -20,6 +20,8 @@ Last updated: 2026-08-10
 | TASK-019 | ACCEPTED；commit `70ad164`，证据 `20260809T183340Z` |
 | TASK-020 | BLOCKED_FOR_CUTOVER；commit `70ad164`，审计 `20260809T183340Z` |
 | TASK-023 | ACCEPTED；commit `2732a43`，证据 `20260809T190000Z` |
+| TASK-024 AAOS 工程设计 | ACTIVE；设计/架构/实施拆分中，不代表 UI 已实现 |
+| TASK-025..030 | BLOCKED；依次等待 CR、实现和运行时环境 |
 | TASK-021 规划文档 | COMMITTED / 待独立审阅 |
 | TASK-022 授权任务 | COMMITTED / 待独立审阅 |
 | 生产实现 | FOUNDATION_COMPLETED / AUTHORITY_COMPLETED / OTA_COMPLETED / DIGITALKEY_COMPLETED / V2X_COMPLETED / EVIDENCE_COMPLETED / AAOS_CONTRACT_COMPLETED / SYSTEM_IMPLEMENTED |
@@ -42,6 +44,7 @@ Last updated: 2026-08-10
 | `AUTHORIZATION_RECORD.md` | 授权依据、范围、条件和理由 | 授权或授权条件变化 |
 | `STATUS.md` | 当前状态、下一动作、阻塞项 | 每次周评/门禁变化 |
 | `WEEKLY_REVIEW.md` | 周会输入输出模板 | 每周使用 |
+| `AAOS_IMPLEMENTATION_PLAN.md` | AAOS Cockpit 技术路线、任务链与验收矩阵 | AAOS Gate 变化 |
 
 ## 权威优先级
 
@@ -64,6 +67,8 @@ docs/baseline/**
 - 实现任务：TASK-013..020
 - 当前规划任务：TASK-021
 - 当前授权任务：TASK-022
+- 当前 AAOS 设计任务：TASK-024
+- 后续 AAOS 任务：TASK-025..TASK-030（blocked）
 - 设计依据：RM2-D2、RM2-00B Authority Model、RM2-ADR-001
 
 ## 维护规则
@@ -73,3 +78,11 @@ docs/baseline/**
 3. CR-004 已 AUTHORIZED，TASK-013..TASK-019 已接受；TASK-020 已完成审计实现但因外部门禁缺失保持 BLOCKED，不切换旧 Gateway。
 4. 任务状态变化后，同一评审周期内更新 `STATUS.md`、`WBS.md`、`RTM.md`。
 5. 任何新增公共 API、数据模型、依赖或安全边界先修改 CR，不直接进入任务。
+6. TASK-019 的 ACCEPTED 仅覆盖现有 AAOS 工程/构建和基础展示契约；完整图形界面、
+   Presentation v2、VHAL/CarUx 运行时与系统截图由 TASK-024..030 管理，禁止状态混用。
+
+## AAOS 设计入口
+
+- UI 工程设计：`../../design/aaos_cockpit_ui_engineering_design.md`
+- 运行时架构：`../../architecture/aaos_cockpit_runtime_architecture.md`
+- 实施计划：`AAOS_IMPLEMENTATION_PLAN.md`

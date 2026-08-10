@@ -26,6 +26,8 @@ Acceptance: FOUNDATION_ACCEPTED / AUTHORITY_ACCEPTED / OTA_ACCEPTED / DK_ACCEPTE
 | AAOS | TASK-019 | ACCEPTED | `70ad164`, `evidence/current/TASK-019-GATEWAY-V2-AAOS/20260809T183340Z/` | 补 runtime emulator/VHAL 证据 |
 | System/cutover | TASK-020 | BLOCKED_FOR_CUTOVER | `70ad164`, `evidence/current/TASK-020-GATEWAY-V2-CUTOVER/20260809T183340Z/` | 补齐运行时/部署外部环境后重审 |
 | Image build integrity | TASK-023 | ACCEPTED | `2732a43`, `evidence/current/TASK-023-GATEWAY-V2-IMAGE-BUILD/20260809T190000Z/` | 构建门禁已关闭 |
+| AAOS Cockpit design | TASK-024 | ACTIVE / NOT_IMPLEMENTED | TASK authorization `91dfb4f` | 完成工程设计并产生审计证据 |
+| AAOS Cockpit delivery | TASK-025..030 | BLOCKED | 无实现证据 | 先批准依赖/API/权限 CR，再按任务链释放 |
 
 ## Current Blockers
 
@@ -34,12 +36,13 @@ Acceptance: FOUNDATION_ACCEPTED / AUTHORITY_ACCEPTED / OTA_ACCEPTED / DK_ACCEPTE
 | GW-BLK-02 | TASK-020 系统门禁需逐项冻结证据 | Converger | TASK-020 审计后决定 |
 | GW-BLK-03 | AAOS 运行时证据尚未完全验证 | Future implementers | Gradle wrapper、APK、lint 已 PASS；无 AVD/设备，VHAL/截图待补 |
 | GW-BLK-04 | 全仓库工作树仍有大量其他未提交文件 | Project governance | 每任务隔离范围与 changed-paths |
+| GW-BLK-05 | 完整 Cockpit 需要新增依赖、Presentation schema 与车辆权限裁决 | Product Owner/Architect | TASK-025 CR/ADR 批准后才释放 TASK-026..030 |
 
 ## Next Three Actions
 
-1. 在可用 AAOS AVD/实体设备上完成 VHAL、行驶限制、stale/offline 与多分辨率截图证据。
-2. 在可用 Docker/三域环境执行 live E2E、crash/retry 与性能数据。
-3. 基于 `2732a43` 及后续证据重跑 TASK-020 独立审计；在此之前旧 Gateway 保持不变。
+1. 完成 TASK-024 AAOS 工程设计证据，并独立审阅 Gateway/VHAL/Authority 边界。
+2. 批准 TASK-025 的依赖、Presentation schema、权限、AVD 和配对 CR/ADR。
+3. 按 TASK-026..030 实现并取得 runtime 证据后重跑 TASK-020；此前旧 Gateway 保持不变。
 
 ## Status Integrity
 
@@ -47,3 +50,4 @@ Acceptance: FOUNDATION_ACCEPTED / AUTHORITY_ACCEPTED / OTA_ACCEPTED / DK_ACCEPTE
 - `BLOCKED` 不是失败，也不是进行中。
 - Foundation、Authority/KERI、OTA、Digital Key、Evidence、AAOS build/source contract 与镜像构建已进入受控提交；系统切换因 runtime AAOS、live compose、性能和部署证据缺失保持 BLOCKED。
 - 旧 Gateway 的已有代码和历史报告不能作为 Gateway V2 的完成证据。
+- TASK-024 是设计/规划，TASK-025..030 均未实现；现有单文本 AAOS shell 不等于完整 Cockpit。
