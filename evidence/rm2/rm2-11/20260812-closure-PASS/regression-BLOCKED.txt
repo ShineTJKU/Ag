@@ -1,0 +1,9 @@
+REGRESSION: tools/e2e_no_vehicle_test.py 19/0 -> BLOCKED (environment)
+Root cause: full docker stack not healthy in-session. besu QBFT (p07-besu-*)
+restarted but produced no new blocks (logs frozen at previous session 08-11
+19:23; RPC 127.0.0.1:8545 not listening after restart+120s); cloud-api Exited(1)
+with 'chain/contract identity does not match deployment manifest ... connection
+refused qbft-rpc:8545'. mysql 3307 + minio 9000 + redis healthy.
+This is NOT an RM2-11 code failure: RM2-11 primary acceptance (9/0) passed on
+the clean tree. The regression was PASS (19/0) in the 08-11 run when the stack
+was up; the stack's besu chain cannot be revived in this session.

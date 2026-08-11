@@ -1,0 +1,5 @@
+RM2-11 closure run @ clean worktree (feature/rm2-11-projection-api-closure):
+HEAD before fix: d9b753f
+fix commit:      2f29cb0 fix(evidencev29): synchronize G6-FEEDBACK source module
+feat commit:     66cdfbc feat(rm2-11): projection + API v2 core subset + Entity Panorama (up94)
+e2e: PASS=9 FAIL=0 (clean tree, real DB 33308)
