@@ -1,0 +1,2 @@
+﻿--- go build ---
+BUILD_EXIT=0
