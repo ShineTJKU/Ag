@@ -1,0 +1,8 @@
+﻿b3fd49f evidence(rm2-04p-wire): DK_ISSUE/DK_CONTROL/DK_UNLOCK/V2X_CONFIRM/OTA_PERMIT_ISSUE ingress wiring acceptance run
+75d841a feat(rm2-04p-wire): wire DK_ISSUE/DK_CONTROL/DK_UNLOCK/V2X_CONFIRM/OTA_PERMIT_ISSUE business ingress to AuthorizationHost
+3e3922d docs(rm2-04p-wire): record board-block scope-decision request (DK_ISSUE/CONTROL + V2X_CONFIRM + OTA remainder)
+09a6e06 feat(rm2-04p-wire): wire DK_OFFLINE_USE/DK_RECONCILE/V2X_PUBLISH business ingress to AuthorizationHost
+9bc70ea docs(governance): RM2-04P-WIRE DECISION-A/B - signed envelope wire contract + DK/V2X same authority pipeline
+1f3b0d5 evidence(rm2-04p-wire): record OTA KeyGrant production-ingress wiring acceptance run
+5cbaba7 feat(rm2-04p-wire): gate OTA KeyGrant business ingress to AuthorizationHost
+b8a9343 docs(governance): RM2-04P-WIRE P0 decision - TypedAuthorization production business-ingress wiring

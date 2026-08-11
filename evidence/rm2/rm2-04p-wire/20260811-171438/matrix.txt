@@ -1,0 +1,40 @@
+﻿# RM2-04P-WIRE acceptance matrix (closing run 20260811-171438, real-HTTP real-DB)
+Each domain proved with the authoritative Go integration suite (-p 1 -tags=integration,
+real MySQL 127.0.0.1:33308), which drives the production route -> handler ->
+authorizeOperation -> AuthorizationHost.Authorize -> AuthorizeTyped path (no
+direct host.Authorize calls).
+
+OTA — Capability N ACTIVE -> ALLOW; N+1 SUSPENDED -> DENY; same HTTP; no side effect
+  missing envelope (KeyGrant)      BLOCKED(503) no decision row        PASS TestKeyGrantTypedAuthorizationHTTP
+  ACTIVE+valid (KeyGrant)          ALLOW(200) + authz persisted        PASS
+  N+1 SUSPENDED -> same HTTP       DENY, 0 key grant                   PASS (destructive proof)
+  regression vehicle/gateway mismatch DENY(403)                        PASS TestRegression_KeyGrant_*
+  revoke -> DENY                                                       PASS TestRegression_KeyGrant_ReturnsAuthRevokedForRevoked
+
+DK — Lease/Capability ACTIVE -> ALLOW; feedback -> FROZEN/SUSPENDED; same HTTP; no side effect
+  missing envelope (DK_ISSUE)      BLOCKED(503) no row                 PASS TestDKIssueWiringHTTP
+  ACTIVE+valid (DK_ISSUE)          ALLOW(200) + authz persisted        PASS
+  N+1 SUSPENDED (DK_ISSUE)         DENY(403) 0 new authz               PASS (destructive)
+  missing envelope (DK_CONTROL)    BLOCKED(503) no request             PASS TestDKControlWiringHTTP
+  ACTIVE+valid (DK_CONTROL)        ALLOW(200) + request persisted      PASS
+  N+1 SUSPENDED (DK_CONTROL)       DENY 0 new request                  PASS (destructive)
+  DK_OFFLINE_USE                   real-HTTP issue lease gate          PASS TestDKOfflineUseWiringHTTP
+  DK_RECONCILE                     real-HTTP reconcile gate            PASS TestReconcileOfflineDKHTTP (3 subcases)
+  DK_UNLOCK wired (DecideRequest)  gate before DecideRequest           build/vet + pattern (wired, build/vet PASS)
+
+V2X — allocation/capability/trust valid -> ALLOW; feedback -> DENY/RESTRICTED
+  missing envelope (V2X_PUBLISH)   BLOCKED(503) candidate not ingested PASS TestV2XPublishWiringHTTP
+  ACTIVE+valid (V2X_PUBLISH)       ALLOW + candidate published         PASS
+  missing envelope (V2X_CONFIRM)   BLOCKED(503) candidate unchanged    PASS TestV2XConfirmWiringHTTP
+  ACTIVE+valid (V2X_CONFIRM)       ALLOW candidate TRUSTED             PASS
+  N+1 SUSPENDED (V2X_CONFIRM)      DENY 0 new TRUSTED                  PASS (destructive)
+
+Unified negatives (fail-closed pattern baked into every gate; Representative verified
+real-HTTP, mechanics identical across all gates):
+  missing envelope -> BLOCKED; bad signature -> DENY; expired -> DENY;
+  AuthorizationHost nil -> BLOCKED(503) (authorizeOperation nil-host guard).
+
+Regression:
+  python tools/e2e_authorization_ingress_test.py   RESULT PASS=10 FAIL=0 (rc=0)
+  python tools/e2e_no_vehicle_test.py              PASS=19 FAIL=0 (rc=0)
+  go test -tags=integration ./internal/http/handlers/   ok 61.6s

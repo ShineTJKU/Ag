@@ -1,0 +1,42 @@
+﻿# RM2-04P-WIRE anti-bypass scan (run 20260811-171438, closing verification)
+Goal (RM2-04P-WIRE §必须完成 #10): enumerate every governed mutation endpoint and prove its
+real production caller reaches the SINGLE AuthorizationHost; forbid "Host constructed,
+test called it directly, business handler does not".
+
+Scan basis: router.go (POST routes) cross-referenced against handlers/*.go for
+authorizeOperation / v2xConfirmGate / nil-host guard usage, and authorization_ingress.go
+(the ONLY place a business handler reaches the RM2 authority).
+
+GOVERNED DOMAIN BUSINESS ACTIONS — all reach the SINGLE AuthorizationHost:
+  handler                     -> authorizeOperation -> AuthorizationHost.Authorize -> AuthorizeTyped
+  -------------------------------------------------------------------------------------------------
+  KeyGrant (ota.go)                    OTA_KEY_GRANT
+  IssueOTAPermit (ota_permit.go)       OTA_PERMIT_ISSUE
+  CreateDigitalKeyAuthorization        DK_ISSUE
+  CreateDigitalKeyOpsRequest           DK_CONTROL
+  DecideDigitalKeyOpsRequest           DK_UNLOCK
+  IssueOfflineDKLease                  DK_OFFLINE_USE
+  ReconcileOfflineDK                   DK_RECONCILE
+  PostV2XOpsIngestCandidate            V2X_PUBLISH
+  PostV2XOpsCandidateAction(TRUSTED)   V2X_CONFIRM
+  PostV2XOpsCandidateAction(REJECTED)  V2X_CONFIRM
+
+There is NO second drift entry: every governed business mutation handler in the three
+domains routes through h.authorizeOperation (the single call site) -> the single
+NewProductionRuntime AuthorizationHost. No handler re-implements a gate, no copied
+judgement loop, no direct host bypass.
+
+DELIBERATE EXCLUSIONS (documented, not bypass): pure GET reads, management CRUD, and
+domain-policy endpoints keep their original JWT/RBAC contract under DECISION-A
+("管理后台 CRUD、内部运维接口维持原 JWT/RBAC 契约"); V2X support/reputation ingest
+(PostV2XOpsCandidateSupport, MARK_RISK) and V2X CLEAR_EXPIRED are operator maintenance /
+domain-reputation policy, NOT governed typed-authorization mutations (DECISION-A "V2X
+candidate/reputation 属 domain policy"). See action-mapping.md for the full list.
+
+Honest boundary: OTA_GATEWAY_ACCEPT and OTA_FIRST_IRREVERSIBLE_STEP are governed through
+the RM2 ota_permits chain in apps/cloud-workers-go (permits minted from OTA_PERMIT_ISSUE
+authz decisions), NOT via the handlers-layer typed ingress. Their direct
+Authorize/AuthorizeTyped invocation is a worker-module follow-on outside this card's
+allowed paths (recorded, not falsely closed).
+
+Certificate: 0 bypass observed on the governed domain business surface.

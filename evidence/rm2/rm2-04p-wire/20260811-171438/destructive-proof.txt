@@ -1,0 +1,27 @@
+﻿# RM2-04P-WIRE destructive-proof (run 20260811-171438): ACTIVE ALLOW -> Settlement -> N+1 SUSPENDED -> same HTTP DENY -> no side effect
+Each is proven by the authoritative real-HTTP real-DB integration suite. The gate is
+BEFORE the irreversible side effect, so a DENY/FREEZE/BLOCKED leaves business-state zero.
+
+  DK_ISSUE   (TestDKIssueWiringHTTP):
+     no envelope              -> BLOCKED(503), 0 authz, 0 decision
+     ACTIVE + valid envelope  -> ALLOW(200), authz persisted, decision keyed to caller op
+     capability N+1 SUSPENDED -> DENY(403), 0 new authz, 0 ALLOW  [N+1 after DENY]
+  DK_CONTROL (TestDKControlWiringHTTP):
+     no envelope              -> BLOCKED(503), 0 request
+     ACTIVE + valid           -> ALLOW(200) + request persisted
+     capability N+1 SUSPENDED -> DENY, 0 new request
+  V2X_CONFIRM (TestV2XConfirmWiringHTTP):
+     no envelope              -> BLOCKED(503), candidate unchanged
+     ACTIVE + valid           -> ALLOW, candidate TRUSTED
+     capability N+1 SUSPENDED -> DENY, 0 new TRUSTED
+  OTA_KEY_GRANT (TestKeyGrantTypedAuthorizationHTTP):
+     no envelope              -> BLOCKED(503), no decision row
+     ACTIVE + valid           -> ALLOW(200), ALLOW decision persisted
+     capability N+1 SUSPENDED -> DENY(CAPABILITY_SUSPENDED), no key grant
+
+Fail-closed negatives baked into every gate: a DENY/FREEZE/BLOCKED returns BEFORE the
+INSERT / EvaluateCandidate / DecideRequest / IssuePermit / key-grant side effect, with
+no operator audit row; missing/malformed/unsigned envelope -> BLOCKED (never a
+fabricated ALLOW).
+
+All wiring destructive proofs: PASS (0 FAIL) — see tests.txt (11/11 PASS, 57.7s).
