@@ -1,0 +1,14 @@
+﻿=== RM2-INT-GWV2 Layer 2 Gateway-v2 Integration Acceptance E2E ===
+PASS  gateway-v2 8081 /health/live reachable  -- http=200
+PASS  gateway-v2 8081 /health/ready ready  -- http=200
+PASS  gateway-v2 operations ingress live (GET rejected)  -- http=405 body={"error":"METHOD_NOT_ALLOWED"}
+
+PASS  gateway-v2 operations ingress fail-closed (invalid envelope rejected)  -- http=422
+PASS  cloud /gateway/execution-result fail-closed auth  -- http=401
+PASS  cloud-api /health healthy  -- http=200
+FAIL  Gwv2 execution plane (OTA/DK/V2X -> EXECUTED)  -- rc=1 log=C:\Users\29170\Desktop\AegisDrive\evidence\rm2\rm2-int-gwv2\gwv2-e2e.log
+      tail: # aegisdrive/aegistrust-gateway/internal/service / internal\authority\authority.go:22:2: no required module provides package modernc.org/sqlite; to add it: / 	go get modernc.org/sqlite / FAIL	aegisdrive/aegistrust-gateway/internal/service [setup failed] / FAIL
+PASS  cloud execution-result ingress real-DB (EXECUTED->EVIDENCED + fail-closed negatives)  -- rc=0
+FAIL  positive business E2E (KERI ACTIVE seed)  -- BLOCKED: no AEGIS_KERI_ACTIVE_AID; authoritative KERI ACTIVE control state for the operation actor is not seeded on keri-verifier (needs a valid ICP event via POST /v1/events/verify + qb64 AID + sig). Recorded as honest dependency, NOT faked.
+
+=== RESULT PASS=7 FAIL=2 ===
