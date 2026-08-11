@@ -1,0 +1,9 @@
+
+#22 exporting manifest list sha256:bc63839028aedfc538e3c01da55c75684b73fc25ca7b4d1975b5f53043833d45 0.0s done
+#22 naming to docker.io/library/aegisdrive-gateway-v2:latest
+#22 naming to docker.io/library/aegisdrive-gateway-v2:latest done
+#22 unpacking to docker.io/library/aegisdrive-gateway-v2:latest 0.0s done
+#22 DONE 0.3s
+
+
+build_exit=0

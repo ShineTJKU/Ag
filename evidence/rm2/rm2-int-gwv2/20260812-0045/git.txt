@@ -1,0 +1,7 @@
+eed3124 chore(aegistrust-gateway-go): Dockerfile.gateway-v2 proxy passthrough for module download
+ba121f2 docs(evidence): record RM2-INT-GWV2 WP2(a2-gateway) gateway cloud reporter (81e3750)
+81e3750 feat(aegistrust-gateway-go): add Gateway-v2 cloud execution-result reporter (a2)
+101ba7b feat(cloud-api-go): add POST /gateway/execution-result evidence ingress for Gateway-v2
+00d4c4b feat(aegistrust-gateway-go): wire 8081 operations ingress to execution.Run plane
+ea790f9 docs(governance): RM2-INT-GWV2 DECISION A - TEST-ONLY keys + KERI seeding for CUTOVER
+HEAD=eed3124a9dbc5daca74b199667b55a453984d233
