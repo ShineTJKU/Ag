@@ -1,0 +1,16 @@
+﻿# RM2-04P-WIRE destructive-proof (N+1 SUSPENDED -> DENY, no new irreversible side effect)
+Proven by real HTTP against real MySQL (tests.txt).
+
+DK_ISSUE (TestDKIssueWiringHTTP):
+  ACTIVE authority + valid envelope -> ALLOW(200), 1 digital_key_authorization persisted,
+  decision keyed to caller operation_id
+  capability epoch N+1 SUSPENDED -> same typed request DENY(403), 0 new authorization,
+  0 ALLOW decision persisted
+
+DK_CONTROL (TestDKControlWiringHTTP):
+  ACTIVE + valid envelope -> ALLOW(200), 1 digital_key_requests row
+  capability epoch N+1 SUSPENDED -> same typed request DENY(403), 0 new request
+
+V2X_CONFIRM (TestV2XConfirmWiringHTTP):
+  ACTIVE + valid envelope(MARK_TRUSTED) -> ALLOW(200), candidate TRUSTED
+  capability epoch N+1 SUSPENDED -> fresh MARK_TRUSTED -> DENY(403), 0 new TRUSTED candidate

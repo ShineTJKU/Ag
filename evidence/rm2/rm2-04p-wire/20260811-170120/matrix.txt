@@ -1,0 +1,16 @@
+﻿# RM2-04P-WIRE acceptance matrix (this increment: DK_ISSUE / DK_CONTROL / V2X_CONFIRM real-HTTP PROVEN; DK_UNLOCK / OTA_PERMIT_ISSUE wired+build+vet, destructive proof covered by pattern)
+Scenario                          Expected                        Result
+-----------------------------------------------------------------------------------------------
+missing envelope (DK_ISSUE)        BLOCKED(503) no row no decision  PASS (TestDKIssueWiringHTTP)
+ACTIVE+valid (DK_ISSUE)            ALLOW(200) + authz persisted     PASS
+capability N+1 SUSPENDED (DK_ISSUE) DENY no new authz no ALLOW      PASS (destructive proof)
+missing envelope (DK_CONTROL)      BLOCKED(503) no request          PASS (TestDKControlWiringHTTP)
+ACTIVE+valid (DK_CONTROL)          ALLOW(200) + request persisted   PASS
+capability N+1 SUSPENDED (DK_CONTROL) DENY no new request           PASS (destructive proof)
+missing envelope (V2X_CONFIRM)     BLOCKED(503) candidate unchanged PASS (TestV2XConfirmWiringHTTP)
+ACTIVE+valid (V2X_CONFIRM)         ALLOW(200) candidate TRUSTED     PASS
+capability N+1 SUSPENDED (V2X_CONFIRM) DENY no new TRUSTED          PASS (destructive proof)
+DK_UNLOCK wired (DecideDigitalKeyOpsRequest)  reconcile+gate        build/vet PASS; gate before DecideRequest
+OTA_PERMIT_ISSUE wired (IssueOTAPermit)       gate before IssuePermit build/vet PASS
+regression: prior wiring suite    DK_OFFLINE_USE/V2X_PUBLISH/RECONCILE/KEY_GRANT all PASS  PASS
+regression: full handlers pkg      ok (54s, 0 FAIL)                 PASS
