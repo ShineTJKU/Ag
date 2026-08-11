@@ -25,10 +25,10 @@ CarSystemUI 继续保留通知、HVAC、导航和安全职责。
 ## 当前阻断
 
 本机没有 `build/envsetup.sh`、`device/generic/car` 或 `frameworks/base` AOSP checkout，
-只有预编译 `android-35-ext15/android-automotive/x86_64` 镜像；C 盘当前约 103.97 GB
-可用，虽较早快照增加约 68.60 GB，但仍不足以在当前工作区可靠完成 Android 15 AAOS
-全量 checkout/build。此任务先落骨架与 preflight，不得把 APK 安装结果写成 native image
-PASS。C 盘占用明细见 `docs/project-management/C_DRIVE_STORAGE_AUDIT_20260811.md`。
+只有预编译 `android-35-ext15/android-automotive/x86_64` 镜像；清理后 C 盘当前约 169.73 GB
+可用，虽已足够做小型工具链准备，但仍不足以在当前工作区可靠完成 Android 15 AAOS 全量
+checkout/build。此任务先落骨架与 preflight，不得把 APK 安装结果写成 native image PASS。
+C 盘占用明细见 `docs/project-management/C_DRIVE_STORAGE_AUDIT_20260811.md`。
 
 ## 允许修改
 

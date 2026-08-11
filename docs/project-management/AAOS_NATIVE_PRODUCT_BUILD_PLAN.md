@@ -18,7 +18,7 @@ Parent: CR-006
 | 目标镜像 | Android 15 AAOS `sdk_gcar_x86_64` 系列预编译镜像 |
 | 本地 AOSP 源码 | 不存在；未发现 `build/envsetup.sh`、`device/generic/car`、`frameworks/base` |
 | 本地构建工具 | Java 21、Git、Android SDK；未发现 repo/avdmanager |
-| 构建磁盘 | C 盘当前约 103.97 GB；较早快照增加约 68.60 GB，但仍不足以可靠完成 AAOS checkout/build；Docker VHDX 约 97.23 GB |
+| 构建磁盘 | 清理后 C 盘当前约 169.73 GB；仍不足以可靠完成 AAOS checkout/build；Docker VHDX 约 97.23 GB |
 | 当前应用 | `com.aegisdrive.cockpit`，默认 Home APK 原型 |
 | 当前 SystemUI | 仅启用目标镜像自带 translucent/immersive overlay，未重编 CarSystemUI |
 
