@@ -10,9 +10,9 @@
 | integration_status | NOT_COMMITTED |
 | acceptance_status | NOT_REVIEWED |
 | final_status | NOT_STARTED |
-| cr | RM2_04P_WIRE_PRODUCTION_INGRESS.md（P0） |
+| cr | RM2_04P_WIRE_PRODUCTION_INGRESS.md（P0）+ **RM2_04P_WIRE_DECISION_AB_ENVELOPE.md（DECISION-A/B 授权）** |
 | 能力切片 | authorization/production-ingress |
-| 授权 | **开发授权 = YES（P0：真实业务 HTTP 入口接入 AuthorizationHost）** |
+| 授权 | **开发授权 = YES（P0）+ DECISION-A：签名 SignedOperationEnvelope 公共契约变更 APPROVED（显式治理冻结）+ DECISION-B：DK/V2X 接同一权威管线（独立 action mapping/domain policy）** |
 | migration | 通常无新迁移（复用 authorization_decisions / authority_snapshot） |
 | max_remediation_rounds | 2 |
 
@@ -31,27 +31,40 @@ AuthorizationHost 已构造+注入（handlers.go:97）+ 集成测试直连 PASS�
 1. **OTA**：真实业务 HTTP handler 在产生不可逆业务副作用前调用 `AuthorizationHost.Authorize`；
    DENY/FREEZE/BLOCKED → fail-closed，禁止继续生成 permit/grant/task/执行命令
 2. **Digital Key**：真实 issue/unlock/control/offline-use 入口调用同一 TypedAuthorization 权威
-3. **V2X**：真实 allocation/publish/confirm 入口经过 TypedAuthorization；
-   candidate/reputation policy 保留为 V2X domain policy
-4. **operation_id 贯穿**：由现有生产操作链带入，禁止 handler 另造
-5. **真实落库**：decision / authority snapshot / reason code 按 RM2-04 语义写
+   （DECISION-B：同一管线，DK_ISSUE/DK_UNLOCK/DK_CONTROL/DK_OFFLINE_USE/DK_RECONCILE 独立 action）
+3. **V2X**：真实 allocation/publish/confirm 入口经过 TypedAuthorization
+   （DECISION-B：V2X_ALLOCATE/V2X_PUBLISH/V2X_CONFIRM；candidate/reputation 保留为 domain policy）
+4. **SignedOperationEnvelope（DECISION-A）**：受治理 mutation 入口要求签名 envelope，
+   字段冻结（protocol_version/operation_id/actor_identity_id/operation_key_id/vehicle_id/
+   gateway_id/action_type/resource_id/issued_at/expires_at/nonce/key_state_sequence/
+   capability_epoch/payload_digest/signature_algorithm/signature），canonical CBOR 签名对象；
+   处理顺序 parse→canonicalize→verify→replay/nonce/expiry→resolve key→Authorize→side effect；
+   缺 envelope/签名错/过期/nonce replay/key stale → fail-closed（业务副作用前）
+   **范围**：只加给受治理业务动作入口；管理后台 CRUD/内部运维维持原 JWT/RBAC 契约
+5. **operation_id 贯穿**：由现有生产操作链带入，禁止 handler 另造
+6. **真实落库**：decision / authority snapshot / reason code 按 RM2-04 语义写
    authorization_decisions / authority_snapshot
-6. **不复制判断**：handler 只调 AuthorityRuntime/AuthorizationHost，不复制
-   Control/Eligibility/Capability/Trust/Risk 逻辑
-7. **依赖缺失 fail-closed**：缺 mandatory authority dependency → BLOCKED/DENY，
+7. **不复制判断**：handler 只调 AuthorityRuntime/AuthorizationHost；V2X candidate/reputation、
+   DK lease、OTA pre-state 属 domain policy 不塞进公共代码
+8. **依赖缺失 fail-closed**：缺 mandatory authority dependency → BLOCKED/DENY，
    禁默认 ACTIVE/LOW_RISK/ALLOW
-8. **Action Mapping**（§5）：POST OTA→OTA_*、POST DK→DK_*、POST V2X→V2X_*；
+9. **Action Mapping**（§5）：POST OTA→OTA_*、POST DK→DK_*、POST V2X→V2X_*；
    纯查询端点（GET /operations/{id}、/audit-bundle、/projection/state）不污染
 
 ### 验证矩阵（真实 HTTP 测试，httptest/实际 route，禁直接调 host.Authorize）
-- ALLOW → 200
-- CAPABILITY_SUSPENDED → DENY（业务表无新副作用）
-- ELIGIBILITY_REVOKED → DENY
-- CONTROL_FORKED → FREEZE
-- AuthorizationHost 不可用 → BLOCKED
+三域各自证明（不只是"有没有调用 Authorize"）：
+- **OTA**：Capability N ACTIVE → HTTP ALLOW；Settlement → N+1 SUSPENDED；same HTTP → DENY；no side effect
+- **DK**：Lease/Capability ACTIVE → HTTP ALLOW；feedback transition → FROZEN/SUSPENDED；
+  same HTTP → DENY；no new grant/task/use
+- **V2X**：allocation/capability/trust valid → HTTP ALLOW；feedback 改权威状态；
+  next HTTP → DENY/RESTRICTED
+- 统一负向：missing envelope → BLOCKED / bad signature → DENY / expired → DENY /
+  nonce replay → DENY / stale key sequence → DENY/FREEZE / stale capability epoch → DENY /
+  Control FORKED → FREEZE / AuthorizationHost nil → BLOCKED
+- **anti-bypass 验收**：列出全部受治理 mutation endpoint，逐个证明真实 production caller
+  到 AuthorizationHost；禁止"Host 构造了、测试直调过、业务 handler 不调用"
 - **破坏性证明（§6）**：ACTIVE → 真 HTTP ALLOW → Settlement → Transition → N+1 SUSPENDED
   → 同类型真 HTTP 请求 → DENY → 业务表/命令表无新不可逆副作用
-- **anti-bypass**：生产 caller 扫描所有受管理 mutation handler，证明零绕过
 
 ## 允许修改
 
