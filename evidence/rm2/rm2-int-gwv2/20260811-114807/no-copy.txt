@@ -1,0 +1,28 @@
+﻿no-copy.txt — gateway-v2 不得复制 Eligibility/Capability/Trust/Settlement 逻辑的核实
+核实对象: apps/aegistrust-gateway-go（生产代码，排除 *_test.go）
+方法: grep 关键语义关键字 + 追踪生产接线路径（service.go HTTP handler 是否调用各业务域引擎）
+
+A. 生产 HTTP 表面（service.go Handler 路由）:
+   /health/live, /health/ready, POST|GET /api/v2/gateway/operations(,id), GET /api/v2/gateway/presentation/snapshot
+   operations handler 仅做: envelope 校验 → 签名校验 → AuthorityPermit  verify+consume → journal RECEIVED → 返回 Accepted。
+   生产路径未调用 ota/digitalkey/v2x 引擎，未实现 AuthorizeTyped/Eligibility/Capability/Settlement/TransitionRequirement。
+   => 生产接口层面满足'不复制云权威语义'。
+
+B. 关键语义关键字命中（生产代码）:
+   Eligibility          : NONE（无）。
+   Capability/AuthorizeTyped : NONE（无）。
+   RiskPolicy/TransitionRequirement : NONE（无）。
+   settlement_（operation.go SettlementID 字段）: 仅是记录云侧结算回执 id（非结算逻辑）— 符合。
+   v2x.go ApplySettlement（SettlementEvent→本地 TrustScale 0.5/1 变更）: 存在 — 这是本地信任反馈实现；
+      但追踪到生产无任何调用者（仅定义，service.go/cmd 未接线该引擎）。属未接线的存续引擎，属潜在 no-copy 关注点。
+
+C. authority 边界包注释（internal/authority/authority.go）:
+   'Package authority implements the vehicle-side AuthorityPermit gate. Cloud remains the authority:
+    this package only verifies, rechecks and consumes a short-lived permit.'
+
+D. 诚实结论:
+   - 生产 HTTP 表面上 gateway-v2 未复制 Eligibility/Capability/Trust/Settlement 决策逻辑，符合约束。
+   - 但存在未接线的 internal/v2x ApplySettlement（本地 TrustScale 变更），其在当前生产接口无调用路径；
+     若未来将其接入生产，将构成与 AegisTrust 拥有 settlement/feedback 语义的重复，属于审计关注点，需治理裁定。
+   - 同时揭示: 当前 gateway-v2 生产接口链在 permit-verify + journal RECEIVED 之后即止，
+     execution→evidence→settlement→transition 在 8081 路径未接线（与本卡 Layer 2 全链缺口一致）。

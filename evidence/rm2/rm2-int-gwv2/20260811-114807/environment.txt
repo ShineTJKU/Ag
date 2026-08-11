@@ -1,0 +1,17 @@
+﻿environment & blocker findings (RM2-INT-GWV2 Gap 1 done; Gap 2/3 blocked)
+timestamp: 2026-08-11 11:49:30 +08:00
+docker_project: 8 containers (final compose)
+gateway-v2 container: .Trim()
+gateway-v2 image built: aegisdrive-gateway-v2:latest.Trim()
+keri-verifier mapped: 
+aegisdrive-keri-verifier 127.0.0.1:8600->8600/tcp
+
+
+.Trim()
+gateway-v2 compose KERI url: http://keri-verifier:8080  (keri-verifier actually listens on 8600) => MISMATCH
+gateway-v2 AEGIS_AUTHORITY_TRUST_ANCHOR in compose default: empty => gateway fails-closed not-ready
+keri state probe EBvNZjP0xB4A0YcBWx1XZkqV0nWwBkM0wXr1X8HYbXJ: HTTP 404 (no ACTIVE control state seeded)
+cloud OTA_PERMIT_SIGNER_PRIVATE_KEY: not set in running cloud-api container (checked via docker exec printenv)
+host gateway-v2 run (empty trust anchor): exits 'fail-closed configuration missing: AEGIS_AUTHORITY_TRUST_ANCHOR'
+docker-egress: auth.docker.io direct dial times out; base images pulled via docker client proxy (127.0.0.1:7890); container build needs --build-arg proxy host.docker.internal:7890 for go module download
+host Go module cache (C:\Users\29170\go\pkg\mod) has PRE-EXISTING corruption (modernc.org/sqlite@v1.56.0 partial extraction from prior session, not pinned); NOT repo defect. Clean build proven using fresh GOMODCACHE (mod-clean-gwv2). This is exactly the CI-from-scratch scenario.
