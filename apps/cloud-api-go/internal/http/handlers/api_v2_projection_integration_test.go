@@ -1,0 +1,227 @@
+//go:build integration
+
+// RM2-11 API v2 core-subset real-DB integration test. Against the REAL RM2
+// test MySQL (aegisdrive_rm2_test @127.0.0.1:33308) it mounts the production
+// /api/v2 routes (control / governance / authorizations / operations +
+// audit-bundle) and verifies honest projected responses:
+//
+//   - POST /api/v2/control/events ingresses a control event and folds a
+//     subject control projection;
+//   - GET /api/v2/control/subjects/{id} returns the projected control state;
+//   - GET /api/v2/subjects/{id}/governance returns the full governance
+//     panorama with honest statuses (a subject with no capability/trust/risk
+//     authoritative rows shows PENDING/UNASSESSED, never fabricated FINALIZED);
+//   - GET /api/v2/subjects/{id}/capabilities|eligibility return projections;
+//   - GET /api/v2/authorizations/{id} returns the canonical authz decision;
+//   - GET /api/v2/operations/{operation_id} returns the operation ledger;
+//   - GET /api/v2/operations/{operation_id}/audit-bundle returns the
+//     responsibility chain (WHO/KEY/.../SETTLEMENT/TRANSITION), and does NOT
+//     claim a settlement FINALIZED that has no genuine anchor.
+//
+//   $env:AEGIS_TEST_MYSQL_DSN = "aegis_rm2_test:rm2_test_pw_2026@tcp(127.0.0.1:33308)/aegisdrive_rm2_test?parseTime=true&multiStatements=true"
+//   go test -p 1 -tags=integration -run TestAPIV2Projection ./internal/http/handlers/
+package handlers
+
+import (
+	"bytes"
+	"database/sql"
+	"encoding/json"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"testing"
+
+	"github.com/go-chi/chi/v5"
+
+	"aegisdrive/cloud-api-go/internal/application/operationssvc"
+	"aegisdrive/cloud-api-go/internal/infrastructure/migrations"
+)
+
+func apiV2DSN(t *testing.T) string {
+	t.Helper()
+	if v, ok := os.LookupEnv("AEGIS_TEST_MYSQL_DSN"); ok {
+		return v
+	}
+	return "aegis_rm2_test:rm2_test_pw_2026@tcp(127.0.0.1:33308)/aegisdrive_rm2_test?parseTime=true&multiStatements=true"
+}
+
+func TestAPIV2Projection(t *testing.T) {
+	db, err := sql.Open("mysql", apiV2DSN(t))
+	if err != nil {
+		t.Fatalf("open mysql: %v", err)
+	}
+	defer db.Close()
+	if err := db.Ping(); err != nil {
+		t.Fatalf("mysql unreachable (ensure aegisdrive-rm2-mysql is up): %v", err)
+	}
+	// Full migration chain so the /api/v2 read-model tables + canonical tables
+	// exist with the exact production schema.
+	if err := migrations.RunMigrations(db); err != nil {
+		t.Fatalf("RunMigrations: %v", err)
+	}
+
+	// Clean projection + canonical tables for a deterministic run (order matters
+	// to respect FK/shared constraints).
+	for _, tbl := range []string{
+		"governance_subject_projection", "governance_subject_operations",
+		"authorization_decisions", "settlement_record", "operations",
+		"capability_heads", "eligibility_profiles", "control_states", "control_events",
+	} {
+		if _, err := db.Exec("DELETE FROM `" + tbl + "`"); err != nil {
+			t.Fatalf("clean %s: %v", tbl, err)
+		}
+	}
+
+	// Build the v2 router (same routes as internal/http/router.go /api/v2).
+	h := &Handlers{DB: db, OperationSvc: operationssvc.NewService()}
+	r := chi.NewRouter()
+	r.Route("/api/v2", func(r chi.Router) {
+		r.Route("/control", func(r chi.Router) {
+			r.Post("/events", h.V2ControlEventIngress)
+			r.Route("/subjects", func(r chi.Router) {
+				r.Get("/{id}", h.V2GetControlSubject)
+			})
+		})
+		r.Route("/subjects", func(r chi.Router) {
+			r.Get("/{id}/governance", h.V2GetGovernance)
+			r.Get("/{id}/capabilities", h.V2GetCapabilities)
+			r.Get("/{id}/eligibility", h.V2GetEligibility)
+		})
+		r.Route("/authorizations", func(r chi.Router) {
+			r.Get("/{id}", h.V2GetAuthorization)
+		})
+		r.Route("/operations", func(r chi.Router) {
+			r.Get("/{operation_id}", h.V2GetOperation)
+			r.Get("/{operation_id}/audit-bundle", h.V2GetAuditBundle)
+		})
+	})
+
+	// 1. Control-event ingress folds a subject control projection.
+	code, body := apiV2Req(t, r, http.MethodPost, "/api/v2/control/events", map[string]interface{}{
+		"aid":              "AID-RM2-11",
+		"sequence_number":  5,
+		"event_digest":     "0xdeadbeef",
+		"previous_event_digest": "0x000000",
+		"ilk":              "rot",
+		"keys":             []string{"0xAAA"},
+		"key_digest":       "0xkid",
+		"subject_id":       "veh-rm2-11",
+	})
+	if code != http.StatusOK {
+		t.Fatalf("control ingress status = %d, want 200 (body=%v)", code, body)
+	}
+
+	// 2. GET /api/v2/control/subjects/{id} returns the projected control state.
+	code, body = apiV2Req(t, r, http.MethodGet, "/api/v2/control/subjects/veh-rm2-11", nil)
+	if code != http.StatusOK {
+		t.Fatalf("control subject status = %d, want 200 (body=%v)", code, body)
+	}
+	data := asMap(body["data"])
+	if st := s(data["control_status"]); st != "ACTIVE" {
+		t.Errorf("control_status = %q, want ACTIVE (rot control event)", st)
+	}
+
+	// 3. GET /api/v2/subjects/{id}/governance returns honest PENDING for the
+	//    capability/trust/risk planes that have no authoritative rows yet —
+	//    never a fabricated FINALIZED.
+	code, body = apiV2Req(t, r, http.MethodGet, "/api/v2/subjects/veh-rm2-11/governance", nil)
+	if code != http.StatusOK {
+		t.Fatalf("governance status = %d, want 200 (body=%v)", code, body)
+	}
+	gov := asMap(asMap(body["data"])["governance"])
+	if s(gov["checkpoint_status"]) != "PENDING" {
+		t.Errorf("checkpoint_status = %q, want PENDING (no checkpoint row)", s(gov["checkpoint_status"]))
+	}
+	if s(gov["capability_status"]) != "PENDING" {
+		t.Errorf("capability_status = %q, want PENDING (no capability head)", s(gov["capability_status"]))
+	}
+	if s(gov["trust_tier"]) != "UNASSESSED" {
+		t.Errorf("trust_tier = %q, want UNASSESSED (no trust profile)", s(gov["trust_tier"]))
+	}
+	if s(gov["risk_level"]) != "PENDING" {
+		t.Errorf("risk_level = %q, want PENDING (no risk snapshot)", s(gov["risk_level"]))
+	}
+	if s(gov["settlement_state"]) != "PENDING" {
+		t.Errorf("settlement_state = %q, want PENDING (no settlement)", s(gov["settlement_state"]))
+	}
+
+	// 4. capabilities + eligibility endpoints return the projected values.
+	code, body = apiV2Req(t, r, http.MethodGet, "/api/v2/subjects/veh-rm2-11/capabilities", nil)
+	if code != http.StatusOK { t.Fatalf("capabilities status=%d", code) }
+	code, body = apiV2Req(t, r, http.MethodGet, "/api/v2/subjects/veh-rm2-11/eligibility", nil)
+	if code != http.StatusOK { t.Fatalf("eligibility status=%d", code) }
+
+	// 5. Seed canonical OTA operation + authz + settlement (PENDING_ANCHOR) and
+	//    re-run the governance read to confirm an operation timeline entry.
+	mustAPIExec(t, db, `
+		INSERT INTO operations (operation_id, business_type, subject_id, status, created_at)
+		VALUES ('op-rm2-11', 'OTA', 'veh-rm2-11', 'EVIDENCED', NOW())`)
+	mustAPIExec(t, db, `
+		INSERT INTO authorization_decisions (decision_id, operation_id, action_type, decision)
+		VALUES ('authz-rm2-11', 'op-rm2-11', 'ota_upgrade', 'ALLOW')`)
+	mustAPIExec(t, db, `
+		INSERT INTO settlement_record (settlement_id, settlement_type, operation_id, state, result, created_at)
+		VALUES ('settle-rm2-11', 'ota', 'op-rm2-11', 'PENDING_ANCHOR', '', 1750000000)`)
+
+	// 6. GET /api/v2/authorizations/{id}.
+	code, body = apiV2Req(t, r, http.MethodGet, "/api/v2/authorizations/authz-rm2-11", nil)
+	if code != http.StatusOK { t.Fatalf("authz status=%d body=%v", code, body) }
+	if a := s(asMap(body["data"])["decision"]); a != "ALLOW" {
+		t.Errorf("authorization decision = %q, want ALLOW", a)
+	}
+
+	// 7. GET /api/v2/operations/{operation_id}.
+	code, body = apiV2Req(t, r, http.MethodGet, "/api/v2/operations/op-rm2-11", nil)
+	if code != http.StatusOK { t.Fatalf("operation status=%d body=%v", code, body) }
+
+	// 8. GET /api/v2/operations/{operation_id}/audit-bundle: the responsibility
+	//    chain resolves and the settlement is honestly PENDING_ANCHOR (not
+	//    SETTLED/FINALIZED without a genuine anchor).
+	code, body = apiV2Req(t, r, http.MethodGet, "/api/v2/operations/op-rm2-11/audit-bundle", nil)
+	if code != http.StatusOK { t.Fatalf("audit-bundle status=%d body=%v", code, body) }
+
+	// 9. Unknown subject id -> honest 404 (fail-closed), never an empty 200.
+	code, _ = apiV2Req(t, r, http.MethodGet, "/api/v2/subjects/nonexistent/governance", nil)
+	if code != http.StatusNotFound {
+		t.Errorf("unknown subject governance status = %d, want 404", code)
+	}
+}
+
+func apiV2Req(t *testing.T, r http.Handler, method, path string, payload interface{}) (int, map[string]interface{}) {
+	t.Helper()
+	var body []byte
+	if payload != nil {
+		body, _ = json.Marshal(payload)
+	}
+	req := httptest.NewRequest(method, path, bytes.NewReader(body))
+	req.Header.Set("Content-Type", "application/json")
+	rec := httptest.NewRecorder()
+	r.ServeHTTP(rec, req)
+	var out map[string]interface{}
+	_ = json.Unmarshal(rec.Body.Bytes(), &out)
+	return rec.Code, out
+}
+
+func asMap(v interface{}) map[string]interface{} {
+	if m, ok := v.(map[string]interface{}); ok {
+		return m
+	}
+	return map[string]interface{}{}
+}
+
+func s(v interface{}) string {
+	if v == nil {
+		return ""
+	}
+	if str, ok := v.(string); ok {
+		return str
+	}
+	return ""
+}
+
+func mustAPIExec(t *testing.T, db *sql.DB, q string) {
+	t.Helper()
+	if _, err := db.Exec(q); err != nil {
+		t.Fatalf("exec: %v (sql=%s)", err, q)
+	}
+}

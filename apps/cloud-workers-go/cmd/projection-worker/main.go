@@ -65,6 +65,7 @@ func main() {
 	}
 
 	proj := projection.NewProjector(db)
+	gov := projection.NewGovernanceMaterializer(db)
 
 	source, err := buildSource(ctx, cfg, logger)
 	if err != nil {
@@ -89,6 +90,33 @@ func main() {
 		cfg.Projection.SourceMode, cursorName, cfg.Projection.QueryAddr, cfg.Once)
 
 	// Run ingress in the foreground (ingestor itself may be a loop); serve the
+	// RM2-11 Governance read-model: materialise the subject-centric panorama
+	// from the canonical authoritative tables at startup, then keep it fresh on
+	// the configured interval (default 30s). This is the query-projection fold
+	// the API v2 Governance endpoints read.
+	govInterval := cfg.Projection.GovernanceInterval
+	if govInterval <= 0 {
+		govInterval = 30 * time.Second
+	}
+	go func() {
+		if _, err := gov.MaterializeAll(ctx); err != nil {
+			logger.Printf("projection-worker governance materialise: %v", err)
+		}
+		t := time.NewTicker(govInterval)
+		defer t.Stop()
+		for {
+			select {
+			case <-ctx.Done():
+				return
+			case <-t.C:
+				if _, err := gov.MaterializeAll(ctx); err != nil {
+					logger.Printf("projection-worker governance materialise: %v", err)
+					return
+				}
+			}
+		}
+	}()
+
 	// query endpoint in a goroutine so both entry points live in one daemon.
 	queryErr := make(chan error, 1)
 	go func() {

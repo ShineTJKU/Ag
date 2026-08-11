@@ -339,5 +339,32 @@ func NewRouter(h *handlers.Handlers, chainRegistry *besu.Registry, outboxWorker 
 		})
 	})
 
+	// ---- API v2 (RM2-11) ----
+	// RM2_P2_SCOPE_DECISIONS §N core subset: control / governance /
+	// authorizations / operations (+ AuditBundle). These are read-model
+	// queries over the governance_subject_projection materialisation; they do
+	// NOT duplicate the full /api/v1 surface. Control-event ingress is exposed
+	// here (necessary control-event ingress per §8).
+	r.Route("/api/v2", func(r chi.Router) {
+		r.Route("/control", func(r chi.Router) {
+			r.Post("/events", h.V2ControlEventIngress)
+			r.Route("/subjects", func(r chi.Router) {
+				r.Get("/{id}", h.V2GetControlSubject)
+			})
+		})
+		r.Route("/subjects", func(r chi.Router) {
+			r.Get("/{id}/governance", h.V2GetGovernance)
+			r.Get("/{id}/capabilities", h.V2GetCapabilities)
+			r.Get("/{id}/eligibility", h.V2GetEligibility)
+		})
+		r.Route("/authorizations", func(r chi.Router) {
+			r.Get("/{id}", h.V2GetAuthorization)
+		})
+		r.Route("/operations", func(r chi.Router) {
+			r.Get("/{operation_id}", h.V2GetOperation)
+			r.Get("/{operation_id}/audit-bundle", h.V2GetAuditBundle)
+		})
+	})
+
 	return r
 }

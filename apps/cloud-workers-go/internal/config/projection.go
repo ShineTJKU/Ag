@@ -1,4 +1,6 @@
-﻿package config
+package config
+
+import "time"
 
 // ---- G4-PROJECTION production wiring (FIX-PROJECTION-01 FIND-1) ----
 // The projection worker owns the ingress + query entry points that close the
@@ -23,4 +25,8 @@ type ProjectionConfig struct {
 	QueryAddr string
 	// CursorName: projection cursor name (default source name).
 	CursorName string
+	// GovernanceInterval: how often the RM2-11 governance read model is
+	// re-materialised from the canonical authoritative tables (default 30s;
+	// zero disables the periodic sweep, keeping the startup sweep).
+	GovernanceInterval time.Duration
 }

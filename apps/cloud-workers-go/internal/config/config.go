@@ -112,6 +112,7 @@ func Load() Config {
 			Topic0:        getEnv("PROJECTION_TOPIC0", ""),
 			QueryAddr:     getEnv("PROJECTION_QUERY_ADDR", "127.0.0.1:8201"),
 			CursorName:    getEnv("PROJECTION_CURSOR_NAME", ""),
+	GovernanceInterval: time.Duration(getEnvInt64("PROJECTION_GOVERNANCE_INTERVAL_SECONDS", 30)) * time.Second,
 		},
 	}
 }

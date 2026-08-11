@@ -110,6 +110,7 @@ var migrations = []Migration{
 	{Version: 91, Name: "offline_dk_issuance_key_snapshot", Up: up91},
 	{Version: 92, Name: "create_v2x_allocations", Up: up92},
 	{Version: 93, Name: "create_risk_propagation_rules", Up: up93},
+	{Version: 94, Name: "create_governance_subject_projection_readmodel", Up: up94},
 }
 
 // RunMigrations executes all pending migrations in order.

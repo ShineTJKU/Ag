@@ -64,6 +64,30 @@
               :items="card.items"
             />
           </div>
+        
+        <PanelCard title="Governance (API v2)">
+          <div v-if="governanceV2Error && !governanceV2" class="gv2-err">
+            {{ governanceV2Error }}
+          </div>
+          <template v-else-if="governanceV2">
+            <div class="gv2-grid">
+              <span class="gv2-label">control</span><span class="gv2-val gv2-status" :class="statusTone(governanceV2.governance.control_status)">{{ governanceV2.governance.control_status }}</span>
+              <span class="gv2-label">checkpoint</span><span class="gv2-val gv2-status" :class="statusTone(governanceV2.governance.checkpoint_status)">{{ governanceV2.governance.checkpoint_status }}</span>
+              <span class="gv2-label">identity</span><span class="gv2-val gv2-status" :class="statusTone(governanceV2.governance.identity_status)">{{ governanceV2.governance.identity_status }}</span>
+              <span class="gv2-label">binding</span><span class="gv2-val gv2-status" :class="statusTone(governanceV2.governance.binding_status)">{{ governanceV2.governance.binding_status }}</span>
+              <span class="gv2-label">eligibility</span><span class="gv2-val gv2-status" :class="statusTone(governanceV2.governance.eligibility_status)">{{ governanceV2.governance.eligibility_status }}</span>
+              <span class="gv2-label">capability</span><span class="gv2-val gv2-status" :class="statusTone(governanceV2.governance.capability_status)">{{ governanceV2.governance.capability_status }} (ota={{ governanceV2.governance.capability_ota_epoch }}/dk={{ governanceV2.governance.capability_dk_epoch }}/v2x={{ governanceV2.governance.capability_v2x_epoch }})</span>
+              <span class="gv2-label">trust</span><span class="gv2-val gv2-status" :class="statusTone(governanceV2.governance.trust_tier)">{{ governanceV2.governance.trust_tier }}</span>
+              <span class="gv2-label">risk</span><span class="gv2-val gv2-status" :class="statusTone(governanceV2.governance.risk_level)">{{ governanceV2.governance.risk_level }}</span>
+              <span class="gv2-label">settlement</span><span class="gv2-val gv2-status" :class="statusTone(governanceV2.governance.settlement_state)">{{ governanceV2.governance.settlement_state }}</span>
+            </div>
+            <div v-if="governanceV2.operations.length" class="gv2-ops-title">operation timeline</div>
+            <div v-for="op in governanceV2.operations" :key="op.operation_id" class="gv2-op">
+              <span class="gv2-op-id">{{ op.operation_id }}</span>
+              <span class="gv2-val gv2-status" :class="statusTone(op.status)">{{ op.status }}</span>
+            </div>
+          </template>
+          <div v-else class="gv2-empty">no v2 governance projection</div>
         </PanelCard>
       </div>
     </template>
@@ -414,6 +438,7 @@ import {
   isReputationNotFound,
   type EntityReputationState,
 } from '@/api/opsBusiness'
+import { getGovernanceV2, type GovernanceV2Response } from '@/api/governance'
 
 const route = useRoute()
 const router = useRouter()
@@ -421,6 +446,26 @@ const entityId = computed(() => String(route.params.id || ''))
 const hasEntityId = computed(() => entityId.value.length > 0)
 const searchInput = ref('')
 const panorama501 = ref(false)
+const governanceV2 = ref<GovernanceV2Response | null>(null)
+const governanceV2Error = ref('')
+async function fetchGovernanceV2(): Promise<void> {
+  if (!entityId.value) return
+  try {
+    governanceV2.value = await getGovernanceV2(entityId.value)
+    governanceV2Error.value = ''
+  } catch (e) {
+    governanceV2.value = null
+    governanceV2Error.value = 'API v2 governance read-model unavailable: ' + String((e as Error)?.message ?? e)
+  }
+}
+
+function statusTone(status: string): string {
+  const s = (status || "").toUpperCase()
+  if (s === 'FINALIZED' || s === 'SETTLED' || s === 'COMPLETED' || s === 'ACTIVE') return 'gv2-tone-ok'
+  if (s === 'DISPUTED' || s === 'FORKED' || s === 'REVOKED' || s === 'BLOCKED' || s === 'CRITICAL' || s === 'SUSPENDED') return 'gv2-tone-bad'
+  if (s === 'PENDING') return 'gv2-tone-pending'
+  return 'gv2-tone-neutral'
+}
 
 // 示例实体 —— 优先用数据库里真实存在的实体，方便用户一键进入
 const entityExamples = ref<string[]>([
@@ -945,6 +990,7 @@ onMounted(() => {
   // 路由 :id 可选 —— 无 ID 时不发请求，显示搜索入口页
   if (!entityId.value) return
   void fetchPanorama()
+    void fetchGovernanceV2()
   void fetchReputation()
 })
 
@@ -952,6 +998,7 @@ onMounted(() => {
 watch(entityId, (newId) => {
   if (newId) {
     void fetchPanorama()
+    void fetchGovernanceV2()
     void fetchReputation()
   }
 })
@@ -1462,6 +1509,52 @@ watch(entityId, (newId) => {
 .audit-event__domain {
   font-size: 10px;
   color: $text-muted;
+  font-family: $font-family-mono;
+}
+
+
+.gv2-grid {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: $spacing-xs $spacing-sm;
+  align-items: baseline;
+}
+.gv2-label {
+  font-size: 10px;
+  color: $text-muted;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.gv2-val {
+  font-size: 11px;
+  color: $text-primary;
+  word-break: break-all;
+}
+.gv2-status {
+  font-weight: 600;
+}
+.gv2-tone-ok   { color: #2fbf71; }
+.gv2-tone-bad  { color: #e5484d; }
+.gv2-tone-pending { color: #f5a524; }
+.gv2-tone-neutral { color: $text-secondary; }
+.gv2-err, .gv2-empty {
+  font-size: 11px;
+  color: $text-muted;
+}
+.gv2-ops-title {
+  margin-top: $spacing-sm;
+  font-size: 10px;
+  color: $text-muted;
+  text-transform: uppercase;
+}
+.gv2-op {
+  @include flex(row, space-between, center);
+  gap: $spacing-sm;
+  margin-top: $spacing-xs;
+}
+.gv2-op-id {
+  font-size: 10px;
+  color: $text-secondary;
   font-family: $font-family-mono;
 }
 </style>

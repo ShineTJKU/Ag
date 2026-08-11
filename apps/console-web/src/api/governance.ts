@@ -303,3 +303,61 @@ export function getTrustEventsBySubject(subjectId: string): Promise<TrustEvent[]
     url: `/governance/trust-events/${subjectId}`
   })
 }
+
+// ---- RM2-11 API v2 governance read-model client (Entity Panorama) ----
+// The Entity Panorama reads the subject-centric governance read model that the
+// projection-worker materialises (governance_subject_projection via up94), so
+// it shows the honest projected statuses (PENDING/UNASSESSED where no
+// authoritative row exists; never a fabricated FINALIZED). v2 sits at a
+// separate base path from the /api/v1 default, so we override baseURL per call.
+export interface GovernanceV2Subject {
+  subject_id: string;
+  control_status: string;
+  control_sequence: number;
+  control_aid: string;
+  checkpoint_status: string;
+  checkpoint_epoch: number;
+  identity_status: string;
+  identity_key_status: string;
+  binding_status: string;
+  binding_gateway_id: string;
+  binding_epoch: number;
+  eligibility_status: string;
+  eligibility_domain: string;
+  capability_ota_epoch: number;
+  capability_dk_epoch: number;
+  capability_v2x_epoch: number;
+  capability_status: string;
+  trust_tier: string;
+  trust_version: number;
+  risk_level: string;
+  risk_score: number;
+  latest_settlement_id: string;
+  settlement_state: string;
+  updated_block: number;
+  derived_at: string;
+}
+
+export interface GovernanceV2Response {
+  governance: GovernanceV2Subject;
+  operations: Array<{
+    operation_id: string;
+    subject_id: string;
+    business_type: string;
+    action_type: string;
+    status: string;
+    created_at: string;
+    authorization_id?: string;
+    evidence_root?: string;
+    settlement_id?: string;
+  }>;
+}
+
+/** GET /api/v2/subjects/{id}/governance — the RM2-11 governance read model. */
+export function getGovernanceV2(subjectId: string): Promise<GovernanceV2Response> {
+  return request<GovernanceV2Response>({
+    method: 'GET',
+    url: `/subjects/${encodeURIComponent(subjectId)}/governance`,
+    baseURL: '/api/v2',
+  })
+}
