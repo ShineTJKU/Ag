@@ -1,0 +1,6 @@
+RM2-12B phase-1 (physical root core) acceptance run
+branch: feature/rm2-12b-v2x-physical-root @ 7ec4679 (base 31cbb37)
+e2e: PASS=8 FAIL=0 (real DB 33308, up1..up95)
+scenarios: up95 migration+CHECK / T2,T3 INV-01 collapse / INV-02 suspended /
+           F13 unresolved / F6 client-cannot-self-declare / LEGACY sender /
+           v2x unit + pseudonym integration regression
