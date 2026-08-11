@@ -16,6 +16,7 @@ import (
 	"github.com/go-chi/chi/v5"
 
 	"aegisdrive/cloud-api-go/internal/application/otasvc"
+	"aegisdrive/cloud-api-go/internal/authorization"
 	"aegisdrive/cloud-api-go/internal/domain/ota"
 	"aegisdrive/cloud-api-go/internal/http/middleware"
 	"aegisdrive/cloud-api-go/internal/http/response"
@@ -423,6 +424,7 @@ type KeyGrantPayload struct {
 	ReleaseID                    string `json:"release_id,omitempty"`
 	PublicKey                    string `json:"public_key,omitempty"`
 	PreviousPublicKeyFingerprint string `json:"previous_public_key_fingerprint,omitempty"`
+	AuthorizationEnvelope *OperationRM2Envelope `json:"authorization_envelope,omitempty"`
 }
 
 // KeyGrant handles the key grant endpoint for encrypted OTA releases.
@@ -594,6 +596,32 @@ func (h *Handlers) KeyGrant(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// AES-256-GCM: call key grant service, then envelope-wrap the CEK for this gateway.
+
+	// ===== RM2-04P-WIRE: typed authorization gate BEFORE the irreversible key-grant side effect =====
+	// The key grant mints a grant for this release/vehicle/gateway (an irreversible
+	// deliverable). It must pass the single production AuthorizationHost first; a
+	// DENY/FREEZE/BLOCKED fails closed and no grant is produced. The operation is
+	// authorized on the caller-carried RM2 SignedOperationEnvelope (ActionOTAKeyGrant,
+	// OTA domain); the actor is the authenticated gateway. This does NOT replicate
+	// any Control/Eligibility/Capability/Trust/Risk judgement (AuthorityRuntime owns
+	// that). A missing/invalid envelope is BLOCKED, never a fabricated ALLOW.
+	authRes, authErr := h.authorizeOperation(
+		r.Context(),
+		operationIDFromWire(keyGrantEnvelopeOpID(payload.AuthorizationEnvelope)),
+		authorization.ActionOTAKeyGrant,
+		gatewayID, vehicleID, "ota",
+		payload.AuthorizationEnvelope,
+	)
+	if authErr != nil {
+		slog.Error("key grant typed authorization error", "err", authErr.Error())
+		response.ErrorDetail(w, r, http.StatusServiceUnavailable, "BLOCKED",
+			"key grant authorization unavailable", "DEPENDENCY_UNAVAILABLE", authErr.Error())
+		return
+	}
+	if writeAuthorizationFailure(w, r, authRes) {
+		return
+	}
+
 	keyMaterial, algorithm, grantID, err := h.KeyGrantService.GetKeyGrant(
 		r.Context(), h.DB, releaseID, vehicleID, gatewayID, h.Config,
 	)
