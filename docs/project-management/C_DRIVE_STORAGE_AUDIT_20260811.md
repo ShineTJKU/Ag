@@ -23,6 +23,10 @@ VHDX 文件属性，目录可能包含稀疏文件，不能简单相加替代系
 | `C:\Users\29170\Desktop` | 39.89 GB | AegisDrive 10.05 GB、OpenVehicleBench 9.54 GB 及多个交付副本/归档 |
 | `C:\hiberfil.sys` + `C:\pagefile.sys` | 38.55 GB | 系统休眠与分页文件，属于系统保留空间，不是垃圾文件 |
 
+其他已确认的大目录还包括 `C:\Program Files\Tuanjie` 18.82 GB、`C:\Windows\WinSxS`
+15.20 GB、`C:\Program Files\Microsoft Visual Studio` 11.45 GB、`C:\Program Files\Unity`
+9.30 GB、`C:\ProgramData\Microsoft` 8.18 GB 和 `C:\Program Files\JetBrains` 5.92 GB。
+
 Docker CLI 的只读统计进一步显示：103 个镜像占 84.36 GB（可回收约 3.785 GB），892
 个构建缓存占 78.22 GB（可回收约 13.93 GB），45 个卷占 4.459 GB（可回收约 2.254 GB）。
 这解释了为什么宿主机的 `docker_data.vhdx` 约 97.23 GB，并且构建活动会让 C 盘快速回涨。
