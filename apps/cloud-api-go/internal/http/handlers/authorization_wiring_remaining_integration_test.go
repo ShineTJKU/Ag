@@ -55,6 +55,7 @@ func opsClean(t *testing.T, db *sql.DB) {
 		`DELETE FROM v2x_candidates`,
 		`DELETE FROM v2x_candidate_supports`,
 		`DELETE FROM ota_pre_state_snapshots`,
+		`DELETE FROM ota_permits`,
 		`DELETE FROM operator_audit_logs`,
 	} {
 		if _, err := db.Exec(q); err != nil {
@@ -340,4 +341,310 @@ func TestV2XConfirmWiringHTTP(t *testing.T) {
 		t.Fatalf("DENY leg must not mark deny candidate TRUSTED, got %d", n)
 	}
 	t.Log("V2X_CONFIRM destructive proof: capability N+1 SUSPENDED -> DENY, no new TRUSTED candidate")
+}
+
+// ===========================================================================
+// GAP-3 (audit-round-2/round-3 finding): independent N+1 destructive proofs
+// for the two remaining governed endpoints that the closing suite had only
+// "build/vet + shared-pattern" coverage for — DK_UNLOCK
+// (DecideDigitalKeyOpsRequest) and OTA_PERMIT_ISSUE (IssueOTAPermit). Each
+// drives the REAL production handler through its REAL HTTP route against the
+// REAL production AuthorizationHost (NewProductionRuntime) + real MySQL,
+// proving the card's §6 destructive property on the endpoint itself:
+//
+//	valid envelope over ACTIVE authority -> ALLOW / 200 + persisted side effect
+//	-> ADR-001 twin-table CAS advances the capability to epoch N+1 SUSPENDED
+//	-> same-type request -> DENY, no new irreversible business row, no ALLOW
+//
+//	$env:AEGIS_TEST_MYSQL_DSN = "aegis_rm2_test:rm2_test_pw_2026@tcp(127.0.0.1:33308)/aegisdrive_rm2_test?parseTime=true&multiStatements=true"
+//	go test -p 1 -tags=integration -run 'TestDKUnlockWiringHTTP|TestOTAPermitIssueWiringHTTP' ./internal/http/handlers/
+// ===========================================================================
+
+// seedDKRequest inserts a digital_key_requests row so DecideDigitalKeyOpsRequest
+// can resolve the gate actor/resource via GetRequestDetail.
+func seedDKRequest(t *testing.T, db *sql.DB, reqID string, fx *wireFixture) {
+	t.Helper()
+	if _, err := db.Exec(`INSERT INTO digital_key_requests
+		(request_id, vehicle_id, gateway_id, requester_id, device_id,
+		 requested_scopes, valid_until, reason, risk_level, status, created_at, updated_at)
+		VALUES (?, ?, ?, ?, ?, CAST(? AS JSON), ?, 'rm2 gap3', 'UNKNOWN', 'REQUEST_CREATED', NOW(), NOW())`,
+		reqID, fx.veh, fx.gw, "sbj-"+reqID, "dev-"+reqID,
+		`["UNLOCK"]`, time.Now().Add(24*time.Hour)); err != nil {
+		t.Fatalf("seed DK request %s: %v", reqID, err)
+	}
+}
+
+// TestDKUnlockWiringHTTP — DK_UNLOCK ingress gate
+// (POST /digital-key/ops/requests/{request_id}/decision):
+//  1. missing envelope -> BLOCKED(503), no decision, request unchanged
+//     (fail-closed, never a fabricated ALLOW);
+//  2. ACTIVE authority + valid envelope -> ALLOW(200), request approved + one
+//     digital_key_grants row minted, decision keyed to caller op;
+//  3. destructive proof: capability N+1 SUSPENDED -> same-type request
+//     DENY(403), request NOT transitioned to approved, no new grant, no ALLOW.
+func TestDKUnlockWiringHTTP(t *testing.T) {
+	db := wireDB(t)
+	opsClean(t, db)
+	t.Cleanup(func() { opsClean(t, db) })
+	h := wireOpsHost(db)
+	r := chi.NewRouter()
+	r.Post("/digital-key/ops/requests/{request_id}/decision", h.DecideDigitalKeyOpsRequest)
+
+	fx := newWireFixture("gw-wire-dku", "veh-wire-dku")
+	wireSeedAuthority(t, db, fx, "digital_key", string(authorization.ActionDKUnlock))
+	seedDKRequest(t, db, "dku-req-allow", fx)
+	seedDKRequest(t, db, "dku-req-deny", fx)
+
+	// 1) fail-closed: no envelope -> BLOCKED(503), no decision.
+	code, out := wireDoJSON(r, http.MethodPost, "/digital-key/ops/requests/dku-req-allow/decision", nil,
+		map[string]interface{}{"decision": "APPROVE", "decided_by": "ops"})
+	if code != http.StatusServiceUnavailable {
+		t.Fatalf("missing envelope must be BLOCKED(503), got %d %v", code, out)
+	}
+	if n := wireCount(t, db, `SELECT COUNT(*) FROM authorization_decisions`); n != 0 {
+		t.Fatalf("BLOCKED leg must not persist a decision, got %d", n)
+	}
+	t.Log("DK_UNLOCK gate fail-closed: missing envelope -> BLOCKED(503), no decision")
+
+	// 2) ACTIVE + valid envelope -> ALLOW(200), request approved + grant minted.
+	opAllow := strings.Repeat("7a", 32)
+	envAllow := wireSignEnvelope(fx, opAllow, string(authorization.ActionDKUnlock), "DIGITAL_KEY", "nonce-dku-allow")
+	allowBefore := wireCount(t, db, `SELECT COUNT(*) FROM authorization_decisions WHERE decision='ALLOW'`)
+	code, out = wireDoJSON(r, http.MethodPost, "/digital-key/ops/requests/dku-req-allow/decision", envAllow,
+		map[string]interface{}{"decision": "APPROVE", "decided_by": "ops", "decision_reason": "gap3 allow"})
+	if code != http.StatusOK {
+		t.Fatalf("ACTIVE + valid envelope must ALLOW(200), got %d %v", code, out)
+	}
+	allowAfter := wireCount(t, db, `SELECT COUNT(*) FROM authorization_decisions WHERE decision='ALLOW'`)
+	if allowAfter != allowBefore+1 {
+		t.Fatalf("ALLOW decision must be persisted, before=%d after=%d", allowBefore, allowAfter)
+	}
+	var decID string
+	if err := db.QueryRowContext(context.Background(),
+		`SELECT decision_id FROM authorization_decisions WHERE operation_id=? AND decision='ALLOW'`, opAllow).Scan(&decID); err != nil {
+		t.Fatalf("ALLOW decision must be keyed to caller operation_id: %v", err)
+	}
+	if n := wireCount(t, db, `SELECT COUNT(*) FROM digital_key_grants g JOIN digital_key_requests r ON r.grant_id=g.grant_id WHERE r.request_id='dku-req-allow'`); n != 1 {
+		t.Fatalf("ALLOW leg must mint exactly one grant for dku-req-allow, got %d", n)
+	}
+	t.Logf("DK_UNLOCK ALLOW: persisted decision=%s op=%s + grant minted", decID, opAllow)
+
+	// 3) destructive proof: capability N+1 SUSPENDED -> same-type request DENY.
+	recID := "cap-rec-" + fx.gw + "-n2dku"
+	if _, err := db.Exec(`INSERT INTO capability_epoch_records
+		(record_id, subject_id, domain, capability_type, epoch, status, scope_json, valid_from, valid_until, policy_version)
+		VALUES (?, ?, 'digital_key', ?, 2, 'SUSPENDED', NULL, 0, 0, 1)`,
+		recID, fx.gw, string(authorization.ActionDKUnlock)); err != nil {
+		t.Fatalf("insert capability N+1 SUSPENDED: %v", err)
+	}
+	if _, err := db.Exec(`UPDATE capability_heads
+		SET current_epoch=2, current_status='SUSPENDED', current_record_id=?, updated_at=NOW()
+		WHERE subject_id=? AND domain='digital_key' AND capability_type=?`,
+		recID, fx.gw, string(authorization.ActionDKUnlock)); err != nil {
+		t.Fatalf("advance capability head to N+1 SUSPENDED: %v", err)
+	}
+	opDeny := strings.Repeat("7b", 32)
+	envDeny := wireSignEnvelope(fx, opDeny, string(authorization.ActionDKUnlock), "DIGITAL_KEY", "nonce-dku-deny")
+	code, out = wireDoJSON(r, http.MethodPost, "/digital-key/ops/requests/dku-req-deny/decision", envDeny,
+		map[string]interface{}{"decision": "APPROVE", "decided_by": "ops", "decision_reason": "gap3 deny"})
+	if code == http.StatusOK {
+		t.Fatalf("capability N+1 SUSPENDED must NOT ALLOW, got 200 %v", out)
+	}
+	if code != http.StatusForbidden {
+		t.Fatalf("capability SUSPENDED must be DENY(403), got %d %v", code, out)
+	}
+	var denyStatus string
+	_ = db.QueryRow(`SELECT status FROM digital_key_requests WHERE request_id='dku-req-deny'`).Scan(&denyStatus)
+	if denyStatus == "APPROVED" || denyStatus == "GRANT_CREATED" {
+		t.Fatalf("DENY leg must not transition the request to approved, got %q", denyStatus)
+	}
+	if n := wireCount(t, db, `SELECT COUNT(*) FROM digital_key_grants g JOIN digital_key_requests r ON r.grant_id=g.grant_id WHERE r.request_id='dku-req-deny'`); n != 0 {
+		t.Fatalf("DENY leg must not mint a grant for dku-req-deny, got %d", n)
+	}
+	if n := wireCount(t, db, `SELECT COUNT(*) FROM authorization_decisions WHERE operation_id=? AND decision='ALLOW'`, opDeny); n != 0 {
+		t.Fatalf("DENY leg must not persist an ALLOW decision, got %d", n)
+	}
+	t.Log("DK_UNLOCK destructive proof: capability N+1 SUSPENDED -> DENY(403), no new grant, no ALLOW")
+}
+
+// otaPermitFixture seeds the full RM2-07D OTA authority chain (minus the RM2
+// typed capability, which wireSeedAuthority provides) so IssueOTAPermit can
+// actually mint a permit on the ALLOW leg.
+type otaPermitFixture struct {
+	sup, oem, rel, target, ap, ps, decID string
+}
+
+func seedOTAPermitChain(t *testing.T, db *sql.DB, fx *wireFixture, op string) *otaPermitFixture {
+	t.Helper()
+	of := &otaPermitFixture{
+		sup: "SUP-C", oem: "OEM-C", rel: "REL-C",
+		target: "TGT-C", ap: "AP-C", ps: "PS-C", decID: "DEC-C",
+	}
+	now := time.Now().UTC()
+	ckptHex := "ab" + strings.Repeat("cd", 31) // 64-hex checkpoint id
+	// FINALIZED KERI checkpoint (B3).
+	if _, err := db.Exec(`INSERT INTO key_state_checkpoints
+		(checkpoint_id, subject_id, aid, sequence_number, event_digest, current_control_key_hash, state_digest, status)
+		VALUES (UNHEX(?), 'SUB', 'AID', 1, '0xe', '0xk', '0xs', 'FINALIZED') ON DUPLICATE KEY UPDATE status='FINALIZED'`,
+		ckptHex); err != nil {
+		t.Fatalf("seed checkpoint: %v", err)
+	}
+	// Active supplier + OEM approver.
+	if _, err := db.Exec(`INSERT INTO ota_suppliers (supplier_id, identity_id, status) VALUES (?, ?, 'ACTIVE') ON DUPLICATE KEY UPDATE status='ACTIVE'`, of.sup, "SI-"+of.sup); err != nil {
+		t.Fatalf("seed supplier: %v", err)
+	}
+	if _, err := db.Exec(`INSERT INTO ota_approvers (oem_approver_id, identity_id, status) VALUES (?, ?, 'ACTIVE') ON DUPLICATE KEY UPDATE status='ACTIVE'`, of.oem, "OI-"+of.oem); err != nil {
+		t.Fatalf("seed approver: %v", err)
+	}
+	// Release proposal + approved approval.
+	if _, err := db.Exec(`INSERT INTO ota_release_proposals
+		(proposal_id, release_id, supplier_id, identity_id, release_digest, status)
+		VALUES (?, ?, ?, ?, ?, 'APPROVED') ON DUPLICATE KEY UPDATE status='APPROVED'`,
+		"prop-"+of.rel, of.rel, of.sup, "SI-"+of.sup, "0x"+of.rel); err != nil {
+		t.Fatalf("seed release proposal: %v", err)
+	}
+	if _, err := db.Exec(`INSERT INTO ota_release_approvals
+		(approval_id, release_id, supplier_id, release_digest, policy_version, oem_approver_id, identity_id, decision, approval_replay_guard)
+		VALUES (?, ?, ?, ?, 1, ?, ?, 'APPROVED', CONCAT(?, ',', ?)) ON DUPLICATE KEY UPDATE decision='APPROVED'`,
+		of.ap, of.rel, of.sup, "0x"+of.rel, of.oem, "OI-"+of.oem, of.rel, of.sup); err != nil {
+		t.Fatalf("seed release approval: %v", err)
+	}
+	// Target ECU BOUND to the release + supplier.
+	if _, err := db.Exec(`INSERT INTO ota_target_ecus
+		(target_id, release_id, release_digest, supplier_id, target_vehicle, target_ecu,
+		 hardware_profile_sha256, from_version, to_version, compatibility_digest, status)
+		VALUES (?, ?, ?, ?, ?, 'ecu-adas', '0xhw', '1.0.0', '1.1.0', '0xcompat', 'BOUND')
+		ON DUPLICATE KEY UPDATE status='BOUND'`,
+		of.target, of.rel, "0x"+of.rel, of.sup, fx.veh); err != nil {
+		t.Fatalf("seed target ecu: %v", err)
+	}
+	// ALLOW authorization decision (OTA_PERMIT_ISSUE) keyed to caller op,
+	// capability_ref pinned to epoch 1 = the pre-state capability_epoch.
+	refs := `{"control_state_ref":"0xctl","identity_ref":"0xid","binding_refs":["b:1"],"eligibility_ref":"elig:1","capability_ref":"1","trust_ref":"0xt","risk_ref":"0xr"}`
+	snapDigest := "0x" + strings.Repeat("c", 64)
+	if _, err := db.Exec(`INSERT IGNORE INTO authority_snapshots
+		(snapshot_id, operation_id, control_digest, capability_digest, policy_version, decision, reason_root, snapshot_digest)
+		VALUES (?, ?, '0xctl', '0xcap', 'v1', 'ALLOW', '0xreason', ?)`,
+		"snap-"+of.decID, op, snapDigest); err != nil {
+		t.Fatalf("seed authority snapshot: %v", err)
+	}
+	if _, err := db.Exec(`INSERT INTO authorization_decisions
+		(decision_id, operation_id, action_type, decision, refs_json, authority_snapshot_digest, policy_version, created_at)
+		VALUES (?, ?, 'OTA_PERMIT_ISSUE', 'ALLOW', ?, ?, 'v1', ?)
+		ON DUPLICATE KEY UPDATE decision='ALLOW'`,
+		of.decID, "DECISION-OP-1", refs, snapDigest, now); err != nil {
+		t.Fatalf("seed decision: %v", err)
+	}
+	// Pre-state RECORDED for the permit gate + HTTP gate actor/resolution.
+	if _, err := db.Exec(`INSERT INTO ota_pre_state_snapshots
+		(pre_state_id, operation_id, vehicle_id, gateway_id, capability_epoch, eligibility_version,
+		 kernel_state_digest, control_checkpoint_ref, authority_snapshot_digest, status, expires_at)
+		VALUES (?, ?, ?, ?, 1, 'elig:1', '0xkernel', ?, ?, 'RECORDED', ?)
+		ON DUPLICATE KEY UPDATE status='RECORDED'`,
+		of.ps, "PSOP-"+op[:8], fx.veh, fx.gw, "0x"+ckptHex, snapDigest, now.Add(30*time.Minute)); err != nil {
+		t.Fatalf("seed pre-state: %v", err)
+	}
+	return of
+}
+
+// TestOTAPermitIssueWiringHTTP — OTA_PERMIT_ISSUE ingress gate
+// (POST /ota/permits/issue):
+//  1. missing envelope -> BLOCKED(503), no permit, no decision;
+//  2. ACTIVE authority + valid envelope + full 07D chain -> ALLOW(200) +
+//     one ota_permits row persisted, decision keyed to caller op;
+//  3. destructive proof: OTA_PERMIT_ISSUE capability N+1 SUSPENDED ->
+//     same-type request DENY(403), no new permit row, no ALLOW decision.
+func TestOTAPermitIssueWiringHTTP(t *testing.T) {
+	db := wireDB(t)
+	opsClean(t, db)
+	t.Cleanup(func() { opsClean(t, db) })
+	h := wireOpsHost(db)
+	h.OTAPermitSigner = authorityruntime.MustPermitSigner("")
+	r := chi.NewRouter()
+	r.Post("/ota/permits/issue", h.IssueOTAPermit)
+
+	fx := newWireFixture("gw-wire-opi", "veh-wire-opi")
+	wireSeedAuthority(t, db, fx, "ota", string(authorization.ActionOTAPermitIssue))
+	allowOp := strings.Repeat("8a", 32)
+	of := seedOTAPermitChain(t, db, fx, allowOp)
+
+	permitPayload := func(op string) map[string]interface{} {
+		return map[string]interface{}{
+			"permit_id": "permit-" + op, "operation_id": op,
+			"authorization_decision_id": of.decID, "target_ecu_id": of.target,
+			"release_id": of.rel, "release_approval_id": of.ap, "pre_state_id": of.ps,
+			"supplier_id": of.sup, "oem_approver_id": of.oem, "policy_version": "v1",
+			"binding_versions": []string{"b:1"}, "restrictions": []string{"r:ota"},
+		}
+	}
+
+	// 1) fail-closed: no envelope -> BLOCKED(503), no permit, no decision.
+	code, out := wireDoJSON(r, http.MethodPost, "/ota/permits/issue", nil, permitPayload(allowOp+"-blocked"))
+	if code != http.StatusServiceUnavailable {
+		t.Fatalf("missing envelope must be BLOCKED(503), got %d %v", code, out)
+	}
+	if n := wireCount(t, db, `SELECT COUNT(*) FROM ota_permits`); n != 0 {
+		t.Fatalf("BLOCKED leg must not persist a permit, got %d", n)
+	}
+	if n := wireCount(t, db, `SELECT COUNT(*) FROM authorization_decisions WHERE operation_id=?`, allowOp+"-blocked"); n != 0 {
+		t.Fatalf("BLOCKED leg must not persist a decision, got %d", n)
+	}
+	t.Log("OTA_PERMIT_ISSUE gate fail-closed: missing envelope -> BLOCKED(503), no permit, no decision")
+
+	// 2) ACTIVE + valid envelope + full chain -> ALLOW(200) + permit persisted.
+	envAllow := wireSignEnvelope(fx, allowOp, string(authorization.ActionOTAPermitIssue), "OTA", "nonce-opi-allow")
+	origCount := wireCount(t, db, `SELECT COUNT(*) FROM ota_permits`)
+	allowBefore := wireCount(t, db, `SELECT COUNT(*) FROM authorization_decisions WHERE decision='ALLOW'`)
+	code, out = wireDoJSON(r, http.MethodPost, "/ota/permits/issue", envAllow, permitPayload(allowOp))
+	if code != http.StatusOK {
+		t.Fatalf("ACTIVE + valid envelope must ALLOW(200), got %d %v", code, out)
+	}
+	if n := wireCount(t, db, `SELECT COUNT(*) FROM ota_permits`); n != origCount+1 {
+		t.Fatalf("ALLOW leg must persist exactly one new permit, before=%d after=%d", origCount, n)
+	}
+	allowAfter := wireCount(t, db, `SELECT COUNT(*) FROM authorization_decisions WHERE decision='ALLOW'`)
+	if allowAfter != allowBefore+1 {
+		t.Fatalf("ALLOW decision must be persisted, before=%d after=%d", allowBefore, allowAfter)
+	}
+	var decID string
+	if err := db.QueryRowContext(context.Background(),
+		`SELECT decision_id FROM authorization_decisions WHERE operation_id=? AND decision='ALLOW'`, allowOp).Scan(&decID); err != nil {
+		t.Fatalf("ALLOW decision must be keyed to caller operation_id: %v", err)
+	}
+	t.Logf("OTA_PERMIT_ISSUE ALLOW: permit persisted, decision=%s op=%s", decID, allowOp)
+
+	// 3) destructive proof: OTA_PERMIT_ISSUE capability N+1 SUSPENDED -> DENY.
+	// The same pre-state is reused (the HTTP gate resolves the actor from it);
+	// the typed capability head for the gateway is what moves to N+1 SUSPENDED,
+	// so the authorizeOperation gate DENYs BEFORE IssuePermit (no new permit).
+	denyOp := strings.Repeat("8b", 32)
+	recID := "cap-rec-" + fx.gw + "-n2opi"
+	if _, err := db.Exec(`INSERT INTO capability_epoch_records
+		(record_id, subject_id, domain, capability_type, epoch, status, scope_json, valid_from, valid_until, policy_version)
+		VALUES (?, ?, 'ota', ?, 2, 'SUSPENDED', NULL, 0, 0, 1)`,
+		recID, fx.gw, string(authorization.ActionOTAPermitIssue)); err != nil {
+		t.Fatalf("insert capability N+1 SUSPENDED: %v", err)
+	}
+	if _, err := db.Exec(`UPDATE capability_heads
+		SET current_epoch=2, current_status='SUSPENDED', current_record_id=?, updated_at=NOW()
+		WHERE subject_id=? AND domain='ota' AND capability_type=?`,
+		recID, fx.gw, string(authorization.ActionOTAPermitIssue)); err != nil {
+		t.Fatalf("advance capability head to N+1 SUSPENDED: %v", err)
+	}
+	envDeny := wireSignEnvelope(fx, denyOp, string(authorization.ActionOTAPermitIssue), "OTA", "nonce-opi-deny")
+	beforeDenyPermits := wireCount(t, db, `SELECT COUNT(*) FROM ota_permits`)
+	code, out = wireDoJSON(r, http.MethodPost, "/ota/permits/issue", envDeny, permitPayload(denyOp))
+	if code == http.StatusOK {
+		t.Fatalf("capability N+1 SUSPENDED must NOT ALLOW, got 200 %v", out)
+	}
+	if code != http.StatusForbidden {
+		t.Fatalf("capability SUSPENDED must be DENY(403), got %d %v", code, out)
+	}
+	if n := wireCount(t, db, `SELECT COUNT(*) FROM ota_permits`); n != beforeDenyPermits {
+		t.Fatalf("DENY leg must not persist a new permit, before=%d after=%d", beforeDenyPermits, n)
+	}
+	if n := wireCount(t, db, `SELECT COUNT(*) FROM authorization_decisions WHERE operation_id=? AND decision='ALLOW'`, denyOp); n != 0 {
+		t.Fatalf("DENY leg must not persist an ALLOW decision, got %d", n)
+	}
+	t.Log("OTA_PERMIT_ISSUE destructive proof: capability N+1 SUSPENDED -> DENY(403), no new permit, no ALLOW")
 }

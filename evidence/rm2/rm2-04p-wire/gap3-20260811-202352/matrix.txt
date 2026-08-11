@@ -1,0 +1,6 @@
+Matrix — RM2-04P-WIRE GAP-3 (2 endpoints now independently destructive-proofed)
+================================================================================
+Endpoint              | test                                 | fail-closed | N+1 SUSPENDED DENY | no irreversible side effect
+----------------------|--------------------------------------|-------------|--------------------|------------------------------
+DK_UNLOCK             | TestDKUnlockWiringHTTP               | BLOCKED 503 | DENY 403           | no grant / no ALLOW decision
+OTA_PERMIT_ISSUE      | TestOTAPermitIssueWiringHTTP         | BLOCKED 503 | DENY 403           | no new permit / no ALLOW

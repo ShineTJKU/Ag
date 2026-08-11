@@ -1,0 +1,20 @@
+GAP-3 destructive proof (each governed endpoint, independent N+1): PASS
+==========================================================
+Command:
+  go test -p 1 -tags=integration -count=1 -v -run 'TestDKUnlockWiringHTTP|TestOTAPermitIssueWiringHTTP' ./internal/http/handlers/
+Result:
+  --- PASS: TestDKUnlockWiringHTTP (0.66s)
+  --- PASS: TestOTAPermitIssueWiringHTTP (0.71s)
+  PASS / ok aegisdrive/cloud-api-go/internal/http/handlers 1.603s
+
+DK_UNLOCK (TestDKUnlockWiringHTTP):
+  (1) fail-closed: no envelope -> BLOCKED(503), no decision, request unchanged
+  (2) ALLOW: ACTIVE+valid envelope -> 200, request APPROVED -> one digital_key_grants row
+  (3) destructive: capability N+1 SUSPENDED -> same-type request DENY(403),
+      request NOT APPROVED/GRANT_CREATED, no grant, no ALLOW decision
+
+OTA_PERMIT_ISSUE (TestOTAPermitIssueWiringHTTP):
+  (1) fail-closed: no envelope -> BLOCKED(503), no permit, no decision
+  (2) ALLOW: ACTIVE+valid envelope + full 07D chain -> 200, one ota_permits row
+  (3) destructive: OTA_PERMIT_ISSUE capability N+1 SUSPENDED -> same-type request DENY(403),
+      no new permit row, no ALLOW decision

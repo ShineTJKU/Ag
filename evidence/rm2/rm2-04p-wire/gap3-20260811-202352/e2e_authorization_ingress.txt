@@ -1,0 +1,13 @@
+﻿PASS  cloud-api-go go build ./...
+PASS  cloud-api-go go vet ./...
+PASS  cloud-api-go unit suite (authorization+authorityruntime+handlers)
+PASS  cloud-api-go real-HTTP authorization-ingress integration suite
+PASS  gate TestKeyGrantTypedAuthorizationHTTP present/executed
+PASS  gate TestRegression_KeyGrant_EnforcesVehicleIDMismatch present/executed
+PASS  gate TestRegression_KeyGrant_ReturnsAuthGatewayMismatchForNoBinding present/executed
+PASS  fact: real-HTTP BLOCKED on no-envelope
+PASS  fact: capability N+1 SUSPENDED -> DENY
+PASS  fact: ALLOW decision persisted
+
+RESULT: PASS=10 FAIL=0
+RM2-04P-WIRE e2e: ALL PASS

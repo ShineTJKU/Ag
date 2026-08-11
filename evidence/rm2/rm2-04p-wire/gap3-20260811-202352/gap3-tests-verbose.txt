@@ -1,0 +1,12 @@
+﻿=== RUN   TestDKUnlockWiringHTTP
+    authorization_wiring_remaining_integration_test.go:407: DK_UNLOCK gate fail-closed: missing envelope -> BLOCKED(503), no decision
+    authorization_wiring_remaining_integration_test.go:430: DK_UNLOCK ALLOW: persisted decision=0x5102f93fd4df1fde5227a4e8edce2122294a44a5654ab3190b7bc4c9b41f9f9b op=7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a + grant minted
+    authorization_wiring_remaining_integration_test.go:467: DK_UNLOCK destructive proof: capability N+1 SUSPENDED -> DENY(403), no new grant, no ALLOW
+--- PASS: TestDKUnlockWiringHTTP (0.66s)
+=== RUN   TestOTAPermitIssueWiringHTTP
+    authorization_wiring_remaining_integration_test.go:592: OTA_PERMIT_ISSUE gate fail-closed: missing envelope -> BLOCKED(503), no permit, no decision
+    authorization_wiring_remaining_integration_test.go:614: OTA_PERMIT_ISSUE ALLOW: permit persisted, decision=0x4b789740cca64d9908a2b2304b66dba6bfb445ffc62c431f5697d9d2153c928e op=8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a
+    authorization_wiring_remaining_integration_test.go:649: OTA_PERMIT_ISSUE destructive proof: capability N+1 SUSPENDED -> DENY(403), no new permit, no ALLOW
+--- PASS: TestOTAPermitIssueWiringHTTP (0.71s)
+PASS
+ok  	aegisdrive/cloud-api-go/internal/http/handlers	1.603s

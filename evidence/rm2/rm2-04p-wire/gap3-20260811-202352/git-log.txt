@@ -1,0 +1,6 @@
+﻿4128123 evidence(rm2-04p-wire): closing verification run — 9 governed ingresses real-HTTP real-DB PASS (e2e 10/0, regression 19/0, anti-bypass 0 bypass)
+b3fd49f evidence(rm2-04p-wire): DK_ISSUE/DK_CONTROL/DK_UNLOCK/V2X_CONFIRM/OTA_PERMIT_ISSUE ingress wiring acceptance run
+75d841a feat(rm2-04p-wire): wire DK_ISSUE/DK_CONTROL/DK_UNLOCK/V2X_CONFIRM/OTA_PERMIT_ISSUE business ingress to AuthorizationHost
+3e3922d docs(rm2-04p-wire): record board-block scope-decision request (DK_ISSUE/CONTROL + V2X_CONFIRM + OTA remainder)
+09a6e06 feat(rm2-04p-wire): wire DK_OFFLINE_USE/DK_RECONCILE/V2X_PUBLISH business ingress to AuthorizationHost
+9bc70ea docs(governance): RM2-04P-WIRE DECISION-A/B - signed envelope wire contract + DK/V2X same authority pipeline

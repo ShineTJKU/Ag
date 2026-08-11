@@ -1,0 +1,4 @@
+Anti-bypass (unchanged by this commit — no production code touched):
+  Single authority entry = h.authorizeOperation -> AuthorizationHost.Authorize (authorization_ingress.go:111 region).
+  9 governed HTTP ingresses all route through it. Query endpoints remain un-gated.
+  This commit adds only 2 integration tests + opsClean cleanup; it does not change the gate surface.
