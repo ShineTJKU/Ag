@@ -51,9 +51,9 @@ services:
       context: ../../apps/cloud-api-go
       dockerfile: Dockerfile
       # go.mod replaces aegisdrive/canonical + authorityprotocol => ../../packages/*
-      # so the build needs apps/packages mounted at the same relative path.
+      # so the build needs packages/ mounted at the same relative path.
       additional_contexts:
-        packages: ../../apps/packages
+        packages: ../../packages
     env_file:
       - ../../configs/env/platform.local.env
     environment:
