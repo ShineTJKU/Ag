@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"database/sql"
+	"fmt"
 	"log"
 	"os"
 	"os/signal"
@@ -17,6 +18,7 @@ import (
 	"aegisdrive/cloud-workers-go/internal/deposition"
 	"aegisdrive/cloud-workers-go/internal/settlement"
 	"aegisdrive/cloud-workers-go/internal/transitionexec"
+	"aegisdrive/cloud-workers-go/internal/v2x"
 	"aegisdrive/evidencev29"
 )
 
@@ -70,9 +72,19 @@ func main() {
 		logger.Printf("settlement-feedback-worker: authoritative executor DB unavailable: %v (untrusted feedback leg DENIED/BLOCKED, fail-closed)", errOpen)
 	}
 	executor := transitionexec.New(execDB)
-	feedback := authorityruntime.NewTransitionAdapter(executor)
+	var feedback authorityruntime.FeedbackPort = authorityruntime.NewTransitionAdapter(executor)
 	if execOpened {
 		defer execDB.Close()
+	}
+	// RM2-12B physical-root governance leg (2026-08-12 裁决 A): an adverse V2X
+	// settlement ALSO transitions the offending source's PhysicalObservationRoot
+	// ACTIVE→MONITORED→SUSPENDED — independent of the RM2-06E trust leg
+	// (frozen boundary: Trust/Reputation State ≠ Physical Root State; no
+	// capability_v2x_epoch advancement is claimed by RM2-12B). Composed at the
+	// composition root to avoid the authorityruntime↔v2x import cycle.
+	if execOpened {
+		rootGov := v2x.NewRootGovernance(execDB)
+		feedback = &dualFeedback{trust: feedback, rootGov: rootGov}
 	}
 
 	worker, err := settlement.NewWorker(ctx, cfg, logger,
@@ -117,3 +129,28 @@ type errMissing string
 
 func (e errMissing) Error() string { return string(e) }
 func errorsMissingDSN() error      { return errMissing("transitionexec: DATABASE_URL not configured") }
+
+// dualFeedback composes the RM2-06E trust leg (TransitionAdapter → LOWER_TRUST
+// → v2x_reputation) with the RM2-12B physical-root governance leg
+// (ApplyAdverseSettlement → PhysicalObservationRoot ACTIVE→MONITORED→SUSPENDED)
+// for V2X adverse settlements. Both legs are idempotent; a root-governance
+// error fails the handoff closed so the worker retries (never a silently
+// half-applied governance outcome).
+type dualFeedback struct {
+	trust   authorityruntime.FeedbackPort
+	rootGov *v2x.RootGovernance
+}
+
+func (d *dualFeedback) RunSettlementFeedback(ctx context.Context, settled *evidencev29.Settlement) (*evidencev29.StateTransitionRequirement, *evidencev29.TransitionEvidence, error) {
+	req, evid, err := d.trust.RunSettlementFeedback(ctx, settled)
+	if err != nil {
+		return nil, nil, err
+	}
+	if settled.Type == evidencev29.SettlementV2XEvent &&
+		settled.Result == string(evidencev29.StateSettledUntrusted) {
+		if _, gerr := d.rootGov.ApplyAdverseSettlement(ctx, settled.SubjectID, settled.SettlementID, "V2X_MALICIOUS"); gerr != nil {
+			return nil, nil, fmt.Errorf("settlement-feedback-worker: root governance leg: %w", gerr)
+		}
+	}
+	return req, evid, nil
+}

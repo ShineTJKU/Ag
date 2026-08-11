@@ -92,28 +92,11 @@ func NewRootResolver(db *sql.DB) *RootResolver {
 	return &RootResolver{db: db, now: time.Now}
 }
 
-// rootID resolves a vehicle anchor to its root row, lazily creating the
-// authority-side root row with ACTIVE default on first resolution. Lazy
-// creation is authority-side only (this resolver runs inside the worker) and
-// keeps the model self-healing: any allocation/binding that references a
-// vehicle anchor ensures a root row exists. Client input never reaches here.
-func (r *RootResolver) rootID(ctx context.Context, vehicleAnchor string) (string, error) {
-	if vehicleAnchor == "" {
-		return "", fmt.Errorf("root: empty vehicle anchor")
-	}
-	id := rootIDFromAnchor(vehicleAnchor)
-	// INSERT IGNORE keeps re-resolution a no-op and preserves existing status.
-	if _, err := r.db.ExecContext(ctx, `
-INSERT IGNORE INTO v2x_physical_roots (root_id, vehicle_anchor_ref, root_status)
-VALUES (?, ?, 'ACTIVE')`, id, vehicleAnchor); err != nil {
-		return "", fmt.Errorf("root: ensure root row: %w", err)
-	}
-	return id, nil
-}
-
 // ResolveByPseudonym resolves a pseudonym to its physical root via the
 // authority-gated pseudonym→vehicle mapping (v2x_allocations.vehicle_id).
-// Returns Resolved=false when the pseudonym is unknown or has no vehicle.
+// READ-ONLY (Q-A eager materialization): it never creates a root row — a root
+// that was not eagerly materialised at issuance/binding yields Resolved=false
+// (UNRESOLVED, auxiliary evidence only — INV-6), never a self-created root.
 func (r *RootResolver) ResolveByPseudonym(ctx context.Context, pseudonymID string) (RootRef, error) {
 	alloc := NewAllocationManager(r.db)
 	vehicle, err := alloc.ResolveVehicle(ctx, pseudonymID)
@@ -123,17 +106,17 @@ func (r *RootResolver) ResolveByPseudonym(ctx context.Context, pseudonymID strin
 	if vehicle == "" {
 		return RootRef{Independence: IndependenceUnresolved}, nil
 	}
-	id, err := r.rootID(ctx, vehicle)
+	ref, err := r.resolve(ctx, vehicle)
 	if err != nil {
 		return RootRef{}, err
 	}
-	return r.load(ctx, id, vehicle)
+	return ref, nil
 }
 
 // ResolveBySender resolves a gateway sender to its physical root via the
 // vehicle–gateway binding (vehicle_gateway_bindings.vehicle_id). For the
 // LEGACY_PROFILE (sender_id == vehicle_id) the sender is the vehicle anchor
-// itself. Returns Resolved=false when the sender has no binding.
+// itself. READ-ONLY (Q-A): a missing root row yields UNRESOLVED.
 func (r *RootResolver) ResolveBySender(ctx context.Context, senderID string) (RootRef, error) {
 	var vehicle string
 	err := r.db.QueryRowContext(ctx, `
@@ -148,24 +131,32 @@ SELECT vehicle_id FROM vehicle_gateway_bindings WHERE gateway_id = ? ORDER BY bo
 	if vehicle == "" {
 		return RootRef{Independence: IndependenceUnresolved}, nil
 	}
-	id, err := r.rootID(ctx, vehicle)
-	if err != nil {
-		return RootRef{}, err
-	}
-	return r.load(ctx, id, vehicle)
+	return r.resolve(ctx, vehicle)
 }
 
-// load reads the root row status for a root id and composes the RootRef.
-func (r *RootResolver) load(ctx context.Context, id, vehicle string) (RootRef, error) {
+// resolve performs the READ-ONLY vehicle-anchor → root lookup. A root row that
+// was not eagerly materialised (RegisterRoot at issuance/binding) yields
+// Resolved=false — the runtime resolver NEVER creates roots (Q-A decision:
+// eager authority materialization + runtime read-only resolution).
+func (r *RootResolver) resolve(ctx context.Context, vehicleAnchor string) (RootRef, error) {
+	if vehicleAnchor == "" {
+		return RootRef{Independence: IndependenceUnresolved}, nil
+	}
+	id := rootIDFromAnchor(vehicleAnchor)
 	var status string
-	if err := r.db.QueryRowContext(ctx, `
-SELECT root_status FROM v2x_physical_roots WHERE root_id = ?
-`, id).Scan(&status); err != nil {
+	err := r.db.QueryRowContext(ctx, `
+SELECT root_status FROM v2x_physical_roots
+WHERE root_id = ? AND vehicle_anchor_ref = ?
+`, id, vehicleAnchor).Scan(&status)
+	if err == sql.ErrNoRows {
+		return RootRef{Independence: IndependenceUnresolved}, nil
+	}
+	if err != nil {
 		return RootRef{}, fmt.Errorf("root: load status: %w", err)
 	}
 	return RootRef{
 		RootID:        id,
-		VehicleAnchor: vehicle,
+		VehicleAnchor: vehicleAnchor,
 		Status:        status,
 		Resolved:      true,
 	}, nil

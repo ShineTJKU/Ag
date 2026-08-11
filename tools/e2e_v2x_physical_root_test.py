@@ -29,6 +29,7 @@ _seq = [0]
 REQUIRED_GO = [
     "TestUp95RealDB",
     "TestRoot",
+    "TestRootGovernance",
 ]
 
 
@@ -79,7 +80,12 @@ def main():
 
     # ---- 2. Root resolver + collapse real-DB (T2/T3/INV-2/F13/F6/LEGACY) ----
     run("physical root resolution + collapse (T2/T3/INV-2/F13/F6/LEGACY)",
-        ["go", "test", "-tags=integration", "-count=1", "-v", "-run", "TestRoot",
+        ["go", "test", "-tags=integration", "-count=1", "-v", "-run", "^TestRoot_",
+         "./internal/v2x/"], workers, env)
+
+    # ---- 2b. Root governance real-DB (state machine + rotation counterfactual) ----
+    run("root governance state machine (MONITORED/SUSPENDED/dup/unknown/rotation)",
+        ["go", "test", "-tags=integration", "-count=1", "-v", "-run", "^TestRootGovernance",
          "./internal/v2x/"], workers, env)
 
     # ---- 3. Regression: existing v2x unit + integration ----
@@ -97,6 +103,10 @@ def main():
     print("  V2X-INV-06 / F13                            : UNRESOLVED -> auxiliary only")
     print("  F6                                          : client cannot self-declare root")
     print("  LEGACY                                     : sender_id == vehicle_id -> own root")
+    print("  Q-A eager                                   : missing root row -> UNRESOLVED (read-only runtime)")
+    print("  Governance ③                               : adverse -> MONITORED, repeated -> SUSPENDED,")
+    print("                                                duplicate -> no-op, unknown -> UNRESOLVED,")
+    print("                                                rotation counterfactual (escape-proof)")
     print("=" * 66)
     print("PASS=%d FAIL=%d" % (PASS, FAIL))
     if FAIL:
