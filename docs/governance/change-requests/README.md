@@ -26,6 +26,7 @@ DRAFTED → SUBMITTED → AUTHORIZED → IMPLEMENTED → VERIFIED → CLOSED
 | CR-004 | AegisTrust Gateway V2 重建 | Gateway / 协议 / 安全边界 / AAOS | AUTHORIZED | TASK-013..020（逐级释放） | 2026-08-09 授权；实现未开始 |
 | CR-005 | AegisDrive Automotive Shell（AAOS Level 2.5） | AAOS Home / VHAL / 车辆状态 / 系统事件 | AUTHORIZED | TASK-038..041（逐级释放） | 2026-08-10 授权；TASK-038 首发 |
 | CR-006 | AegisDrive OEM HMI 壳层与应用一体化 | CarSystemUI / Car UI / AAOS Product Image / 系统应用 | AUTHORIZED | TASK-043..048（逐级释放） | `ff4e414`；TASK-043 已授权，实现未开始 |
+| CR-007 | AegisDrive OpenVehicleBench 生产适配器（OVB Production Adapter） | vehicle-simulator / vehicle signal / UDS diagnostic / OVB 集成 | AUTHORIZED | G2-M13（单任务） | 见 `CR-007-ovb-production-adapter.md`；证据 `evidence/current/CR007-OVB-PRODUCTION-ADAPTER/` |
 
 ## 历史变更回溯登记（2026-08-06）
 

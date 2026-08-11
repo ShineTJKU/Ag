@@ -1,0 +1,21 @@
+{
+  "runtime_lib": "libovb_runtime_api_shared.so",
+  "api_version": 1,
+  "dbc_path": "aegisdrive_vehicle.dbc",
+  "dbc_id": "aegisdrive-v1",
+  "mapping_path": "vss_ovb_mapping.json",
+  "topology": {
+    "route_id": "R1",
+    "source_channel": "channel-a",
+    "destination_channel": "channel-b",
+    "ingress_interface": "vcan_ovb_a",
+    "egress_interface": "vcan_ovb_b",
+    "source_can_id": "0x7E0"
+  },
+  "uds_endpoint": {
+    "tx_can_id": "0x7E0",
+    "rx_can_id": "0x7E8",
+    "is_extended": 0
+  },
+  "trace_dir": ""
+}

@@ -1,0 +1,13 @@
+commit: c17db459c807dc6ba2172f03d4af4c26518eea32
+branch: g2-m13-ovb-adapter
+governance commit: 6286ac2 (CR-007)
+implementation commit: c17db45
+uname: Linux Setaria 6.18.33.1-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Fri Jun  5 01:12:21 UTC 2026 x86_64 GNU/Linux
+python: Python 3.14.4
+vcan:
+vcan_ovb         UNKNOWN        <NOARP,UP,LOWER_UP> 
+vcan_ovb_a       UNKNOWN        <NOARP,UP,LOWER_UP> 
+vcan_ovb_b       UNKNOWN        <NOARP,UP,LOWER_UP> 
+runtime lib: /home/tjku/ovb-m13-build/libs/runtime-api/libovb_runtime_api_shared.so
+0a98a7bb7d33a4380da4e9d514920788b7bbce291a6a8af30297772fe1b18f7b  /home/tjku/ovb-m13-build/libs/runtime-api/libovb_runtime_api_shared.so
+ovb runtime-api commit (source): 6b56b81 (CR-021 anchored evidence)

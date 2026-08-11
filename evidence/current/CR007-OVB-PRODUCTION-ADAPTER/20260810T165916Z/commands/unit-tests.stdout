@@ -1,0 +1,18 @@
+test_evidence_unavailable_is_explicit (test_ovb_adapter_unit.FailClosedTests.test_evidence_unavailable_is_explicit) ... ok
+test_library_missing_raises_backend_unavailable (test_ovb_adapter_unit.FailClosedTests.test_library_missing_raises_backend_unavailable) ... ok
+test_operation_results_carry_authoritative_states (test_ovb_adapter_unit.FailClosedTests.test_operation_results_carry_authoritative_states) ... ok
+test_runtime_open_failure_maps_to_backend_unavailable (test_ovb_adapter_unit.FailClosedTests.test_runtime_open_failure_maps_to_backend_unavailable) ... ok
+test_session_not_created_fails_closed (test_ovb_adapter_unit.FailClosedTests.test_session_not_created_fails_closed) ... ok
+test_signal_enum_roundtrip (test_ovb_adapter_unit.FailClosedTests.test_signal_enum_roundtrip) ... ok
+test_signal_read_error_maps_to_fail (test_ovb_adapter_unit.FailClosedTests.test_signal_read_error_maps_to_fail) ... ok
+test_uds_infrastructure_failure_raises (test_ovb_adapter_unit.FailClosedTests.test_uds_infrastructure_failure_raises) ... ok
+test_uds_negative_response_preserves_nrc (test_ovb_adapter_unit.FailClosedTests.test_uds_negative_response_preserves_nrc) ... ok
+test_unmapped_signal_is_disabled_not_fabricated (test_ovb_adapter_unit.FailClosedTests.test_unmapped_signal_is_disabled_not_fabricated) ... ok
+test_unsupported_api_version_fails_explicitly (test_ovb_adapter_unit.FailClosedTests.test_unsupported_api_version_fails_explicitly) ... ok
+test_duplicate_session_rejected (test_ovb_adapter_unit.LifecycleTests.test_duplicate_session_rejected) ... ok
+test_session_lifecycle_transitions (test_ovb_adapter_unit.LifecycleTests.test_session_lifecycle_transitions) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.128s
+
+OK
