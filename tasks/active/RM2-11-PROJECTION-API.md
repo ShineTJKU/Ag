@@ -5,14 +5,14 @@
 | 字段 | 值 |
 |------|-----|
 | decision_status | RATIFIED |
-| implementation_status | NOT_STARTED |
-| validation_status | UNTESTED |
-| integration_status | NOT_COMMITTED |
-| acceptance_status | NOT_REVIEWED |
-| final_status | NOT_STARTED |
+| implementation_status | COMPLETED |
+| validation_status | VALIDATED（干净树 e2e 9/0 @ 20260812-closure-PASS；回归项 BLOCKED=环境 besu 栈，见 evidence） |
+| integration_status | COMMITTED（fix 2f29cb0 + feat 66cdfbc + evidence 5522f2f @ feature/rm2-11-projection-api-closure） |
+| acceptance_status | NOT_REVIEWED（待独立审计） |
+| final_status | COMMITTED（awaiting audit） |
 | cr | RM2_P2_SEQUENCING_FULL_CLOSURE（§8 范围锁定）+ RM2_P2_SCOPE_DECISIONS（M/N） |
 | 能力切片 | governance/projection-api-ui |
-| 授权 | **开发授权 = YES（本卡明确授权实现 projection-worker 部署 + API v2 核心子集 + Entity Panorama 单页）** |
+| 授权 | **开发授权 = YES；closure 完成（前置：2f29cb0 evidencev29 源模块同步修复）** |
 | migration | 通常无需新迁移（复用现有表；若需投影表在 reserved 90..99 内 claim） |
 | max_remediation_rounds | 2 |
 
