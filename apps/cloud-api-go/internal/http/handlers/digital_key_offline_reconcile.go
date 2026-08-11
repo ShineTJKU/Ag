@@ -48,6 +48,7 @@ import (
 
 	"aegisdrive/cloud-api-go/internal/application/digitalkeyoffline"
 	"aegisdrive/cloud-api-go/internal/application/digitalkeyofflinereconciler"
+	"aegisdrive/cloud-api-go/internal/authorization"
 	"aegisdrive/cloud-api-go/internal/domain/evidence"
 	"aegisdrive/cloud-api-go/internal/http/response"
 )
@@ -58,6 +59,10 @@ type OfflineDKReconcileRequest struct {
 	LeaseID     string                   `json:"lease_id"`
 	OperationID string                   `json:"operation_id,omitempty"`
 	Slots       []OfflineDKReconcileSlot `json:"slots"`
+	// AuthorizationEnvelope (RM2-04P-WIRE DECISION-A/B) is the signed RM2
+	// envelope the C++ Gateway presents for this governed business action
+	// (DK_RECONCILE). Missing/malformed/unsigned -> fail-closed (BLOCKED).
+	AuthorizationEnvelope *OperationRM2Envelope `json:"authorization_envelope,omitempty"`
 }
 
 // OfflineDKReconcileSlot is one reconnect slot with its dual receipts.
@@ -141,6 +146,41 @@ func (h *Handlers) ReconcileOfflineDK(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// Resolve the lease binding (read-only) so the typed-authorization gate can
+	// bind the actor (gateway) and resource (vehicle) before any side effect.
+	binding, err := offlineDKLeaseBinding(r.Context(), h.DB, req.LeaseID)
+	if err != nil {
+		slog.Error("offline dk reconcile lease lookup error", "lease_id", req.LeaseID, "err", err.Error())
+		response.ErrorDetail(w, r, http.StatusServiceUnavailable, "BLOCKED",
+			"offline dk reconcile unavailable", "DEPENDENCY_UNAVAILABLE", err.Error())
+		return
+	}
+
+	// ===== RM2-04P-WIRE: typed authorization gate BEFORE any reconcile side effect
+	// (the C++ Gateway returns a reconnect batch that settles offline-use slots —
+	// an irreversible state change). The gateway presents the signed RM2 envelope
+	// (DK_RECONCILE, digital-key domain); actor is the lease-bound gateway; resource
+	// is the lease-bound vehicle. Missing/malformed/unsigned -> BLOCKED; a DENY /
+	// FREEZE / BLOCKED fails closed and nothing is settled (including the operations
+	// ledger row). No Control/Eligibility/Capability/Trust/Risk judgement is
+	// replicated here (AuthorityRuntime owns it).
+	authRes, authErr := h.authorizeOperation(
+		r.Context(),
+		operationIDFromWire(keyGrantEnvelopeOpID(req.AuthorizationEnvelope)),
+		authorization.ActionDKReconcile,
+		binding.GatewayID, binding.VehicleID, "digital_key",
+		req.AuthorizationEnvelope,
+	)
+	if authErr != nil {
+		slog.Error("offline dk reconcile typed authorization error", "err", authErr.Error())
+		response.ErrorDetail(w, r, http.StatusServiceUnavailable, "BLOCKED",
+			"offline dk reconcile authorization unavailable", "DEPENDENCY_UNAVAILABLE", authErr.Error())
+		return
+	}
+	if writeAuthorizationFailure(w, r, authRes) {
+		return
+	}
+
 	// Register the reconcile operation in the operations ledger (idempotent).
 	// settlement worker LoadOperationMeta requires the operation_id to exist in
 	// operations before it can finalize the ANCHOR_FINALIZED outbox into
@@ -192,14 +232,6 @@ ON DUPLICATE KEY UPDATE operation_id = operation_id`, req.OperationID, req.Lease
 			}
 			return pub, true
 		}
-	}
-
-	binding, err := offlineDKLeaseBinding(r.Context(), h.DB, req.LeaseID)
-	if err != nil {
-		slog.Error("offline dk reconcile lease lookup error", "lease_id", req.LeaseID, "err", err.Error())
-		response.ErrorDetail(w, r, http.StatusServiceUnavailable, "BLOCKED",
-			"offline dk reconcile unavailable", "DEPENDENCY_UNAVAILABLE", err.Error())
-		return
 	}
 
 	rec := digitalkeyofflinereconciler.New(resolveKey)

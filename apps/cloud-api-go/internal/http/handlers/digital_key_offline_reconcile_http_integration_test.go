@@ -27,9 +27,11 @@ import (
 	"crypto/elliptic"
 	"crypto/rand"
 	"crypto/sha256"
+	"crypto/x509"
 	"database/sql"
 	"encoding/hex"
 	"encoding/json"
+	"encoding/pem"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -40,8 +42,11 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/golang-jwt/jwt/v5"
 
+	"aegisdrive/canonical"
 	"aegisdrive/cloud-api-go/internal/application/digitalkeyoffline"
 	"aegisdrive/cloud-api-go/internal/application/evidencesvc"
+	"aegisdrive/cloud-api-go/internal/authorityruntime"
+	"aegisdrive/cloud-api-go/internal/authorization"
 	"aegisdrive/cloud-api-go/internal/config"
 	"aegisdrive/cloud-api-go/internal/http/middleware"
 	"aegisdrive/cloud-api-go/internal/infrastructure/migrations"
@@ -141,6 +146,9 @@ func buildReconcileHTTPServer(t *testing.T, db *sql.DB, resolver digitalkeyoffli
 		Config:              &config.Config{JWTSecret: reconcileHTTPJWTSecret},
 		EvidenceService:     evidencesvc.NewEvidenceService(),
 		OfflineDKResolveKey: resolver,
+		// RM2-04P-WIRE: production AuthorizationHost so the reconcile business
+		// ingress is gated against the single typed-authorization boundary.
+		AuthorizationHost: authorityruntime.NewAuthorizationHost(authorityruntime.NewProductionRuntime(db)),
 	}
 	r := chi.NewRouter()
 	r.Route("/api/v1", func(r chi.Router) {
@@ -287,6 +295,103 @@ func resolverFor(fx *reconcileDKFixture) digitalkeyoffline.KeyResolver {
 	}
 }
 
+// seedReconcileAuthority provisions the RM2 production authority for the lease
+// gateway (GW-R) as ACTIVE for DK_RECONCILE, so the RM2-04P-WIRE reconcile gate
+// passes on a valid signed envelope. It returns the gateway signing key + its
+// PKIX PEM, which is what the CanonicalVerifier reads from gateway_identities.
+func seedReconcileAuthority(t *testing.T, db *sql.DB) (*ecdsa.PrivateKey, string) {
+	t.Helper()
+	gwKey, _ := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	spki, _ := x509.MarshalPKIXPublicKey(&gwKey.PublicKey)
+	pemP := string(pem.EncodeToMemory(&pem.Block{Type: "PUBLIC KEY", Bytes: spki}))
+	now := time.Now().UTC()
+	if _, err := db.Exec(`INSERT INTO gateway_identities
+		(gateway_id, identity_id, public_key_pem, key_algorithm, key_status, status, binding_status, trust_status, fingerprint)
+		VALUES (?, ?, ?, 'ECDSA_P256', 'ACTIVE', 'ACTIVE', 'ACTIVE', 'VERIFIED', NULL)`,
+		"GW-R", "GW-R", pemP); err != nil {
+		t.Fatalf("seed reconcile gateway identity: %v", err)
+	}
+	if _, err := db.Exec(`INSERT IGNORE INTO vehicles (vehicle_id, vin, model, status) VALUES ('VEH-R', 'VIN-R', 'AegisDrive Gateway', 'ACTIVE')`); err != nil {
+		t.Fatalf("seed reconcile vehicle: %v", err)
+	}
+	if _, err := db.Exec(`INSERT IGNORE INTO gateways (gateway_id, status) VALUES ('GW-R', 'ACTIVE')`); err != nil {
+		t.Fatalf("seed reconcile gateway: %v", err)
+	}
+	if _, err := db.Exec(`INSERT IGNORE INTO vehicle_gateway_bindings (vehicle_id, gateway_id, status) VALUES ('VEH-R', 'GW-R', 'ACTIVE')`); err != nil {
+		t.Fatalf("seed reconcile binding: %v", err)
+	}
+	if _, err := db.Exec(`INSERT INTO eligibility_profiles
+		(profile_id, subject_id, subject_type, domain, status, valid_from, valid_until, version, policy_version, profile_digest)
+		VALUES ('elig-r', 'GW-R', 'GATEWAY', 'digital_key', 'ACTIVE', ?, ?, 1, 1, '0xseed')`,
+		now.Add(-time.Hour), now.Add(time.Hour)); err != nil {
+		t.Fatalf("seed reconcile eligibility: %v", err)
+	}
+	if _, err := db.Exec(`INSERT IGNORE INTO risk_policies
+		(policy_id, domain, policy_version, engine, base_score, threshold_med, threshold_high, threshold_crit, enabled)
+		VALUES ('rp-r', 'digital_key', 1, 'baseline', 0.1, 0.33, 0.66, 0.90, 1)`); err != nil {
+		t.Fatalf("seed reconcile risk policy: %v", err)
+	}
+	if _, err := db.Exec(`INSERT IGNORE INTO capability_epoch_records
+		(record_id, subject_id, domain, capability_type, epoch, status, scope_json, valid_from, valid_until, policy_version)
+		VALUES ('cap-r', 'GW-R', 'digital_key', 'DK_RECONCILE', 1, 'ACTIVE', NULL, 0, 0, 1)`); err != nil {
+		t.Fatalf("seed reconcile capability record: %v", err)
+	}
+	if _, err := db.Exec(`INSERT IGNORE INTO capability_heads
+		(subject_id, domain, capability_type, current_epoch, current_status, current_record_id, updated_at)
+		VALUES ('GW-R', 'digital_key', 'DK_RECONCILE', 1, 'ACTIVE', 'cap-r', NOW())`); err != nil {
+		t.Fatalf("seed reconcile capability head: %v", err)
+	}
+	if _, err := db.Exec(`INSERT IGNORE INTO entity_reputation (subject_id, subject_type, score, trust_level, service_status)
+		VALUES ('GW-R', 'GATEWAY', 90, 'HIGH', 'ACTIVE')`); err != nil {
+		t.Fatalf("seed reconcile trust: %v", err)
+	}
+	return gwKey, pemP
+}
+
+// signReconcileEnv signs a DK_RECONCILE SignedOperationEnvelope for the lease
+// gateway (actor = GW-R, resource = VEH-R, business domain DIGITAL_KEY) and
+// returns it in the HTTP wire form the reconcile handler accepts.
+func signReconcileEnv(gwKey *ecdsa.PrivateKey, fx *reconcileDKFixture, opIDHex, nonce string) *OperationRM2Envelope {
+	env := &canonical.SignedOperationEnvelope{
+		ProtocolVersion: canonical.OperationProtocolVersion,
+		OperationID:     opIDHex,
+		ActorIdentityID: "GW-R",
+		VehicleID:       "VEH-R",
+		GatewayID:       "GW-R",
+		KeyID:           "GW-R",
+		BusinessDomain:  canonical.OperationDomainDigitalKey,
+		Action:          string(authorization.ActionDKReconcile),
+		ResourceID:      "VEH-R",
+		IssuedAt:        time.Now().Unix(),
+		ExpiresAt:       time.Now().Add(30 * time.Minute).Unix(),
+		Nonce:           nonce,
+		PayloadDigest:   "0x" + strings.Repeat("ab", 32),
+		OperationKeyID:  "GW-R",
+		Algorithm:       canonical.OperationAlgoECDSAP256,
+	}
+	if err := env.Sign(gwKey); err != nil {
+		return nil
+	}
+	return &OperationRM2Envelope{
+		ProtocolVersion: env.ProtocolVersion,
+		OperationID:     env.OperationID,
+		ActorIdentityID: env.ActorIdentityID,
+		VehicleID:       env.VehicleID,
+		GatewayID:       env.GatewayID,
+		KeyID:           env.KeyID,
+		BusinessDomain:  env.BusinessDomain,
+		Action:          env.Action,
+		ResourceID:      env.ResourceID,
+		IssuedAt:        env.IssuedAt,
+		ExpiresAt:       env.ExpiresAt,
+		Nonce:           env.Nonce,
+		PayloadDigest:   env.PayloadDigest,
+		OperationKeyID:  env.OperationKeyID,
+		Algorithm:       env.Algorithm,
+		Signature:       hex.EncodeToString(env.Signature),
+	}
+}
+
 func TestReconcileOfflineDKHTTP(t *testing.T) {
 	db := openReconcileHTTPDB(t)
 	resetReconcileHTTPSchema(t, db)
@@ -295,12 +400,17 @@ func TestReconcileOfflineDKHTTP(t *testing.T) {
 		t.Fatalf("RunMigrations: %v", err)
 	}
 	token := reconcileHTTPAdminToken()
+	// RM2-04P-WIRE: provision the RM2 authority for the lease gateway once; each
+	// sub-test presents a fresh signed DK_RECONCILE envelope so the reconcile
+	// business ingress gate passes and the domain logic is what is exercised.
+	reconcileGwKey, _ := seedReconcileAuthority(t, db)
 
 	t.Run("MatchedBatchSettlesAndEmitsEvidence", func(t *testing.T) {
 		truncateReconcileHTTPTables(t, db)
 		fx, lease, req, verdict := insertOfflineDKFixtures(t, db, 2)
 		router, _ := buildReconcileHTTPServer(t, db, resolverFor(fx))
 		payload := buildMatchedBatch(t, fx, lease, req, verdict)
+		payload["authorization_envelope"] = signReconcileEnv(reconcileGwKey, fx, strings.Repeat("6", 62)+"01", "nonce-rec-matched")
 		code, res := reconcileDoReq(t, router, "POST", "/api/v1/digital-key/offline-lease/reconcile", payload, token)
 		if code != 200 {
 			t.Fatalf("matched reconcile want 200, got %d res=%v", code, res)
@@ -341,6 +451,7 @@ func TestReconcileOfflineDKHTTP(t *testing.T) {
 		fx, lease, req, verdict := insertOfflineDKFixtures(t, db, 2)
 		router, _ := buildReconcileHTTPServer(t, db, resolverFor(fx))
 		payload := buildDisputedBatch(t, fx, lease, req, verdict)
+		payload["authorization_envelope"] = signReconcileEnv(reconcileGwKey, fx, strings.Repeat("6", 62)+"02", "nonce-rec-disputed")
 		code, res := reconcileDoReq(t, router, "POST", "/api/v1/digital-key/offline-lease/reconcile", payload, token)
 		// a fully-invalid batch is surfaced as an error status; body must carry disputed
 		_ = code
@@ -392,6 +503,7 @@ func TestReconcileOfflineDKHTTP(t *testing.T) {
 		}
 		router, _ := buildReconcileHTTPServer(t, db, resolverFor(fx))
 		payload := buildMatchedBatch(t, fx, lease, req, verdict)
+		payload["authorization_envelope"] = signReconcileEnv(reconcileGwKey, fx, strings.Repeat("6", 62)+"03", "nonce-rec-nonactive")
 		code, res := reconcileDoReq(t, router, "POST", "/api/v1/digital-key/offline-lease/reconcile", payload, token)
 		// A non-ACTIVE lease rejects the WHOLE batch (fail-closed): the reconcile
 		// persists every slot INVALID (status INVALID_SLOT_REJECTED) and credits

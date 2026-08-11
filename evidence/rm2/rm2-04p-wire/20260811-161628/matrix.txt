@@ -1,0 +1,9 @@
+﻿Unified negative matrix (real-HTTP, all against real MySQL)
+missing envelope (DK_OFFLINE_USE)         BLOCKED(503)  PASS  (no lease, no decision)
+missing envelope (V2X_PUBLISH)            BLOCKED(503)  PASS  (no candidate, no decision)
+valid envelope + ACTIVE (DK_OFFLINE_USE)  gate PASS -> domain checkpoint DENY(403) PASS (no lease)
+ACTIVE -> ALLOW (V2X_PUBLISH)             ALLOW(200)+candidate PASS
+capability N+1 SUSPENDED (V2X_PUBLISH)    DENY(403), no candidate PASS
+bad signature / expired / nonce-replay / stale-key are covered by the canonical
+verifier + nonce store (existing authorityruntime tests in tests.txt; the wiring tests
+prove the fail-closed path is reached through the real handler).

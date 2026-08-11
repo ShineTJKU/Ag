@@ -15,6 +15,7 @@ import (
 	"strings"
 	"time"
 
+	"aegisdrive/cloud-api-go/internal/authorization"
 	"aegisdrive/cloud-api-go/internal/http/response"
 )
 
@@ -49,6 +50,11 @@ type OfflineDKLeaseRequest struct {
 	MaxUseCount            int      `json:"max_use_count"`
 	CapabilityEpochAtIssue int64    `json:"capability_epoch_at_issue"`
 	TrustEpochAtIssue      int64    `json:"trust_epoch_at_issue"`
+	// AuthorizationEnvelope (RM2-04P-WIRE DECISION-A/B) is the signed RM2
+	// operation envelope the C++ Gateway presents for this governed business
+	// action (DK_OFFLINE_USE). Missing/malformed/unsigned -> fail-closed (BLOCKED),
+	// never a fabricated ALLOW.
+	AuthorizationEnvelope *OperationRM2Envelope `json:"authorization_envelope,omitempty"`
 	// DeviceKeyID is the device operation key id bound at issuance. It is
 	// resolved from the existing Identity/Binding authority (gateway_identities)
 	// — the client MUST NOT submit the public key itself (A+ decision
@@ -154,6 +160,32 @@ func (h *Handlers) IssueOfflineDKLease(w http.ResponseWriter, r *http.Request) {
 			"lease_id, device_id, vehicle_id and gateway_id are required")
 		return
 	}
+
+	// ===== RM2-04P-WIRE: typed authorization gate BEFORE any irreversible
+	// business side effect (the offline-lease INSERT is an irreversible deliverable).
+	// The gateway-side business caller presents the signed RM2 SignedOperationEnvelope
+	// (DK_OFFLINE_USE, digital-key domain); the actor is the presenting gateway; the
+	// resource is the vehicle the lease binds. A missing/malformed/unsigned envelope
+	// is BLOCKED (fail-closed), never a fabricated ALLOW; a DENY/FREEZE/BLOCKED fails
+	// closed and no lease row is written. No Control/Eligibility/Capability/Trust/Risk
+	// judgement is replicated here (AuthorityRuntime owns that).
+	authRes, authErr := h.authorizeOperation(
+		r.Context(),
+		operationIDFromWire(keyGrantEnvelopeOpID(p.AuthorizationEnvelope)),
+		authorization.ActionDKOfflineUse,
+		p.GatewayID, p.VehicleID, "digital_key",
+		p.AuthorizationEnvelope,
+	)
+	if authErr != nil {
+		slog.Error("offline dk lease typed authorization error", "err", authErr.Error())
+		response.ErrorDetail(w, r, http.StatusServiceUnavailable, "BLOCKED",
+			"offline dk lease authorization unavailable", "DEPENDENCY_UNAVAILABLE", authErr.Error())
+		return
+	}
+	if writeAuthorizationFailure(w, r, authRes) {
+		return
+	}
+
 	// 1. A lease without a checkpoint is never issued (拒绝无 checkpoint 的 lease).
 	if strings.TrimSpace(p.AuthorityCheckpointID) == "" {
 		response.ErrorDetail(w, r, http.StatusForbidden, "DENY",

@@ -1,0 +1,15 @@
+﻿Destructive proof (§6) — V2X_PUBLISH business ingress (verified, real-HTTP + real MySQL)
+----------------------------------------------------------------------------------
+gateway v2w-allow (V2X, domain=v2x) with capability V2X_PUBLISH:
+  1. capability head epoch 1 ACTIVE
+  2. real HTTP POST /v2x/ops/candidates with signed V2X_PUBLISH envelope
+     -> 200 ALLOW, decision persisted keyed to caller operation_id, 1 v2x_candidates row
+  3. capability_epoch_records INSERT epoch 2 SUSPENDED + capability_heads advanced
+     to current_epoch=2/current_status=SUSPENDED (same ADR-001 twin-table CAS closure)
+  4. real HTTP POST /v2x/ops/candidates with a fresh signed V2X_PUBLISH envelope
+     -> Router->Handler->AuthorizationHost->CapabilityPort.Resolve(epoch2)=SUSPENDED
+        -> DENY(403), 0 new v2x_candidates row, 0 ALLOW decision for the denied op
+Proof in tests.txt (TestV2XPublishWiringHTTP):
+  - V2X_PUBLISH gate fail-closed: missing envelope -> BLOCKED(503), no candidate, no decision
+  - V2X_PUBLISH gate ALLOW: real HTTP -> ALLOW persisted decision=0x... op=44.. candidate=1
+  - V2X_PUBLISH destructive proof: capability N+1 SUSPENDED -> DENY(403), no ALLOW, no new candidate

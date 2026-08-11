@@ -10,6 +10,7 @@ import (
 	"github.com/go-chi/chi/v5"
 
 	"aegisdrive/cloud-api-go/internal/application/v2xopssvc"
+	"aegisdrive/cloud-api-go/internal/authorization"
 	"aegisdrive/cloud-api-go/internal/http/response"
 )
 
@@ -178,11 +179,37 @@ func (h *Handlers) PostV2XOpsIngestCandidate(w http.ResponseWriter, r *http.Requ
 		RiskLevel   string    `json:"risk_level"`
 		Threshold   int       `json:"threshold"`
 		ExpiresAt   time.Time `json:"expires_at"`
+		// AuthorizationEnvelope (RM2-04P-WIRE DECISION-A/B) signed RM2 envelope
+		// this governed V2X business action (V2X_PUBLISH) presents.
+		AuthorizationEnvelope *OperationRM2Envelope `json:"authorization_envelope,omitempty"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&payload); err != nil {
 		response.Error(w, r, http.StatusBadRequest, "VALIDATION_ERROR", "invalid request body")
 		return
 	}
+	// ===== RM2-04P-WIRE: typed authorization gate BEFORE the V2X candidate is
+	// published (an irreversible mutation). The V2X publisher presents the signed
+	// RM2 envelope (V2X_PUBLISH, v2x domain); actor is the publishing gateway;
+	// resource is the vehicle. Missing/malformed/unsigned -> BLOCKED; a DENY /
+	// FREEZE / BLOCKED fails closed and the candidate is not ingested. No
+	// Control/Eligibility/Capability/Trust/Risk judgement is replicated here
+	// (AuthorityRuntime owns it); V2X candidate/reputation remains domain policy.
+	authRes, authErr := h.authorizeOperation(
+		r.Context(),
+		operationIDFromWire(keyGrantEnvelopeOpID(payload.AuthorizationEnvelope)),
+		authorization.ActionV2XPublish,
+		payload.GatewayID, payload.VehicleID, "v2x",
+		payload.AuthorizationEnvelope,
+	)
+	if authErr != nil {
+		response.ErrorDetail(w, r, http.StatusServiceUnavailable, "BLOCKED",
+			"v2x candidate publish authorization unavailable", "DEPENDENCY_UNAVAILABLE", authErr.Error())
+		return
+	}
+	if writeAuthorizationFailure(w, r, authRes) {
+		return
+	}
+
 	cd, err := h.V2XOpsSvc.IngestCandidate(r.Context(), h.DB, v2xopssvc.IngestCandidateInput{
 		CandidateID: payload.CandidateID,
 		EventID:     payload.EventID,

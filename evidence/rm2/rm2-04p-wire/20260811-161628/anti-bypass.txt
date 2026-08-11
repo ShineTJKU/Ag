@@ -1,0 +1,6 @@
+﻿anti-bypass scan result
+- KeyGrant (OTA) gate: PASS (handler calls authorizeOperation before GetKeyGrant; test proves path)
+- IssueOfflineDKLease (DK_OFFLINE_USE) gate: PASS (handler gates before lease INSERT; test proves missing-envelope BLOCKED)
+- ReconcileOfflineDK (DK_RECONCILE) gate: PASS (handler gates before ops-ledger INSERT; test proves path with envelope)
+- PostV2XOpsIngestCandidate (V2X_PUBLISH) gate: PASS (handler gates before IngestCandidate; destructive proof DENY)
+Zero bypass for the wired ingresses. Remaining operator/DK_ISSUE/DK_CONTROL/V2X_CONFIRM/OTA remainder NOT gated (PROPOSED).
