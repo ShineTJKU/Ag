@@ -1,0 +1,11 @@
+﻿{
+    "aosp_root":  "C:\\Users\\29170\\Desktop\\AegisDrive",
+    "envsetup":  false,
+    "frameworks_base":  false,
+    "device_generic_car":  false,
+    "repo_manifest":  false,
+    "java":  true,
+    "git":  true,
+    "disk_free_bytes":  182227099648,
+    "required_product":  false
+}

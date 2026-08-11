@@ -1,0 +1,1 @@
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verification/aegisdrive_aosp_preflight.ps1 -AospRoot C:\Users\29170\Desktop\AegisDrive -OutputDir evidence/current/TASK-049-AAOS-NATIVE-PRODUCT-BUILD/preflight-20260811-cleanup
