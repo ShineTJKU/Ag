@@ -1,0 +1,8 @@
+
+Path                                                                                     
+----                                                                                     
+C:\Users\29170\Desktop\AegisDrive\apps\aegistrust-gateway-go\internal\execution\result.go
+C:\Users\29170\Desktop\AegisDrive\apps\aegistrust-gateway-go\internal\journal\journal.go 
+C:\Users\29170\Desktop\AegisDrive\apps\aegistrust-gateway-go\internal\v2x\v2x.go         
+
+

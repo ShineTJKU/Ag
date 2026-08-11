@@ -1,0 +1,9 @@
+=== RUN   TestCloudReporterLocalOnlyMode
+--- PASS: TestCloudReporterLocalOnlyMode (0.00s)
+=== RUN   TestCloudReporterSignsAndPosts
+2026/08/12 00:15:41 INFO cloud: execution result reported op=abababababababababababababababababababababababababababababababab state=EXECUTED status=200
+--- PASS: TestCloudReporterSignsAndPosts (0.04s)
+=== RUN   TestCloudReporterRejectsMalformedOpID
+--- PASS: TestCloudReporterRejectsMalformedOpID (0.02s)
+PASS
+ok  	aegisdrive/aegistrust-gateway/internal/service	0.323s

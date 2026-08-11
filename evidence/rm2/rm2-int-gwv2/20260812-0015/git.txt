@@ -1,0 +1,42 @@
+81e3750 feat(aegistrust-gateway-go): add Gateway-v2 cloud execution-result reporter (a2)
+101ba7b feat(cloud-api-go): add POST /gateway/execution-result evidence ingress for Gateway-v2
+00d4c4b feat(aegistrust-gateway-go): wire 8081 operations ingress to execution.Run plane
+ea790f9 docs(governance): RM2-INT-GWV2 DECISION A - TEST-ONLY keys + KERI seeding for CUTOVER
+05dcdef evidence(rm2-int-gwv2): record WP1 execution plane verification (build/vet/test/gofmt EXIT 0, 8/8 unit tests PASS)
+9788923 feat(aegistrust-gateway-go): add GWV2-GATE-EXEC execution/result plane package
+HEAD=81e3750b75708c3a51e0edc1f1f9fe76f9770925
+commit 81e3750b75708c3a51e0edc1f1f9fe76f9770925
+Author: ShineTJKU <2917078161@qq.com>
+Date:   Wed Aug 12 00:15:28 2026 +0800
+
+    feat(aegistrust-gateway-go): add Gateway-v2 cloud execution-result reporter (a2)
+    
+    WP2(a2-gateway) for RM2-INT-GWV2 (A+ boundary 4.4): the gateway-side POST
+    client that closes the vehicle->cloud handoff of the Layer 2 chain.
+    
+    After an operation is carried through the 8081 execution plane to a terminal
+    EXECUTED/FAILED state, the gateway now POSTs the canonical GatewayExecutionResult
+    envelope to the AegisTrust /api/v1/gateway/execution-result evidence ingress,
+    authenticated with an ECDSA P-256 AEGIS-SIGN-V1 request signature (algorithm
+    allowlist ECDSA-P256-SHA256 + low-S mandatory) over the same canonical signing
+    base the GatewaySignature middleware verifies. operation_id is passed through
+    verbatim; gateway/vehicle identity comes from the verified permit (never body).
+    
+    New internal/service/cloud_reporter.go: NewCloudReporter(baseURL, signerKeyPath),
+    Report() builds the wire body, signs low-S, sets X-Aegis-* headers, POSTs;
+    fails closed on a malformed envelope (non-64-hex op_id), optional/local-only
+    mode keeps a nil reporter so a gateway without cloud config still runs.
+    Config gains optional CloudBaseURL + ExecutionSignerKeyPath
+    (AEGIS_CLOUD_BASE_URL / AEGIS_GATEWAY_EXECUTION_SIGNER_PRIVATE_KEY_PATH).
+    execute() reports best-effort (journal-write first; cloud outage never fails
+    the operation). Record-only: no Eligibility/Capability/Trust/Settlement copy.
+    
+    Verified: gofmt clean, go vet ./... EXIT0, go build ./... EXIT0, full test
+    suite PASS (count=2); new TestCloudReporter* 3/3 PASS including a signature
+    round-trip verified with a strict low-S verifier mirroring the cloud.
+
+ .../internal/config/config.go                      |  26 ++-
+ .../internal/service/cloud_reporter.go             | 231 +++++++++++++++++++++
+ .../internal/service/cloud_reporter_test.go        | 177 ++++++++++++++++
+ .../internal/service/service.go                    |  28 ++-
+ 4 files changed, 453 insertions(+), 9 deletions(-)
