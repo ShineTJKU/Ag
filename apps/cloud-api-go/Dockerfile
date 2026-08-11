@@ -1,7 +1,14 @@
 # Stage 1: Build
 FROM golang:1.24-alpine AS builder
 WORKDIR /app
+# local replace targets ../../packages/* (go.mod replace aegisdrive/canonical
+# and aegisdrive/authorityprotocol => ../../packages/*). Docker build context
+# must include apps/packages at the same relative location or `go mod download`
+# fails with "no such file". Build with:
+#   docker build -f apps/cloud-api-go/Dockerfile --build-context packages=apps/packages apps/cloud-api-go
+# (the --build-context mounts apps/packages at /app/../../packages inside the build).
 COPY go.mod go.sum ./
+COPY --from=packages . ../../packages/
 RUN go mod download
 COPY . .
 RUN CGO_ENABLED=0 GOOS=linux go build -o cloud-api ./cmd/cloud-api

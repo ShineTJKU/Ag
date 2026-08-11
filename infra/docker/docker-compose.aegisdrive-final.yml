@@ -50,6 +50,10 @@ services:
     build:
       context: ../../apps/cloud-api-go
       dockerfile: Dockerfile
+      # go.mod replaces aegisdrive/canonical + authorityprotocol => ../../packages/*
+      # so the build needs apps/packages mounted at the same relative path.
+      additional_contexts:
+        packages: ../../apps/packages
     env_file:
       - ../../configs/env/platform.local.env
     environment:
@@ -69,6 +73,7 @@ services:
       - ../../deploy/contracts:/app/deploy/contracts:ro
       - ../../runtime:/app/runtime
       - ../../reports/GO_FINAL:/app/reports:ro
+      - ../../configs/keys:/app/configs/keys:ro
     networks:
       - default
       - aegisdrive-qbft-net
@@ -302,6 +307,37 @@ services:
       - default
       - aegisdrive-qbft-net
 
+  cloud-projection-worker:
+    # RM2-11 production deployment. Runs the G4-PROJECTION pipeline (ingest ->
+    # idempotent inbox -> domain projector -> MySQL read model) and materialises
+    # the subject-centric governance_subject_projection (governance read model)
+    # the API v2 Governance endpoints / Entity Panorama read.
+    image: aegisdrive-cloud-projection-worker:${AEGIS_IMAGE_TAG:-latest}
+    container_name: aegisdrive-cloud-projection-worker
+    build:
+      context: ../../apps/cloud-workers-go
+      dockerfile: Dockerfile
+    env_file:
+      - ../../configs/env/platform.local.env
+    environment:
+      WORKER_NAME: projection-worker
+      # Default to live Besu finalized-event ingestion so QBFT-finalized events
+      # flow into the read model; falls back to the archived source when the
+      # live chain is quiescent (PROJECTION_SOURCE_MODE can be overridden).
+      PROJECTION_SOURCE_MODE: "besu"
+      PROJECTION_QUERY_ADDR: "0.0.0.0:8201"
+      PROJECTION_GOVERNANCE_INTERVAL_SECONDS: "30"
+      OTA_WORKER_POLL_MS: "2500"
+    entrypoint: ["projection-worker"]
+    depends_on:
+      mysql:
+        condition: service_healthy
+      besu:
+        condition: service_started
+    networks:
+      - default
+      - aegisdrive-qbft-net
+
   redis:
     image: redis:7.4-alpine
     container_name: aegisdrive-redis
@@ -358,10 +394,18 @@ services:
       AEGIS_KERI_VERIFIER_URL: ${AEGIS_KERI_VERIFIER_URL:-http://keri-verifier:8080}
       AEGIS_VEHICLE_ADAPTER: ${AEGIS_VEHICLE_ADAPTER:-simulator}
       AEGIS_GATEWAY_KEY_PROVIDER: ${AEGIS_GATEWAY_KEY_PROVIDER:-file-explicit}
+      # RM2-INT-GWV2 (a2-gateway): Gateway-v2 cloud execution-result reporter wiring.
+      # AEGIS_CLOUD_BASE_URL is the AegisTrust cloud API base the gateway POSTs its
+      # GatewayExecutionResult envelope to; the signer key is the TEST-ONLY P-256
+      # private key (DECISION A) whose matching public key is enrolled as gateway
+      # identity GATEWAY_V2_TEST_001 so the cloud GatewaySignature middleware accepts it.
+      AEGIS_CLOUD_BASE_URL: ${AEGIS_CLOUD_BASE_URL:-http://cloud-api:8000}
+      AEGIS_GATEWAY_EXECUTION_SIGNER_PRIVATE_KEY_PATH: /app/configs/keys/gwv2_exec_result_signer_test.pem
     ports:
       - "8081:8080"
     volumes:
       - gateway-v2-data:/var/lib/aegis
+      - ../../configs/keys:/app/configs/keys:ro
     depends_on:
       cloud-api:
         condition: service_healthy
