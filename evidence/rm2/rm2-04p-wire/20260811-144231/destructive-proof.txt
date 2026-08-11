@@ -1,0 +1,12 @@
+RM2-04P-WIRE destructive proof (RM2_04P_WIRE_PRODUCTION_INGRESS.md §6) — OTA KeyGrant ingress
+Timestamp: 20260811-144231
+
+sequence (real HTTP, real MySQL, real AuthorizationHost):
+  ACTIVE capability (OTA_KEY_GRANT) on gateway G1
+  -> real HTTP key-grant request with signed envelope -> 200 / ALLOW decision persisted (op 11x32)
+  -> OTAProductionFeedbackClosure.SuspendOTAKeyGrant -> capability_heads N+1 = SUSPENDED (CAS)
+  -> same typed request on gateway G2 (identical ACTIVE authority, capability settled N+1)
+  -> Router -> GatewaySignature -> KeyGrant -> AuthorizationHost.CapabilityPort.Resolve(N+1)
+  -> DENY(CAPABILITY_SUSPENDED) 403
+  -> authorization_decisions has NO ALLOW row for the deny operation_id; ota_key_grants has no row for G2
+RESULT: PASS (see tests.txt)

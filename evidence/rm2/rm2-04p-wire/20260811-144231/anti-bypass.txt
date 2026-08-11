@@ -1,0 +1,11 @@
+RM2-04P-WIRE anti-bypass caller scan (read-only; full details in production-callers.md)
+Timestamp: 20260811-144231
+
+OTA KeyGrant handler body reaches h.AuthorizeOperation (authorization_ingress.go)
+before the irreversible GetKeyGrant side effect; the real-HTTP test proves the
+gate fires (BLOCKED on no envelope, ALLOW, DENY after N+1).
+Zero bypass for the OTA KeyGrant ingress.
+
+Honest boundary: the other OTA/DK/V2X mutation handlers are NOT yet gated in this
+increment (see production-callers.md). Full three-domain zero-bypass is a BLOCKED
+remainder requiring the DK/V2X wiring increment.

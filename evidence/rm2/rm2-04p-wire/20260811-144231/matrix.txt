@@ -1,0 +1,12 @@
+RM2-04P-WIRE verification matrix (real HTTP, httptest at real route; no direct host.Authorize)
+Timestamp: 20260811-144231
+
+Scenario                                 | Expected                 | Result
+-----------------------------------------|--------------------------|--------
+ALLOW (fully-ACTIVE authority + signed RM2 envelope) | 200 + ALLOW decision persisted | PASS
+CAPABILITY_SUSPENDED (N+1 settled)      | DENY(CAPABILITY_SUSPENDED) 403, no ALLOW | PASS
+no signed envelope                      | BLOCKED(503), no decision | PASS
+KeyGrant identity guards (regression)   | VEHICLE_ID_MISMATCH / binding checks intact | PASS
+Query endpoints (GET ...) not gated     | unchanged                  | PASS (no gate added)
+destructive proof (see destructive-proof.txt)
+anti-bypass (see production-callers.md)

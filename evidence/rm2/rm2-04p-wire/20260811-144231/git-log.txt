@@ -1,0 +1,3 @@
+b8a9343 docs(governance): RM2-04P-WIRE P0 decision - TypedAuthorization production business-ingress wiring
+515f94b docs(governance): RM2-INT-GWV2 A+ boundary decision - Layer 2 responsibility fix + GWV2-GATE-EXEC
+e3f3061 docs(rm2-int-gwv2): record Layer 2 gap #1 build fix + gap #2/3 BLOCKED findings
