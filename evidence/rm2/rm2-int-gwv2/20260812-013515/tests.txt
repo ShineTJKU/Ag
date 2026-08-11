@@ -1,0 +1,5 @@
+=== TESTS ===
+gateway-go live driver built (see e2e.txt step 2) + authorityprotocol module offline:
+authorityprotocol go test rc=0
+canonical go test rc=0
+canonical go vet rc=0

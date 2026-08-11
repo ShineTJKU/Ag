@@ -1,0 +1,39 @@
+=== GATEWAY-V2 (live 8081 production interface) ===
+/health/live:
+{"live":true}
+ [http=200]
+/health/ready:
+{"ready":true,"checks":[]}
+ [http=200]
+operations ingress GET (expect 405):
+405
+--- Domain OTA ---
+op_id=a22313d14e6e713f92e73ad87494fdc0896694a44964ad46371d25599f6b5be8 domain=OTA action=install actor_aid=DLYJVVBm00FL_cevcPG_rxn1FZV3F4-EzLqm7fUqCrai
+posting 1841 bytes to http://127.0.0.1:8081/api/v2/gateway/operations
+HTTP 202
+{"execution_result":{"operation_id":"a22313d14e6e713f92e73ad87494fdc0896694a44964ad46371d25599f6b5be8","domain":"OTA","state":"EXECUTED","execution_provider":"SIMULATED","execution_outcome":"INSTALLED","execution_evidence":{"attestor":"simulated-ecu","payload_digest_marker":"0xa22313d14e6e713f92e73ad87494fdc0896694a44964ad46371d25599f6b5be8","provider":"SIMULATED","release_id":"release-42","target_slot":"B","verified":true},"executed_at":"2026-08-11T17:36:50.457517703Z","transition_candidates":["EVIDENCED"]},"operation":{"operation_id":"a22313d14e6e713f92e73ad87494fdc0896694a44964ad46371d25599f6b5be8","domain":"OTA","action":"install","resource_id":"release-42","nonce":"nonce-live-4964ad46371d25599f6b","state":"RECEIVED","created_at":"2026-08-11T17:36:50Z","updated_at":"2026-08-11T17:36:50Z"}}
+
+PASS: envelope+permit accepted, executed state=EXECUTED provider=SIMULATED outcome=INSTALLED
+  [rc=0]
+--- Domain DIGITAL_KEY ---
+op_id=c2e24cd1c6431bd88e310a39b1cfd85d12387211de490424ec8b12b13caedebd domain=DIGITAL_KEY action=unlock actor_aid=DLYJVVBm00FL_cevcPG_rxn1FZV3F4-EzLqm7fUqCrai
+posting 1845 bytes to http://127.0.0.1:8081/api/v2/gateway/operations
+HTTP 202
+{"execution_result":{"operation_id":"c2e24cd1c6431bd88e310a39b1cfd85d12387211de490424ec8b12b13caedebd","domain":"DIGITAL_KEY","state":"EXECUTED","execution_provider":"SIMULATED","execution_outcome":"UNLOCK","execution_evidence":{"counter":1,"key_id":"","outcome":"UNLOCK_OK","provider":"SIMULATED","receipt_id":"c2e24cd1c6431bd88e310a39b1cfd85d12387211de490424ec8b12b13caedebd:1"},"executed_at":"2026-08-11T17:36:51.508922545Z","transition_candidates":["EVIDENCED"]},"operation":{"operation_id":"c2e24cd1c6431bd88e310a39b1cfd85d12387211de490424ec8b12b13caedebd","domain":"DIGITAL_KEY","action":"unlock","resource_id":"key-7","nonce":"nonce-live-de490424ec8b12b13cae","state":"RECEIVED","created_at":"2026-08-11T17:36:51Z","updated_at":"2026-08-11T17:36:51Z"}}
+
+PASS: envelope+permit accepted, executed state=EXECUTED provider=SIMULATED outcome=UNLOCK
+  [rc=0]
+--- Domain V2X ---
+op_id=ec4e4fa39baaad4fbf3544ad688b3dad189d1a5ff0a1160c11519e9e62eaaaef domain=V2X action=publish actor_aid=DLYJVVBm00FL_cevcPG_rxn1FZV3F4-EzLqm7fUqCrai
+posting 1837 bytes to http://127.0.0.1:8081/api/v2/gateway/operations
+HTTP 202
+{"execution_result":{"operation_id":"ec4e4fa39baaad4fbf3544ad688b3dad189d1a5ff0a1160c11519e9e62eaaaef","domain":"V2X","state":"EXECUTED","execution_provider":"SIMULATED","execution_outcome":"V2X_CONFIRMED","execution_evidence":{"broadcast_ref":"simulated-bsmtms-noop","epoch":1,"location_lat":"UNKNOWN","location_lon":"UNKNOWN","provider":"SIMULATED","pseudonym":"ec4e4fa39baaad4fbf3544ad688b3dad189d1a5ff0a1160c11519e9e62eaaaef","rate_hz":"0.0"},"executed_at":"2026-08-11T17:36:52.583669596Z","transition_candidates":["EVIDENCED"]},"operation":{"operation_id":"ec4e4fa39baaad4fbf3544ad688b3dad189d1a5ff0a1160c11519e9e62eaaaef","domain":"V2X","action":"publish","resource_id":"pseudo-1","nonce":"nonce-live-f0a1160c11519e9e62ea","state":"RECEIVED","created_at":"2026-08-11T17:36:52Z","updated_at":"2026-08-11T17:36:52Z"}}
+
+PASS: envelope+permit accepted, executed state=EXECUTED provider=SIMULATED outcome=V2X_CONFIRMED
+  [rc=0]
+--- gateway-v2 container log (cloud reporter) ---
+2026/08/11 17:35:21 INFO cloud: execution result reported op=7c8d79f3e746e621b5c5d78566e41307628bb1d187a3f6a1d985658a38daab48 state=EXECUTED status=200
+2026/08/11 17:35:21 INFO cloud: execution result reported op=7a623c3524f8da84fdefacfb23303ff68ebf34ef510d18c9e78db4f9b618e49a state=EXECUTED status=200
+2026/08/11 17:36:50 INFO cloud: execution result reported op=a22313d14e6e713f92e73ad87494fdc0896694a44964ad46371d25599f6b5be8 state=EXECUTED status=200
+2026/08/11 17:36:51 INFO cloud: execution result reported op=c2e24cd1c6431bd88e310a39b1cfd85d12387211de490424ec8b12b13caedebd state=EXECUTED status=200
+2026/08/11 17:36:52 INFO cloud: execution result reported op=ec4e4fa39baaad4fbf3544ad688b3dad189d1a5ff0a1160c11519e9e62eaaaef state=EXECUTED status=200

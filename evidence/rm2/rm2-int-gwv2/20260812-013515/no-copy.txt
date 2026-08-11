@@ -1,0 +1,8 @@
+=== NO-COPY (Gateway-v2 MUST NOT replicate Eligibility/Capability/Trust/Settlement) ===
+1. grep gateway-go non-test source for duplicated authority logic:
+C:\Users\29170\Desktop\AegisDrive\apps\aegistrust-gateway-go\internal\execution\result.go:76: func (r GatewayExecutionResult) VerifiedCanTransitionTo(next protocol.OperationState) bool {
+C:\Users\29170\Desktop\AegisDrive\apps\aegistrust-gateway-go\internal\journal\journal.go:147: func (j *Journal) Transition(ctx context.Context, operationID string, to protocol.OperationState, reason string, now time.Time) error {
+C:\Users\29170\Desktop\AegisDrive\apps\aegistrust-gateway-go\internal\v2x\v2x.go:198: // ApplySettlement is authoritative feedback; a LOWER_TRUST transition scales
+2. Analysis: the 3 config/authorityprotocol state-machine helpers (result.go VerifiedCanTransitionTo, journal.go Transition) use the SHARED authorityprotocol package, not duplicated logic.
+   internal/v2x ApplySettlement (v2x.go:200) is a PRE-EXISTING component (commit fb42230), NOT added by this task's WP delta; flagged for auditor adjudication (c3).
+3. This WP's delta (execution plane + 8081 ingress + cloud reporter + live driver) adds ZERO new Eligibility/Capability/Trust/Settlement logic.

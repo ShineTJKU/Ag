@@ -1,0 +1,165 @@
+=== GIT ===
+main
+5ae3093 feat(tools): add e2e_gateway_v2_integration_test.py Layer 2 driver + live-stack evidence (7 PASS / 2 FAIL honest: gateway-go offline module cache + KERI ACTIVE seed blocked)
+f133da7 docs(evidence): RM2-INT-GWV2 WP2(b)-2 CUTOVER env verification - full live stack assembled (cloud-api image + proxy fix + gateway enrollment + gateway-v2 listen 8081)
+6f0fec4 fix(infra): correct packages build-context path (repo-root packages/, not apps/packages)
+536f8bb fix(infra): cloud-api build-context for local replace packages/* (unblocks 3-domain CUTOVER)
+df50d57 docs(evidence): record RM2-INT-GWV2 WP2(b) CUTOVER attempt + cloud-api Dockerfile blocker (eed3124)
+eed3124 chore(aegistrust-gateway-go): Dockerfile.gateway-v2 proxy passthrough for module download
+ba121f2 docs(evidence): record RM2-INT-GWV2 WP2(a2-gateway) gateway cloud reporter (81e3750)
+81e3750 feat(aegistrust-gateway-go): add Gateway-v2 cloud execution-result reporter (a2)
+--- status (relevant) ---
+ M apps/cloud-api-go/cloud-api
+ M apps/cloud-api-go/internal/http/router.go
+ M apps/cloud-api-go/internal/infrastructure/migrations/migrations.go
+ M apps/cloud-api-go/internal/infrastructure/migrations/migrations_identity_test.go
+ M apps/cloud-api-go/internal/infrastructure/migrations/up68_integration_test.go
+ M apps/cloud-api-go/internal/infrastructure/migrations/up69_integration_test.go
+ M apps/cloud-api-go/internal/infrastructure/migrations/up72_integration_test.go
+ M apps/cloud-api-go/internal/infrastructure/migrations/up72_livecheck_test.go
+ M apps/cloud-api-go/internal/infrastructure/migrations/up72_migration_test.go
+ M apps/cloud-api-go/internal/infrastructure/migrations/up75_integration_test.go
+ M apps/cloud-api-go/internal/infrastructure/migrations/up76_integration_test.go
+ M apps/cloud-api-go/internal/infrastructure/migrations/up77_integration_test.go
+ M apps/cloud-api-go/internal/infrastructure/migrations/up78_integration_test.go
+ M apps/cloud-api-go/internal/infrastructure/migrations/up79_integration_test.go
+ M apps/cloud-api-go/internal/infrastructure/migrations/up80.go
+ M apps/cloud-api-go/internal/infrastructure/migrations/up80_integration_test.go
+ M apps/cloud-api-go/internal/infrastructure/migrations/up81.go
+ M apps/cloud-api-go/internal/infrastructure/migrations/up81_integration_test.go
+ M apps/cloud-api-go/internal/infrastructure/migrations/up82.go
+ M apps/cloud-api-go/internal/infrastructure/migrations/up82_integration_test.go
+ M apps/cloud-api-go/internal/infrastructure/migrations/up85.go
+ M apps/cloud-api-go/internal/infrastructure/migrations/up85_integration_test.go
+ M apps/cloud-workers-go/cmd/projection-worker/main.go
+ M apps/cloud-workers-go/internal/config/config.go
+ M apps/cloud-workers-go/internal/config/projection.go
+ M apps/console-web/src/api/governance.ts
+ M apps/console-web/src/views/audit/EntityPanoramaView.vue
+ M automotive/aaos-product/aegisdrive/AndroidProducts.mk
+ D automotive/aaos-product/aegisdrive/BoardConfig.mk
+ M contracts/artifacts/@openzeppelin/contracts/access/AccessControl.sol/AccessControl.dbg.json
+ M contracts/artifacts/@openzeppelin/contracts/access/IAccessControl.sol/IAccessControl.dbg.json
+ M contracts/artifacts/@openzeppelin/contracts/utils/Context.sol/Context.dbg.json
+ M contracts/artifacts/@openzeppelin/contracts/utils/introspection/ERC165.sol/ERC165.dbg.json
+ M contracts/artifacts/@openzeppelin/contracts/utils/introspection/IERC165.sol/IERC165.dbg.json
+ D contracts/artifacts/build-info/1c539a45c4e87037ee37cd29e4eb0884.json
+ D contracts/artifacts/build-info/2d98bdb1b023ded0fd15af7f7c5f3def.json
+ M contracts/artifacts/contracts/AuthorizationAuditRegistry.sol/AuthorizationAuditRegistry.dbg.json
+ M contracts/artifacts/contracts/DigitalKeyAccessEvidenceRegistry.sol/DigitalKeyAccessEvidenceRegistry.dbg.json
+ M contracts/artifacts/contracts/DigitalKeyRegistry.sol/DigitalKeyRegistry.dbg.json
+ M contracts/artifacts/contracts/EntityIdentityRegistry.sol/EntityIdentityRegistry.dbg.json
+ M contracts/artifacts/contracts/EventAuditLog.sol/EventAuditLog.dbg.json
+ M contracts/artifacts/contracts/FirmwareReleaseRegistry.sol/FirmwareReleaseRegistry.dbg.json
+ M contracts/artifacts/contracts/GatewayEvidenceAnchorRegistry.sol/GatewayEvidenceAnchorRegistry.dbg.json
+ M contracts/artifacts/contracts/OtaAccessGrantRegistry.sol/OtaAccessGrantRegistry.dbg.json
+ M contracts/artifacts/contracts/OtaAccessGrantRegistry.sol/OtaAccessGrantRegistry.json
+ M contracts/artifacts/contracts/V2XEventEvidenceRegistry.sol/V2XEventEvidenceRegistry.dbg.json
+ M contracts/artifacts/contracts/V2XTrustRegistry.sol/V2XTrustRegistry.dbg.json
+ M contracts/cache/solidity-files-cache.json
+ M tools/e2e_gateway_v2_integration_test.py
+?? apps/aaos-cockpit/.gradle/
+?? apps/aaos-cockpit/.idea/
+?? apps/aaos-cockpit/local.properties
+?? apps/aegistrust-gateway-go/cmd/gwv2-live-e2e/
+?? apps/cloud-api-go/internal/application/projectionquery/
+?? apps/cloud-api-go/internal/http/handlers/api_v2_projection.go
+?? apps/cloud-api-go/internal/http/handlers/api_v2_projection_integration_test.go
+?? apps/cloud-api-go/internal/infrastructure/migrations/up94.go
+?? apps/cloud-api-go/internal/infrastructure/migrations/up94_integration_test.go
+?? apps/cloud-workers-go/internal/projection/governance.go
+?? apps/cloud-workers-go/internal/projection/governance_integration_test.go
+?? apps/cloud-workers-go/internal/research/g8/g8-out/
+?? apps/gateway-cpp/build-rm2-08c/
+?? apps/gateway-cpp/build-rm2-08d/
+?? apps/gateway-cpp/build-rm2-08e/
+?? apps/gateway-cpp/build-rm2-08g/
+?? apps/gateway-cpp/src/_p3.txt
+?? automotive/aaos-product/aegisdrive/aegisdrive_car_x86_64/
+?? automotive/aaos-product/probes/
+?? docs/project-history/RM2-00B_G0_freeze_checklist.md
+?? docs/project-history/RM2-00B_RTM.md
+?? docs/project-history/RM2-00B_migration_plan.md
+?? docs/reports/aaos_systemui_target_inventory.md
+?? evidence/current/TASK-049-AAOS-NATIVE-PRODUCT-BUILD/20260811T002000Z/
+?? evidence/current/TASK-049-AAOS-NATIVE-PRODUCT-BUILD/build-20260811-183118-r2/
+?? evidence/current/TASK-050-AAOS-DEPENDENCY-CLOSURE/
+?? evidence/current/supervisor-inspect/
+?? evidence/customer-acceptance/
+?? evidence/rm2/dashboard/
+?? evidence/rm2/rm2-00b/
+?? evidence/rm2/rm2-04p-wire/audit-round-1/
+?? evidence/rm2/rm2-04p-wire/audit-round-2/
+?? evidence/rm2/rm2-04p-wire/audit-round-3/
+?? evidence/rm2/rm2-04p-wire/audit-round-4/
+?? evidence/rm2/rm2-06/20260809-174051/
+?? evidence/rm2/rm2-06c/
+?? evidence/rm2/rm2-07f/CURRENT_TS.txt
+?? evidence/rm2/rm2-08a/20260810-blocked-migration-slot/
+?? evidence/rm2/rm2-08g/
+?? evidence/rm2/rm2-08h/20260810-223305/
+?? evidence/rm2/rm2-11/20260811-103207/
+?? evidence/rm2/rm2-final/
+?? evidence/rm2/rm2-g3/
+?? evidence/rm2/rm2-int-gwv2/20260812-013515/
+?? evidence/rm2/rm2-int-gwv2/LATEST_TS.txt
+?? evidence/supervisor/
+?? evidence/v29/supervisor/supervisor-report-20260809-0925.md
+?? evidence/v29/supervisor/supervisor-report-20260809-0935.md
+?? evidence/v29/supervisor/supervisor-report-20260809-0948.md
+?? evidence/v29/supervisor/supervisor-report-20260809-0951.md
+?? evidence/v29/supervisor/supervisor-report-20260809-1014.md
+?? evidence/v29/supervisor/supervisor-report-20260809-1022.md
+?? evidence/v29/supervisor/supervisor-report-20260809-1044.md
+?? evidence/v29/supervisor/supervisor-report-20260809-1052.md
+?? evidence/v29/supervisor/supervisor-report-20260809-1105.md
+?? evidence/v29/supervisor/supervisor-report-20260809-1113.md
+?? evidence/v29/supervisor/supervisor-report-20260809-1122.md
+?? evidence/v29/supervisor/supervisor-report-20260809-1133.md
+?? evidence/v29/supervisor/supervisor-report-20260809-1141.md
+?? evidence/v29/supervisor/supervisor-report-20260809-1153.md
+?? evidence/v29/supervisor/supervisor-report-20260809-1212.md
+?? evidence/v29/supervisor/supervisor-report-20260809-1222.md
+?? evidence/v29/supervisor/supervisor-report-20260809-1232.md
+?? evidence/v29/supervisor/supervisor-report-20260809-1241.md
+?? evidence/v29/supervisor/supervisor-report-20260809-1251.md
+?? evidence/v29/supervisor/supervisor-report-20260809-1308.md
+?? evidence/v29/supervisor/supervisor-report-20260809-1311.md
+?? evidence/v29/supervisor/supervisor-report-20260809-1322.md
+?? evidence/v29/supervisor/supervisor-report-20260809-1332.md
+?? evidence/v29/supervisor/supervisor-report-20260809-1342.md
+?? evidence/v29/trustbase/g1-audit/
+?? infra/docker/build1.err
+?? infra/docker/docker-compose.gwv2-test-override.yml
+?? scripts/supervisor-board-state.py
+?? scripts/supervisor-inspect-runs.py
+?? scripts/supervisor-schema.py
+?? scripts/verification/aaos_systemui_inventory.ps1
+?? tasks/active/RM2-07D-PERMIT.md
+?? tasks/active/RM2-07E-ACCEPT-RECHECK.md
+?? tasks/active/RM2-07F-FIRST-STEP.md
+?? tasks/active/RM2-07G-FULL-E2E.md
+?? tasks/authorized/TASK-050-AAOS-DEPENDENCY-CLOSURE.md
+?? tools/_supervisor_blocked.py
+?? tools/_supervisor_inspect.py
+?? tools/_supervisor_schema.py
+?? tools/_supervisor_verify.py
+?? tools/e2e_api_v2_projection_test.py
+?? tools/rm2_dashboard.py
+?? tools/supervisor_all.py
+?? tools/supervisor_blocked.py
+?? tools/supervisor_comments.py
+?? tools/supervisor_inspect.py
+?? tools/supervisor_inspect_0801.py
+?? tools/supervisor_inspect_0802.py
+?? tools/supervisor_inspect_0803.py
+?? tools/supervisor_patrol.py
+?? tools/supervisor_patrol2.py
+?? tools/supervisor_patrol3.py
+?? tools/supervisor_patrol_rm2.py
+?? tools/supervisor_patrol_rm2_detail.py
+?? tools/supervisor_patrol_rm2_gwv2.py
+?? tools/supervisor_patrol_tmp.py
+?? tools/supervisor_probe_20260810.py
+?? tools/supervisor_runs.py
+?? tools/supervisor_schema.py

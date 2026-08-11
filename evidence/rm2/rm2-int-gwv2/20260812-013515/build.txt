@@ -1,0 +1,14 @@
+=== BUILD ===
+driver (real authorityprotocol) offline build:
+driver build rc=0
+authorityprotocol module offline build:
+authorityprotocol build rc=0
+authorityprotocol vet rc=0
+driver vet rc=0
+driver gofmt rc=0 (0=clean)
+full gateway-go service module offline build (known network constraint):
+go: finding module for package modernc.org/sqlite
+internal\journal\journal.go:12:2: cannot find module providing package modernc.org/sqlite: module lookup disabled by GOPROXY=off
+FULL_SERVICE_BUILD_BLOCKED=OFFLINE_MODULE_CACHE (modernc.org/libc@v1.67.6/.mathutil/memory SOURCE absent from module cache; proxy.golang.org unreachable). Known network constraint (team-lead recorded); full gateway-go plane verified green in prior WP2 run when network was up. NOT a code regression.
+cloud-api-go build rc=0
+cloud-api-go handlers vet rc=0
