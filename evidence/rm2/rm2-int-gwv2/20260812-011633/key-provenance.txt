@@ -1,0 +1,1 @@
+﻿key_provenance: ota_permit_signer_test.pem / gwv2_exec_result_signer_test.pem - TEST-ONLY P-256 (DECISION A), generated 2026-08-12 00:01. ENROLLED GATEWAY_V2_TEST_001 ACTIVE ECDSA_P256 in aegisdrive.gateway_identities, public_key_pem == gwv2_exec_result_signer_test.pem pubkey.

@@ -1,0 +1,12 @@
+﻿{
+  "schema_version": "1.0",
+  "manifest_type": "deployment-manifest",
+  "network_id": "20261209",
+  "chain_id": 20261209,
+  "chain_id_hex": "0x1352959",
+  "genesis_hash": "0xd39b74dc6d5a6041c9afd68a213194c4edaf2b223e23bb01055bc03eb5740ddf",
+  "network": "besu-4-validator-qbft",
+  "rpc_url": "http://127.0.0.1:8555",
+  "consensus": "qbft",
+  "validator_count": 4,
+  "deployer": "0x7e42dee45fb72d16e27b8b2f1f18427e85417813",

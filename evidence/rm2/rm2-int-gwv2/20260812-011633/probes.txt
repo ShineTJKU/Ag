@@ -1,0 +1,4 @@
+﻿execution-result unsigned probe: HTTP 401 (fail-closed)
+gateway-v2 /health: 404 (no route)
+gateway-v2 POST /api/v2/gateway/operations: 405 (route exists)
+cloud-api /health: 200 healthy (chain 20261209 @0x1d82e, db healthy, minio healthy)
