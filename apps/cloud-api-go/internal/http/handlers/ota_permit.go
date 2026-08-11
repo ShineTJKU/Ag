@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"aegisdrive/cloud-api-go/internal/authorityruntime"
+	"aegisdrive/cloud-api-go/internal/authorization"
 	"aegisdrive/cloud-api-go/internal/http/response"
 )
 
@@ -83,18 +84,19 @@ func (h *Handlers) RecordVehiclePreState(w http.ResponseWriter, r *http.Request)
 
 // OTPermitRequest is the body for POST /api/v1/ota/permit/issue.
 type OTPermitRequest struct {
-	PermitID                string   `json:"permit_id"`
-	OperationID             string   `json:"operation_id"`
-	AuthorizationDecisionID string   `json:"authorization_decision_id"`
-	TargetECUID             string   `json:"target_ecu_id"`
-	ReleaseID               string   `json:"release_id"`
-	ReleaseApprovalID       string   `json:"release_approval_id"`
-	PreStateID              string   `json:"pre_state_id"`
-	SupplierID              string   `json:"supplier_id"`
-	OEMApproverID           string   `json:"oem_approver_id"`
-	PolicyVersion           string   `json:"policy_version"`
-	BindingVersions         []string `json:"binding_versions"`
-	Restrictions            []string `json:"restrictions"`
+	PermitID                string                `json:"permit_id"`
+	OperationID             string                `json:"operation_id"`
+	AuthorizationDecisionID string                `json:"authorization_decision_id"`
+	TargetECUID             string                `json:"target_ecu_id"`
+	ReleaseID               string                `json:"release_id"`
+	ReleaseApprovalID       string                `json:"release_approval_id"`
+	PreStateID              string                `json:"pre_state_id"`
+	SupplierID              string                `json:"supplier_id"`
+	OEMApproverID           string                `json:"oem_approver_id"`
+	PolicyVersion           string                `json:"policy_version"`
+	BindingVersions         []string              `json:"binding_versions"`
+	Restrictions            []string              `json:"restrictions"`
+	AuthorizationEnvelope   *OperationRM2Envelope `json:"authorization_envelope,omitempty"`
 }
 
 // IssueOTAPermit issues an unambiguous, signed OTAPermit (RM2-07D 必须实现 #2/#3/#4/#5).
@@ -104,6 +106,44 @@ func (h *Handlers) IssueOTAPermit(w http.ResponseWriter, r *http.Request) {
 		response.Error(w, r, http.StatusBadRequest, "VALIDATION_ERROR", "invalid request body")
 		return
 	}
+
+	// ===== RM2-04P-WIRE (DECISION-B + scope ruling): OTA_PERMIT_ISSUE is a
+	// governed domain business action and MUST pass the single production
+	// AuthorizationHost BEFORE any irreversible permit issuance. The actor/
+	// resource (gateway/vehicle) are resolved from the bound pre-state record
+	// (ota_pre_state_snapshots), matching how IssuePermit itself resolves them.
+	// The caller presents the signed RM2 SignedOperationEnvelope (OTA_PERMIT_ISSUE,
+	// ota domain). A missing/malformed/unsigned envelope is BLOCKED (fail-closed),
+	// never a fabricated ALLOW; a DENY/FREEZE/BLOCKED fails closed and no permit is
+	// signed or persisted. No Control/Eligibility/Capability/Trust/Risk judgement is
+	// replicated here (AuthorityRuntime owns that).
+	gateGW, gateVeh := "", ""
+	if payload.PreStateID != "" {
+		_ = h.DB.QueryRowContext(r.Context(),
+			`SELECT vehicle_id, gateway_id FROM ota_pre_state_snapshots WHERE pre_state_id = ? LIMIT 1`,
+			payload.PreStateID).Scan(&gateVeh, &gateGW)
+	}
+	if gateGW == "" || gateVeh == "" {
+		response.ErrorDetail(w, r, http.StatusServiceUnavailable, "BLOCKED",
+			"ota permit authorization unavailable", "DEPENDENCY_UNAVAILABLE",
+			"cannot resolve vehicle/gateway from pre-state for OTA_PERMIT_ISSUE gate")
+		return
+	}
+	if authRes, authErr := h.authorizeOperation(
+		r.Context(),
+		operationIDFromWire(keyGrantEnvelopeOpID(payload.AuthorizationEnvelope)),
+		authorization.ActionOTAPermitIssue,
+		gateGW, gateVeh, "ota",
+		payload.AuthorizationEnvelope,
+	); authErr != nil {
+		slog.Error("ota permit typed authorization error", "err", authErr.Error())
+		response.ErrorDetail(w, r, http.StatusServiceUnavailable, "BLOCKED",
+			"ota permit authorization unavailable", "DEPENDENCY_UNAVAILABLE", authErr.Error())
+		return
+	} else if writeAuthorizationFailure(w, r, authRes) {
+		return
+	}
+
 	gate := &authorityruntime.OTAPermitGate{DB: h.DB, Signer: h.OTAPermitSigner}
 	res, err := gate.IssuePermit(r.Context(), authorityruntime.OTAPermitIssuerParams{
 		PermitID: payload.PermitID, OperationID: payload.OperationID,

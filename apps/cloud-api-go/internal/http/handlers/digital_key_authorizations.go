@@ -4,12 +4,14 @@ import (
 	"database/sql"
 	"encoding/json"
 	"fmt"
+	"log/slog"
 	"net/http"
 	"strings"
 	"time"
 
 	"github.com/go-chi/chi/v5"
 
+	"aegisdrive/cloud-api-go/internal/authorization"
 	"aegisdrive/cloud-api-go/internal/http/response"
 )
 
@@ -30,14 +32,15 @@ import (
 // scopes, and optional valid_from / valid_until. Status defaults to ACTIVE.
 func (h *Handlers) CreateDigitalKeyAuthorization(w http.ResponseWriter, r *http.Request) {
 	var payload struct {
-		AuthorizationID string   `json:"authorization_id"`
-		KeyID           string   `json:"key_id"`
-		SubjectID       string   `json:"subject_id"`
-		VehicleID       string   `json:"vehicle_id"`
-		GatewayID       string   `json:"gateway_id"`
-		Scopes          []string `json:"scopes"`
-		ValidFrom       string   `json:"valid_from"`
-		ValidUntil      string   `json:"valid_until"`
+		AuthorizationID       string                `json:"authorization_id"`
+		KeyID                 string                `json:"key_id"`
+		SubjectID             string                `json:"subject_id"`
+		VehicleID             string                `json:"vehicle_id"`
+		GatewayID             string                `json:"gateway_id"`
+		Scopes                []string              `json:"scopes"`
+		ValidFrom             string                `json:"valid_from"`
+		ValidUntil            string                `json:"valid_until"`
+		AuthorizationEnvelope *OperationRM2Envelope `json:"authorization_envelope,omitempty"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&payload); err != nil {
 		response.Error(w, r, http.StatusBadRequest, "VALIDATION_ERROR", "invalid request body")
@@ -51,6 +54,36 @@ func (h *Handlers) CreateDigitalKeyAuthorization(w http.ResponseWriter, r *http.
 		response.Error(w, r, http.StatusBadRequest, "VALIDATION_ERROR", "vehicle_id is required")
 		return
 	}
+
+	// ===== RM2-04P-WIRE (DECISION-B + scope ruling): DK_ISSUE is a governed
+	// domain business action and MUST pass the single production AuthorizationHost
+	// BEFORE the irreversible authorization INSERT. DECISION-A's "admin/ops keep
+	// JWT/RBAC" exemption does NOT apply here — issuing a Digital Key authorization
+	// is a domain business action, not management CRUD. The caller (the C++ Gateway
+	// acting for the actor, or a signing rig on its behalf) presents the signed RM2
+	// SignedOperationEnvelope (DK_ISSUE, digital-key domain); the actor/resource are
+	// the gateway/vehicle carried in the request. A missing/malformed/unsigned
+	// envelope is BLOCKED (fail-closed), never a fabricated ALLOW; a
+	// DENY/FREEZE/BLOCKED fails closed and no authorization row + no operator audit
+	// row is written. No Control/Eligibility/Capability/Trust/Risk judgement is
+	// replicated here (AuthorityRuntime owns that).
+	authRes, authErr := h.authorizeOperation(
+		r.Context(),
+		operationIDFromWire(keyGrantEnvelopeOpID(payload.AuthorizationEnvelope)),
+		authorization.ActionDKIssue,
+		payload.GatewayID, payload.VehicleID, "digital_key",
+		payload.AuthorizationEnvelope,
+	)
+	if authErr != nil {
+		slog.Error("dk issue typed authorization error", "err", authErr.Error())
+		response.ErrorDetail(w, r, http.StatusServiceUnavailable, "BLOCKED",
+			"dk issue authorization unavailable", "DEPENDENCY_UNAVAILABLE", authErr.Error())
+		return
+	}
+	if writeAuthorizationFailure(w, r, authRes) {
+		return
+	}
+
 	if payload.AuthorizationID == "" {
 		payload.AuthorizationID = fmt.Sprintf("DKA-%d-%s", time.Now().Unix(), payload.KeyID)
 	}

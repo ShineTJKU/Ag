@@ -3,6 +3,7 @@ package handlers
 import (
 	"encoding/json"
 	"errors"
+	"log/slog"
 	"net/http"
 	"strconv"
 	"time"
@@ -10,6 +11,7 @@ import (
 	"github.com/go-chi/chi/v5"
 
 	"aegisdrive/cloud-api-go/internal/application/digitalkeyopssvc"
+	"aegisdrive/cloud-api-go/internal/authorization"
 	"aegisdrive/cloud-api-go/internal/http/response"
 )
 
@@ -56,20 +58,50 @@ func (h *Handlers) CreateDigitalKeyOpsRequest(w http.ResponseWriter, r *http.Req
 		return
 	}
 	var payload struct {
-		RequestID       string     `json:"request_id"`
-		VehicleID       string     `json:"vehicle_id"`
-		GatewayID       string     `json:"gateway_id"`
-		RequesterID     string     `json:"requester_id"`
-		DeviceID        string     `json:"device_id"`
-		RequestedScopes []string   `json:"requested_scopes"`
-		ValidFrom       *time.Time `json:"valid_from"`
-		ValidUntil      time.Time  `json:"valid_until"`
-		Reason          string     `json:"reason"`
+		RequestID             string                `json:"request_id"`
+		VehicleID             string                `json:"vehicle_id"`
+		GatewayID             string                `json:"gateway_id"`
+		RequesterID           string                `json:"requester_id"`
+		DeviceID              string                `json:"device_id"`
+		RequestedScopes       []string              `json:"requested_scopes"`
+		ValidFrom             *time.Time            `json:"valid_from"`
+		ValidUntil            time.Time             `json:"valid_until"`
+		Reason                string                `json:"reason"`
+		AuthorizationEnvelope *OperationRM2Envelope `json:"authorization_envelope,omitempty"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&payload); err != nil {
 		response.Error(w, r, http.StatusBadRequest, "VALIDATION_ERROR", "invalid request body")
 		return
 	}
+
+	// ===== RM2-04P-WIRE (DECISION-B + scope ruling): DK_CONTROL is a governed
+	// domain business action and MUST pass the single production AuthorizationHost
+	// BEFORE the irreversible ops-request INSERT. DECISION-A's "admin/ops keep
+	// JWT/RBAC" exemption does NOT apply to a domain business action like creating a
+	// Digital Key control request. The caller presents the signed RM2
+	// SignedOperationEnvelope (DK_CONTROL, digital-key domain); the actor/resource are
+	// the gateway/vehicle carried in the request. A missing/malformed/unsigned
+	// envelope is BLOCKED (fail-closed), never a fabricated ALLOW; a
+	// DENY/FREEZE/BLOCKED fails closed and no request row is written. No
+	// Control/Eligibility/Capability/Trust/Risk judgement is replicated here
+	// (AuthorityRuntime owns that).
+	authRes, authErr := h.authorizeOperation(
+		r.Context(),
+		operationIDFromWire(keyGrantEnvelopeOpID(payload.AuthorizationEnvelope)),
+		authorization.ActionDKControl,
+		payload.GatewayID, payload.VehicleID, "digital_key",
+		payload.AuthorizationEnvelope,
+	)
+	if authErr != nil {
+		slog.Error("dk control typed authorization error", "err", authErr.Error())
+		response.ErrorDetail(w, r, http.StatusServiceUnavailable, "BLOCKED",
+			"dk control authorization unavailable", "DEPENDENCY_UNAVAILABLE", authErr.Error())
+		return
+	}
+	if writeAuthorizationFailure(w, r, authRes) {
+		return
+	}
+
 	rd, err := h.DigitalKeyOpsSvc.CreateRequest(r.Context(), h.DB, digitalkeyopssvc.CreateRequestInput{
 		RequestID:       payload.RequestID,
 		VehicleID:       payload.VehicleID,
@@ -122,14 +154,52 @@ func (h *Handlers) DecideDigitalKeyOpsRequest(w http.ResponseWriter, r *http.Req
 		return
 	}
 	var payload struct {
-		Decision       string `json:"decision"`
-		DecidedBy      string `json:"decided_by"`
-		DecisionReason string `json:"decision_reason"`
+		Decision              string                `json:"decision"`
+		DecidedBy             string                `json:"decided_by"`
+		DecisionReason        string                `json:"decision_reason"`
+		AuthorizationEnvelope *OperationRM2Envelope `json:"authorization_envelope,omitempty"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&payload); err != nil {
 		response.Error(w, r, http.StatusBadRequest, "VALIDATION_ERROR", "invalid request body")
 		return
 	}
+
+	// ===== RM2-04P-WIRE (DECISION-B + scope ruling): DK_UNLOCK is a governed
+	// domain business action and MUST pass the single production AuthorizationHost
+	// BEFORE the irreversible request decision + grant side effects. DECISION-A's
+	// "admin/ops keep JWT/RBAC" exemption does NOT apply to a domain business action
+	// like deciding a Digital Key request. The actor/resource (gateway/vehicle) are
+	// resolved from the request record; the caller (the C++ Gateway acting for the
+	// actor, or a signing rig on its behalf) presents the signed RM2
+	// SignedOperationEnvelope (DK_UNLOCK, digital-key domain). A
+	// missing/malformed/unsigned envelope is BLOCKED (fail-closed), never a
+	// fabricated ALLOW; a DENY/FREEZE/BLOCKED fails closed and no decision/grant row
+	// is written. No Control/Eligibility/Capability/Trust/Risk judgement is
+	// replicated here (AuthorityRuntime owns that).
+	gateGW, gateVeh := "", ""
+	if cur, lerr := h.DigitalKeyOpsSvc.GetRequestDetail(r.Context(), h.DB, requestID); lerr == nil {
+		gateGW, gateVeh = cur.GatewayID, cur.VehicleID
+	}
+	if gateGW == "" || gateVeh == "" {
+		response.ErrorDetail(w, r, http.StatusServiceUnavailable, "BLOCKED",
+			"dk unlock authorization unavailable", "DEPENDENCY_UNAVAILABLE", "cannot resolve request gateway/vehicle for DK_UNLOCK gate")
+		return
+	}
+	if authRes, authErr := h.authorizeOperation(
+		r.Context(),
+		operationIDFromWire(keyGrantEnvelopeOpID(payload.AuthorizationEnvelope)),
+		authorization.ActionDKUnlock,
+		gateGW, gateVeh, "digital_key",
+		payload.AuthorizationEnvelope,
+	); authErr != nil {
+		slog.Error("dk unlock typed authorization error", "err", authErr.Error())
+		response.ErrorDetail(w, r, http.StatusServiceUnavailable, "BLOCKED",
+			"dk unlock authorization unavailable", "DEPENDENCY_UNAVAILABLE", authErr.Error())
+		return
+	} else if writeAuthorizationFailure(w, r, authRes) {
+		return
+	}
+
 	if current, err := h.DigitalKeyOpsSvc.GetRequestDetail(r.Context(), h.DB, requestID); err == nil && current.Status == digitalkeyopssvc.StatusRequestCreated {
 		if _, riskErr := h.DigitalKeyOpsSvc.RunRiskCheck(r.Context(), h.DB, requestID, "LOW", []string{"server_precheck_passed"}); riskErr != nil {
 			writeDigitalKeyOpsError(w, r, riskErr)

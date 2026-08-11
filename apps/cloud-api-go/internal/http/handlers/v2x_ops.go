@@ -4,6 +4,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
+	"log/slog"
 	"net/http"
 	"time"
 
@@ -88,16 +89,21 @@ func (h *Handlers) PostV2XOpsCandidateAction(w http.ResponseWriter, r *http.Requ
 		return
 	}
 	var payload struct {
-		Action         string `json:"action"`
-		DecisionReason string `json:"decision_reason"`
-		Confirm        bool   `json:"confirm"`
+		Action                string                `json:"action"`
+		DecisionReason        string                `json:"decision_reason"`
+		Confirm               bool                  `json:"confirm"`
+		AuthorizationEnvelope *OperationRM2Envelope `json:"authorization_envelope,omitempty"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&payload); err != nil {
 		response.Error(w, r, http.StatusBadRequest, "VALIDATION_ERROR", "invalid request body")
 		return
 	}
+
 	switch payload.Action {
 	case "MARK_TRUSTED":
+		if closed := h.v2xConfirmGate(w, r, candidateID, payload.AuthorizationEnvelope); closed {
+			return
+		}
 		cd, err := h.V2XOpsSvc.EvaluateCandidate(r.Context(), h.DB, candidateID,
 			v2xopssvc.DecisionTrusted, payload.DecisionReason)
 		if err != nil {
@@ -107,6 +113,9 @@ func (h *Handlers) PostV2XOpsCandidateAction(w http.ResponseWriter, r *http.Requ
 		h.writeOperatorAudit(r, "v2x.candidate.trusted", "candidate", candidateID, payload.DecisionReason)
 		response.Success(w, r, cd)
 	case "MARK_REJECTED":
+		if closed := h.v2xConfirmGate(w, r, candidateID, payload.AuthorizationEnvelope); closed {
+			return
+		}
 		cd, err := h.V2XOpsSvc.EvaluateCandidate(r.Context(), h.DB, candidateID,
 			v2xopssvc.DecisionRejected, payload.DecisionReason)
 		if err != nil {
@@ -318,19 +327,19 @@ FROM trust_events ` + where + ` ORDER BY created_at DESC LIMIT ? OFFSET ?`
 	defer rows.Close()
 
 	type v2xEventEntry struct {
-		TrustEventID        string  `json:"trust_event_id"`
-		SubjectID           string  `json:"subject_id"`
-		VehicleID           string  `json:"vehicle_id"`
-		GatewayID           string  `json:"gateway_id"`
-		Domain              string  `json:"domain"`
-		EventType           string  `json:"event_type"`
-		ReasonCode          string  `json:"reason_code"`
+		TrustEventID        string   `json:"trust_event_id"`
+		SubjectID           string   `json:"subject_id"`
+		VehicleID           string   `json:"vehicle_id"`
+		GatewayID           string   `json:"gateway_id"`
+		Domain              string   `json:"domain"`
+		EventType           string   `json:"event_type"`
+		ReasonCode          string   `json:"reason_code"`
 		ScoreBefore         *float64 `json:"score_before"`
 		ScoreAfter          *float64 `json:"score_after"`
-		ServiceStatusBefore string  `json:"service_status_before"`
-		ServiceStatusAfter  string  `json:"service_status_after"`
-		EvidenceID          string  `json:"evidence_id"`
-		CreatedAt           string  `json:"created_at"`
+		ServiceStatusBefore string   `json:"service_status_before"`
+		ServiceStatusAfter  string   `json:"service_status_after"`
+		EvidenceID          string   `json:"evidence_id"`
+		CreatedAt           string   `json:"created_at"`
 	}
 	items := []v2xEventEntry{}
 	for rows.Next() {
@@ -480,4 +489,49 @@ func writeV2XOpsError(w http.ResponseWriter, r *http.Request, err error) {
 	default:
 		response.Error(w, r, http.StatusInternalServerError, "INTERNAL_ERROR", err.Error())
 	}
+}
+
+// v2xConfirmGate runs the V2X_CONFIRM typed-authorization gate for the
+// candidate confirm actions (MARK_TRUSTED / MARK_REJECTED). It resolves the
+// candidate's actor/resource (gateway/vehicle) from the V2X candidate record
+// and forces the confirm through the single production AuthorizationHost
+// BEFORE any irreversible reputation/status mutation (RM2-04P-WIRE DECISION-B
+// + scope ruling: V2X_CONFIRM is a governed domain business action). A
+// missing/malformed/unsigned envelope is BLOCKED (fail-closed), never a
+// fabricated ALLOW; a DENY/FREEZE/BLOCKED fails closed and no candidate status
+// change / reputation transition is applied. Returns true when the caller must
+// stop (the HTTP response is already written).
+func (h *Handlers) v2xConfirmGate(w http.ResponseWriter, r *http.Request, candidateID string, wire *OperationRM2Envelope) (closed bool) {
+	if h.V2XOpsSvc == nil {
+		response.Error(w, r, http.StatusServiceUnavailable, "BLOCKED",
+			"v2x ops service not configured")
+		return true
+	}
+	cand, err := h.V2XOpsSvc.GetCandidateDetail(r.Context(), h.DB, candidateID)
+	if err != nil {
+		response.ErrorDetail(w, r, http.StatusServiceUnavailable, "BLOCKED",
+			"v2x confirm authorization unavailable", "DEPENDENCY_UNAVAILABLE",
+			"cannot resolve candidate vehicle/gateway for V2X_CONFIRM gate ("+err.Error()+")")
+		return true
+	}
+	if cand.GatewayID == "" || cand.VehicleID == "" {
+		response.ErrorDetail(w, r, http.StatusServiceUnavailable, "BLOCKED",
+			"v2x confirm authorization unavailable", "DEPENDENCY_UNAVAILABLE",
+			"candidate has no gateway_id/vehicle_id to bound the V2X_CONFIRM gate")
+		return true
+	}
+	authRes, authErr := h.authorizeOperation(
+		r.Context(),
+		operationIDFromWire(keyGrantEnvelopeOpID(wire)),
+		authorization.ActionV2XConfirm,
+		cand.GatewayID, cand.VehicleID, "v2x",
+		wire,
+	)
+	if authErr != nil {
+		slog.Error("v2x confirm typed authorization error", "err", authErr.Error(), "candidate", candidateID)
+		response.ErrorDetail(w, r, http.StatusServiceUnavailable, "BLOCKED",
+			"v2x confirm authorization unavailable", "DEPENDENCY_UNAVAILABLE", authErr.Error())
+		return true
+	}
+	return writeAuthorizationFailure(w, r, authRes)
 }
