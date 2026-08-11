@@ -8,6 +8,7 @@ import (
 	"encoding/pem"
 	"errors"
 	"fmt"
+	"log/slog"
 	"net/http"
 	"strings"
 	"time"
@@ -31,6 +32,11 @@ type Gateway struct {
 	// boundary, Gateway-v2 never re-verifies authority here: the permit was
 	// already verified and consumed by g.authority before any executor runs.
 	executors map[string]execution.DomainExecutor
+	// reporter posts the GatewayExecutionResult envelope to the AegisTrust cloud
+	// evidence ingress when the gateway is configured for cloud reporting. It is
+	// optional: local-only gateways (no cloud base URL / signer key) keep a nil
+	// reporter and simply do not report.
+	reporter *GatewayCloudReporter
 }
 
 type OperationRequest struct {
@@ -51,7 +57,11 @@ func New(cfg config.Config, j *journal.Journal) (*Gateway, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &Gateway{cfg: cfg, journal: j, authority: permitVerifier, executors: execution.StandardExecutors()}, nil
+	reporter, err := NewCloudReporter(cfg.CloudBaseURL, cfg.ExecutionSignerKeyPath)
+	if err != nil {
+		return nil, err
+	}
+	return &Gateway{cfg: cfg, journal: j, authority: permitVerifier, executors: execution.StandardExecutors(), reporter: reporter}, nil
 }
 
 // NewWithAuthorityDependencies is used by deterministic tests and by an
@@ -68,7 +78,11 @@ func NewWithAuthorityDependencies(cfg config.Config, j *journal.Journal, control
 	if err != nil {
 		return nil, err
 	}
-	return &Gateway{cfg: cfg, journal: j, authority: permitVerifier, executors: execution.StandardExecutors()}, nil
+	reporter, err := NewCloudReporter(cfg.CloudBaseURL, cfg.ExecutionSignerKeyPath)
+	if err != nil {
+		return nil, err
+	}
+	return &Gateway{cfg: cfg, journal: j, authority: permitVerifier, executors: execution.StandardExecutors(), reporter: reporter}, nil
 }
 
 // Close releases the authority consumption journal owned by the Gateway.
@@ -213,6 +227,16 @@ func (g *Gateway) execute(ctx context.Context, env protocol.SignedOperationEnvel
 	}
 	if err := g.journal.Transition(ctx, env.OperationID, result.State, "execution-plane", now); err != nil {
 		return execution.GatewayExecutionResult{}, fmt.Errorf("service: transition terminal: %w", err)
+	}
+	// Report the execution result to the AegisTrust cloud evidence ingress.
+	// Best-effort: the vehicle-side result is already durable in the journal;
+	// a cloud outage or misconfiguration must not fail the operation. The
+	// cloud side independently validates the envelope (provider=SIMULATED,
+	// terminal state, identity binding) before persisting evidence.
+	if g.reporter != nil {
+		if err := g.reporter.Report(ctx, result, env.VehicleID, env.GatewayID); err != nil {
+			slog.Warn("cloud reporter: execution result not reported", "op", env.OperationID, "err", err.Error())
+		}
 	}
 	return result, nil
 }

@@ -15,6 +15,16 @@ type Config struct {
 	KeriVerifierURL      string
 	VehicleAdapter       string
 	KeyProvider          string
+	// CloudBaseURL is the AegisTrust cloud API base (e.g. http://cloud-api:8001)
+	// that Gateway-v2 POSTs its GatewayExecutionResult envelope to. Optional: a
+	// gateway not configured for cloud evidence reporting runs in local-only
+	// execution mode (repair / degraded offline) and simply does not report.
+	CloudBaseURL string
+	// ExecutionSignerKeyPath is the path to the P-256 private key used to sign
+	// the AEGIS-SIGN-V1 request to CloudBaseURL (TEST-ONLY in the CUTOVER env per
+	// RM2_INT_GWV2_DECISION_TESTKEYS.md). Optional; when empty cloud reporting
+	// is disabled.
+	ExecutionSignerKeyPath string
 }
 
 type Readiness struct {
@@ -27,13 +37,15 @@ func Load(getenv func(string) string) Config {
 		getenv = os.Getenv
 	}
 	return Config{
-		ListenAddr:           firstNonEmpty(getenv("AEGIS_GATEWAY_LISTEN_ADDR"), "127.0.0.1:8080"),
-		DatabasePath:         getenv("AEGIS_GATEWAY_DATABASE_PATH"),
-		GatewayID:            getenv("AEGIS_GATEWAY_ID"),
-		AuthorityTrustAnchor: getenv("AEGIS_AUTHORITY_TRUST_ANCHOR"),
-		KeriVerifierURL:      getenv("AEGIS_KERI_VERIFIER_URL"),
-		VehicleAdapter:       getenv("AEGIS_VEHICLE_ADAPTER"),
-		KeyProvider:          getenv("AEGIS_GATEWAY_KEY_PROVIDER"),
+		ListenAddr:             firstNonEmpty(getenv("AEGIS_GATEWAY_LISTEN_ADDR"), "127.0.0.1:8080"),
+		DatabasePath:           getenv("AEGIS_GATEWAY_DATABASE_PATH"),
+		GatewayID:              getenv("AEGIS_GATEWAY_ID"),
+		AuthorityTrustAnchor:   getenv("AEGIS_AUTHORITY_TRUST_ANCHOR"),
+		KeriVerifierURL:        getenv("AEGIS_KERI_VERIFIER_URL"),
+		VehicleAdapter:         getenv("AEGIS_VEHICLE_ADAPTER"),
+		KeyProvider:            getenv("AEGIS_GATEWAY_KEY_PROVIDER"),
+		CloudBaseURL:           getenv("AEGIS_CLOUD_BASE_URL"),
+		ExecutionSignerKeyPath: getenv("AEGIS_GATEWAY_EXECUTION_SIGNER_PRIVATE_KEY_PATH"),
 	}
 }
 
