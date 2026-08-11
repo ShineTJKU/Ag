@@ -1,0 +1,31 @@
+﻿RM2-09 build / tests / e2e consolidated results (formal commands):
+
+BUILD + VET (both modules, exit 0 each):
+  cd apps/cloud-api-go    && go build ./... && go vet ./...   -> EXIT 0 / EXIT 0
+  cd apps/cloud-workers-go && go build ./... && go vet ./...  -> EXIT 0 / EXIT 0
+
+ACCEPTANCE DRIVER (formal):
+  python tools/e2e_v2x_pseudonym_test.py  -> PASS=12 FAIL=0 (exit 0)
+    - cloud-workers-go go build ./...        PASS
+    - cloud-workers-go go vet ./...          PASS
+    - cloud-api-go go build ./...            PASS
+    - cloud-api-go go vet ./...              PASS
+    - v2x pseudonym unit tests               PASS
+    - up92 real-DB migration                 PASS
+    - v2x pseudonym real-DB integration      PASS
+    - case TestUp92RealDB observed           PASS
+    - case TestV2XPseudonym_LifecycleAndDeny PASS
+    - case TestV2XPseudonym_LegacyCompatibility PASS
+    - case TestV2XPseudonym_ProtectedMappingNotExposedByVerifier PASS
+    - case TestV2XPseudonym_TrustEpochFeedbackLinkage PASS
+
+REGRESSION (task card 19/0):
+  python tools/e2e_no_vehicle_test.py  -> PASS=19 FAIL=0 (exit 0), besu block live
+
+Per-suite real-DB timing:
+  TestUp92RealDB                         44.22s (up1..up92 fresh chain)
+  TestV2XPseudonym_LifecycleAndDeny       0.31s (real MySQL)
+  TestV2XPseudonym_LegacyCompatibility    0.00s
+  TestV2XPseudonym_ProtectedMapping       0.17s
+  TestV2XPseudonym_TrustEpochFeedbackLinkage 0.17s
+  v2x unit (verifier)                     2.5s

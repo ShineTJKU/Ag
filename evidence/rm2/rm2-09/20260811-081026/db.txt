@@ -1,0 +1,21 @@
+﻿*************************** 1. row ***************************
+       Table: v2x_allocations
+Create Table: CREATE TABLE `v2x_allocations` (
+  `allocation_id` varchar(64) NOT NULL,
+  `pseudonym_id` varchar(64) NOT NULL,
+  `vehicle_id` varchar(64) NOT NULL,
+  `epoch_id` varchar(64) NOT NULL,
+  `valid_from` datetime NOT NULL,
+  `valid_until` datetime NOT NULL,
+  `counter_floor` bigint NOT NULL,
+  `counter_ceiling` bigint NOT NULL,
+  `quota_remaining` int unsigned NOT NULL,
+  `trust_epoch_at_issue` bigint NOT NULL,
+  `status` varchar(24) NOT NULL DEFAULT 'ACTIVE',
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`allocation_id`),
+  UNIQUE KEY `uq_v2x_alloc_pseudonym` (`pseudonym_id`),
+  CONSTRAINT `chk_v2x_alloc_counter` CHECK ((`counter_ceiling` > `counter_floor`)),
+  CONSTRAINT `chk_v2x_alloc_status` CHECK ((`status` in (_utf8mb4'ACTIVE',_utf8mb4'EXHAUSTED',_utf8mb4'EXPIRED',_utf8mb4'REVOKED')))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+

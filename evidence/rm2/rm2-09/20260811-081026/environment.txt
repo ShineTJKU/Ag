@@ -1,0 +1,8 @@
+﻿HOST=Windows 11 / pwsh
+python=Python 3.14.0
+go=go version go1.24.13 windows/amd64
+AEGIS_TEST_MYSQL_DSN=aegis_rm2_test@127.0.0.1:33308/aegisdrive_rm2_test
+docker_test_mysql=aegisdrive-rm2-mysql (Up, healthy)
+besu_rpc=127.0.0.1:8545 (aegisdrive-besu-rpc Up)
+migration_head=up92 (RM2 reserved 90..99, claimed 92)
+timestamp=2026-08-11 08:10 Beijing

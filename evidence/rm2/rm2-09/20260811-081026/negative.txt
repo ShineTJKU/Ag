@@ -1,0 +1,15 @@
+﻿RM2-09 NEGATIVE / DENY evidence (TestV2XPseudonym_LifecycleAndDeny real-DB):
+  [1] DENY_EXPIRED_EPOCH        allocation valid_until in the past  -> message DENIED
+  [2] DENY_COUNTER_REPLAY       counter <= high-water mark (floor)  -> replay/rollback DENIED
+  [3] DENY_COUNTER_OUT_OF_RANGE counter > ceiling                  -> out-of-range DENIED
+  [4] DENY_QUOTA_EXHAUSTED      quota_remaining reaches 0          -> status EXHAUSTED, DENIED
+  [5] DENY_ALLOCATION_REVOKED   allocation REVOKED                 -> message DENIED
+  [6] DENY_SIGNATURE            forged HMAC (wrong key)            -> DENIED (fail-closed)
+  [7] DENY_UNKNOWN_PSEUDONYM    no allocation row for pseudonym    -> DENIED
+
+Pseudonym protection (TestV2XPseudonym_ProtectedMappingNotExposedByVerifier):
+  - verifier returns an Allocation view carrying NO vehicle_id (message surface cannot reverse).
+  - vehicle<->pseudonym link resolvable ONLY via authority-gated ResolveVehicle(pseudonym).
+  - the message verification path never exposes/returns vehicle_id.
+
+Result: LifecycleAndDeny PASS, ProtectedMapping PASS (real MySQL).

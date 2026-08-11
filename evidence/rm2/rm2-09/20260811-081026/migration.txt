@@ -1,0 +1,23 @@
+﻿RM2-09 MIGRATION evidence:
+
+Claimed migration within RM2 reserved 90..99 (RM2_MIGRATION_LINE_DECISION):
+  90 = RM2-08A (offline_dk_model)  91 = RM2-08H (key_snapshot)  92 = RM2-09 (v2x_allocations)
+up92 unclaimed before use (grep up92 / Version: 92 = 0 hits repo-wide).
+
+migrations.go registry:  {Version: 92, Name: create_v2x_allocations, Up: up92}
+
+TestUp92RealDB (real MySQL, fresh chain up1..up92) PASS 44.22s:
+  - v2x_allocations exists with allocation_id/pseudonym_id/vehicle_id/epoch_id
+    /valid_from/valid_until/counter_floor/counter_ceiling/quota_remaining
+    /trust_epoch_at_issue/status/created_at
+  - status CHECK rejects out-of-set value
+  - counter CHECK rejects ceiling <= floor
+  - validity CHECK rejects valid_until < valid_from
+  - UNIQUE(pseudonym_id) rejects duplicate pseudonym
+  - EXHAUSTED/EXPIRED/REVOKED lawful statuses accepted
+  - idempotent second RunMigrations is a no-op
+
+governance claim note: the code registry (migrations.go) IS the authoritative claim.
+The prose registration in docs/governance/RM2_MIGRATION_LINE_DECISION.md is OUTSIDE this
+card's allowed paths; recorded here and flagged for the migration-line owner to formally
+append 92=RM2-09 to the ASSIGNED table (docs-only, not performed by implementer).

@@ -1,0 +1,17 @@
+﻿RM2-09 SETTLEMENT FEEDBACK / trust-epoch linkage (decision J/K; reuse RM2-06E loop):
+
+trust_epoch_at_issue is frozen at allocation issuance (TrustEpochFeedbackLinkage real-DB):
+  issue(... TrustEpochAtIssue: 9) -> GetByPseudonym returns TrustEpochAtIssue == 9.
+
+Next-evaluation weight linkage (the RM2-06E production feedback contract):
+  ACTIVE/80 source                 -> CanBeSupportNode == true  (full support weight)
+  ACTIVE_WITH_MONITORING/60        -> CanBeSupportNode == false (LOWER_TRUST -> reduced weight)
+=> a malicious legit source settled LOWER_TRUST (Evidence->Settlement->Transition, the
+   RM2-06E loop) yields a reduced-weight / non-support next message for the same source.
+
+The canonical Settlement->LOWER_TRUST->LOWER_TRUST transition loop is the RM2-06E
+production worker (TestSettlementWorker_V2X_Feedback_LowerTrustNextEval), REUSED here
+by design per the task card (reuse 06E feedback loop); RM2-09 adds the pseudonym
+allocation domain that records trust_epoch_at_issue and the verifier deny classes.
+
+Result: TrustEpochFeedbackLinkage PASS (real MySQL).
