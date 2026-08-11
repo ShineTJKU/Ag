@@ -1,0 +1,4 @@
+﻿cloud-workers-go go build ./...  rc=0  out=
+cloud-workers-go go vet ./...    rc=0  out=
+cloud-api-go go build ./...      rc=0  out=
+cloud-api-go go vet ./...        rc=0  out=

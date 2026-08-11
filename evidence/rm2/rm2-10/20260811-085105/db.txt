@@ -1,0 +1,27 @@
+﻿=== risk_propagation_rules (up93 seeded default bounded matrix) ===
+rule_id	source_domain	source_event_type	target_domain	target_effect	scope_selector
+prop-dk-comp-dk	DK	DEVICE_COMPROMISE	DK	FREEZE	*
+prop-gw-fork-dk	GATEWAY	CONTROL_FORK	DK	FREEZE	*
+prop-gw-fork-ota	GATEWAY	CONTROL_FORK	OTA	FREEZE	*
+prop-gw-fork-v2x	GATEWAY	CONTROL_FORK	V2X	FREEZE	*
+prop-v2x-mal-v2x	V2X	V2X_MALICIOUS	V2X	LOWER_TRUST	*
+
+=== engine-generated transition_requirements (gateway fork ev-gw-fork-1: 3 FREEZE_DOMAIN) ===
+settlement_id	target_subject	target_domain	transition_type	status
+ev-gw-fork-1	gw-fork-1	DK	FREEZE_DOMAIN	PROPOSED
+ev-gw-fork-1	gw-fork-1	OTA	FREEZE_DOMAIN	PROPOSED
+ev-gw-fork-1	gw-fork-1	V2X	FREEZE_DOMAIN	PROPOSED
+
+=== authoritative capability_epochs after gateway fork (per domain: new FROZEN) ===
+domain_id	status	capability_type
+DK	FROZEN	DK_INSTALL
+DK	SUPERSEDED	DK_INSTALL
+OTA	FROZEN	OTA_INSTALL
+OTA	SUPERSEDED	OTA_INSTALL
+V2X	FROZEN	V2X_INSTALL
+V2X	SUPERSEDED	V2X_INSTALL
+
+=== schema_migrations max version (up93 applied) ===
+max_version
+93
+

@@ -1,0 +1,14 @@
+﻿RM2-10 ACCEPTANCE DRIVER: python tools/e2e_propagation_test.py
+PASS  cloud-workers-go go build ./...
+PASS  cloud-workers-go go vet ./...
+PASS  cloud-api-go go build ./...
+PASS  cloud-api-go go vet ./...
+PASS  propagation unit tests (matrix + no-direct-update)
+PASS  up93 real-DB migration (reset + chain up1..up93 + default matrix)
+PASS  propagation engine real-DB blast-radius + idempotency
+PASS=7 FAIL=0 => RM2-10 PROPAGATION ACCEPTANCE: ALL PASS
+
+Unit tests cover: matrix expansion (3/1/1), bounded invariant, freezeObject scoping,
+no-direct-update source invariant.
+Integration tests cover: 3-domain gateway fork FREEZE, DK-only compromise, V2X-only LOWER_TRUST,
+repeat-event ALREADY_APPLIED, unknown-event fail-closed -- ALL against aegisdrive_rm2_test @33308.

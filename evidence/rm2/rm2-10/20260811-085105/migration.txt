@@ -1,0 +1,12 @@
+﻿RM2-10 migration: up93 (create_risk_propagation_rules) -- reserved namespace 90..99 claim, next-free <=93 per task card.
+Governance: RM2_MIGRATION_LINE_DECISION.md (RM2 reserved namespace EXTENDED 2026-08-10; 90=RM2-08A, 91=RM2-08H, 92=RM2-09).
+Pre-use verification: grep 'Version: 93' / 'up93' = 0 matches (proved unclaimed) before claim.
+Registry entry:
+    {Version: 93, Name: "create_risk_propagation_rules", Up: up93},
+Real-DB: go test -tags=integration -v -run TestUp93RealDB ./internal/infrastructure/migrations/  -> PASS
+    full chain up1..up93 applied; max(schema_migrations.version) = 93.
+    risk_propagation_rules created + default bounded matrix seeded (5 rows), CHECK + UNIQUE guards verified.
+DDL summary: rule_id PK, source_domain/source_event_type/target_domain/target_effect/scope_selector/created_at,
+    UNIQUE(source_domain,source_event_type,target_domain,target_effect,scope_selector),
+    CHECK(target_effect IN ('FREEZE','LOWER_TRUST','NONE')).
+Reserved slots 60-62 untouched; no historical migration rewritten.

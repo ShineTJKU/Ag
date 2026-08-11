@@ -1,0 +1,18 @@
+﻿BLAST RADIUS (RTM R703 / RM2_D2 s76 / E2E-06) -- REAL MySQL evidence, each scenario run against a fresh state:
+
+[1] Gateway CONTROL_FORK -> OTA FREEZE / DK FREEZE / V2X FREEZE
+    transition_requirements: 3 rows (OTA/DK/V2X FREEZE_DOMAIN) for ev-gw-fork-1.
+    authoritative domain_capability_epochs: OTA=FROZEN, DK=FROZEN, V2X=FROZEN (each old ACTIVE -> SUPERSEDED).
+
+[2] DK DEVICE_COMPROMISE -> DK FREEZE only
+    transition_requirements: 1 row (DK FREEZE_DOMAIN) for ev-dk-comp-1; OTA req count = 0.
+    authoritative: DK=FROZEN; unrelated OTA capability epoch stays ACTIVE (queried).
+
+[3] V2X V2X_MALICIOUS -> V2X LOWER_TRUST only
+    transition_requirements: 1 row (V2X LOWER_TRUST); OTA/DK req count = 0.
+    authoritative: v2x_reputation('v2x-mal-9') 80 -> 30 (LOW/LIMITED); FROZEN epoch count = 0
+      (V2X is LOWER_TRUST, NOT FREEZE); unrelated OTA/DK epochs stay ACTIVE.
+
+Bounded invariant: NOT a universal reputation score -- a DK compromise never touches OTA/V2X
+and a V2X malicious event never touches OTA/DK. Unit + integration suite all PASS.
+Proven by: TestUp93RealDB (matrix + no forbidden pair) + TestExpand_* + TestPropagation_RealDB_*.

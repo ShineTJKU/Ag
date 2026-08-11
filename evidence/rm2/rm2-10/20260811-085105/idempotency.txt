@@ -1,0 +1,9 @@
+﻿IDEMPOTENCY (repeat event -> ALREADY_APPLIED, no re-execution) -- real MySQL evidence:
+Run TestPropagation_RealDB_RepeatEvent_AlreadyApplied (two feeds of the SAME event id ev-repeat-dk-1):
+  - 1st Propagate: status = GENERATED; authoritative DK epoch ACTIVE->FROZEN.
+  - 2nd Propagate (same EventID): status = ALREADY_APPLIED; the uq_transition_requirement_idem
+    UNIQUE(settlement_id,target_domain,transition_type) guard prevents re-insert/re-execute.
+  - transition_requirements count for (ev-repeat-dk-1, DK) = 1 (NOT 2); no duplicate row (queried).
+  - authoritative DK epoch status stays FROZEN (must not regress / no double transition).
+Crash-retry safety: requirement_id is a deterministic 64-hex bound of (event,target,type);
+re-feeding the same event can never double-apply.

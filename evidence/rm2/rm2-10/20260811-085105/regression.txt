@@ -1,0 +1,5 @@
+﻿REGRESSION (card-required): python tools/e2e_no_vehicle_test.py
+result: PASS=19 FAIL=0  (matches the card's expected 19/0)
+Live docker stack aegisdrive-cloud-api @127.0.0.1:8000; besu QBFT chain_id 20261209, block 108771 stable.
+Covers auth/digital-key/V2X/OTA/evidence/audit/chain/governance read path; RM2-10 adds no HTTP surface
+so existing full-stack E2E remains green.

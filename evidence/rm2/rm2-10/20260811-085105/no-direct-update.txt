@@ -1,0 +1,8 @@
+﻿no-direct-update evidence — propagation engine only GENERATES requirements (RTM R702 / RM2-D2 s75)
+grep engine.go for 'UPDATE domain_capability...' matches = 0 (expect 0)
+grep engine.go for 'UPDATE v2x_reput...'         matches = 0 (expect 0)
+(DELETE-pattern greps likewise return 0)
+engine.go writes ONLY INSERT INTO transition_requirements (requirement GENERATION).
+Authoritative state (domain_capability_epochs / v2x_reputation) is written ONLY via the
+existing 06B transitionexec.SuspendOrRestrictCapability / LowerTrust, never by the engine.
+Codified as TestEngineSourceContainsNoDirectAuthoritativeUpdate (unit test).
