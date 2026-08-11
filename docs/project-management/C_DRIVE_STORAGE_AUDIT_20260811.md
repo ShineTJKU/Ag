@@ -48,6 +48,21 @@ Docker CLI 的只读统计进一步显示：103 个镜像占 84.36 GB（可回�
    AOSP 全量同步与编译不应在当前 C 盘启动。
 4. `hiberfil.sys`、`pagefile.sys` 不在本次清理范围；如需调整必须单独评估系统稳定性。
 
+## 已执行清理（2026-08-11）
+
+按用户授权完成了两类清理：
+
+- 删除 Steam `steamapps\common` 下 6 个明确游戏目录，共约 **52.85 GB**；Steam 客户端、
+  `Steamworks Shared` 和 Epic 的 `UE_5.7` 开发引擎保留。
+- 删除用户 Temp 下超过 7 天的 173 个顶层临时项，共约 **7.06 GB**；正在使用的项保留。
+- 执行 `docker system prune -af`，回收 Docker 内部约 **78.41 GB** 的未使用容器、镜像和
+  构建缓存；没有删除卷，17 个运行中容器仍在。由于 Docker 使用动态 WSL VHDX，Windows
+  文件层的 `docker_data.vhdx` 仍约 97.23 GB，逻辑回收量不会立即等比例反映为 C 盘空闲量。
+
+清理前 C 盘可用约 **110.07 GB**，游戏和 Temp 清理后约 **170.18 GB**，随后 Docker
+清理期间运行环境产生少量波动，当前约 **169.73 GB**。未修改休眠文件、分页文件、工程
+目录或 Docker 卷。
+
 ## AOSP 工作影响
 
 当前 C 盘可用约 103.97 GB，较之前改善，但本机仍缺少 AOSP checkout、`repo` 和
