@@ -1,0 +1,42 @@
+﻿no-copy proof: Gateway-v2 execution-plane wiring (WP2) — RM2_INT_GWV2_APLUS_BOUNDARY
+
+Scope of this check: the WP2 wiring introduced by this run is confined to
+apps/aegistrust-gateway-go/internal/service/service.go (operations-handler ->
+execution.Run) and the new service_execution_test.go. The grep below scans ALL
+gateway-go internal packages so the auditor sees the whole baseline, not just the delta.
+
+--- 1) Settlement / Trust / Eligibility / Capability logic NEWLY added by WP2 ---
+NONE. service.go execute() advances the canonical authorityprotocol state machine and
+calls execution.Run (result plane). It does NOT implement Settlement/Transition/
+Capability/Eligibility/Trust scoring/propagation.
+
+--- 2) Terms that WOULD indicate prohibited duplication (whole gateway-go baseline) ---
+[Settlement engine] pattern='SettlementPending|setSettle|func.*Settle': 1 hit(s)
+    apps/aegistrust-gateway-go/internal/v2x/v2x.go: func (e *Engine) ApplySettlement(...)
+[TransitionCoordinator] pattern='TransitionCoordinator|transition.*coordinator|func.*Transition': 2 hit(s)
+    internal/execution/result.go: VerifiedCanTransitionTo (result envelope forward-step hint; not a coordinator)
+    internal/journal/journal.go: Journal.Transition (validates own ingress state-machine step; not the authority transition)
+[Capability engine] 'capabilityValidation|SettlementPending': 0 hit(s)
+[Eligibility engine] 'eligibilityValidation': 0 hit(s)
+[Trust/Reputation score] 'trustScore|reputationScore': 0 hit(s)
+[Risk engine / propagation] 'riskEngine|blasRadius|blast_radius|propagat': 0 hit(s)
+
+--- 3) BOUNDARY OBSERVATION (fail-closed, pre-existing, OUTSIDE this WP2 diff) ---
+apps/aegistrust-gateway-go/internal/v2x/v2x.go — func ApplySettlement(ctx, SettlementEvent)
+  Commit origin: fb42230 'feat(gateway): implement v2x observation quorum' (PRE-EXISTING,
+  authored BEFORE RM2-INT-GWV2; NOT modified by this run — git status shows v2x/ unchanged).
+  What it does: adjusts a gateway-LOCAL V2X trust scale (TrustLower->0.5 else 1.0) from a
+  SettlementEvent. This is the Gateway's vehicle-side V2X domain observation state, distinct
+  from AegisTrust cross-actor authority settlement/trust; it holds NO capability/eligibility
+  authority and never mints an authorization. However it DOES use 'Settlement'+'Trust'
+  nomenclature that the A+ boundary restricts. Per fail-closed discipline this is recorded here
+  and handed to the auditor/settle for a boundary ruling BEFORE RM2-INT-GWV2 can be called
+  no-copy-PASS across the WHOLE gateway. My WP2 delta itself is provably no-copy.
+
+--- 4) Expected positives (legit execution/result-plane refs) ---
+TransitionCandidates refs: 2 (internal/execution + presentation) — these are the result
+envelope's forward-step candidate hint (EVIDENCED is the ONLY forward step; AegisTrust owns
+the actual Evidence->Settlement->Transition authority).
+
+Verdict on WP2 delta: PASS (no new duplication). Whole-gateway no-copy: CONDITIONAL —
+pending auditor disposition of pre-existing v2x.ApplySettlement (item 3).

@@ -1,0 +1,16 @@
+﻿=== RUN   TestOperationsIngressRunsExecutionPlane
+=== RUN   TestOperationsIngressRunsExecutionPlane/OTA
+=== RUN   TestOperationsIngressRunsExecutionPlane/DigitalKey
+=== RUN   TestOperationsIngressRunsExecutionPlane/V2X
+--- PASS: TestOperationsIngressRunsExecutionPlane (0.17s)
+    --- PASS: TestOperationsIngressRunsExecutionPlane/OTA (0.03s)
+    --- PASS: TestOperationsIngressRunsExecutionPlane/DigitalKey (0.03s)
+    --- PASS: TestOperationsIngressRunsExecutionPlane/V2X (0.02s)
+=== RUN   TestReadyAndSignedIngress
+--- PASS: TestReadyAndSignedIngress (0.12s)
+=== RUN   TestUnsignedIngressDenied
+--- PASS: TestUnsignedIngressDenied (0.08s)
+=== RUN   TestSnapshotReturnsGatewayV2Contract
+--- PASS: TestSnapshotReturnsGatewayV2Contract (0.10s)
+PASS
+ok  	aegisdrive/aegistrust-gateway/internal/service	0.603s

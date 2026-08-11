@@ -14,6 +14,7 @@ import (
 
 	"aegisdrive/aegistrust-gateway/internal/authority"
 	"aegisdrive/aegistrust-gateway/internal/config"
+	"aegisdrive/aegistrust-gateway/internal/execution"
 	"aegisdrive/aegistrust-gateway/internal/journal"
 	"aegisdrive/aegistrust-gateway/internal/presentation"
 	protocol "aegisdrive/authorityprotocol"
@@ -24,6 +25,12 @@ type Gateway struct {
 	journal   *journal.Journal
 	authority *authority.Verifier
 	verifyKey *ecdsa.PublicKey
+	// executors is the production host executor set used by the 8081 operations
+	// ingress (StandardExecutors with simulated OTA/DK/V2X providers). Wiring it
+	// through the struct keeps the ingress deterministic and testable. Per the A+
+	// boundary, Gateway-v2 never re-verifies authority here: the permit was
+	// already verified and consumed by g.authority before any executor runs.
+	executors map[string]execution.DomainExecutor
 }
 
 type OperationRequest struct {
@@ -44,7 +51,7 @@ func New(cfg config.Config, j *journal.Journal) (*Gateway, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &Gateway{cfg: cfg, journal: j, authority: permitVerifier}, nil
+	return &Gateway{cfg: cfg, journal: j, authority: permitVerifier, executors: execution.StandardExecutors()}, nil
 }
 
 // NewWithAuthorityDependencies is used by deterministic tests and by an
@@ -61,7 +68,7 @@ func NewWithAuthorityDependencies(cfg config.Config, j *journal.Journal, control
 	if err != nil {
 		return nil, err
 	}
-	return &Gateway{cfg: cfg, journal: j, authority: permitVerifier}, nil
+	return &Gateway{cfg: cfg, journal: j, authority: permitVerifier, executors: execution.StandardExecutors()}, nil
 }
 
 // Close releases the authority consumption journal owned by the Gateway.
@@ -155,9 +162,60 @@ func (g *Gateway) operations(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	op, _ := g.journal.Get(r.Context(), request.Envelope.OperationID)
-	writeJSONStatus(w, http.StatusAccepted, op)
+	// Gateway-v2 executes the authorized operation through the production
+	// execution plane (execution.Run + StandardExecutors) and returns the
+	// GatewayExecutionResult envelope. The permit was already verified and
+	// consumed above; this layer never re-verifies authority (A+ boundary).
+	result, execErr := g.execute(r.Context(), request.Envelope)
+	if execErr != nil {
+		writeError(w, http.StatusInternalServerError, "EXECUTION_FAILED")
+		return
+	}
+	writeJSONStatus(w, http.StatusAccepted, map[string]any{
+		"operation":        op,
+		"execution_result": result,
+	})
 }
 
+// execute carries an accepted operation through the Gateway-v2 execution plane
+// and persists the canonical journal walk from the ingress RECEIVED record
+// through ACCEPTED -> EXECUTING -> EXECUTED/FAILED. It returns the standard
+// GatewayExecutionResult envelope with operation_id preserved verbatim.
+//
+// It does NOT implement Settlement/Transition/Capability/Eligibility/Trust —
+// that authority remains exclusively with AegisTrust (RM2_INT_GWV2_APLUS_BOUNDARY).
+func (g *Gateway) execute(ctx context.Context, env protocol.SignedOperationEnvelope) (execution.GatewayExecutionResult, error) {
+	now := time.Now().UTC()
+	// The permit was verified and consumed by g.authority before execution, so
+	// the ingress RECEIVED record is advanced through the canonical
+	// receive->accept path to ACCEPTED. Each step is validated by the shared
+	// authorityprotocol state machine via journal.Transition (fail-closed).
+	for _, to := range []protocol.OperationState{
+		protocol.StateAuthorizing,
+		protocol.StateAuthorized,
+		protocol.StateAcceptRecheck,
+		protocol.StateAccepted,
+	} {
+		if err := g.journal.Transition(ctx, env.OperationID, to, "permit-verified", now); err != nil {
+			return execution.GatewayExecutionResult{}, fmt.Errorf("service: advance to accept: %w", err)
+		}
+	}
+	result, err := execution.Run(ctx, g.executors, env, func() time.Time { return now })
+	if err != nil {
+		return execution.GatewayExecutionResult{}, fmt.Errorf("service: execution plane: %w", err)
+	}
+	if err := execution.EnforceOperationIDPassthrough(result, env.OperationID); err != nil {
+		return execution.GatewayExecutionResult{}, fmt.Errorf("service: operation passthrough: %w", err)
+	}
+	// Persist EXECUTING then the Run-computed terminal state (EXECUTED/FAILED).
+	if err := g.journal.Transition(ctx, env.OperationID, protocol.StateExecuting, "execution-plane", now); err != nil {
+		return execution.GatewayExecutionResult{}, fmt.Errorf("service: transition executing: %w", err)
+	}
+	if err := g.journal.Transition(ctx, env.OperationID, result.State, "execution-plane", now); err != nil {
+		return execution.GatewayExecutionResult{}, fmt.Errorf("service: transition terminal: %w", err)
+	}
+	return result, nil
+}
 func (g *Gateway) operation(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet {
 		writeError(w, http.StatusMethodNotAllowed, "METHOD_NOT_ALLOWED")

@@ -1,0 +1,6 @@
+branch: main
+HEAD: ea790f9
+last-commits(committed at evidence-capture time, BEFORE this WP's commit):
+ea790f9 docs(governance): RM2-INT-GWV2 DECISION A - TEST-ONLY keys + KERI seeding for CUTOVER
+05dcdef evidence(rm2-int-gwv2): record WP1 execution plane verification (build/vet/test/gofmt EXIT 0, 8/8 unit tests PASS)
+9788923 feat(aegistrust-gateway-go): add GWV2-GATE-EXEC execution/result plane package
