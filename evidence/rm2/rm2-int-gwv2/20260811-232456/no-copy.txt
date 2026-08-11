@@ -1,0 +1,35 @@
+﻿=== no-copy grep: new handler must NOT duplicate Eligibility/Capability/Trust/Settlement logic ===
+--- apps/cloud-api-go/internal/http/handlers/gateway_execution_result.go ---
+  no 'Eligibility'
+  no 'Capability'
+  MATCH [7] // + execution result/evidence; AegisTrust owns evidence ingestion, settlement
+  MATCH [12] // existing upload/anchor/settlement/transition pipeline owned by AegisTrust —
+  MATCH [56] // operation EVIDENCED -> (existing AegisTrust upload/anchor/settlement/
+  MATCH [166] // forward path (upload/anchor/settlement/transition) is AegisTrust's
+  MATCH [8] // and transition. This endpoint is the AegisTrust side of that handoff: a
+  MATCH [12] // existing upload/anchor/settlement/transition pipeline owned by AegisTrust —
+  MATCH [57] // transition) -> Operation B.
+  MATCH [166] // forward path (upload/anchor/settlement/transition) is AegisTrust's
+  no 'ApplySettlement'
+  MATCH [7] // + execution result/evidence; AegisTrust owns evidence ingestion, settlement
+  MATCH [8] // and transition. This endpoint is the AegisTrust side of that handoff: a
+  MATCH [10] // AegisTrust persists it as a proof-carrying evidence event and advances the
+  MATCH [12] // existing upload/anchor/settlement/transition pipeline owned by AegisTrust —
+  MATCH [16] // by apps/aegistrust-gateway-go/internal/execution. operation_id MUST be passed
+  MATCH [53] // evidence into AegisTrust. It is the (a2) cloud side that closes the full
+  MATCH [56] // operation EVIDENCED -> (existing AegisTrust upload/anchor/settlement/
+  MATCH [68] // accepted into AegisTrust evidence.
+  MATCH [93] // body must match the authenticated identity (never trust body alone).
+  MATCH [166] // forward path (upload/anchor/settlement/transition) is AegisTrust's
+--- apps/cloud-api-go/internal/http/handlers/execution_result_ingress_integration_test.go ---
+  no 'Eligibility'
+  no 'Capability'
+  no 'Settlement'
+  no 'Transition'
+  no 'ApplySettlement'
+  MATCH [7] // (the AegisTrust evidence/result side of the Gateway-v2 execution plane).
+  MATCH [16] //   4. body gateway_id not matching the signed identity -> 403 (never trust
+  MATCH [69] (gateway_id, identity_id, public_key_pem, key_algorithm, key_status, status, binding_status, trust_status, fingerprint)
+  MATCH [179] // 4) body gateway_id mismatch -> 403 (never trust body identity alone).
+=== reuses canonical advanceOfflineDKOperationEVIDENCED (state machine NOT reimplemented) ===
+  reuse [169] if err := h.advanceOfflineDKOperationEVIDENCED(r.Context(), in.OperationID); err != nil {

@@ -85,6 +85,7 @@ func NewRouter(h *handlers.Handlers, chainRegistry *besu.Registry, outboxWorker 
 			r.Use(middleware.GatewaySignature(h.DB))
 			r.Post("/gateways/heartbeat", h.GatewayHeartbeat)
 			r.Post("/evidence/events", h.PostEvidenceEvent)
+			r.Post("/gateway/execution-result", h.PostExecutionResult)
 			r.Post("/ota/releases/{release_id}/key-grant", h.KeyGrant)
 			r.Get("/ota/releases/{release_id}/chunks/{index}", h.GetReleaseChunk)
 		})

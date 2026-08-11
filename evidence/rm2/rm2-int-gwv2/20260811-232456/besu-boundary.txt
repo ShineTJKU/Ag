@@ -1,0 +1,10 @@
+﻿=== besu boundary: pre-existing chain-down failure captured ===
+2026/08/11 23:26:08 INFO besu: loaded deployment manifest path=C:\Users\29170\Desktop\AegisDrive\deploy\contracts\deployment-manifest.json chain_id=20261209 genesis_hash=0xd39b74dc6d5a6041c9afd68a213194c4edaf2b223e23bb01055bc03eb5740ddf contracts=10
+--- FAIL: TestManifestChainIdentity (0.09s)
+    deployment_manifest_test.go:77: contract V2XTrustRegistry: no code on chain
+2026/08/11 23:26:08 INFO besu: loaded deployment manifest path=C:\Users\29170\Desktop\AegisDrive\deploy\contracts\deployment-manifest.json chain_id=20261209 genesis_hash=0xd39b74dc6d5a6041c9afd68a213194c4edaf2b223e23bb01055bc03eb5740ddf contracts=10
+--- FAIL: TestManifestChainIdentityFailClosed (0.15s)
+    manifest_failclosed_test.go:45: fail-closed on wrong genesis_hash: chain/contract identity mismatch (BLOCKED):
+        - genesis_hash mismatch (manifest=0x0000000000000000000000000000000000000000000000000000000000000000)
+        - contract DigitalKeyAccessEvidenceRegistry: code unavailable (BLOCKED_INDETERMINATE): eth_getCode returned null for 0xcf542ad7bd9807b56a7085d9d0d6ebe3f200fbc4: node state unavailable or indeterminate (BLOCKED_INDETERMINATE)
+besu_package_exit=1 (pre-existing: chain node down, NOT this WP)

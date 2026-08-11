@@ -1,0 +1,14 @@
+﻿?   	aegisdrive/aegistrust-gateway/cmd/gateway	[no test files]
+ok  	aegisdrive/aegistrust-gateway/internal/authority	2.980s
+ok  	aegisdrive/aegistrust-gateway/internal/config	1.173s
+ok  	aegisdrive/aegistrust-gateway/internal/digitalkey	3.639s
+ok  	aegisdrive/aegistrust-gateway/internal/evidence	3.577s
+ok  	aegisdrive/aegistrust-gateway/internal/execution	2.486s
+ok  	aegisdrive/aegistrust-gateway/internal/journal	3.390s
+ok  	aegisdrive/aegistrust-gateway/internal/operation	1.875s
+ok  	aegisdrive/aegistrust-gateway/internal/ota	2.568s
+ok  	aegisdrive/aegistrust-gateway/internal/presentation	2.563s
+ok  	aegisdrive/aegistrust-gateway/internal/service	3.229s
+ok  	aegisdrive/aegistrust-gateway/internal/v2x	2.680s
+?   	aegisdrive/aegistrust-gateway/internal/vehicle	[no test files]
+gateway_go_exit=0

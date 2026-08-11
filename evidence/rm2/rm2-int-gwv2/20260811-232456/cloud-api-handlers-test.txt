@@ -1,0 +1,2 @@
+﻿ok  	aegisdrive/cloud-api-go/internal/http/handlers	2.479s
+handlers_test_exit=0

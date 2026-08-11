@@ -1,0 +1,10 @@
+﻿=== RUN   TestExecutionResultIngress
+    execution_result_ingress_integration_test.go:156: unsigned request -> 401 (fail-closed auth)
+    execution_result_ingress_integration_test.go:168: execution_provider != SIMULATED -> 422, no evidence persisted
+    execution_result_ingress_integration_test.go:177: state not EXECUTED/FAILED -> 422
+    execution_result_ingress_integration_test.go:187: body gateway_id mismatch -> 403 (identity bound to signature)
+    execution_result_ingress_integration_test.go:206: valid SIMULATED EXECUTED -> 200, 1 evidence row, operation EVIDENCED
+--- PASS: TestExecutionResultIngress (0.26s)
+PASS
+ok  	aegisdrive/cloud-api-go/internal/http/handlers	0.518s
+exit=0

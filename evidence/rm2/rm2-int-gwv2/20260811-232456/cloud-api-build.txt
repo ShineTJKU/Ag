@@ -1,0 +1,2 @@
+﻿
+gobuild_exit=0
