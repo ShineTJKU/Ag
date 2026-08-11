@@ -1,0 +1,7 @@
+XML_PASS automotive/aaos-product/aegisdrive/overlay/frameworks/base/core/res/res/values/config.xml
+XML_PASS automotive/aaos-product/aegisdrive/overlay/packages/apps/Car/SystemUI/res/values/config.xml
+FILE_PASS AndroidProducts.mk
+FILE_PASS aegisdrive_car_x86_64.mk
+FILE_PASS device.mk
+FILE_PASS BoardConfig.mk
+FILE_PASS README.md

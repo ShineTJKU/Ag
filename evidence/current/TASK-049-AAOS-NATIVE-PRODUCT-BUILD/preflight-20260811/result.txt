@@ -1,0 +1,1 @@
+﻿BLOCKED_PRECONDITION: missing envsetup, frameworks_base, device_generic_car, repo_manifest, required_product

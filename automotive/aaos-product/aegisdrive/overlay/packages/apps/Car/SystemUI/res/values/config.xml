@@ -1,0 +1,7 @@
+<resources>
+    <!--
+      Placeholder for target-version CarSystemUI resource overlays. Exact
+      resource names must be resolved from the checked-out Android 15 tag;
+      this file intentionally contains no guessed runtime resource override.
+    -->
+</resources>

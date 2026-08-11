@@ -1,0 +1,4 @@
+<resources>
+    <!-- Product-selected Home; applied only in the native AOSP image. -->
+    <string name="config_defaultHomeComponent" translatable="false">com.aegisdrive.cockpit/.MainActivity</string>
+</resources>

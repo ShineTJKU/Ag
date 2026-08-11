@@ -1,6 +1,6 @@
 # AAOS OEM HMI 整改实施计划
 
-Status: IN_IMPLEMENTATION / H1_VALIDATED
+Status: IN_IMPLEMENTATION / NATIVE_PRODUCT_BLOCKED
 
 Parent: CR-006
 
@@ -9,7 +9,7 @@ Last updated: 2026-08-10
 ## 1. 整改结论
 
 现状不是继续打磨 `apps/aaos-cockpit` 就能解决的问题。AegisDrive Home 已成为默认
-Home，但上下栏仍属于样例 CarSystemUI，系统应用仍各自使用默认视觉。整改采用三条同步
+Home，但 APK 默认 Home 仍不是原生产品镜像；上下栏仍属于样例 CarSystemUI，系统应用仍各自使用默认视觉。整改采用三条同步
 收敛的工程线：
 
 ```text
@@ -23,7 +23,10 @@ Car UI 主题包 ─────┼─→ 统一的 AegisDrive AAOS product imag
 
 ## 2. 交付边界
 
-本轮交付：
+原 TASK-044 的 APK 只作为视觉原型，不能作为本轮 native image 交付。原生交付必须经过
+TASK-049 的 AOSP product build 门禁。
+
+本轮原生交付目标：
 
 - AegisDrive 顶部 Status Whisper 与底部 Control Shelf。
 - Home、Maps、Media、Phone、Settings/Apps、Climate 的统一入口与返回路径。
@@ -42,14 +45,16 @@ Car UI 主题包 ─────┼─→ 统一的 AegisDrive AAOS product imag
 | Gate | Task | 工程意图 | 前置 | 计划状态 |
 |---|---|---|---|---|
 | H0 | TASK-043R1 | 通过目标镜像内置 immersive persistency overlay 消除双层系统栏 | CR-006 | VALIDATED / APPLIED |
-| H1 | TASK-044 | 实现 Aegis Status Whisper、车辆首页与 Control Shelf 持久壳层 | TASK-043R1 VALIDATED | VALIDATED / APPLIED |
+| N0 | TASK-049 | 建立 AOSP checkout、AegisDrive product/device、平台签名和镜像构建入口 | CR-006 | IN_PROGRESS / BLOCKED_PRECONDITION |
+| H1 | TASK-044 | 实现 Aegis Status Whisper、车辆首页与 Control Shelf 视觉原型 | TASK-043R1 VALIDATED | PROTOTYPE_ONLY |
 | H2 | TASK-045 | 接入 Home/Maps/Media/Phone/Apps/Climate facets 与平台会话 | TASK-044 VALIDATED | HOLD |
 | H3 | TASK-046 | 建立 shared tokens、per-target RRO 与必要 Car UI plugin | TASK-045 VALIDATED | HOLD |
 | H4 | TASK-047 | 完成事件动效、昼夜/尺寸/旋钮/中文和驾驶限制表现 | TASK-046 VALIDATED | HOLD |
 | H5 | TASK-048 | 构建产品镜像，完成重启、多用户、多显示和回滚验收 | TASK-047 VALIDATED | HOLD |
 
 TASK-043 的探针工具链失败已封闭记录；TASK-043R1 使用目标镜像的官方 overlay 能力完成
-等效前置并形成 dated evidence。现按 CR-006 与产品负责人授权释放 TASK-044。后续任务仍在
+等效前置并形成 dated evidence。TASK-044 已证明视觉方向，但未满足原生镜像定义。现按 CR-006
+与产品负责人授权释放 TASK-049；H1/H2/H3/H4 必须在 native product gate 后重新验收。后续任务仍在
 前置任务产生 dated evidence 后逐级释放，防止同时修改 Home、SystemUI 与所有应用。
 
 ## 4. 各阶段工作包
