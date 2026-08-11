@@ -23,6 +23,10 @@ VHDX 文件属性，目录可能包含稀疏文件，不能简单相加替代系
 | `C:\Users\29170\Desktop` | 39.89 GB | AegisDrive 10.05 GB、OpenVehicleBench 9.54 GB 及多个交付副本/归档 |
 | `C:\hiberfil.sys` + `C:\pagefile.sys` | 38.55 GB | 系统休眠与分页文件，属于系统保留空间，不是垃圾文件 |
 
+Docker CLI 的只读统计进一步显示：103 个镜像占 84.36 GB（可回收约 3.785 GB），892
+个构建缓存占 78.22 GB（可回收约 13.93 GB），45 个卷占 4.459 GB（可回收约 2.254 GB）。
+这解释了为什么宿主机的 `docker_data.vhdx` 约 97.23 GB，并且构建活动会让 C 盘快速回涨。
+
 ## 为什么会“很快爆”
 
 空间主要由几个会自动增长的容器叠加：Docker 的 VHDX 不会随着删除镜像立即缩回宿主机，
@@ -32,8 +36,8 @@ VHDX 文件属性，目录可能包含稀疏文件，不能简单相加替代系
 
 ## 后续处置建议（本轮不自动执行）
 
-1. 在 Docker Desktop 中确认无用镜像/卷后使用其内置清理和磁盘迁移功能；不要直接删除
-   `docker_data.vhdx`。
+1. 在 Docker Desktop 中确认无用镜像/卷后使用其内置清理和磁盘迁移功能；只读统计显示
+   当前可回收量约 19.97 GB。不要直接删除 `docker_data.vhdx`。
 2. 关闭正在运行的构建、IDE 和下载工具后，再按文件年龄审阅 `AppData\Local\Temp`，
    仅清理确认不再被占用的临时目录。
 3. 将 Steam/Epic 游戏库、AOSP checkout 和后续 `out/` 构建目录迁移到非系统盘；
