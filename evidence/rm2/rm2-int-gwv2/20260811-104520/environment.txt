@@ -1,0 +1,2 @@
+﻿go: go version go1.24.13 windows/amd64
+date: 2026-08-11 10:46:17 +08:00

@@ -1,0 +1,9 @@
+﻿go : internal\journal\journal.go:12:2: github.com/mattn/go-isatty@v0.0.20 requires
+At line:3 char:1
++ go build ./cmd/gateway 2>&1 | Out-File "$dir\gateway-go-build.txt" -E ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (internal\journa...0.0.20 requires:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+	golang.org/x/sys@v0.6.0: missing go.sum entry for go.mod file; to add it:
+	go mod download golang.org/x/sys

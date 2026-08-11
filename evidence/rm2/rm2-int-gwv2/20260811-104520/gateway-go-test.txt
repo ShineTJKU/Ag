@@ -1,0 +1,35 @@
+﻿FAIL	aegisdrive/aegistrust-gateway/cmd/gateway [setup failed]
+go : # aegisdrive/aegistrust-gateway/cmd/gateway
+At line:4 char:1
++ go test ./... 2>&1 | Out-File -FilePath "..\..\evidence\rm2\rm2-int-g ...
++ ~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (# aegisdrive/ae...way/cmd/gateway:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+internal\journal\journal.go:12:2: github.com/mattn/go-isatty@v0.0.20 requires
+	golang.org/x/sys@v0.6.0: missing go.sum entry for go.mod file; to add it:
+	go mod download golang.org/x/sys
+FAIL	aegisdrive/aegistrust-gateway/internal/authority [setup failed]
+# aegisdrive/aegistrust-gateway/internal/authority
+internal\journal\journal.go:12:2: github.com/mattn/go-isatty@v0.0.20 requires
+	golang.org/x/sys@v0.6.0: missing go.sum entry for go.mod file; to add it:
+	go mod download golang.org/x/sys
+FAIL	aegisdrive/aegistrust-gateway/internal/journal [setup failed]
+# aegisdrive/aegistrust-gateway/internal/journal
+internal\journal\journal.go:12:2: github.com/mattn/go-isatty@v0.0.20 requires
+	golang.org/x/sys@v0.6.0: missing go.sum entry for go.mod file; to add it:
+	go mod download golang.org/x/sys
+# aegisdrive/aegistrust-gateway/internal/service
+FAIL	aegisdrive/aegistrust-gateway/internal/service [setup failed]
+internal\journal\journal.go:12:2: github.com/mattn/go-isatty@v0.0.20 requires
+	golang.org/x/sys@v0.6.0: missing go.sum entry for go.mod file; to add it:
+	go mod download golang.org/x/sys
+ok  	aegisdrive/aegistrust-gateway/internal/config	(cached)
+ok  	aegisdrive/aegistrust-gateway/internal/digitalkey	(cached)
+ok  	aegisdrive/aegistrust-gateway/internal/evidence	(cached)
+ok  	aegisdrive/aegistrust-gateway/internal/operation	(cached)
+ok  	aegisdrive/aegistrust-gateway/internal/ota	(cached)
+ok  	aegisdrive/aegistrust-gateway/internal/presentation	(cached)
+ok  	aegisdrive/aegistrust-gateway/internal/v2x	(cached)
+?   	aegisdrive/aegistrust-gateway/internal/vehicle	[no test files]
+FAIL

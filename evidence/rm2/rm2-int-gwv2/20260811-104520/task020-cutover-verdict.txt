@@ -1,0 +1,5 @@
+﻿# Final system audit
+## Not accepted for cutover
+- Live three-domain compose E2E and performance data were not executed.
+`AUDIT_PASSED_WITH_LIMITATIONS`; `CUTOVER=NO`. The new Gateway V2 source and
+an independent `AUDIT_PASSED` result.
