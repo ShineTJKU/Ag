@@ -6,7 +6,7 @@
 |---|---|
 | decision_status | RATIFIED |
 | implementation_status | IN_PROGRESS |
-| validation_status | BLOCKED_PRECONDITION |
+| validation_status | BLOCKED_PRECONDITION / SOURCE_SYNC_IN_PROGRESS |
 | integration_status | NOT_APPLIED |
 | acceptance_status | NOT_REVIEWED |
 | final_status | BLOCKED_PRECONDITION |
@@ -24,10 +24,10 @@ CarSystemUI 继续保留通知、HVAC、导航和安全职责。
 
 ## 当前阻断
 
-本机没有 `build/envsetup.sh`、`device/generic/car` 或 `frameworks/base` AOSP checkout，
-只有预编译 `android-35-ext15/android-automotive/x86_64` 镜像；清理后 C 盘当前约 169.73 GB
-可用，虽已足够做小型工具链准备，但仍不足以在当前工作区可靠完成 Android 15 AAOS 全量
-checkout/build。此任务先落骨架与 preflight，不得把 APK 安装结果写成 native image PASS。
+本机已在 D 盘建立专用 `AegisDriveUbuntu` WSL2 构建发行版，AOSP 源码目标为
+`/home/tjku/aosp/android15-aaos`（物理存储在 `D:\AOSP\wsl\AegisDriveUbuntu` 的 ext4
+VHDX），manifest 分支为 `android15-release`，当前 `repo sync` 正在进行。同步完成前，
+任务仍不能进入 `lunch` 或镜像构建验收；不得把 APK 安装结果写成 native image PASS。
 C 盘占用明细见 `docs/project-management/C_DRIVE_STORAGE_AUDIT_20260811.md`。
 
 ## 允许修改

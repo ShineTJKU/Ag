@@ -16,9 +16,10 @@ Parent: CR-006
 | 项目 | 事实 |
 |---|---|
 | 目标镜像 | Android 15 AAOS `sdk_gcar_x86_64` 系列预编译镜像 |
-| 本地 AOSP 源码 | 不存在；未发现 `build/envsetup.sh`、`device/generic/car`、`frameworks/base` |
+| AOSP 构建主机 | D 盘 `AegisDriveUbuntu` WSL2，源码目标 `/home/tjku/aosp/android15-aaos` |
+| 本地 AOSP 源码 | Android 15 `android15-release` manifest 已初始化，`repo sync` 进行中；尚未完成 checkout |
 | 本地构建工具 | Java 21、Git、Android SDK；未发现 repo/avdmanager |
-| 构建磁盘 | 清理后 C 盘当前约 169.73 GB；仍不足以可靠完成 AAOS checkout/build；Docker VHDX 约 97.23 GB |
+| 构建磁盘 | D 盘约 579 GB 可用；C 盘约 169.73 GB；Docker VHDX 约 97.23 GB |
 | 当前应用 | `com.aegisdrive.cockpit`，默认 Home APK 原型 |
 | 当前 SystemUI | 仅启用目标镜像自带 translucent/immersive overlay，未重编 CarSystemUI |
 
@@ -73,8 +74,8 @@ preflight
 
 ## 未完成门禁
 
-在 AOSP source checkout 和独立构建磁盘就绪前，TASK-049 只能保持
-`BLOCKED_PRECONDITION`。现有 APK 交付保留为视觉原型证据，不得提升为 native image 证据。
+在 AOSP source checkout 完成前，TASK-049 保持 `BLOCKED_PRECONDITION / SOURCE_SYNC_IN_PROGRESS`。
+现有 APK 交付保留为视觉原型证据，不得提升为 native image 证据。
 
 C 盘空间治理和证据见 `docs/project-management/C_DRIVE_STORAGE_AUDIT_20260811.md`；本轮仅
 只读盘点，没有自动清理 Docker、Temp 或游戏目录。

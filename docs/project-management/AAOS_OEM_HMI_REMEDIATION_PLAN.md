@@ -45,7 +45,7 @@ TASK-049 的 AOSP product build 门禁。
 | Gate | Task | 工程意图 | 前置 | 计划状态 |
 |---|---|---|---|---|
 | H0 | TASK-043R1 | 通过目标镜像内置 immersive persistency overlay 消除双层系统栏 | CR-006 | VALIDATED / APPLIED |
-| N0 | TASK-049 | 建立 AOSP checkout、AegisDrive product/device、平台签名和镜像构建入口 | CR-006 | IN_PROGRESS / BLOCKED_PRECONDITION |
+| N0 | TASK-049 | 建立 AOSP checkout、AegisDrive product/device、平台签名和镜像构建入口 | CR-006 | IN_PROGRESS / SOURCE_SYNC_IN_PROGRESS |
 | H1 | TASK-044 | 实现 Aegis Status Whisper、车辆首页与 Control Shelf 视觉原型 | TASK-043R1 VALIDATED | PROTOTYPE_ONLY |
 | H2 | TASK-045 | 接入 Home/Maps/Media/Phone/Apps/Climate facets 与平台会话 | TASK-044 VALIDATED | HOLD |
 | H3 | TASK-046 | 建立 shared tokens、per-target RRO 与必要 Car UI plugin | TASK-045 VALIDATED | HOLD |
