@@ -55,9 +55,15 @@ const (
 // silently substitute its own root (Evidence/Settlement 角色分离). That is
 // why SetResult refuses to settle a root that was not ANCHORED.
 type Settlement struct {
-	SettlementID  string
-	Type          SettlementType
-	OperationID   string
+	SettlementID string
+	Type         SettlementType
+	OperationID  string
+	// SubjectID is the authoritative subject (e.g. the V2X source entity that
+	// sent a malicious message) the settlement governs. It lets the feedback
+	// transition bind LOWER_TRUST to the actual misbehaving subject rather than
+	// only the operation id (RM2 D2 §73); "" means "not surfaced" and callers
+	// fall back to the operation id.
+	SubjectID     string
 	EvidenceRoot  string
 	EvidenceSetID string
 	Anchor        *AnchorReceipt
