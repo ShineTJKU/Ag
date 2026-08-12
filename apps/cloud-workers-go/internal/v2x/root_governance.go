@@ -204,9 +204,13 @@ WHERE root_id = ? AND root_status = ?`, to, rootID, from)
 		return fmt.Errorf("root-governance: CAS failed (root %s not in %s)", rootID, from)
 	}
 	if _, err := tx.ExecContext(ctx, `
-INSERT INTO evidence_events (evidence_id, event_type, event_hash, payload_json, status, created_at)
-VALUES (?, 'v2x_root_state_transition', ?, ?, 'CREATED', NOW())`,
-		evID, evID, string(payload)); err != nil {
+INSERT INTO evidence_events
+  (evidence_id, event_id, event_type, entity_type, entity_id,
+   vehicle_id, gateway_id, previous_hash, current_hash,
+   data, timestamp, seq, subject_id, risk_level, actor,
+   anchor_status, batch_id, batching_at, created_at)
+VALUES (?, NULL, 'v2x_root_state_transition', 'physical_root', ?, NULL, NULL, NULL, ?, ?, NOW(), 0, ?, 'HIGH', ?, 'UPLOADED', NULL, NULL, NOW())`,
+		evID, rootID, evID, string(payload), rootID, rootID); err != nil {
 		return fmt.Errorf("root-governance: evidence insert: %w", err)
 	}
 	if err := tx.Commit(); err != nil {
