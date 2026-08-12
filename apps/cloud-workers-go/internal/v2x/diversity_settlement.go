@@ -128,15 +128,101 @@ type EventSettlement struct {
 	Reasons              []string
 }
 
-// SettleEvent applies hard gates + diversity quorum + soft weighting for one
-// event. It is PURE (no DB) — the caller supplies per-source assessments.
+// SettleEventV2 — RM2-12C D2 HARD BLOCKER resolution: failure-domain-
+// SEPARATED settlement. The quorum counts genuinely separated failure
+// domains via pairwise SourcesSeparated (union-find over the SIX frozen
+// dimensions), NOT unique key/root counts.
 //
-//	any hard-gate source failure → DROP that source
-//	zero passing sources            → UNVERIFIED
-//	<2 failure-domain-separated     → TENTATIVE (or DISPUTED on data conflict)
-//	≥2 domains                      → CORROBORATED → CONFIRMED (if soft weight
-//	                                  exceeds the confirmation threshold)
-//	strong data-centric conflict    → DISPUTED (FR-12)
+//	UNKNOWN        → NOT DISTINCT (cannot contribute separation)
+//	SAME root      → not independent
+//	SHARED dim     → not independent for that dimension
+//	PROBABLY_RELATED → cannot satisfy the strong quorum
+//	DISTINCT       → may contribute independently
+//
+// Counter-example enforced: ROOT-A/ADMIN-X + ROOT-B/ADMIN-X — different
+// physical roots but SHARED admin domain ⇒ NOT two independent sources ⇒
+// diversity quorum NOT met.
+func SettleEventV2(eventID string, sources []SourceAssessment, soft []SoftEvidence, dims []SourceDims, dataConflict bool, confirmThreshold float64) EventSettlement {
+	res := EventSettlement{EventID: eventID, State: EventUnverified}
+	if confirmThreshold <= 0 {
+		confirmThreshold = 0.5
+	}
+	// Filter to sources that pass every hard gate (INV-4).
+	type passing struct {
+		soft SoftEvidence
+		dims SourceDims
+	}
+	var ps []passing
+	for i := range sources {
+		if v := HardGateChain(sources[i]); v != nil {
+			res.HardGateFailures = append(res.HardGateFailures, v.Reason)
+			continue
+		}
+		ps = append(ps, passing{soft: soft[i], dims: dims[i]})
+	}
+	res.PassingSourceCount = len(ps)
+	softSum := 0.0
+	for _, p := range ps {
+		softSum += SoftWeight(p.soft)
+	}
+	res.SoftWeightSum = softSum
+
+	// Union-find over the non-separation relation: any shared dimension
+	// (or same root / unresolved root) merges two sources into ONE domain.
+	parent := make([]int, len(ps))
+	for i := range parent {
+		parent[i] = i
+	}
+	var find func(int) int
+	find = func(x int) int {
+		for parent[x] != x {
+			parent[x] = parent[parent[x]]
+			x = parent[x]
+		}
+		return x
+	}
+	union := func(a, b int) {
+		ra, rb := find(a), find(b)
+		if ra != rb {
+			parent[ra] = rb
+		}
+	}
+	for i := 0; i < len(ps); i++ {
+		for j := i + 1; j < len(ps); j++ {
+			if !SourcesSeparated(ps[i].dims, ps[j].dims) {
+				union(i, j)
+			}
+		}
+	}
+	domains := map[int]struct{}{}
+	for i := range ps {
+		domains[find(i)] = struct{}{}
+	}
+	res.DistinctFailureDomains = len(domains)
+
+	switch {
+	case dataConflict:
+		res.State = EventDisputed
+		res.Reasons = append(res.Reasons, "DATA_CENTRIC_CONFLICT")
+	case len(ps) == 0:
+		res.State = EventUnverified
+		res.Reasons = append(res.Reasons, "NO_PASSING_SOURCE")
+	case len(domains) < DiversityQuorumMinDomains:
+		res.State = EventTentative
+		res.Reasons = append(res.Reasons, "DIVERSITY_QUORUM_NOT_MET")
+	case softSum >= confirmThreshold:
+		res.State = EventConfirmed
+		res.Reasons = append(res.Reasons, "DIVERSITY_QUORUM_MET_AND_CONFIRMED")
+	default:
+		res.State = EventCorroborated
+		res.Reasons = append(res.Reasons, "DIVERSITY_QUORUM_MET")
+	}
+	return res
+}
+
+// SettleEvent is the legacy single-key quorum (kept for compatibility; new
+// production code MUST use SettleEventV2 — the single-key version cannot
+// detect same-admin-different-root pairs).
 func SettleEvent(eventID string, sources []SourceAssessment, soft []SoftEvidence, domainKeys []string, dataConflict bool, confirmThreshold float64) EventSettlement {
 	res := EventSettlement{EventID: eventID, State: EventUnverified}
 	if confirmThreshold <= 0 {

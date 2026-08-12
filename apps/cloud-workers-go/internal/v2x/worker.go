@@ -160,6 +160,7 @@ type Worker struct {
 	log         *log.Logger
 	workerID    string
 	trustPolicy *TrustPolicy
+	authenticity *AuthenticityGateChain // RM2-12C production chain (D1)
 }
 
 // NewWorker creates a V2X worker wired to the given bus and database.
@@ -432,6 +433,14 @@ func (w *Worker) processEvent(ctx context.Context, eventID string) error {
 	return nil
 }
 
+// SetAuthenticityGateChain wires the RM2-12C production authenticity chain
+// (D1). Unset ⇒ the chain is absent; evaluateTrustInTx FAILS CLOSED for
+// events carrying location data (no silent bypass), legacy events without
+// location data remain explicitly handled.
+func (w *Worker) SetAuthenticityGateChain(c *AuthenticityGateChain) {
+	w.authenticity = c
+}
+
 // claimedEvent is a v2x_events row that has been claimed for processing.
 type claimedEvent struct {
 	EventID   string
@@ -698,6 +707,30 @@ FROM v2x_reputation WHERE entity_id = ? FOR UPDATE
 		)
 		decision = pd.Decision
 		policyReasonCode = pd.ReasonCode
+	}
+
+	// RM2-12C D1: production authenticity gate chain — the REAL caller for
+	// the 12B→12A→12C chain in the production decision path (fail-closed).
+	//  - legacy events without location metadata: explicitly handled
+	//    (Skipped, decision unchanged — FR-14)
+	//  - any chain error: propagated (event fails closed, no fake PASS)
+	//  - hard gate deny: overrides decision to DENY (INV-3/INV-4)
+	//  - non-denied: event_state + trust factor persisted (same tx)
+	if w.authenticity != nil {
+		meta := extractMetaFromPayload(event.Payload)
+		gRes, gErr := w.authenticity.Evaluate(ctx, event.EventID, event.SourceID, meta)
+		if gErr != nil {
+			return nil, "", fmt.Errorf("authenticity chain: %w", gErr)
+		}
+		if gRes.Denied {
+			decision = "DENY"
+			policyReasonCode = gRes.Reason
+		}
+		if !gRes.Skipped {
+			if err := persistAuthenticityResult(ctx, tx, event.EventID, gRes); err != nil {
+				return nil, "", err
+			}
+		}
 	}
 
 	// Persist the updated reputation atomically (same tx, holding FOR UPDATE).
@@ -1025,4 +1058,41 @@ func nullableString(value string) interface{} {
 		return nil
 	}
 	return value
+}
+
+// extractMetaFromPayload pulls the documented authenticity metadata keys
+// from the event payload envelope (payload JSON, optionally nested under
+// "metadata"). Returns nil when no metadata is present — the caller treats
+// that as the explicit legacy path (FR-14).
+func extractMetaFromPayload(payload string) map[string]interface{} {
+	if payload == "" {
+		return nil
+	}
+	var m map[string]interface{}
+	if err := json.Unmarshal([]byte(payload), &m); err != nil {
+		return nil
+	}
+	if md, ok := m["metadata"].(map[string]interface{}); ok {
+		return md
+	}
+	return m
+}
+
+// persistAuthenticityResult records the RM2-12C gate outcome inside the same
+// transaction as the reputation update (transaction semantics preserved):
+// v2x_events.event_state + a v2x_trust_factors row (LOCATION_INTEGRITY).
+func persistAuthenticityResult(ctx context.Context, tx *sql.Tx, eventID string, r GateResult) error {
+	if _, err := tx.ExecContext(ctx,
+		`UPDATE v2x_events SET event_state = ?, updated_at = NOW() WHERE event_id = ?`,
+		string(r.EventState), eventID); err != nil {
+		return fmt.Errorf("persist event_state: %w", err)
+	}
+	if _, err := tx.ExecContext(ctx, `
+INSERT INTO v2x_trust_factors (entity_id, factor_type, factor_value, factor_score, computed_at, evidence_ref)
+VALUES (?, 'LOCATION_INTEGRITY', ?, ?, NOW(), ?)
+ON DUPLICATE KEY UPDATE factor_value = VALUES(factor_value), factor_score = VALUES(factor_score)`,
+		eventID, string(r.State), r.WeightFactor, eventID); err != nil {
+		return fmt.Errorf("persist trust factor: %w", err)
+	}
+	return nil
 }
