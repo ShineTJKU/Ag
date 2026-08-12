@@ -1,0 +1,4 @@
+﻿4c45562 feat(rm2-12a): LocationIntegrityProvider + hard gates + production acceptance driver (commit D)
+30e35df feat(rm2-12a): rule-based trajectory plausibility + S1-S4 spoofing surfaces (commit C)
+06dfe78 feat(rm2-12a): sensor provenance + consistency digest + failure-domain independence (commit B)
+eede2b9 feat(rm2-12a): up96 + frozen location-integrity domain contract (commit A)

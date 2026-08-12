@@ -1,0 +1,14 @@
+﻿ .../infrastructure/migrations/migrations.go        |   1 +
+ .../internal/infrastructure/migrations/up96.go     |  72 ++++++
+ .../migrations/up96_integration_test.go            |  50 +++++
+ .../internal/v2x/location_contract.go              | 207 +++++++++++++++++
+ .../internal/v2x/location_contract_test.go         | 128 +++++++++++
+ .../internal/v2x/location_integrity.go             | 189 ++++++++++++++++
+ .../v2x/location_integrity_integration_test.go     |  49 +++++
+ .../internal/v2x/location_integrity_test.go        | 160 ++++++++++++++
+ .../internal/v2x/location_provenance.go            | 171 ++++++++++++++
+ .../internal/v2x/location_provenance_test.go       | 166 ++++++++++++++
+ .../internal/v2x/location_trajectory.go            | 229 +++++++++++++++++++
+ .../internal/v2x/location_trajectory_test.go       | 245 +++++++++++++++++++++
+ tools/e2e_v2x_location_integrity_test.py           | 137 ++++++++++++
+ 13 files changed, 1804 insertions(+)
