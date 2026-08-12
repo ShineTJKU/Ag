@@ -1,0 +1,20 @@
+# C1: Legacy-only field absence check in root_governance.go
+Date: 2026-08-12 (independent audit 20260812-204813)
+
+grep pattern: `event_hash|payload_json|CREATED` (Select-String, case-insensitive)
+Hits: 1  -> LINE 211: `anchor_status, batch_id, batching_at, created_at)`
+That single hit is the CANONICAL column name `created_at` (substring match of "CREATED"),
+NOT a legacy `status='CREATED'` value.
+
+grep pattern (exact, from search_files): `event_hash|payload_json|'CREATED'|"CREATED"|status\s*=\s*'CREATED'` -> 0 hits.
+
+CONCLUSION: root_governance.go contains ZERO legacy-only fields in its only INSERT
+(no event_hash, no payload_json, no status='CREATED'). C1 = PASS.
+
+INSERT statement (only one in file, line 207-213):
+  INSERT INTO evidence_events
+    (evidence_id, event_id, event_type, entity_type, entity_id,
+     vehicle_id, gateway_id, previous_hash, current_hash,
+     data, timestamp, seq, subject_id, risk_level, actor,
+     anchor_status, batch_id, batching_at, created_at)
+  VALUES (?, NULL, 'v2x_root_state_transition', 'physical_root', ?, NULL, NULL, NULL, ?, ?, NOW(), 0, ?, 'HIGH', ?, 'UPLOADED', NULL, NULL, NOW())

@@ -1,0 +1,4 @@
+﻿go version go1.24.13 windows/amd64
+command: go vet ./...  (workdir: apps/cloud-workers-go)
+output: (empty - no diagnostics)
+exit code: 0  => VET PASS

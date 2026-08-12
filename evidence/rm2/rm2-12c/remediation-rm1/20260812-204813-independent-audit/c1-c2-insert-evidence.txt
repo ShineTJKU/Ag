@@ -1,0 +1,17 @@
+> C:\Users\29170\Desktop\AegisDrive-RM2-12C-CANONICAL-WT\apps\cloud-workers-go\internal\v2x\root_governance.go:207:INSERT INTO evidence_events
+  C:\Users\29170\Desktop\AegisDrive-RM2-12C-CANONICAL-WT\apps\cloud-workers-go\internal\v2x\root_governance.go:208:  (evidence_id, event_id, event_type, entity_type, entity_id,
+  C:\Users\29170\Desktop\AegisDrive-RM2-12C-CANONICAL-WT\apps\cloud-workers-go\internal\v2x\root_governance.go:209:   vehicle_id, gateway_id, previous_hash, current_hash,
+  C:\Users\29170\Desktop\AegisDrive-RM2-12C-CANONICAL-WT\apps\cloud-workers-go\internal\v2x\root_governance.go:210:   data, timestamp, seq, subject_id, risk_level, actor,
+  C:\Users\29170\Desktop\AegisDrive-RM2-12C-CANONICAL-WT\apps\cloud-workers-go\internal\v2x\root_governance.go:211:   anchor_status, batch_id, batching_at, created_at)
+  C:\Users\29170\Desktop\AegisDrive-RM2-12C-CANONICAL-WT\apps\cloud-workers-go\internal\v2x\root_governance.go:212:VALUES (?, NULL, 'v2x_root_state_transition', 'physical_root', ?, NULL, NULL, NULL, ?, ?, NOW(), 0, ?, 'HIGH', ?, 'UPLOADED', NULL, NULL, NOW())`,
+  C:\Users\29170\Desktop\AegisDrive-RM2-12C-CANONICAL-WT\apps\cloud-workers-go\internal\v2x\root_governance.go:213:		evID, rootID, evID, string(payload), rootID, rootID); err != nil {
+  C:\Users\29170\Desktop\AegisDrive-RM2-12C-CANONICAL-WT\apps\cloud-workers-go\internal\v2x\root_governance.go:214:		return fmt.Errorf("root-governance: evidence insert: %w", err)
+  C:\Users\29170\Desktop\AegisDrive-RM2-12C-CANONICAL-WT\apps\cloud-workers-go\internal\v2x\root_governance.go:215:	}
+  (evidence_id, event_id, event_type, entity_type, entity_id,
+   vehicle_id, gateway_id, previous_hash, current_hash,
+   data, timestamp, seq, subject_id, risk_level, actor,
+   anchor_status, batch_id, batching_at, created_at)
+VALUES (?, NULL, 'v2x_root_state_transition', 'physical_root', ?, NULL, NULL, NULL, ?, ?, NOW(), 0, ?, 'HIGH', ?, 'UPLOADED', NULL, NULL, NOW())`,
+		evID, rootID, evID, string(payload), rootID, rootID); err != nil {
+		return fmt.Errorf("root-governance: evidence insert: %w", err)
+	}

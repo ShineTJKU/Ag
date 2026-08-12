@@ -1,0 +1,16 @@
+	if err != nil {
+		return nil, err
+	}
+	defer tx.Rollback()
+
+	// Step 1 – Lock and select unbatched events that are not already claimed.
+	// Select seq (sequence_number) so BuildMerkleTree can sort by seq.
+	rows, err := tx.QueryContext(ctx, `
+SELECT evidence_id,
+       COALESCE(NULLIF(current_hash, ''), NULLIF(event_hash, ''), evidence_id),
+       COALESCE(seq, 0)
+FROM evidence_events
+WHERE anchor_status IN ('UPLOADED', 'PENDING', 'LOCAL_ONLY')
+  AND (batch_id IS NULL OR batch_id = '')
+ORDER BY id ASC
+LIMIT ?
