@@ -40,8 +40,10 @@
 CODE CANDIDATE          = dc47ef1
 RM1-R3 EVIDENCE HEAD    = ca2cf17
 ROUND-3 AUDIT           = PASS
-ACCEPTED CANONICAL HEAD = <见本提交后的 HEAD>
+ACCEPTED CANONICAL HEAD = 2881e9a7a4f1616d41a92ccf715a98749dfdfb36
 ```
 
-（ACCEPTED CANONICAL HEAD 在本 audit evidence commit 之后由收敛侧冻结，
-数值见该提交信息与 12C 任务卡。）
+（ACCEPTED CANONICAL HEAD = 2881e9a，即 Round-3 audit evidence commit
+ 84af1b7 之后、12C 卡 ACCEPTED governance commit 2881e9a 的 HEAD。
+ 链：dc47ef1 → 4b77bb1 → ca2cf17 → 84af1b7 → 2881e9a，全部单父线性，
+ dc47ef1..HEAD 生产代码 diff = 0，worktree clean。）
