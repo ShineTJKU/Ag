@@ -8,8 +8,8 @@
 | implementation_status | REMEDIATION_COMPLETE（RM1: 9ad5fd0 + 91b753a + d6c3a41 修复 TRUE INDEPENDENT AUDIT blockers；canonical BASE=876113c） |
 | validation_status | VALIDATED_IMPLEMENTATION（RM1 e2e：12C 驱动 12/0 + production-binary E2E 9/9 + 全链回归绿；**不是终审 PASS 充分条件**） |
 | integration_status | COMMITTED（canonical；D1 production composition root 真实接通 + D2 SettleEventV2 唯一 canonical settlement + D3 witness production consumer） |
-| acceptance_status | **REMEDIATION_REQUIRED（TRUE INDEPENDENT FINAL AUDIT = FAIL，2026-08-12；remediation 完成后 PENDING_TRUE_INDEPENDENT_FINAL_AUDIT；只有新的独立终审 PASS 后才可置 ACCEPTED）** |
-| final_status | **REMEDIATION_REQUIRED（先前的 ACCEPTED（876113c）已被独立终审推翻，见 evidence/rm2/rm2-12c/remediation-rm1/<ts>/ERRATUM.md）** |
+| acceptance_status | **ACCEPTED（Round-3 TRUE INDEPENDENT FINAL AUDIT = PASS，2026-08-13；独立外部执行链 FINAL VERDICT = PASS，evidence/rm2/rm2-12c/remediation-rm1/20260813T010817-independent-audit-round3/）** |
+| final_status | **ACCEPTED（canonical；Round-3 独立终审 PASS 依据：PRODUCTION CODE DIFF dc47ef1..ca2cf17 = ZERO、RM1-R3 CANONICAL MANIFEST = MATCH、HG-RG-1..7 全 PASS、Q19/Q20=YES、全矩阵精确匹配。历史链：Round-2 FAIL（manifest 不可复现）→ RM1-R3 evidence-only erratum → Round-3 PASS，均保留可追溯）** |
 | cr | ADR-010 v0.3（RATIFIED）+ 设计文档 v0.3（§2.3 D4/D5/D6/D7/D8/D13/D14、§3.1 up97） |
 | 能力切片 | v2x/diversity-settlement（新增，实施时按治理流程登记） |
 | 授权 | **开发授权 = YES（ADR-010 v0.3 RATIFIED；RM1 remediation 授权 = 独立终审 blocker 修复）** |
