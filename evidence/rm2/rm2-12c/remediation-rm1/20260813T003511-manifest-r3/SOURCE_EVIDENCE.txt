@@ -1,0 +1,100 @@
+# SOURCE_EVIDENCE — 旧 manifest 与 Git blob 基准哈希逐条对照
+
+**目的**：用证据说明为什么旧 manifest（20260812-200101/manifest.sha256）是
+MISMATCH，而新 RM1-R3 manifest（本目录 manifest.sha256）是 MATCH。
+
+**基准**：`dc47ef1` 的 Git blob 原始字节（`git cat-file blob dc47ef1:<path>`）。
+
+---
+
+## 1. 旧 manifest 条目（20260812-200101/manifest.sha256，历史原样）
+
+```
+019b83fadb7d4fd8b609c0729e53a99d1f486ede75057d915d34ff1bb0ef542c  regression-chain.txt
+087ea813c8664776f4f41710dc505791d4ad8dbaeacddc0735114d43e5120720  manifest.sha256      ← 自包含（旧工具把自身也 hash 了）
+27f767856543deadaee084652ba19cf32f42a4dc81724f8ad91c71aded5c901a  git-status.txt
+48df6f74a65d2974fbb9191febaeabd93adde2f958f43cf9950fe1d078919d5c  HEAD.txt
+5268ddaca5724af2e4fd3f06fb2ff2fd416474ce9386658ea99610a8e07a938c  production-e2e.txt
+6e496232766f11787ad67d17c9453c811f29b5452ce443a62b088ac9252e609d  build-workers.txt
+6f4ceb600c1e4ca18e9a139eb54ef8c4db44587feaa32ad440099a2ababea06c  regression-feedback.txt
+7a71dad472df3a810a80c5df78bd2bc5d2d163b27f81a25441731a4f7dfbcf9a  FIX_REPORT.md
+7d895e04db0e019d49a7b521d91fc9ea5d7ef696b8772db9b43f1a502165ba02  regression-12a.txt
+7d895e04db0e019d49a7b521d91fc9ea5d7ef696b8772db9b43f1a502165ba02  regression-12b.txt
+85c520b43faa6d46957314b5009798a4ecdbfd0f10f3437bcf829fb53ef0b91d  timestamp.txt
+95b4cbd20fb36e294572fe65ec37e8887d90671ee4982eeb871e36dc67034081  integration.txt
+a1a131dec307fbbf3782bdba25e6c8f9b8ab2ec82d86a16c56a450fe100e0bd1  anchor-eligibility.txt
+ba3bf4c8af8976c24e6e6a794cef8ea7dbc521c5e051133e4006c90c8b8d6134  regression-pseudonym.txt
+d63f99244b8124cb96e743e59ae6c211b91a889a6adaa622325b1280814d6f5d  vet-workers.txt
+ddb36e712d47252cccb70fede26db4918717df54465ec94e9c577b2e77c86abe  regression-12c.txt
+```
+
+---
+
+## 2. Git blob 基准哈希（本 RM1-R3 目录 manifest.sha256 的 15 条目）
+
+```
+7a71dad472df3a810a80c5df78bd2bc5d2d163b27f81a25441731a4f7dfbcf9a  FIX_REPORT.md            (4599 B)
+63b84741a90cc521f1983e6bae4d22133a71225f441e8cce65adcab4374e24ab  HEAD.txt                 (41 B)
+a1a131dec307fbbf3782bdba25e6c8f9b8ab2ec82d86a16c56a450fe100e0bd1  anchor-eligibility.txt   (2513 B)
+8a38f87a17660b13ae332209805fc3ea98c78b9048d7271aea25acb9a43dd6c3  build-workers.txt        (17 B)
+80c63b2a3281877a183b6b3dc52b196d21de1c331b749d4bc1412878dd248381  git-status.txt           (114 B)
+f0780c8d3b5ead216b1f29b2852f3e28ea81429b9788e1857df79df70c32be48  integration.txt          (76 B)
+f18feff43191b34b51081a8acbfd4d607f6e2535d23bd0e49089eb8b3e363f6c  production-e2e.txt       (1283 B)
+a1995e3a9d572b79d45eaa00f3249cb8b19fe525d0edf881338234f06ca50ec7  regression-12a.txt       (17 B)
+a1995e3a9d572b79d45eaa00f3249cb8b19fe525d0edf881338234f06ca50ec7  regression-12b.txt       (17 B)
+71320413edef898ffde945fa2b71a92283f3ac54907f8ed53aa31e40d727923b  regression-12c.txt       (18 B)
+80e17c15b3a4d87fd3353d2c831be193874cc2179f62ee76c22d1ca86e586bd5  regression-chain.txt     (123 B)
+8c6a243e1daafd97aa673085e746203db1ac851f5df1fe4c3ad190997abda8c4  regression-feedback.txt  (25 B)
+09a7cc3e605e9d34d084713c2374728cdbbe81bdee51a68b92b2ee6683adb710  regression-pseudonym.txt (44 B)
+a135781fc3c19cd7e5fe8e56e2f806b0969799d2391707a73085713862c4689f  timestamp.txt            (24 B)
+1ed4fccf09441e021226f6dbf5044643b98defa931d17fe9034cc39dd17b1466  vet-workers.txt          (15 B)
+```
+
+---
+
+## 3. 对照结论
+
+### 与旧 manifest 相同的（2 个 = 旧 manifest 中按 LF 哈希的文件）
+
+```text
+FIX_REPORT.md          7a71dad4...  == 旧 manifest 同条目 ✓
+anchor-eligibility.txt a1a131de...  == 旧 manifest 同条目 ✓
+```
+
+这两个文件由 `write_file` 生成，工作树字节本来就是 LF，与 Git blob 字节一致，
+因此旧 manifest 的这两个条目恰好等于 blob 基准。
+
+### 与旧 manifest 不同的（13 个 = 旧 manifest 中按 CRLF 哈希的文件）
+
+```text
+HEAD.txt / git-status.txt / build-workers.txt / integration.txt /
+production-e2e.txt / regression-12a/12b/12c / regression-chain.txt /
+regression-feedback.txt / regression-pseudonym.txt / timestamp.txt /
+vet-workers.txt
+```
+
+这些文件由 PowerShell `Out-File`/`Set-Content` 生成，工作树字节为 CRLF；
+旧 manifest 记录了 CRLF 哈希（≠ Git blob 的 LF 哈希）。
+
+### 为什么旧 manifest 在原始 canonical worktree 中"看起来 MATCH"
+
+- 原 canonical worktree 中，这 13 个文件的工作树字节仍是 CRLF（未重新 checkout），
+  `git status` 经 `core.autocrlf=true` 归一化比较显示"干净"。
+- 因此按工作树字节重算 → 13 个 CRLF 匹配 + 2 个 LF 匹配 = 15/15。
+- 但全新 detached checkout 把所有文件展开为 CRLF → 13 个匹配、2 个不匹配。
+
+**旧 manifest 只在"混合字节状态的特定工作树"上可复现，跨 checkout 不可复现。**
+这正是独立审计 `RM1_R2_MANIFEST = MISMATCH` 的完整证据链。
+
+---
+
+## 4. 新 manifest 的可复现性
+
+新 manifest 以 Git blob 字节为哈希域：
+
+- 任何平台、任何 `core.autocrlf`、任何 checkout 后，`git cat-file blob
+  dc47ef1:<path>` 输出恒为同一字节 → SHA-256 恒定。
+- auditor 在全新 detached worktree 上按本政策重算 → 15/15 恒定 MATCH。
+
+（注意：SOURCE_EVIDENCE.txt 本身不在被 hash 的 evidence 文件集合内——它属于
+RM1-R3 erratum 目录，哈希域仅覆盖 20260812-200101 的 15 个证据文件。）

@@ -1,0 +1,50 @@
+RM1-R3 CANONICAL MANIFEST RECOMPUTE (Git blob bytes @ dc47ef1)
+SOURCE_COMMIT=dc47ef1586f8854e3717a522f8c50deb3c88bbbe
+HASH_DOMAIN=git blob bytes (git cat-file blob), NOT worktree checkout bytes
+MANIFEST_SELF_HASH=EXCLUDED
+FILES=15
+FIX_REPORT.md
+  sha256=7a71dad472df3a810a80c5df78bd2bc5d2d163b27f81a25441731a4f7dfbcf9a
+  blob_bytes=4599
+HEAD.txt
+  sha256=63b84741a90cc521f1983e6bae4d22133a71225f441e8cce65adcab4374e24ab
+  blob_bytes=41
+anchor-eligibility.txt
+  sha256=a1a131dec307fbbf3782bdba25e6c8f9b8ab2ec82d86a16c56a450fe100e0bd1
+  blob_bytes=2513
+build-workers.txt
+  sha256=8a38f87a17660b13ae332209805fc3ea98c78b9048d7271aea25acb9a43dd6c3
+  blob_bytes=17
+git-status.txt
+  sha256=80c63b2a3281877a183b6b3dc52b196d21de1c331b749d4bc1412878dd248381
+  blob_bytes=114
+integration.txt
+  sha256=f0780c8d3b5ead216b1f29b2852f3e28ea81429b9788e1857df79df70c32be48
+  blob_bytes=76
+production-e2e.txt
+  sha256=f18feff43191b34b51081a8acbfd4d607f6e2535d23bd0e49089eb8b3e363f6c
+  blob_bytes=1283
+regression-12a.txt
+  sha256=a1995e3a9d572b79d45eaa00f3249cb8b19fe525d0edf881338234f06ca50ec7
+  blob_bytes=17
+regression-12b.txt
+  sha256=a1995e3a9d572b79d45eaa00f3249cb8b19fe525d0edf881338234f06ca50ec7
+  blob_bytes=17
+regression-12c.txt
+  sha256=71320413edef898ffde945fa2b71a92283f3ac54907f8ed53aa31e40d727923b
+  blob_bytes=18
+regression-chain.txt
+  sha256=80e17c15b3a4d87fd3353d2c831be193874cc2179f62ee76c22d1ca86e586bd5
+  blob_bytes=123
+regression-feedback.txt
+  sha256=8c6a243e1daafd97aa673085e746203db1ac851f5df1fe4c3ad190997abda8c4
+  blob_bytes=25
+regression-pseudonym.txt
+  sha256=09a7cc3e605e9d34d084713c2374728cdbbe81bdee51a68b92b2ee6683adb710
+  blob_bytes=44
+timestamp.txt
+  sha256=a135781fc3c19cd7e5fe8e56e2f806b0969799d2391707a73085713862c4689f
+  blob_bytes=24
+vet-workers.txt
+  sha256=1ed4fccf09441e021226f6dbf5044643b98defa931d17fe9034cc39dd17b1466
+  blob_bytes=15

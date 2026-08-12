@@ -1,0 +1,63 @@
+# old-manifest-diagnosis — 旧 manifest 生成方式诊断
+
+**对象**：`evidence/rm2/rm2-12c/remediation-rm1/20260812-200101/manifest.sha256`
+**结论**：行末归一化缺陷（混合 LF/CRLF 哈希基准），非内容篡改。
+
+---
+
+## 1. 生成方式还原（RM1-R2 evidence 归档时）
+
+1. 代码修复 + 验证后，生成 15 个内容文件：
+   - **`write_file` 工具写入**（LF 行末）：`FIX_REPORT.md`、`anchor-eligibility.txt`
+   - **PowerShell `Out-File -Encoding UTF8` / `Set-Content` 写入**（CRLF 行末）：
+     `HEAD.txt`、`git-status.txt`、`build-workers.txt`、`integration.txt`、
+     `production-e2e.txt`、`regression-*.txt`、`timestamp.txt`、`vet-workers.txt`
+2. 用 `Get-FileHash -Algorithm SHA256` 对**工作树当前字节**逐文件计算，
+   写入 `manifest.sha256`（PowerShell `Set-Content -Encoding ASCII` → CRLF 行末）。
+3. `git add` 提交 → `core.autocrlf=true` 将 blob 归一化为 LF。
+
+## 2. 缺陷本质
+
+```text
+manifest 的哈希域 = 生成时的工作树字节
+                ≠ Git blob 字节（规范内容）
+                ≠ 全新 checkout 字节（autocrlf=true → CRLF）
+```
+
+三种字节状态各不同，而 manifest 只对"生成时的工作树字节"成立：
+
+| 文件类 | 生成时字节 | Git blob | 全新 checkout | 旧 manifest 哈希基准 |
+|--------|-----------|----------|---------------|---------------------|
+| write_file 产物（2 个） | LF | LF | CRLF | LF（= blob） |
+| PowerShell 产物（13 个） | CRLF | LF | CRLF | CRLF（= 全新 checkout） |
+
+因此：
+- 原 canonical worktree（未重 checkout）：13 CRLF + 2 LF → 15/15 匹配（假象）。
+- 全新 detached checkout（独立审计）：全部 CRLF → 13 匹配 + 2 不匹配。
+- Linux / autocrlf=false：全部 LF → 2 匹配 + 13 不匹配。
+
+**没有任何单一基准能逐条复现旧 manifest。**
+
+## 3. 为什么这是缺陷而非篡改
+
+- 两个"不匹配"文件的内容（FIX_REPORT.md、anchor-eligibility.txt）经逐字核对
+  与代码修复事实一致。
+- 代码修复（root_governance.go canonical-schema INSERT）与 DB 重放均为真
+  （独立审计 HG-RG-1..7 全 PASS）。
+- 但 manifest 的用途是**可复现的防篡改校验和**；不可跨 checkout 复现意味着
+  完整性保证失效，按冻结标准必须判 MISMATCH。
+
+## 4. 修复（RM1-R3）
+
+- 不修改旧 manifest（历史不可变）。
+- 新增规范字节域：哈希域 = `dc47ef1` 的 Git blob 原始字节
+  （`git cat-file blob dc47ef1:<path>`）。
+- 新 manifest / MANIFEST_POLICY.md / ERRATUM.md / SOURCE_EVIDENCE.txt 见本目录。
+- 跨平台可复现：任何 checkout 配置下 auditor 重算恒为同一结果。
+
+## 5. 教训（写入治理）
+
+- 生成 manifest 前必须先定义**规范字节域**（Git blob / 固定 EOL），
+  而不是"对当前工作树字节计算"。
+- 验证脚本必须与生成脚本使用同一字节基准。
+- 审计证据归档工具（若复用）应内置 blob 域哈希，避免平台相关 EOL 漂移。
