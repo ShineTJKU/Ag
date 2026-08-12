@@ -112,6 +112,7 @@ var migrations = []Migration{
 	{Version: 93, Name: "create_risk_propagation_rules", Up: up93},
 	{Version: 94, Name: "create_governance_subject_projection_readmodel", Up: up94},
 	{Version: 95, Name: "create_v2x_physical_roots", Up: up95},
+	{Version: 96, Name: "create_v2x_observation_locations_and_trust_factors", Up: up96},
 }
 
 // RunMigrations executes all pending migrations in order.
