@@ -1,0 +1,9 @@
+﻿=== ENTRY GATE ===
+pwd=C:\Users\29170\Desktop\AegisDrive-RM2-12C-RM1-R2-INDEPENDENT-AUDIT-WT
+HEAD=dc47ef1586f8854e3717a522f8c50deb3c88bbbe
+HEAD_SHORT=dc47ef1
+WORKTREE_CLEAN_LINES=0
+core.autocrlf=true
+go=go version go1.24.13 windows/amd64
+python=Python 3.14.0
+git=git version 2.53.0.windows.2

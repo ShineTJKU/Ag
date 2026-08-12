@@ -1,0 +1,4 @@
+﻿=== INTEGRATION (3-step sequence) ===
+1. isolated TestRootGovernance: 2 PASS, exit=0
+2. full package ./internal/v2x: 166 PASS / 0 FAIL / 0 SKIP, exit=0
+3. isolated TestRootGovernance (after full): 2 PASS, exit=0

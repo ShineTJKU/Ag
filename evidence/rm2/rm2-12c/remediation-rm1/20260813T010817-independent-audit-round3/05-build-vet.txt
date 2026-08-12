@@ -1,0 +1,5 @@
+﻿=== BUILD/VET ===
+cloud-workers-go build exit=0 (verified)
+cloud-workers-go vet exit=0 (verified)
+cloud-api-go build exit=0 (verified)
+cloud-api-go vet exit=0 (verified)
