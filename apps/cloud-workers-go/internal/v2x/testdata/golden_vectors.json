@@ -1,0 +1,518 @@
+[
+  {
+    "id": "GV-001-NORMAL",
+    "scenario": "NORMAL",
+    "freshness": "FRESH",
+    "provenance": [
+      {
+        "source_type": "GNSS",
+        "provider_id": "prov-R-A",
+        "trust_domain": "td-A",
+        "sensor_root": "R-A",
+        "collection_path": "bus/gnss",
+        "derivation_root": "alg-gnss",
+        "attestation_state": "A2",
+        "observed_at": "2026-08-12T10:00:00Z",
+        "freshness": "FRESH",
+        "simulated": false
+      },
+      {
+        "source_type": "IMU",
+        "provider_id": "prov-R-B",
+        "trust_domain": "td-B",
+        "sensor_root": "R-B",
+        "collection_path": "bus/imu",
+        "derivation_root": "alg-imu",
+        "attestation_state": "A2",
+        "observed_at": "2026-08-12T10:00:00Z",
+        "freshness": "FRESH",
+        "simulated": false
+      }
+    ],
+    "points": [
+      {
+        "timestamp": "2026-08-12T10:00:00Z",
+        "sec": 0,
+        "latitude": 30.52,
+        "longitude": 114.41,
+        "speed_mps": 15,
+        "heading_deg": 90.0,
+        "yaw_rate_radps": 0.0
+      },
+      {
+        "timestamp": "2026-08-12T10:00:00Z",
+        "sec": 1,
+        "latitude": 30.520135697485074,
+        "longitude": 114.41015641809997,
+        "speed_mps": 15,
+        "heading_deg": 90.0,
+        "yaw_rate_radps": 0.0
+      },
+      {
+        "timestamp": "2026-08-12T10:00:00Z",
+        "sec": 2,
+        "latitude": 30.520271394970145,
+        "longitude": 114.41031283619996,
+        "speed_mps": 15,
+        "heading_deg": 90.0,
+        "yaw_rate_radps": 0.0
+      },
+      {
+        "timestamp": "2026-08-12T10:00:00Z",
+        "sec": 3,
+        "latitude": 30.52040709245522,
+        "longitude": 114.41046925429994,
+        "speed_mps": 15,
+        "heading_deg": 90.0,
+        "yaw_rate_radps": 0.0
+      }
+    ],
+    "oracle_state": "TRUSTED",
+    "main_state": "TRUSTED",
+    "note": "cross-validated: oracle and main agree on TRUSTED"
+  },
+  {
+    "id": "GV-002-S1-GNSS-JUMP",
+    "scenario": "S1_GNSS_JUMP",
+    "freshness": "FRESH",
+    "provenance": [
+      {
+        "source_type": "GNSS",
+        "provider_id": "prov-R-A",
+        "trust_domain": "td-A",
+        "sensor_root": "R-A",
+        "collection_path": "bus/gnss",
+        "derivation_root": "alg-gnss",
+        "attestation_state": "A2",
+        "observed_at": "2026-08-12T10:00:00Z",
+        "freshness": "FRESH",
+        "simulated": false
+      },
+      {
+        "source_type": "IMU",
+        "provider_id": "prov-R-B",
+        "trust_domain": "td-B",
+        "sensor_root": "R-B",
+        "collection_path": "bus/imu",
+        "derivation_root": "alg-imu",
+        "attestation_state": "A2",
+        "observed_at": "2026-08-12T10:00:00Z",
+        "freshness": "FRESH",
+        "simulated": false
+      }
+    ],
+    "points": [
+      {
+        "timestamp": "2026-08-12T10:00:00Z",
+        "sec": 0,
+        "latitude": 30.52,
+        "longitude": 114.41,
+        "speed_mps": 15,
+        "heading_deg": 90,
+        "yaw_rate_radps": 0.0
+      },
+      {
+        "timestamp": "2026-08-12T10:00:00Z",
+        "sec": 1,
+        "latitude": 30.53,
+        "longitude": 114.41,
+        "speed_mps": 15,
+        "heading_deg": 90,
+        "yaw_rate_radps": 0.0
+      },
+      {
+        "timestamp": "2026-08-12T10:00:00Z",
+        "sec": 2,
+        "latitude": 30.52,
+        "longitude": 114.41031283619996,
+        "speed_mps": 15,
+        "heading_deg": 90,
+        "yaw_rate_radps": 0.0
+      },
+      {
+        "timestamp": "2026-08-12T10:00:00Z",
+        "sec": 3,
+        "latitude": 30.52,
+        "longitude": 114.41046925429994,
+        "speed_mps": 15,
+        "heading_deg": 90,
+        "yaw_rate_radps": 0.0
+      }
+    ],
+    "oracle_state": "UNTRUSTED",
+    "main_state": "UNTRUSTED",
+    "note": "cross-validated: both independent paths detect the S1 spoof"
+  },
+  {
+    "id": "GV-003-S2-GNSS-MAP-SAME-ROOT",
+    "scenario": "S2_GNSS_MAP",
+    "freshness": "FRESH",
+    "provenance": [
+      {
+        "source_type": "GNSS",
+        "provider_id": "prov-R-S2",
+        "trust_domain": "td-S2",
+        "sensor_root": "R-S2",
+        "collection_path": "bus/gnss",
+        "derivation_root": "alg-gnss",
+        "attestation_state": "A2",
+        "observed_at": "2026-08-12T10:00:00Z",
+        "freshness": "FRESH",
+        "simulated": false
+      },
+      {
+        "source_type": "MAP_MATCH",
+        "provider_id": "prov-R-S2",
+        "trust_domain": "td-S2",
+        "sensor_root": "R-S2",
+        "collection_path": "bus/map",
+        "derivation_root": "alg-map",
+        "attestation_state": "A2",
+        "observed_at": "2026-08-12T10:00:00Z",
+        "freshness": "FRESH",
+        "simulated": false
+      }
+    ],
+    "points": [
+      {
+        "timestamp": "2026-08-12T10:00:00Z",
+        "sec": 0,
+        "latitude": 30.52,
+        "longitude": 114.41,
+        "speed_mps": 15,
+        "heading_deg": 90.0,
+        "yaw_rate_radps": 0.0
+      },
+      {
+        "timestamp": "2026-08-12T10:00:00Z",
+        "sec": 1,
+        "latitude": 30.520135697485074,
+        "longitude": 114.41015641809997,
+        "speed_mps": 15,
+        "heading_deg": 90.0,
+        "yaw_rate_radps": 0.0
+      },
+      {
+        "timestamp": "2026-08-12T10:00:00Z",
+        "sec": 2,
+        "latitude": 30.520271394970145,
+        "longitude": 114.41031283619996,
+        "speed_mps": 15,
+        "heading_deg": 90.0,
+        "yaw_rate_radps": 0.0
+      },
+      {
+        "timestamp": "2026-08-12T10:00:00Z",
+        "sec": 3,
+        "latitude": 30.52040709245522,
+        "longitude": 114.41046925429994,
+        "speed_mps": 15,
+        "heading_deg": 90.0,
+        "yaw_rate_radps": 0.0
+      }
+    ],
+    "oracle_state": "TRUSTED",
+    "main_state": "SUSPECT",
+    "note": "intentional divergence: main caps single-domain consistency (INV-7); oracle only proves motion dimension"
+  },
+  {
+    "id": "GV-004-S3-SAME-PROVIDER",
+    "scenario": "S3_SAME_PROVIDER",
+    "freshness": "FRESH",
+    "provenance": [
+      {
+        "source_type": "GNSS",
+        "provider_id": "prov-R-S3",
+        "trust_domain": "td-S3",
+        "sensor_root": "R-S3",
+        "collection_path": "bus/gnss",
+        "derivation_root": "alg-s3",
+        "attestation_state": "A2",
+        "observed_at": "2026-08-12T10:00:00Z",
+        "freshness": "FRESH",
+        "simulated": false
+      },
+      {
+        "source_type": "IMU",
+        "provider_id": "prov-R-S3",
+        "trust_domain": "td-S3",
+        "sensor_root": "R-S3",
+        "collection_path": "bus/imu",
+        "derivation_root": "alg-s3",
+        "attestation_state": "A2",
+        "observed_at": "2026-08-12T10:00:00Z",
+        "freshness": "FRESH",
+        "simulated": false
+      }
+    ],
+    "points": [
+      {
+        "timestamp": "2026-08-12T10:00:00Z",
+        "sec": 0,
+        "latitude": 30.52,
+        "longitude": 114.41,
+        "speed_mps": 15,
+        "heading_deg": 90.0,
+        "yaw_rate_radps": 0.0
+      },
+      {
+        "timestamp": "2026-08-12T10:00:00Z",
+        "sec": 1,
+        "latitude": 30.520135697485074,
+        "longitude": 114.41015641809997,
+        "speed_mps": 15,
+        "heading_deg": 90.0,
+        "yaw_rate_radps": 0.0
+      },
+      {
+        "timestamp": "2026-08-12T10:00:00Z",
+        "sec": 2,
+        "latitude": 30.520271394970145,
+        "longitude": 114.41031283619996,
+        "speed_mps": 15,
+        "heading_deg": 90.0,
+        "yaw_rate_radps": 0.0
+      },
+      {
+        "timestamp": "2026-08-12T10:00:00Z",
+        "sec": 3,
+        "latitude": 30.52040709245522,
+        "longitude": 114.41046925429994,
+        "speed_mps": 15,
+        "heading_deg": 90.0,
+        "yaw_rate_radps": 0.0
+      }
+    ],
+    "oracle_state": "TRUSTED",
+    "main_state": "SUSPECT",
+    "note": "intentional divergence: consistency HIGH / independence LOW — Sensor Consistency != Sensor Independence"
+  },
+  {
+    "id": "GV-005-S4-WHOLE-PROVIDER",
+    "scenario": "S4_WHOLE_PROVIDER",
+    "freshness": "FRESH",
+    "provenance": [
+      {
+        "source_type": "GNSS",
+        "provider_id": "prov-R-S4",
+        "trust_domain": "td-S4",
+        "sensor_root": "R-S4",
+        "collection_path": "bus/gnss",
+        "derivation_root": "alg-s4",
+        "attestation_state": "A2",
+        "observed_at": "2026-08-12T10:00:00Z",
+        "freshness": "FRESH",
+        "simulated": false
+      },
+      {
+        "source_type": "IMU",
+        "provider_id": "prov-R-S4",
+        "trust_domain": "td-S4",
+        "sensor_root": "R-S4",
+        "collection_path": "bus/imu",
+        "derivation_root": "alg-s4",
+        "attestation_state": "A2",
+        "observed_at": "2026-08-12T10:00:00Z",
+        "freshness": "FRESH",
+        "simulated": false
+      },
+      {
+        "source_type": "WHEEL_SPEED",
+        "provider_id": "prov-R-S4",
+        "trust_domain": "td-S4",
+        "sensor_root": "R-S4",
+        "collection_path": "bus/wheel",
+        "derivation_root": "alg-s4",
+        "attestation_state": "A2",
+        "observed_at": "2026-08-12T10:00:00Z",
+        "freshness": "FRESH",
+        "simulated": false
+      }
+    ],
+    "points": [
+      {
+        "timestamp": "2026-08-12T10:00:00Z",
+        "sec": 0,
+        "latitude": 30.52,
+        "longitude": 114.41,
+        "speed_mps": 15,
+        "heading_deg": 90.0,
+        "yaw_rate_radps": 0.0
+      },
+      {
+        "timestamp": "2026-08-12T10:00:00Z",
+        "sec": 1,
+        "latitude": 30.520135697485074,
+        "longitude": 114.41015641809997,
+        "speed_mps": 15,
+        "heading_deg": 90.0,
+        "yaw_rate_radps": 0.0
+      },
+      {
+        "timestamp": "2026-08-12T10:00:00Z",
+        "sec": 2,
+        "latitude": 30.520271394970145,
+        "longitude": 114.41031283619996,
+        "speed_mps": 15,
+        "heading_deg": 90.0,
+        "yaw_rate_radps": 0.0
+      },
+      {
+        "timestamp": "2026-08-12T10:00:00Z",
+        "sec": 3,
+        "latitude": 30.52040709245522,
+        "longitude": 114.41046925429994,
+        "speed_mps": 15,
+        "heading_deg": 90.0,
+        "yaw_rate_radps": 0.0
+      }
+    ],
+    "oracle_state": "TRUSTED",
+    "main_state": "SUSPECT",
+    "note": "intentional divergence: internal consistency cannot prove physical truth (paper boundary)"
+  },
+  {
+    "id": "GV-006-STALE",
+    "scenario": "STALE",
+    "freshness": "EXPIRED",
+    "provenance": [
+      {
+        "source_type": "GNSS",
+        "provider_id": "prov-R-A",
+        "trust_domain": "td-A",
+        "sensor_root": "R-A",
+        "collection_path": "bus/gnss",
+        "derivation_root": "alg-gnss",
+        "attestation_state": "A2",
+        "observed_at": "2026-08-12T10:00:00Z",
+        "freshness": "FRESH",
+        "simulated": false
+      },
+      {
+        "source_type": "IMU",
+        "provider_id": "prov-R-B",
+        "trust_domain": "td-B",
+        "sensor_root": "R-B",
+        "collection_path": "bus/imu",
+        "derivation_root": "alg-imu",
+        "attestation_state": "A2",
+        "observed_at": "2026-08-12T10:00:00Z",
+        "freshness": "FRESH",
+        "simulated": false
+      }
+    ],
+    "points": [
+      {
+        "timestamp": "2026-08-12T10:00:00Z",
+        "sec": 0,
+        "latitude": 30.52,
+        "longitude": 114.41,
+        "speed_mps": 15,
+        "heading_deg": 90.0,
+        "yaw_rate_radps": 0.0
+      },
+      {
+        "timestamp": "2026-08-12T10:00:00Z",
+        "sec": 1,
+        "latitude": 30.520135697485074,
+        "longitude": 114.41015641809997,
+        "speed_mps": 15,
+        "heading_deg": 90.0,
+        "yaw_rate_radps": 0.0
+      },
+      {
+        "timestamp": "2026-08-12T10:00:00Z",
+        "sec": 2,
+        "latitude": 30.520271394970145,
+        "longitude": 114.41031283619996,
+        "speed_mps": 15,
+        "heading_deg": 90.0,
+        "yaw_rate_radps": 0.0
+      },
+      {
+        "timestamp": "2026-08-12T10:00:00Z",
+        "sec": 3,
+        "latitude": 30.52040709245522,
+        "longitude": 114.41046925429994,
+        "speed_mps": 15,
+        "heading_deg": 90.0,
+        "yaw_rate_radps": 0.0
+      }
+    ],
+    "oracle_state": "TRUSTED",
+    "main_state": "UNTRUSTED",
+    "note": "intentional divergence: freshness is a main dimension; oracle covers motion only"
+  },
+  {
+    "id": "GV-007-TELEPORT-500M",
+    "scenario": "TELEPORT_500M",
+    "freshness": "FRESH",
+    "provenance": [
+      {
+        "source_type": "GNSS",
+        "provider_id": "prov-R-A",
+        "trust_domain": "td-A",
+        "sensor_root": "R-A",
+        "collection_path": "bus/gnss",
+        "derivation_root": "alg-gnss",
+        "attestation_state": "A2",
+        "observed_at": "2026-08-12T10:00:00Z",
+        "freshness": "FRESH",
+        "simulated": false
+      },
+      {
+        "source_type": "IMU",
+        "provider_id": "prov-R-B",
+        "trust_domain": "td-B",
+        "sensor_root": "R-B",
+        "collection_path": "bus/imu",
+        "derivation_root": "alg-imu",
+        "attestation_state": "A2",
+        "observed_at": "2026-08-12T10:00:00Z",
+        "freshness": "FRESH",
+        "simulated": false
+      }
+    ],
+    "points": [
+      {
+        "timestamp": "2026-08-12T10:00:00Z",
+        "sec": 0,
+        "latitude": 30.52,
+        "longitude": 114.41,
+        "speed_mps": 15,
+        "heading_deg": 90,
+        "yaw_rate_radps": 0.0
+      },
+      {
+        "timestamp": "2026-08-12T10:00:00Z",
+        "sec": 1,
+        "latitude": 30.5245,
+        "longitude": 114.41,
+        "speed_mps": 15,
+        "heading_deg": 90,
+        "yaw_rate_radps": 0.0
+      },
+      {
+        "timestamp": "2026-08-12T10:00:00Z",
+        "sec": 2,
+        "latitude": 30.52,
+        "longitude": 114.41031283619996,
+        "speed_mps": 15,
+        "heading_deg": 90,
+        "yaw_rate_radps": 0.0
+      },
+      {
+        "timestamp": "2026-08-12T10:00:00Z",
+        "sec": 3,
+        "latitude": 30.52,
+        "longitude": 114.41046925429994,
+        "speed_mps": 15,
+        "heading_deg": 90,
+        "yaw_rate_radps": 0.0
+      }
+    ],
+    "oracle_state": "UNTRUSTED",
+    "main_state": "UNTRUSTED",
+    "note": "cross-validated: 500m teleport exceeds both the main 500m rule and the oracle 300m drift"
+  }
+]
