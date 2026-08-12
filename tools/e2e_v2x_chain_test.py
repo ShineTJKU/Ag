@@ -13,13 +13,23 @@ against real MySQL + live Besu:
 
 Canonical Acceptance (D7): script == target acceptance spec (P0-10).
 Uses: python tools/e2e_v2x_chain_test.py
-Requires full docker stack running (cloud-api 8000 / besu QBFT 8555 / mysql 3307 / redis 6379).
+Requires full docker stack running (cloud-api 8000 / besu QBFT / mysql 3307 / redis 6379).
+
+ENDPOINT CONTRACT (RM2-12C RM1 remediation, task §10):
+  BESU default = http://127.0.0.1:8556 (rpc-proxy → the CORRECT QBFT chain,
+  chain_id 20261209). Port 8555 is the lagging validator-1 peer and is NOT
+  the canonical acceptance endpoint — anchoring against 8555 yields
+  FAIL=1 (finality depth). AEGIS_V2X_BESU overrides for alternate stacks.
 """
 import hashlib, json, os, socket, sys, time, urllib.request, urllib.error
 import pymysql
 
 CLOUD = os.environ.get("AEGIS_V2X_CLOUD", "http://127.0.0.1:8000")
-BESU = os.environ.get("AEGIS_V2X_BESU", "http://127.0.0.1:8555")
+# BESU default = 8556 (rpc-proxy to the canonical QBFT chain). 8555 is the
+# lagging validator-1 — using it as the default caused the historical
+# PASS=14 FAIL=1 (item 16 ANCHORED finality). RM2-12C RM1 §10 fixed the
+# environment contract: 8556 is canonical, not a one-off override.
+BESU = os.environ.get("AEGIS_V2X_BESU", "http://127.0.0.1:8556")
 REDIS_HOST, REDIS_PORT = "127.0.0.1", int(os.environ.get("AEGIS_V2X_REDIS_PORT", "6379"))
 DB = dict(host="127.0.0.1", port=int(os.environ.get("AEGIS_V2X_MYSQL_PORT", "3307")),
           user=os.environ.get("AEGIS_V2X_DB_USER", "aegisdrive_app"),

@@ -36,8 +36,9 @@ func TestClosure_CASE10_ProductionChainPersists(t *testing.T) {
 	// Worker with the REAL production chain. RootResolver is real but the
 	// test pseudonym has no binding ⇒ the UNRESOLVED auxiliary path is the
 	// deterministic outcome (root resolution itself is covered by the 12B
-	// suite — this test proves the production CALLER path).
-	ch, err := NewAuthenticityGateChain(db, NewRootResolver(db), NewSyntheticProvider("prod-test"))
+	// suite — this test proves the production CALLER path). The witness
+	// repository is the production SQL implementation (RM1-C3).
+	ch, err := NewAuthenticityGateChain(db, NewRootResolver(db), NewSyntheticProvider("prod-test"), NewWitnessRepository(db))
 	if err != nil {
 		t.Fatalf("chain: %v", err)
 	}

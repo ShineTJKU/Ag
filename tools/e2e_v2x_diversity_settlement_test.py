@@ -60,7 +60,7 @@ def main():
     unit = run("settlement/witness/ablation unit suites",
                ["go", "test", "-count=1", "-v", "-run",
                 "TestSettle|TestHardGate|TestWitness|TestSixDimensional|TestSourcesSeparated|"
-                "TestAblation|TestMetrics|TestClosure",
+                "TestAblation|TestMetrics|TestClosure|TestRM1",
                 "./internal/v2x/"], WORKERS)
     if unit:
         required = ["TestSettle_INV4_HardGateBeatsHighReputation",
@@ -81,13 +81,21 @@ def main():
                     "TestClosure_CASE7_HighReputationCannotOverride",
                     "TestClosure_CASE8_ColludingWitnessesOneDomain",
                     "TestClosure_CASE9_SuspendedRootDenied",
-                    "TestClosure_CASE10_ProductionCallerExists"]
+                    # RM1 R5: renamed — compile-time API guard, NOT a
+                    # production-caller proof. The real composition proof is
+                    # TestRM1_ProductionCompositionRoot (reads main.go).
+                    "TestClosure_API_ChainSetterCompileGuard",
+                    "TestRM1_ProductionCompositionRoot",
+                    "TestRM1_SettleEventV2IsSoleSettlement",
+                    "TestRM1_AssessWitnessRelation",
+                    "TestRM1_WitnessDimsCollapseSameDomain",
+                    "TestRM1_WitnessDimsTwoTrueDomains"]
         missing = [n for n in required if ("--- PASS: " + n) not in unit]
         if missing:
             print("FAIL  acceptance scenario coverage (missing: %s)" % ", ".join(missing))
             FAIL += 1
         else:
-            print("PASS  INV-4/5 + FR-8/9/12 + witness + ablation + CASE-1..10 coverage (%d/%d)" % (len(required), len(required)))
+            print("PASS  INV-4/5 + FR-8/9/12 + witness + ablation + CASE-1..9 + RM1 production composition coverage (%d/%d)" % (len(required), len(required)))
             PASS += 1
 
     run("up97 migration (witness + event state)",
@@ -104,16 +112,22 @@ def main():
          "./internal/v2x/"], WORKERS,
         env={"AEGIS_TEST_MYSQL_DSN": DSN})
 
-    # ---- production wiring static proof (D1) ----
-    wiring = run("production wiring static proof (caller in evaluateTrustInTx)",
-                 ["go", "test", "-count=1", "-v", "-run", "TestClosure_CASE10_ProductionCallerExists",
+    # ---- RM1 R5-A static composition proof: production main.go wires the
+    #      chain. This reads the REAL composition root (not a compile-time
+    #      symbol guard). ----
+    wiring = run("RM1 R5-A static composition proof (main.go wires chain)",
+                 ["go", "test", "-count=1", "-v", "-run", "TestRM1_ProductionCompositionRoot",
                   "./internal/v2x/"], WORKERS)
-    if wiring and "--- PASS: TestClosure_CASE10_ProductionCallerExists" in wiring:
-        print("PASS  D1: evaluateTrustInTx wires the authenticity chain (real caller)")
+    if wiring and "--- PASS: TestRM1_ProductionCompositionRoot" in wiring:
+        print("PASS  D1: cmd/v2x-worker/main.go constructs + injects AuthenticityGateChain (production composition root)")
         PASS += 1
     else:
-        print("FAIL  D1: production caller missing")
+        print("FAIL  D1: production composition root missing")
         FAIL += 1
+
+    # ---- RM1 R5-B: REAL production-binary E2E (separate driver) ----
+    prod = run("RM1 R5-B real production-binary E2E",
+               [sys.executable, os.path.join(ROOT, "e2e_v2x_production_binary_test.py")], ROOT)
 
     # ---- B0-B5 ablation table (FR-19) + PDAF single-scenario (FR-18) ----
     print("-" * 66)
