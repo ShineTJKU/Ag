@@ -1,0 +1,2 @@
+﻿  [PASS] 8 ATTACK forged source_id not ingested/FAILED (fail-closed)  rows=0 status=none
+RESULT: PASS=15  FAIL=0  OBS=1

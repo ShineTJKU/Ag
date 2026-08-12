@@ -1,0 +1,2 @@
+﻿ok  	aegisdrive/cloud-workers-go/internal/v2x	6.785s
+integration exit: 0

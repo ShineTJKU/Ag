@@ -1,0 +1,16 @@
+﻿==================================================================
+RM2-12C RM1 PRODUCTION BINARY E2E (R5-B)
+==================================================================
+  [PASS] build cmd/v2x-worker production binary
+  [PASS] production binary started
+  [PASS] CASE-P3 event processed (production binary)  row=('PROCESSED', 'TENTATIVE', 'CANDIDATE')
+  [PASS] CASE-P1 two true domains eligible (CORROBORATED/CONFIRMED)  row=('PROCESSED', 'CONFIRMED', 'CANDIDATE')
+  [PASS] CASE-P7 event persisted with trust factor  row=('PROCESSED', 'CONFIRMED', 'CANDIDATE') factors=(('DEGRADED', 1.0),)
+  [PASS] CASE-P4 same-root 3 pseudonyms each TENTATIVE (no count inflation)  rows=[('PROCESSED', 'TENTATIVE', 'CANDIDATE'), ('PROCESSED', 'TENTATIVE', 'CANDIDATE'), ('PROCESSED', 'TENTATIVE', 'CANDIDATE')]
+  [PASS] CASE-P5 UNKNOWN domain not DISTINCT (TENTATIVE)  row=('PROCESSED', 'TENTATIVE', 'CANDIDATE')
+  [PASS] CASE-P6 fresh diverse witness corroborates; stale witness ignored  row=('PROCESSED', 'CONFIRMED', 'CANDIDATE')
+  [PASS] CASE-P3b UNTRUSTED (EXPIRED) no high-impact confirmation  row=('PROCESSED', 'UNVERIFIED', 'DENY')
+==================================================================
+PASS=9 FAIL=0
+RM2-12C RM1 PRODUCTION BINARY E2E: ALL PASS
+production-binary exit: 0
