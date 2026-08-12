@@ -45,6 +45,11 @@ type Config struct {
 	V2XConsumer         string
 	V2XDeadLetterStream string
 	V2XMaxRetries       int
+	// V2XAuthenticityRequired (RM2-12C RM1-C1): when true the v2x-worker
+	// REQUIRES the RM2-12C AuthenticityGateChain to be wired at startup
+	// (production composition root). A missing chain is CHAIN_NOT_CONFIGURED
+	// (startup FAIL) — never a silent reputation-only fallback.
+	V2XAuthenticityRequired bool
 	// Telemetry worker (vehicle.telemetry.raw consumer, P4).
 	TelemetryStream           string
 	TelemetryGroup            string
@@ -94,6 +99,7 @@ func Load() Config {
 		V2XConsumer:              getEnv("V2X_CONSUMER", hostnameFallback("v2x-worker")),
 		V2XDeadLetterStream:      getEnv("V2X_DEAD_LETTER_STREAM", "vehicle.v2x.dead_letter"),
 		V2XMaxRetries:            getEnvInt("V2X_MAX_RETRIES", 5),
+		V2XAuthenticityRequired:  getEnv("V2X_AUTHENTICITY_REQUIRED", "true") == "true",
 		TelemetryStream:           getEnv("TELEMETRY_STREAM", "vehicle.telemetry.raw"),
 		TelemetryGroup:            getEnv("TELEMETRY_GROUP", "telemetry-worker"),
 		TelemetryConsumer:         getEnv("TELEMETRY_CONSUMER", hostnameFallback("telemetry-worker")),

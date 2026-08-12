@@ -130,6 +130,15 @@ type V2XConfig struct {
 	MaxRetries       int
 	PollInterval     time.Duration
 	Once             bool
+	// AuthenticityRequired (RM2-12C RM1-C1, fail-closed policy):
+	// when true, evaluateTrustInTx REQUIRES a wired AuthenticityGateChain.
+	// A nil chain is a PRODUCTION CONFIGURATION ERROR (CHAIN_NOT_CONFIGURED)
+	// — never a silent fallback to the reputation-only path. This is the
+	// explicit distinction demanded by the remediation:
+	//   CHAIN_NOT_CONFIGURED        != EVENT_HAS_INSUFFICIENT_DATA
+	//   (config error -> fail)        (legal business state -> fail-closed
+	//                                  assessment inside the chain)
+	AuthenticityRequired bool
 }
 
 // NewV2XConfig builds a V2XConfig from the application Config.
@@ -139,15 +148,16 @@ func NewV2XConfig(cfg config.Config) V2XConfig {
 		maxRetries = 5
 	}
 	return V2XConfig{
-		Stream:           cfg.V2XStream,
-		Group:            cfg.V2XGroup,
-		Consumer:         cfg.V2XConsumer,
-		DeadLetterStream: cfg.V2XDeadLetterStream,
-		BatchSize:        cfg.BatchSize,
-		BlockTimeout:     cfg.BlockTimeout,
-		MaxRetries:       maxRetries,
-		PollInterval:     cfg.PollInterval,
-		Once:             cfg.Once,
+		Stream:               cfg.V2XStream,
+		Group:                cfg.V2XGroup,
+		Consumer:             cfg.V2XConsumer,
+		DeadLetterStream:     cfg.V2XDeadLetterStream,
+		BatchSize:            cfg.BatchSize,
+		BlockTimeout:         cfg.BlockTimeout,
+		MaxRetries:           maxRetries,
+		PollInterval:         cfg.PollInterval,
+		Once:                 cfg.Once,
+		AuthenticityRequired: cfg.V2XAuthenticityRequired,
 	}
 }
 
@@ -187,6 +197,16 @@ func (w *Worker) TrustPolicy() *TrustPolicy { return w.trustPolicy }
 // repeatedly recovers stuck rows, processes due retryable rows, and consumes
 // new stream messages until the context is cancelled.
 func (w *Worker) Run(ctx context.Context) error {
+	// RM2-12C RM1-C1 fail-fast: when the production configuration requires
+	// the authenticity chain (V2X_AUTHENTICITY_REQUIRED=true, the default),
+	// a missing chain is a CONFIGURATION ERROR — the worker refuses to start
+	// rather than silently running the reputation-only path. Startup FAIL is
+	// the explicit CHAIN_NOT_CONFIGURED signal (distinct from
+	// EVENT_HAS_INSUFFICIENT_DATA, which is a legal business state handled
+	// inside the chain).
+	if w.cfg.AuthenticityRequired && w.authenticity == nil {
+		return fmt.Errorf("v2x-worker: RM2-12C authenticity chain not configured (CHAIN_NOT_CONFIGURED, startup FAIL; set V2X_AUTHENTICITY_REQUIRED=false only in test harnesses)")
+	}
 	if err := w.bus.EnsureGroup(ctx, w.cfg.Stream, w.cfg.Group); err != nil {
 		return fmt.Errorf("ensure consumer group: %w", err)
 	}
@@ -434,9 +454,12 @@ func (w *Worker) processEvent(ctx context.Context, eventID string) error {
 }
 
 // SetAuthenticityGateChain wires the RM2-12C production authenticity chain
-// (D1). Unset ⇒ the chain is absent; evaluateTrustInTx FAILS CLOSED for
-// events carrying location data (no silent bypass), legacy events without
-// location data remain explicitly handled.
+// (D1). The production binary (cmd/v2x-worker/main.go) MUST call this before
+// Run — the composition root is the only legitimate wiring point. When
+// V2XConfig.AuthenticityRequired is true (production default), a missing
+// chain is CHAIN_NOT_CONFIGURED: Run fails at startup and every event fails
+// closed; there is no silent reputation-only fallback. Legacy events without
+// location data remain explicitly handled inside the chain (FR-14).
 func (w *Worker) SetAuthenticityGateChain(c *AuthenticityGateChain) {
 	w.authenticity = c
 }
@@ -709,14 +732,22 @@ FROM v2x_reputation WHERE entity_id = ? FOR UPDATE
 		policyReasonCode = pd.ReasonCode
 	}
 
-	// RM2-12C D1: production authenticity gate chain — the REAL caller for
-	// the 12B→12A→12C chain in the production decision path (fail-closed).
-	//  - legacy events without location metadata: explicitly handled
-	//    (Skipped, decision unchanged — FR-14)
-	//  - any chain error: propagated (event fails closed, no fake PASS)
-	//  - hard gate deny: overrides decision to DENY (INV-3/INV-4)
-	//  - non-denied: event_state + trust factor persisted (same tx)
-	if w.authenticity != nil {
+	// RM2-12C D1 (RM1-C1): production authenticity gate chain — the REAL
+	// caller for the 12B→12A→12C chain in the production decision path.
+	// Fail-closed policy (CHAIN_NOT_CONFIGURED ≠ EVENT_INSUFFICIENT_DATA):
+	//   - AuthenticityRequired=true and chain nil  → HARD ERROR (production
+	//     configuration error; startup must have failed, this is the
+	//     last-line guard — never a silent reputation-only bypass)
+	//   - legacy events without location metadata: explicitly handled
+	//     inside the chain (Skipped, decision unchanged — FR-14)
+	//   - any chain error: propagated (event fails closed, no fake PASS)
+	//   - hard gate deny: overrides decision to DENY (INV-3/INV-4)
+	//   - non-denied: event_state + trust factor persisted (same tx)
+	if w.authenticity == nil {
+		if w.cfg.AuthenticityRequired {
+			return nil, "", fmt.Errorf("authenticity chain not configured (CHAIN_NOT_CONFIGURED, fail-closed)")
+		}
+	} else {
 		meta := extractMetaFromPayload(event.Payload)
 		gRes, gErr := w.authenticity.Evaluate(ctx, event.EventID, event.SourceID, meta)
 		if gErr != nil {
