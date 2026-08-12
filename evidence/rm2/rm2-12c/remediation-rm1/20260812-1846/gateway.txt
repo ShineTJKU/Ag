@@ -1,0 +1,5 @@
+GATEWAY BUILD = BLOCKED (modernc.org/sqlite offline module cache)
+GATEWAY VET = BLOCKED (same dependency, never executed)
+COMMAND ATTEMPTED: cd apps/aegistrust-gateway-go; go build ./... (GOPROXY=off)
+RESULT: exit 1 (module modernc.org/sqlite@v1.46.1 not fully in cache / network offline)
+HONEST LABEL: SKIPPED/BLOCKED — NOT aggregated into any VET=0 claim

@@ -1,0 +1,3 @@
+
+COMMAND: cd apps/cloud-workers-go; go build ./...
+EXIT: 0

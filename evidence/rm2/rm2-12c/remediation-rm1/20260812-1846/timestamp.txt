@@ -1,0 +1,26 @@
+RM2-12C RM1 remediation evidence
+timestamp: 2026-08-12T18:46:00Z (UTC)
+canonical branch: feature/rm2-12c-v2x-diversity-settlement
+base: 876113c
+remediation commits: 9ad5fd0, 91b753a, d6c3a41 (RM1-C1..C4), this commit (RM1-C5)
+environment:
+  host: Windows 11 (powershell 7)
+  docker stack: rm2-mysql 127.0.0.1:33308 (schema_migrations head=97), redis 6379,
+                besu rpc-proxy 127.0.0.1:8556 (canonical chain), validator-1 8555 (lagging, non-canonical)
+  workers module: apps/cloud-workers-go (go 1.x, GOFLAGS=-mod=mod)
+  api module: apps/cloud-api-go
+files:
+  AUDIT_FINDINGS.md        - remediation findings + production call graph
+  ERRATUM.md               - prior acceptance claims correction (append-only)
+  build-workers.txt        - go build ./... (workers) exit=0
+  vet-workers.txt          - go vet ./... (workers) exit=0
+  build-api.txt            - go build ./... (api) exit=0
+  vet-api.txt              - go vet ./... (api) exit=0
+  unit.txt                 - v2x unit suites (settlement/witness/closure/RM1/golden) exit=0
+  production-e2e.txt       - REAL production-binary E2E (R5-B) exit=0 PASS=9 FAIL=0
+  six-domain-negative.txt  - CASE-1..9 + RM1 witness dims + relation, exit=0
+  witness-production.txt   - witness record/readback + CASE-10 production chain persists (real DB) exit=0
+  regression-12c.txt       - updated 12C acceptance driver exit=0 PASS=12 FAIL=0
+  regression-matrix.txt    - 12A 9/0, 12B 9/0, pseudonym 12/0, feedback 5/0,
+                             propagation 7/0, projection 9/0, v2x_chain 15/0 (8556 default)
+  manifest.sha256          - sha256 of every file in this directory
