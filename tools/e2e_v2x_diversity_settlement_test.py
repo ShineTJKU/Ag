@@ -60,7 +60,7 @@ def main():
     unit = run("settlement/witness/ablation unit suites",
                ["go", "test", "-count=1", "-v", "-run",
                 "TestSettle|TestHardGate|TestWitness|TestSixDimensional|TestSourcesSeparated|"
-                "TestAblation|TestMetrics",
+                "TestAblation|TestMetrics|TestClosure",
                 "./internal/v2x/"], WORKERS)
     if unit:
         required = ["TestSettle_INV4_HardGateBeatsHighReputation",
@@ -71,13 +71,23 @@ def main():
                     "TestWitness_Validate",
                     "TestSourcesSeparated_Inv5",
                     "TestAblation_16To1_Topology",
-                    "TestMetrics_TBDDiscipline"]
+                    "TestMetrics_TBDDiscipline",
+                    "TestClosure_CASE1_SameRootMultiplePseudonyms",
+                    "TestClosure_CASE2_DiffRootSameAdmin",
+                    "TestClosure_CASE3_DiffRootSameSensor",
+                    "TestClosure_CASE4_UnknownNotDistinct",
+                    "TestClosure_CASE5_UnresolvedRootAuxiliary",
+                    "TestClosure_CASE6_UntrustedCannotConfirm",
+                    "TestClosure_CASE7_HighReputationCannotOverride",
+                    "TestClosure_CASE8_ColludingWitnessesOneDomain",
+                    "TestClosure_CASE9_SuspendedRootDenied",
+                    "TestClosure_CASE10_ProductionCallerExists"]
         missing = [n for n in required if ("--- PASS: " + n) not in unit]
         if missing:
             print("FAIL  acceptance scenario coverage (missing: %s)" % ", ".join(missing))
             FAIL += 1
         else:
-            print("PASS  INV-4/5 + FR-8/9/12 + witness + ablation coverage (9/9)")
+            print("PASS  INV-4/5 + FR-8/9/12 + witness + ablation + CASE-1..10 coverage (%d/%d)" % (len(required), len(required)))
             PASS += 1
 
     run("up97 migration (witness + event state)",
@@ -88,6 +98,22 @@ def main():
         ["go", "test", "-tags=integration", "-count=1", "-run", "TestWitness_RecordAndReadBack",
          "./internal/v2x/"], WORKERS,
         env={"AEGIS_TEST_MYSQL_DSN": DSN})
+    # CASE-10: production wiring end-to-end (processEvent -> chain -> persisted).
+    run("CASE-10 production wiring persists (real DB)",
+        ["go", "test", "-tags=integration", "-count=1", "-run", "TestClosure_CASE10_ProductionChainPersists",
+         "./internal/v2x/"], WORKERS,
+        env={"AEGIS_TEST_MYSQL_DSN": DSN})
+
+    # ---- production wiring static proof (D1) ----
+    wiring = run("production wiring static proof (caller in evaluateTrustInTx)",
+                 ["go", "test", "-count=1", "-v", "-run", "TestClosure_CASE10_ProductionCallerExists",
+                  "./internal/v2x/"], WORKERS)
+    if wiring and "--- PASS: TestClosure_CASE10_ProductionCallerExists" in wiring:
+        print("PASS  D1: evaluateTrustInTx wires the authenticity chain (real caller)")
+        PASS += 1
+    else:
+        print("FAIL  D1: production caller missing")
+        FAIL += 1
 
     # ---- B0-B5 ablation table (FR-19) + PDAF single-scenario (FR-18) ----
     print("-" * 66)
