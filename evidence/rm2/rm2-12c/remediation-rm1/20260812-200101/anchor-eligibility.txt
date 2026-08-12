@@ -1,0 +1,63 @@
+# Root-Governance Evidence Anchor-Eligibility Check (post-fix, real DB)
+
+**Date**: 2026-08-12T20:05Z
+**Method**: run `TestRootGovernance_MaliciousThenRepeated_StateMachine` alone
+(so `resetRootTables` TRUNCATE does not wipe rows after the last suite test),
+then SELECT the persisted evidence rows.
+
+**Outcome**:
+
+```
+evidence_id=2dc9721e...1320 type=v2x_root_state_transition
+  entity=physical_root/4ae3f709...7612 hash_len=64 anchor=UPLOADED
+  to=SUSPENDED reason=V2X_MALICIOUS
+evidence_id=12b29d0d...3865 type=v2x_root_state_transition
+  entity=physical_root/4ae3f709...7612 hash_len=64 anchor=UPLOADED
+  to=MONITORED reason=V2X_MALICIOUS
+rows=2
+ANCHOR_ELIGIBLE=YES
+```
+
+## Why this matters (the defect this closes)
+
+Pre-fix, `root_governance.go transition()` inserted:
+
+```sql
+INSERT INTO evidence_events (evidence_id, event_type, event_hash, payload_json, status, created_at)
+VALUES (?, 'v2x_root_state_transition', ?, ?, 'CREATED', NOW())
+```
+
+- `status='CREATED'` is NOT in the evidence-worker batching predicate
+  (`anchor_status IN ('UPLOADED','PENDING','LOCAL_ONLY')`) → the row was
+  **never batched/anchored on-chain** (silent gap).
+- Legacy column names (`event_hash`/`payload_json`) do not exist in the
+  canonical schema (up23 + ensureV2XSchema) → fresh full-suite integration run
+  FAILED with `Unknown column 'event_hash'`.
+
+Post-fix, the INSERT uses the canonical schema (worker.go pattern):
+
+- `current_hash` = deterministic 64-hex `rootEvidenceID(settlementID, rootID)`
+  (valid merkle leaf; satisfies evidence worker 64-hex requirement)
+- `anchor_status = 'UPLOADED'` → batching loop picks the row up
+- `data` = transition payload; `entity_type='physical_root'`,
+  `entity_id/subject_id/actor = root_id`, `risk_level='HIGH'`
+- idempotency preserved (evidence_id = rootEvidenceID + pre-INSERT dup guard)
+
+## Anchor-eligibility semantics (verified)
+
+The evidence-worker batching loop (`internal/evidence/worker.go`) selects:
+
+```sql
+WHERE anchor_status IN ('UPLOADED','PENDING','LOCAL_ONLY')
+  AND (batch_id IS NULL OR batch_id = '')
+```
+
+and reads `current_hash` (falling back to `event_hash`, then `evidence_id`).
+With `anchor_status='UPLOADED'` + 64-hex `current_hash`, root state transition
+evidence is now anchored exactly like V2X trust evidence — the RM2-12B
+Phase-2 governance feedback loop's on-chain trail is complete.
+
+## Files
+
+- apps/cloud-workers-go/internal/v2x/root_governance.go (fix, commit cd5bcdb)
+- this check (evidence/rm2/rm2-12c/remediation-rm1/20260812-200101/)
