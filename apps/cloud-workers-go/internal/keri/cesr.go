@@ -244,7 +244,11 @@ func ParseVerifier(s string) (VerifyKey, error) {
 		return vk, fmt.Errorf("keri: verifier length %d != 44", len(s))
 	}
 	code := s[:1]
-	if code != "B" && code != "D" {
+	// B/D are Ed25519 verifier codes; E is a digest code that keri still
+	// accepts in a multi-key `k` array (digestive form) and verifies by
+	// decoding the embedded 32-byte Ed25519 key (G8: Python SerderKERI
+	// requires digestive keys when kt > 1).
+	if code != "B" && code != "D" && code != "E" {
 		return vk, &ErrUnsupportedMaterial{Code: DerivationCode(s)}
 	}
 	body := s[1:] // 43 chars

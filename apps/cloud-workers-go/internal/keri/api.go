@@ -296,14 +296,16 @@ func apiReasonOf(err error) string {
 		return "CONTROL_FORKED"
 	case *ErrSequenceGap:
 		return "CONTROL_STALE"
-	case *ErrInvalidSignature, *ErrMalformedSignature, *ErrSignatureIndex, *ErrThresholdUnsatisfied:
+	case *ErrInvalidSignature, *ErrMalformedSignature, *ErrSignatureIndex, *ErrThresholdUnsatisfied,
+		*ErrInvalidSAID, *ErrMalformedEvent, *ErrUnsupportedIlk:
+		// Python kel_engine maps ALL non-KERIError failures (including SAID
+		// tamper and parse failures) to AUTH_SIGNATURE_INVALID via the
+		// fail-closed fallback (H6). Go mirrors that for parity.
 		return "AUTH_SIGNATURE_INVALID"
 	case *ErrIllegalRecovery, *ErrRecoveryPriorMismatch:
 		return "RECOVERY_REJECTED"
 	case *ErrUnknownAID:
 		return "AID_UNKNOWN"
-	case *ErrMalformedEvent, *ErrInvalidSAID, *ErrUnsupportedIlk:
-		return "KERI_REJECTED"
 	default:
 		return "KERI_REJECTED"
 	}
@@ -388,11 +390,15 @@ func keyDigestOf(st *KELState) string {
 	return d
 }
 
-func nextCommitmentOf(st *KELState) string {
+func nextCommitmentOf(st *KELState) interface{} {
 	if len(st.Next) == 0 {
-		return ""
+		return []string{}
 	}
-	return st.Next[0].QB64
+	out := make([]string, 0, len(st.Next))
+	for _, nc := range st.Next {
+		out = append(out, nc.QB64)
+	}
+	return out
 }
 
 func witnessStateDigestOf(st *KELState) string {
