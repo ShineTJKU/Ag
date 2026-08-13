@@ -1,0 +1,200 @@
+{
+  "vectors": [
+    {
+      "id": "W1-icp-toad2-2sigs",
+      "raw": "{\"v\":\"KERI10JSON000189_\",\"t\":\"icp\",\"d\":\"EDn9B-jcM7_5IDtLBlZyCmTMinS-JqOlxTRbl7B3ZF0U\",\"i\":\"DN4-ytG7_itYN3Lden4Ptht4VSZRLKW_MF7oDeY_HjVa\",\"s\":\"0\",\"kt\":\"1\",\"k\":[\"DN4-ytG7_itYN3Lden4Ptht4VSZRLKW_MF7oDeY_HjVa\"],\"nt\":\"0\",\"n\":[],\"bt\":\"2\",\"b\":[\"DDlDRIZpl_G0hCa279fVqGtntiFBjR83kopfU_mD0-qv\",\"DBb6CkNXOIl9fMduCXSSKGJG2LDwSdyj3AkSF84ELl86\",\"DJvcWhni2VcMFTMSLY_HOHvZ8pENw-4hg0-SWd6JBdFy\"],\"c\":[],\"a\":[]}",
+      "signatures": [
+        {
+          "raw": "a36edf42fc016cc573b0b33dd74525a2a368b3889b5350a8bd810f28e33a34de1d947cc5285a91a6865e12379f80de7fc991bf689719ada8937425bad3d7e604",
+          "index": 0
+        }
+      ],
+      "wigers": [
+        {
+          "raw": "40edd4903805de962f58ee155dbd9a767571545deefe0f69aef73ba13d67253ae00f34b9979c63e6912b843fcdfd129542be0afcbf38159bdff4b92099b07a02",
+          "index": 0
+        },
+        {
+          "raw": "10f9bf316e63b2652d1ce409b9eede8c60fec7727929be0a90e90a7de825eeb16c1b3c5f9696e08af0346861c995bf7354c27d720fd3d4ac78d2147226e5880c",
+          "index": 1
+        }
+      ],
+      "keri_accept": [
+        true,
+        ""
+      ],
+      "state": {
+        "sn": 0,
+        "keys": [
+          "DN4-ytG7_itYN3Lden4Ptht4VSZRLKW_MF7oDeY_HjVa"
+        ],
+        "wits": [
+          "DDlDRIZpl_G0hCa279fVqGtntiFBjR83kopfU_mD0-qv",
+          "DBb6CkNXOIl9fMduCXSSKGJG2LDwSdyj3AkSF84ELl86",
+          "DJvcWhni2VcMFTMSLY_HOHvZ8pENw-4hg0-SWd6JBdFy"
+        ],
+        "toader": 2,
+        "ndigers": [],
+        "ntholder": "0"
+      }
+    },
+    {
+      "id": "W2-icp-toad2-1sig",
+      "raw": "{\"v\":\"KERI10JSON000189_\",\"t\":\"icp\",\"d\":\"ENXp0XcgEh6SvhOjn6Sz5ytbXyjE86NUa-GmJ8tOheK6\",\"i\":\"DOpTwsmwNq2TEbGoZYPzUwQlgDn4lWPcq_slBzDjtxD5\",\"s\":\"0\",\"kt\":\"1\",\"k\":[\"DOpTwsmwNq2TEbGoZYPzUwQlgDn4lWPcq_slBzDjtxD5\"],\"nt\":\"0\",\"n\":[],\"bt\":\"2\",\"b\":[\"DCG64Nz716MfKTVccnduwNPwLwDBe-yRIOLvh9mERVOV\",\"DGqLrOR4HVCiqIfkxZSNxzdUcsc-GobGF9zCHB_vB94y\",\"DPSoATDXaAs1BjdYTFOCJh5cOmQI_cc-HMWH4eDQKAXH\"],\"c\":[],\"a\":[]}",
+      "signatures": [
+        {
+          "raw": "de020847d3875509e91c7a7571b4d571702e6a173e8f38e2ecd05fae82e3777c2c7e6bc31de6108e3fcf61a550b1aef8ae4d83036fa1676dd9f3c7cbebc14f0f",
+          "index": 0
+        }
+      ],
+      "wigers": [
+        {
+          "raw": "ba10ecd643838cbaf5dc1f629a04111baa889f54bf6f58427581ea45fef733262b4f6c11b2083114430f401517455fc5dd9489ca42fd540149f34869bdfd1c0e",
+          "index": 0
+        }
+      ],
+      "keri_accept": [
+        false,
+        "MissingWitnessSignatureError"
+      ],
+      "state": null
+    },
+    {
+      "id": "W3-icp-toad2-dup",
+      "raw": "{\"v\":\"KERI10JSON00015a_\",\"t\":\"icp\",\"d\":\"EPlBs_aypU11bApVHY5CSIGxlAavs_vdHjzqZjdyLonc\",\"i\":\"DEsDQ7PrUP4-53Hp_z2VugVgJI45ZO5q4L4Wp1WBpkY0\",\"s\":\"0\",\"kt\":\"1\",\"k\":[\"DEsDQ7PrUP4-53Hp_z2VugVgJI45ZO5q4L4Wp1WBpkY0\"],\"nt\":\"0\",\"n\":[],\"bt\":\"2\",\"b\":[\"DGgqwBjqal9M_xGKroA2uYCZ4l6Hh9DzpiH61dq_2BTu\",\"DMlX-SOkyRomRjpoRB3_fV7peiIc_Mj_a1UV915vdxIM\"],\"c\":[],\"a\":[]}",
+      "signatures": [
+        {
+          "raw": "054b357558b54b60bf9aec3a797bd840303cdcb300fd516046310ff6fed8e41d22a11ac6eeb1b12afd061cfae1531f7565cdbc72575a6d66d9719941f5e46702",
+          "index": 0
+        }
+      ],
+      "wigers": [
+        {
+          "raw": "0e6d1f14a9b504d4c8136a67e55808b0894f67539620ee323316b13116c37fe9a372e58448ef7cb6207264b59fd21528baf36737d55be288cc1538856b9d0307",
+          "index": 0
+        },
+        {
+          "raw": "0e6d1f14a9b504d4c8136a67e55808b0894f67539620ee323316b13116c37fe9a372e58448ef7cb6207264b59fd21528baf36737d55be288cc1538856b9d0307",
+          "index": 0
+        }
+      ],
+      "keri_accept": [
+        false,
+        "MissingWitnessSignatureError"
+      ],
+      "state": null
+    },
+    {
+      "id": "W4-icp-toad0",
+      "raw": "{\"v\":\"KERI10JSON0000fd_\",\"t\":\"icp\",\"d\":\"ED_p_OpORBV-YUPEjj_4uU4ogcziI5BrwXWoBObytO2M\",\"i\":\"DBxzFNQeNNhpLnN1XrKccRNL84Xnsb14eB9z-_-Jr5Zs\",\"s\":\"0\",\"kt\":\"1\",\"k\":[\"DBxzFNQeNNhpLnN1XrKccRNL84Xnsb14eB9z-_-Jr5Zs\"],\"nt\":\"0\",\"n\":[],\"bt\":\"0\",\"b\":[],\"c\":[],\"a\":[]}",
+      "signatures": [
+        {
+          "raw": "753afbdbb0d0e1b634294ca1696ff9396a83b9d0d18ba0a7155dcf4af057349f825840b1a5bd80e9a67c988bc5eb4ca651fadae2b9e06ef4dd98249167ba2403",
+          "index": 0
+        }
+      ],
+      "wigers": [],
+      "keri_accept": [
+        true,
+        ""
+      ],
+      "state": {
+        "sn": 0,
+        "keys": [
+          "DBxzFNQeNNhpLnN1XrKccRNL84Xnsb14eB9z-_-Jr5Zs"
+        ],
+        "wits": [],
+        "toader": 0,
+        "ndigers": [],
+        "ntholder": "0"
+      }
+    },
+    {
+      "id": "W5-2key-icp",
+      "raw": "{\"v\":\"KERI10JSON0001e6_\",\"t\":\"icp\",\"d\":\"ENix4SuGinDIE-v5FBAplPg87Vejiw4cPaJZxl1V5LDa\",\"i\":\"ENix4SuGinDIE-v5FBAplPg87Vejiw4cPaJZxl1V5LDa\",\"s\":\"0\",\"kt\":\"2\",\"k\":[\"DP_neFvtqrnG0YTSsnqg9UuikuJ5XKTyWSayyAp5LUpH\",\"DCmV4AxpDUQ_Rkah5nAQe9xW5phjA-V_6aLQSNjWOT5_\"],\"nt\":\"2\",\"n\":[\"EO1MIIKvEK_-apJ_XofApifT1JT5jQM6w0IOm8hUMzbo\",\"EJGdggFQdiW0z72mlOKu_DqeFlwmNDTFSHTyTXEhIysF\"],\"bt\":\"2\",\"b\":[\"DJpKXDOV75_2ua1ix8F_lGMzEbXHr3zeJcs5cHOwhwWT\",\"DHO5UYbZWsU-Kfw-ADd70Nip0R6GumIvlc6dT5WfPkFz\"],\"c\":[],\"a\":[]}",
+      "signatures": [
+        {
+          "raw": "2b84b769983bd93388847ae94f07e40bd845aae4e22f8f676e4c588d8322fa1a2689bfa51157c929c0a910333e8ba551c7a79ed3e6c6b41dfe8f259d988ddc0f",
+          "index": 0
+        },
+        {
+          "raw": "f7a4341aba3feba387b4440e41d6854ffe63e2460073f513a8c3a67130e0d43914ad592d9a9c616be0d0e1446f74fe59cfc9db4d04c207dd410a5d03e21c0305",
+          "index": 1
+        }
+      ],
+      "wigers": [
+        {
+          "raw": "0708a4d28eef46bd6ea2cf7b2a950cd09795012e93e5417148e156f5994b616eef7e835d5e3d8cbbae7c8e4f9f96b8242e9b359deaaad0d3a587907af8df7c0c",
+          "index": 0
+        },
+        {
+          "raw": "96999631989292d1998b2500aad79fbe8c9c6a204f65d0a537d523952c090472a2ee00b12d7e91c827c379607530234a4e3a0966c5ea3ae64669ae7a0f37d403",
+          "index": 1
+        }
+      ],
+      "keri_accept": [
+        true,
+        ""
+      ],
+      "state": {
+        "sn": 0,
+        "keys": [
+          "DP_neFvtqrnG0YTSsnqg9UuikuJ5XKTyWSayyAp5LUpH",
+          "DCmV4AxpDUQ_Rkah5nAQe9xW5phjA-V_6aLQSNjWOT5_"
+        ],
+        "wits": [
+          "DJpKXDOV75_2ua1ix8F_lGMzEbXHr3zeJcs5cHOwhwWT",
+          "DHO5UYbZWsU-Kfw-ADd70Nip0R6GumIvlc6dT5WfPkFz"
+        ],
+        "toader": 2,
+        "ndigers": [
+          "EO1MIIKvEK_-apJ_XofApifT1JT5jQM6w0IOm8hUMzbo",
+          "EJGdggFQdiW0z72mlOKu_DqeFlwmNDTFSHTyTXEhIysF"
+        ],
+        "ntholder": "2"
+      }
+    },
+    {
+      "id": "W5-2key-rot",
+      "raw": "{\"v\":\"KERI10JSON000161_\",\"t\":\"rot\",\"d\":\"EGPWkmQOBjTS9zziohyqwWAYvaiReSzTqN1Z9qnhCP_s\",\"i\":\"ENix4SuGinDIE-v5FBAplPg87Vejiw4cPaJZxl1V5LDa\",\"s\":\"1\",\"p\":\"ENix4SuGinDIE-v5FBAplPg87Vejiw4cPaJZxl1V5LDa\",\"kt\":\"1\",\"k\":[\"DD4lRId192tDashk3GyJdk9901NuvacUblZocdz70M5T\",\"DDVf-a7s8vI0cWfoZbtergdVABjLVgeIHpiN2qxuEE_w\"],\"nt\":\"0\",\"n\":[],\"bt\":\"2\",\"br\":[],\"ba\":[],\"a\":[]}",
+      "signatures": [
+        {
+          "raw": "dfb138ee726e2adbb60133b7f507b81feab99e38055497d7aa771f9ed05b0c2e9cf227118994fbce80197e2eefc7cfeeceef32946db31ca8c0f1704ae1b7b600",
+          "index": 0
+        },
+        {
+          "raw": "2fd27b1415a8bbffb46ffbe771efa739d8e596aef0caf9bb2a1efa1f3895f0145bcae2225a2c5623dfd033da71ef5fe14d7cb7afdde2a2ff16f262f6a220e605",
+          "index": 1
+        }
+      ],
+      "wigers": [
+        {
+          "raw": "a4dba19ec2a0e7345534353fa676187437f8e0e0f56126c1a823005eec9064beb432b792b15a62bc4cb524f1a22456a88ed3fd4732a2d3079af1c1e7cdf56604",
+          "index": 0
+        },
+        {
+          "raw": "15f69b96e962d92a3b94dfda7a3d45782d8753ceab39cf867b5956bc70ecbed982763b55a17211312e0c9f64983d7e1310930099d64b0810537a3082fcbffd04",
+          "index": 1
+        }
+      ],
+      "keri_accept": [
+        true,
+        ""
+      ],
+      "state": {
+        "sn": 1,
+        "keys": [
+          "DD4lRId192tDashk3GyJdk9901NuvacUblZocdz70M5T",
+          "DDVf-a7s8vI0cWfoZbtergdVABjLVgeIHpiN2qxuEE_w"
+        ],
+        "wits": [
+          "DJpKXDOV75_2ua1ix8F_lGMzEbXHr3zeJcs5cHOwhwWT",
+          "DHO5UYbZWsU-Kfw-ADd70Nip0R6GumIvlc6dT5WfPkFz"
+        ],
+        "toader": 2,
+        "ndigers": [],
+        "ntholder": "0"
+      }
+    }
+  ]
+}

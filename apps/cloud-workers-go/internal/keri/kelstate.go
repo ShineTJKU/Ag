@@ -28,7 +28,17 @@ type KELState struct {
 	KT         Threshold          // current signing threshold (kt)
 	Next       []DigestCommitment // pre-committed next-key digests (n)
 	NT         Threshold          // next threshold (nt) — threshold over exposed ondices
+	Witnesses  []string           // witness set (b)
+	Toad       Threshold          // witness threshold (bt) — toad
+	Receipts   []WitnessReceipt   // accumulated valid witness receipts
 	Status     KELStatus
+}
+
+// WitnessReceipt is one validated witness receipt (rct) for the current event.
+type WitnessReceipt struct {
+	WitnessIndex int    // index into the witness set (wits offset)
+	WitnessQB64  string // witness identifier (b[i])
+	EventDigest  string // rct.d — must equal the receipted event's digest
 }
 
 // DigestCommitment is one prior next-commitment entry.
@@ -145,9 +155,12 @@ func CloneState(st *KELState) *KELState {
 		LastDigest: st.LastDigest,
 		KT:         st.KT,
 		NT:         st.NT,
+		Toad:       st.Toad,
 		Status:     st.Status,
 	}
 	out.Keys = append([]string(nil), st.Keys...)
 	out.Next = append([]DigestCommitment(nil), st.Next...)
+	out.Witnesses = append([]string(nil), st.Witnesses...)
+	out.Receipts = append([]WitnessReceipt(nil), st.Receipts...)
 	return out
 }

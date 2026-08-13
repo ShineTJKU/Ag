@@ -102,6 +102,10 @@ func (s *KELStore) ApplyInception(ev *Event) (*KELState, error) {
 			return nil, err
 		}
 	}
+	wc, err := ParseWitnessConfig(ev)
+	if err != nil {
+		return nil, err
+	}
 
 	st := &KELState{
 		AID:        ev.AID,
@@ -111,6 +115,9 @@ func (s *KELStore) ApplyInception(ev *Event) (*KELState, error) {
 		KT:         kt,
 		Next:       next,
 		NT:         nt,
+		Witnesses:  append([]string(nil), wc.Witnesses...),
+		Toad:       wc.Toad,
+		Receipts:   nil,
 		Status:     StatusActive,
 	}
 	if conflict := s.Commit(ev.AID, 0, ev.Digest, st); conflict != "" {
@@ -199,6 +206,18 @@ func (s *KELStore) ApplyRotation(ev *Event, validIndices []int) (*KELState, erro
 			return nil, err
 		}
 	}
+	wc, err := ParseWitnessConfig(ev)
+	if err != nil {
+		return nil, err
+	}
+	// KERI witness semantics: rot without b (or with empty b) inherits the
+	// prior establishment's witness set (cuts/adds empty = no change).
+	// (G4 golden evidence: W5-2key-rot has no b field, keripy still uses
+	// prior wits; witness config is only updated when b is present.)
+	if len(wc.Witnesses) == 0 {
+		wc.Witnesses = append([]string(nil), prior.Witnesses...)
+		wc.Toad = prior.Toad
+	}
 	cand := &KELState{
 		AID:        ev.AID,
 		Seq:        ev.Seq,
@@ -207,6 +226,9 @@ func (s *KELStore) ApplyRotation(ev *Event, validIndices []int) (*KELState, erro
 		KT:         kt,
 		Next:       next,
 		NT:         nt,
+		Witnesses:  append([]string(nil), wc.Witnesses...),
+		Toad:       wc.Toad,
+		Receipts:   nil,
 		Status:     StatusActive,
 	}
 
