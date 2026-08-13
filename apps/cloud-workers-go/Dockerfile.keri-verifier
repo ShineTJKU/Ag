@@ -1,0 +1,22 @@
+# keri-verifier (Go) — G10-C replacement for the Python KERI verifier.
+#
+# The service keeps the logical name `keri-verifier` (compose service name and
+# gateway AEGIS_KERI_VERIFIER_URL unchanged); only the implementation
+# authority is Go (G9). Container port stays 8600 (CONTAINER_PORT, B0).
+#
+# Env:
+#   KERI_GO_DSN   MySQL DSN (required)
+#   LISTEN_ADDR   default :8600
+FROM golang:1.24-alpine AS build
+WORKDIR /src
+COPY go.mod go.sum ./
+RUN go mod download
+COPY . .
+RUN CGO_ENABLED=0 go build -o /out/keri-verifier ./cmd/keri-verifier-go
+
+FROM alpine:3.20
+RUN adduser -D -u 10001 verifier
+USER verifier
+COPY --from=build /out/keri-verifier /usr/local/bin/keri-verifier
+EXPOSE 8600
+ENTRYPOINT ["/usr/local/bin/keri-verifier"]

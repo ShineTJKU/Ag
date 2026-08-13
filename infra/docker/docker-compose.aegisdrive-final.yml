@@ -486,15 +486,19 @@ services:
       retries: 20
 
   keri-verifier:
-    image: aegisdrive-keri-verifier:${AEGIS_IMAGE_TAG:-latest}
+    # G10-C: implementation authority = Go (was Python keri-verifier).
+    # Logical service name / hostname / port unchanged (B0: 8600).
+    image: aegisdrive-keri-verifier-go:${AEGIS_IMAGE_TAG:-latest}
     container_name: aegisdrive-keri-verifier
     build:
-      context: ../../services/keri-verifier
-      dockerfile: Dockerfile
+      context: ../../apps/cloud-workers-go
+      dockerfile: Dockerfile.keri-verifier
+    environment:
+      KERI_GO_DSN: ${KERI_GO_DSN:-aegis_rm2_test:rm2_test_pw_2026@tcp(mysql:3306)/aegisdrive_rm2_test?parseTime=true&multiStatements=true}
     ports:
       - "127.0.0.1:8600:8600"
     healthcheck:
-      test: ["CMD-SHELL", "python -c \"import urllib.request,urllib.error,sys\ntry:\n s=urllib.request.urlopen('http://127.0.0.1:8600/v1/aids/EBvNZjP0xB4A0YcBWx1XZkqV0nWwBkM0wXr1X8HYbXJ/state',timeout=3).status\nexcept urllib.error.HTTPError as e:\n s=e.code\nexcept Exception:\n s=0\nsys.exit(0 if s in (400,404) else 1)\""]
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8600/v1/aids/EBvNZjP0xB4A0YcBWx1XZkqV0nWwBkM0wXr1X8HYbXJ/state"]
       interval: 15s
       timeout: 10s
       retries: 8
