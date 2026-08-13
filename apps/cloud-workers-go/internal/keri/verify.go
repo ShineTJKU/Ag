@@ -47,6 +47,13 @@ func VerifyEvent(raw []byte, sigs []Signature) (*VerifyResult, error) {
 		return nil, err
 	}
 
+	// ixn events carry no k/kt fields (G5); threshold/key verification is
+	// the caller's job (they verify against the PRIOR key set). Skip the
+	// G2 threshold path for ixn — ApplyIxn validates sequence/prior.
+	if ev.Ilk == IlkInteraction {
+		return &VerifyResult{Event: ev}, nil
+	}
+
 	th, err := ParseThreshold(ev.KT)
 	if err != nil {
 		return nil, err

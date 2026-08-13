@@ -2,6 +2,7 @@ package keri
 
 import (
 	"context"
+	"crypto/ed25519"
 	"database/sql"
 	"encoding/json"
 	"fmt"
@@ -228,6 +229,21 @@ func (a *VerifierAPI) handleRecover(w http.ResponseWriter, r *http.Request, aid 
 
 func boolPtr(b bool) *bool { return &b }
 
+// verifySigWithKeyQB64 verifies one signature against a qb64 key (used for
+// ixn events which verify against the PRIOR key set).
+func verifySigWithKeyQB64(keyQB64 string, raw []byte, sig Signature) error {
+	pub, err := ParseVerifier(keyQB64)
+	if err != nil {
+		return &ErrInvalidSignature{Index: sig.Index}
+	}
+	pubKey := make(ed25519.PublicKey, 32)
+	copy(pubKey, pub.Key[:])
+	if !ed25519.Verify(pubKey, raw, sig.Raw) {
+		return &ErrInvalidSignature{Index: sig.Index}
+	}
+	return nil
+}
+
 // --- engine operations ---------------------------------------------------------
 
 // verify processes one event and returns the Python-compatible response.
@@ -250,6 +266,51 @@ func (e *APIEngine) verify(ctx context.Context, aid string, req verifyRequest) (
 
 	var st *KELState
 	var aerr error
+	// ixn events carry no k/kt fields (G5); they verify against the PRIOR
+	// key set. Handle them without the G2 threshold path.
+	if ev.Ilk == IlkInteraction {
+		prior, err := e.store.LoadCurrentState(ctx, ev.AID)
+		if err != nil {
+			return e.verifyError(aid, err), http.StatusBadRequest
+		}
+		if prior == nil || len(prior.Keys) == 0 {
+			return e.verifyError(aid, fmt.Errorf("keri: no prior keys for ixn")), http.StatusBadRequest
+		}
+		for _, sig := range sigs {
+			if err := verifySigWithKeyQB64(prior.Keys[sig.Index], raw, sig); err != nil {
+				return e.verifyError(aid, err), http.StatusBadRequest
+			}
+		}
+		st, aerr = e.store.ApplyIxn(ctx, ev, res.ValidIndices)
+		if aerr != nil {
+			return e.verifyError(aid, aerr), http.StatusBadRequest
+		}
+		// G8-R1: receipts for ixn (same wiring)
+		if len(req.Receipts) > 0 {
+			for _, r := range req.Receipts {
+				var rw receiptWire
+				if err := json.Unmarshal(r, &rw); err != nil {
+					return e.verifyError(aid, &ErrWitnessReceipt{Reason: "malformed witness receipt"}), http.StatusBadRequest
+				}
+				sigRaw, err := hexDecode(rw.Raw)
+				if err != nil {
+					return e.verifyError(aid, &ErrWitnessReceipt{Reason: "witness signature raw must be hex"}), http.StatusBadRequest
+				}
+				rec := WitnessReceipt{WitnessIndex: rw.Index, WitnessQB64: rw.Witness, EventDigest: rw.Digest}
+				if err := e.store.AddWitnessReceipt(ctx, st.AID, rec, Signature{Raw: sigRaw, Index: rw.Index}, raw); err != nil {
+					return e.verifyError(aid, err), http.StatusBadRequest
+				}
+			}
+		}
+		return map[string]interface{}{
+			"valid": true, "aid": st.AID, "seq": st.Seq, "ilk": st.Ilk,
+			"event_digest": st.LastDigest, "current_key_digest": keyDigestOf(st),
+			"next_commitment": nextCommitmentOf(st), "keys": st.Keys,
+			"witness_state_digest": witnessStateDigestOf(st),
+			"status":               "ACTIVE", "verified_at": now(),
+		}, http.StatusOK
+	}
+
 	switch ev.Ilk {
 	case IlkInception:
 		st, aerr = e.store.ApplyInception(ctx, ev, res.ValidIndices)
