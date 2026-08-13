@@ -391,7 +391,7 @@ services:
       AEGIS_GATEWAY_DATABASE_PATH: /var/lib/aegis/gateway.db
       AEGIS_GATEWAY_ID: ${AEGIS_GATEWAY_ID:-gateway-v2-demo}
       AEGIS_AUTHORITY_TRUST_ANCHOR: ${AEGIS_AUTHORITY_TRUST_ANCHOR:-}
-      AEGIS_KERI_VERIFIER_URL: ${AEGIS_KERI_VERIFIER_URL:-http://keri-verifier:8080}
+      AEGIS_KERI_VERIFIER_URL: ${AEGIS_KERI_VERIFIER_URL:-http://keri-verifier:8600}
       AEGIS_VEHICLE_ADAPTER: ${AEGIS_VEHICLE_ADAPTER:-simulator}
       AEGIS_GATEWAY_KEY_PROVIDER: ${AEGIS_GATEWAY_KEY_PROVIDER:-file-explicit}
       # RM2-INT-GWV2 (a2-gateway): Gateway-v2 cloud execution-result reporter wiring.

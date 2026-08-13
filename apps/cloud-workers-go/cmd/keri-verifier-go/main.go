@@ -13,7 +13,9 @@
 // Env:
 //
 //	KERI_GO_DSN   MySQL DSN (required)
-//	LISTEN_ADDR   listen address (default ":8700")
+//	LISTEN_ADDR   listen address (default ":8600" — CONTAINER_PORT, matches
+//	              Python keri-verifier; G10-B B0 port normalization)
+//	KERI_GO_DSN   MySQL DSN (required)
 package main
 
 import (
@@ -35,7 +37,7 @@ func main() {
 	}
 	addr := os.Getenv("LISTEN_ADDR")
 	if addr == "" {
-		addr = ":8700"
+		addr = ":8600" // CONTAINER_PORT (G10-B B0: normalized to 8600)
 	}
 
 	db, err := sql.Open("mysql", dsn)
