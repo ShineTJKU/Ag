@@ -5,25 +5,43 @@ import (
 	"sort"
 )
 
-// G3 KEL state machine (ADR-011 G3). This file defines the KEL state and the
-// in-memory KELStore.
+// G3-G5 KEL state machine (ADR-011). This file defines the KEL state and the
+// in-memory KELStore with the G5 multi-version superseding model.
 //
-// Authorized scope (owner decision): KELStore, ApplyInception, ApplyRotation,
-// sequence continuity, prior digest continuity, prior next-commitment
-// exposure, prior ntholder satisfaction, exact replay idempotency, fork
-// detection, failed-transition atomicity.
-// NOT authorized: recovery, witness receipts, HTTP cutover, Python removal.
+// Authorized scope: KELStore, ApplyInception, ApplyRotation,
+// ApplyRecoveryRotation (non-delegated), sequence continuity, prior digest
+// continuity, prior next-commitment exposure, prior ntholder satisfaction,
+// exact replay idempotency, fork detection, recovery superseding, atomicity.
+// NOT authorized: delegated recovery (drt), persistence, HTTP, Python removal.
+//
+// G5 data model (owner decision, G5-ORACLE-CORRECTION C4/C5/C6):
+//
+//	getKeLast(aid, sn) ≠ "event is on the current authoritative branch"
+//	It is "the last recorded/accepted version of that sequence slot".
+//	The AID's current authoritative state is decided SOLELY by
+//	AuthoritativeState (byAID). Historical events remain queryable even
+//	when they are NOT on the current authoritative continuation.
+//
+// Four independent concepts:
+//
+//	Event Records        (aid,digest) -> immutable EventRecord
+//	Sequence History     (aid,sn)     -> [digest...] ordered accepted versions
+//	First Seen           digest       -> fn (first-seen ordinal)
+//	Authoritative State  aid          -> current KELState (tip)
 //
 // Protocol oracle: keripy 1.3.6. KNOWN LEGACY DIVERGENCE: Python kel_engine
 // multi-key next-commitment concatenation behavior is NOT normative and MUST
 // NOT be reproduced in Go (G3-ORACLE-CORRECTION O4).
 
-// KELState is the verified continuous-control state for one AID.
+// KELState is the authoritative current state for one AID.
 // Mirrors keripy Kever's authoritative attributes for the profile subset.
 type KELState struct {
 	AID        string             // i
-	Seq        int64              // latest sequence number
-	LastDigest string             // d of latest event
+	Seq        int64              // latest sequence number (current tip sn)
+	LastDigest string             // d of latest event (current tip digest)
+	Ilk        string             // ilk of latest event (icp/rot/ixn)
+	LastEstSN  int64              // sequence number of last establishment event
+	LastEstD   string             // digest of last establishment event
 	Keys       []string           // current controller key set (k)
 	KT         Threshold          // current signing threshold (kt)
 	Next       []DigestCommitment // pre-committed next-key digests (n)
@@ -32,6 +50,14 @@ type KELState struct {
 	Toad       Threshold          // witness threshold (bt) — toad
 	Receipts   []WitnessReceipt   // accumulated valid witness receipts
 	Status     KELStatus
+}
+
+// EventRecord is the immutable record for one accepted event.
+type EventRecord struct {
+	Digest string
+	Ilk    string
+	Seq    int64
+	Raw    []byte // serialization used for signature verification
 }
 
 // WitnessReceipt is one validated witness receipt (rct) for the current event.
@@ -61,26 +87,37 @@ type ErrUnknownAID struct{ AID string }
 
 func (e *ErrUnknownAID) Error() string { return fmt.Sprintf("keri: AID_UNKNOWN: %s", e.AID) }
 
-// KELStore is an in-memory, per-AID KEL event store with chain access.
-// It is intentionally minimal (G3-A); persistence is a later concern (D-9).
+// KELStore is an in-memory, per-AID KEL event store with the G5 multi-version
+// superseding model.
+//
+//	events     aid -> (digest -> EventRecord)          immutable event records
+//	slots      aid -> (sn -> []digest)                 sequence version index
+//	firstSeen  digest -> fn                            first-seen ordinal
+//	byAID      aid -> KELState                         authoritative current state
 type KELStore struct {
-	byAID map[string]*KELState
-	// events[aid] = ordered list of event digests seen (for fork/replay checks)
-	events map[string][]string
-	// digests[aid][seq] = event digest (fork detection index)
-	digests map[string]map[int64]string
+	byAID     map[string]*KELState
+	events    map[string]map[string]*EventRecord
+	slots     map[string]map[int64][]string
+	firstSeen map[string]int64
+	fnCounter int64
 }
 
 // NewKELStore returns an empty in-memory KEL store.
 func NewKELStore() *KELStore {
 	return &KELStore{
-		byAID:   map[string]*KELState{},
-		events:  map[string][]string{},
-		digests: map[string]map[int64]string{},
+		byAID:     map[string]*KELState{},
+		events:    map[string]map[string]*EventRecord{},
+		slots:     map[string]map[int64][]string{},
+		firstSeen: map[string]int64{},
+		fnCounter: 0,
 	}
 }
 
-// Get returns the current state for an AID (nil if unknown).
+// ---------------------------------------------------------------------------
+// Authoritative state
+// ---------------------------------------------------------------------------
+
+// Get returns the current authoritative state for an AID (nil if unknown).
 func (s *KELStore) Get(aid string) *KELState {
 	st, ok := s.byAID[aid]
 	if !ok {
@@ -98,42 +135,6 @@ func (s *KELStore) MustGet(aid string) (*KELState, error) {
 	return st, nil
 }
 
-// EventDigestAt returns the digest recorded for (aid, seq), or "" if none.
-func (s *KELStore) EventDigestAt(aid string, seq int64) string {
-	m, ok := s.digests[aid]
-	if !ok {
-		return ""
-	}
-	return m[seq]
-}
-
-// Commit atomically records an event and updates the AID state.
-// If seq is already occupied by a different digest, it returns the conflict
-// digest (fork detected) and does NOT modify state (atomicity).
-func (s *KELStore) Commit(aid string, seq int64, digest string, st *KELState) (conflict string) {
-	m, ok := s.digests[aid]
-	if !ok {
-		m = map[int64]string{}
-		s.digests[aid] = m
-	}
-	if existing, ok := m[seq]; ok {
-		if existing != digest {
-			return existing // fork
-		}
-		// exact replay: same (aid,seq,digest) — idempotent, return no conflict
-		return ""
-	}
-	m[seq] = digest
-	s.events[aid] = append(s.events[aid], digest)
-	s.byAID[aid] = st
-	return ""
-}
-
-// Chain returns the ordered event digests for an AID (empty if unknown).
-func (s *KELStore) Chain(aid string) []string {
-	return s.events[aid]
-}
-
 // SortedAIDs returns AIDs with state, sorted for deterministic iteration.
 func (s *KELStore) SortedAIDs() []string {
 	keys := make([]string, 0, len(s.byAID))
@@ -142,6 +143,146 @@ func (s *KELStore) SortedAIDs() []string {
 	}
 	sort.Strings(keys)
 	return keys
+}
+
+// ---------------------------------------------------------------------------
+// Sequence history (multi-version slots)
+// ---------------------------------------------------------------------------
+
+// SlotVersions returns the ordered accepted digests for (aid, sn).
+// Empty if none.
+func (s *KELStore) SlotVersions(aid string, sn int64) []string {
+	m, ok := s.slots[aid]
+	if !ok {
+		return nil
+	}
+	vers, ok := m[sn]
+	if !ok {
+		return nil
+	}
+	out := make([]string, len(vers))
+	copy(out, vers)
+	return out
+}
+
+// SlotLast returns the last recorded/accepted version of a sequence slot
+// (getKeLast semantics). This is NOT the authoritative tip — use Get().
+func (s *KELStore) SlotLast(aid string, sn int64) string {
+	vers := s.SlotVersions(aid, sn)
+	if len(vers) == 0 {
+		return ""
+	}
+	return vers[len(vers)-1]
+}
+
+// EventDigestAt is the legacy G3 alias of SlotLast (getKeLast semantics).
+func (s *KELStore) EventDigestAt(aid string, seq int64) string {
+	return s.SlotLast(aid, seq)
+}
+
+// HistoryHas reports whether a digest is present as an accepted event for the
+// AID, INCLUDING superseded/non-authoritative events (G5 architecture gate).
+func (s *KELStore) HistoryHas(aid, digest string) bool {
+	m, ok := s.events[aid]
+	if !ok {
+		return false
+	}
+	_, ok = m[digest]
+	return ok
+}
+
+// EventRecord returns the immutable record for a digest, or nil.
+func (s *KELStore) EventRecord(aid, digest string) *EventRecord {
+	m, ok := s.events[aid]
+	if !ok {
+		return nil
+	}
+	rec, ok := m[digest]
+	if !ok {
+		return nil
+	}
+	return rec
+}
+
+// Chain returns all accepted event digests for an AID in first-seen order
+// (empty if unknown). Includes superseded events (history, not authority).
+func (s *KELStore) Chain(aid string) []string {
+	// first-seen order
+	type pair struct {
+		fn  int64
+		dig string
+	}
+	pairs := []pair{}
+	for dig, fn := range s.firstSeen {
+		if s.HistoryHas(aid, dig) {
+			pairs = append(pairs, pair{fn: fn, dig: dig})
+		}
+	}
+	sort.Slice(pairs, func(i, j int) bool { return pairs[i].fn < pairs[j].fn })
+	out := make([]string, 0, len(pairs))
+	for _, p := range pairs {
+		out = append(out, p.dig)
+	}
+	return out
+}
+
+// FirstSeen returns the first-seen ordinal for a digest (0 if unknown).
+func (s *KELStore) FirstSeen(digest string) int64 {
+	return s.firstSeen[digest]
+}
+
+// ---------------------------------------------------------------------------
+// Commit (multi-version aware)
+// ---------------------------------------------------------------------------
+
+// Commit records an event as an accepted immutable record, appends it to the
+// sequence slot versions, assigns a first-seen ordinal, and updates the
+// authoritative state. It is the single atomic write path for
+// ApplyInception/ApplyRotation/ApplyRecoveryRotation.
+//
+// If the digest is already accepted (exact replay) it is idempotent and
+// returns conflict="". If the (aid,sn) slot already has a DIFFERENT digest
+// AND the incoming is not a recovery (i.e. the caller already decided to
+// allow superseding), the caller is responsible for ordering: for normal
+// rotation the existing different digest is a fork (conflict returned).
+// This method itself does not classify recovery vs fork — it records.
+func (s *KELStore) Commit(aid string, sn int64, digest string, st *KELState, raw []byte, ilk string) (conflict string) {
+	// exact replay of a fully identical event
+	if rec := s.EventRecord(aid, digest); rec != nil {
+		return "" // idempotent
+	}
+	// slot already has versions?
+	vers := s.SlotVersions(aid, sn)
+	if len(vers) > 0 {
+		last := vers[len(vers)-1]
+		if last == digest {
+			return "" // already last
+		}
+		// different digest at same slot: superseding is allowed ONLY when the
+		// caller is applying recovery; the caller must ensure this. For normal
+		// ApplyRotation the pre-check (ApplyRotation) rejects same-sn
+		// different-digest before reaching here.
+	}
+
+	// append immutable record
+	if s.events[aid] == nil {
+		s.events[aid] = map[string]*EventRecord{}
+	}
+	s.events[aid][digest] = &EventRecord{Digest: digest, Ilk: ilk, Seq: sn, Raw: raw}
+
+	// append to slot versions
+	if s.slots[aid] == nil {
+		s.slots[aid] = map[int64][]string{}
+	}
+	s.slots[aid][sn] = append(s.slots[aid][sn], digest)
+
+	// first-seen ordinal (monotonic)
+	s.fnCounter++
+	s.firstSeen[digest] = s.fnCounter
+
+	// authoritative state
+	s.byAID[aid] = st
+	return ""
 }
 
 // Clone returns a deep copy of a KELState (for candidate-state building).
@@ -153,6 +294,9 @@ func CloneState(st *KELState) *KELState {
 		AID:        st.AID,
 		Seq:        st.Seq,
 		LastDigest: st.LastDigest,
+		Ilk:        st.Ilk,
+		LastEstSN:  st.LastEstSN,
+		LastEstD:   st.LastEstD,
 		KT:         st.KT,
 		NT:         st.NT,
 		Toad:       st.Toad,

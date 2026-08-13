@@ -85,3 +85,9 @@ func VerifyIndexedSignature(ev *Event, sig Signature) error {
 	}
 	return nil
 }
+
+// ed25519Verify is a small helper for tests that verify a signature against a
+// raw 32-byte public key (used for ixn events which carry no k field).
+func ed25519Verify(pubKey, msg, sig []byte) bool {
+	return ed25519.Verify(ed25519.PublicKey(pubKey), msg, sig)
+}

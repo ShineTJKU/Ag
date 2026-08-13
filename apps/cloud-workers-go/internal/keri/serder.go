@@ -128,32 +128,45 @@ func ParseEvent(raw []byte) (*Event, error) {
 		return nil, &ErrMalformedEvent{Reason: "non-inception must have sequence >= 1"}
 	}
 
-	// k: controller key set (array of qb64; icp/rot require at least one)
+	// k: controller key set (array of qb64; icp/rot require at least one;
+	// ixn has NO k field per KERI spec — interactions do not change keys)
 	kRaw, ok := ked["k"]
-	if !ok {
-		return nil, &ErrMalformedEvent{Reason: "missing k"}
-	}
-	kArr, ok := kRaw.([]interface{})
-	if !ok || len(kArr) == 0 {
-		return nil, &ErrMalformedEvent{Reason: "k must be a non-empty array"}
-	}
-	for _, ki := range kArr {
-		ks, ok := ki.(string)
-		if !ok || len(ks) != 44 {
-			return nil, &ErrMalformedEvent{Reason: "k element must be 44-char qb64"}
+	if t == IlkInteraction {
+		// ixn: no k/kt required; keys resolved from prior state by caller
+		if ok {
+			return nil, &ErrMalformedEvent{Reason: "ixn must not contain k"}
 		}
-		ev.Keys = append(ev.Keys, ks)
+	} else {
+		if !ok {
+			return nil, &ErrMalformedEvent{Reason: "missing k"}
+		}
+		kArr, ok := kRaw.([]interface{})
+		if !ok || len(kArr) == 0 {
+			return nil, &ErrMalformedEvent{Reason: "k must be a non-empty array"}
+		}
+		for _, ki := range kArr {
+			ks, ok := ki.(string)
+			if !ok || len(ks) != 44 {
+				return nil, &ErrMalformedEvent{Reason: "k element must be 44-char qb64"}
+			}
+			ev.Keys = append(ev.Keys, ks)
+		}
 	}
 
 	// kt: threshold expression (integer for profile; weighted fails closed)
-	kt, ok := ked["kt"].(string)
-	if !ok {
-		return nil, &ErrMalformedEvent{Reason: "missing kt"}
+	// ixn has no kt field (no key change).
+	if t == IlkInteraction {
+		ev.KT = "" // resolved from prior state by caller
+	} else {
+		kt, ok := ked["kt"].(string)
+		if !ok {
+			return nil, &ErrMalformedEvent{Reason: "missing kt"}
+		}
+		if err := ValidateThresholdString(kt); err != nil {
+			return nil, err
+		}
+		ev.KT = kt
 	}
-	if err := ValidateThresholdString(kt); err != nil {
-		return nil, err
-	}
-	ev.KT = kt
 
 	// p: prior event digest (icp has none/empty; rot must reference)
 	if p, ok := ked["p"].(string); ok {
