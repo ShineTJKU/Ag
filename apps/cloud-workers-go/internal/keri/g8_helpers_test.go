@@ -267,17 +267,13 @@ func g8IxnRawB(aid string, signer *g8Key, priorRaw []byte, seq int64) []byte {
 	return g8FixVersion(canonicalJSON(evm))
 }
 
-// g8Receipt builds a witness receipt (Python _validate_receipts format).
-// The witness signs the rct MESSAGE ({"v","t":"rct","d":event_said,"i":aid,
-// "s":seq}) — kel_engine rebuilds it via eventing.receipt() and verifies the
-// witness signature over those exact bytes.
+// g8Receipt builds a witness receipt (wire form).
+// G4 semantic: the witness signs the EVENT raw bytes (W1, keripy 1.3.6:
+// valSigsWigsDel raw=serder.raw). NOTE: legacy Python kel_engine signs the
+// rct message instead — that divergence is recorded as a legacy defect, the
+// G8-R1 wiring follows G4/keripy.
 func g8Receipt(w0 *g8Key, aid string, eventRaw []byte) map[string]interface{} {
-	rct := map[string]interface{}{
-		"v": "KERI10JSON000091_", "t": "rct",
-		"d": digestOfRaw(eventRaw), "i": aid, "s": "0",
-	}
-	rctRaw := g8FixVersion(canonicalJSON(rct))
-	sig := w0.sign(rctRaw, 0)
+	sig := w0.sign(eventRaw, 0)
 	return map[string]interface{}{
 		"witness": w0.qb64,
 		"raw":     hexEncode(sig.Raw),
