@@ -5,7 +5,7 @@
 | 字段 | 值 |
 |------|-----|
 | decision_status | **RATIFIED（ADR-011 ACCEPTED，2026-08-13；D-1..D-9 全冻结）** |
-| implementation_status | IN_PROGRESS（G1 ✅、G2 ✅、G3 ✅、G4 ✅、G5 ✅、G6 ✅、G7 ✅、G8 ✅、G9 ✅、G10-A ✅、G10-B ✅；G10-C 删除 HOLD） |
+| implementation_status | **COMPLETE（G1-G10 全部完成；Python KERI runtime REMOVED；Go sole authority）** |
 | validation_status | IN_PROGRESS（G2 差分 8/8；G3 差分 9/9；G4 差分 6/6；G5 差分 6/6 + Gates 11/11；G6 持久化 10/10；G7 HTTP 8/8；G8 差分 21 场景 15 PARITY + 6 EXPECTED_DIVERGENCE；G9 Gates HG-1..10） |
 | integration_status | NOT_STARTED |
 | acceptance_status | NOT_REVIEWED |
