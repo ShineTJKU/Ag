@@ -220,6 +220,16 @@ func expectedDivergence(scenID string, idx int, py, goObs g8Obs) string {
 			return "PYTHON_WITNESS_RECEIPT_VALIDATION_VS_GO_PLACEHOLDER"
 		}
 	}
+	// ixn events: Python kel_engine requires a `k` field (INVALID_KEYS when
+	// absent); keripy 1.3.6 (and Go) correctly handle ixn with no k/kt —
+	// keys are inherited from the prior establishment. G9 fixed the Go ixn
+	// path (prior-key verification); the Python side remains limited.
+	if strings.HasPrefix(scenID, "S23") {
+		pyBody, _ := json.Marshal(py.Body)
+		if strings.Contains(string(pyBody), "INVALID_KEYS") {
+			return "PYTHON_IXN_NO_KEYS_LIMIT"
+		}
+	}
 	return ""
 }
 

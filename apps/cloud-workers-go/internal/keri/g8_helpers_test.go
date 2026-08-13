@@ -224,7 +224,22 @@ func g8Icp2Raw(kA, kB, kC, kD *g8Key) []byte {
 	return g8FixVersion(canonicalJSON(ev))
 }
 
-// g8RotRawB builds a 1-key rot at seq (transferable).
+// g8RotRawWithNext builds a 1-key rot that pre-commits k2 (n=[digest(k2)]).
+// Used by G9 tests where a later recovery must satisfy prior ndigers.
+func g8RotRawWithNext(aid string, k1, k2 *g8Key, priorRaw []byte, seq int64) []byte {
+	rotm := map[string]interface{}{
+		"v": "KERI10JSON0000fd_", "t": "rot",
+		"d": "E" + string(make([]byte, 43)), "i": aid, "s": itoa(seq), "p": digestOfRaw(priorRaw),
+		"kt": "1", "k": []interface{}{k1.qb64},
+		"nt": "1", "n": []interface{}{g8DigestOfKey(k2)},
+		"bt": "0", "br": []interface{}{}, "ba": []interface{}{}, "a": []interface{}{},
+	}
+	d, _ := SAIDCompute(rotm)
+	rotm["d"] = d
+	return g8FixVersion(canonicalJSON(rotm))
+}
+
+// g8IxnRawB builds a 1-key ixn event (transferable).
 // NOTE: rot events carry NO b/bt/c fields (witness config is an inception-only
 // field in KERI; keripy rejects 'b'/'c' on rot as "Unallowed extra field").
 // keri eventing.rotate() defaults n=[]/nt=0 (no auto next-commitment).
