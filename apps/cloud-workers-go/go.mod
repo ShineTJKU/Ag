@@ -9,11 +9,13 @@ require (
 	aegisdrive/evidencev29 v0.0.0-00010101000000-000000000000
 	aegisdrive/otaupgrade v0.0.0-00010101000000-000000000000
 	aegisdrive/trust v0.0.0
+	github.com/zeebo/blake3 v0.2.4
 	golang.org/x/crypto v0.37.0
 )
 
 require (
 	filippo.io/edwards25519 v1.1.0 // indirect
+	github.com/klauspost/cpuid/v2 v2.0.12 // indirect
 	golang.org/x/sys v0.32.0 // indirect
 )
 
