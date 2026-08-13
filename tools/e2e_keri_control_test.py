@@ -1,6 +1,13 @@
 # -*- coding: utf-8 -*-
 """RM2-01 KERI continuous-control e2e acceptance driver.
 
+LEGACY_TEST_ONLY — G10-C (2026-08-13) 后该 E2E 工具不再可运行：
+它通过 docker run 引用已删除的 Python keri-verifier 镜像
+(aegisdrive-keri-verifier / keripy) 生成事件。
+生产 KERI authority 已切换为 Go（ADR-011 G0-G10），HTTP surface 不变。
+如需重放 legacy differential，须在显式 legacy 环境（历史 commit +
+自行构建 Python keri 镜像）下运行；生产仓库不再携带可运行 Python authority。
+
 The RM2-01 conclusion is `KERI CONTROL STATE = PRODUCTION VERIFIED`.
 
 The authoritative executables are the formal suites, NOT a Python re-derivation

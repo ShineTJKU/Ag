@@ -7,16 +7,15 @@
 # Env:
 #   KERI_GO_DSN   MySQL DSN (required)
 #   LISTEN_ADDR   default :8600
-FROM golang:1.24-alpine AS build
-WORKDIR /src
-COPY go.mod go.sum ./
-RUN go mod download
-COPY . .
-RUN CGO_ENABLED=0 go build -o /out/keri-verifier ./cmd/keri-verifier-go
-
+#
+# NOTE: this is a single-stage image that consumes a HOST-BUILT binary
+# (build via `go build -o bin/keri-verifier ./cmd/keri-verifier-go`).
+# In-tree building is not used because the workspace is offline
+# (GOPROXY=off / GOSUMDB=off) and go.mod uses replace directives to
+# ../../packages/*, which are outside any reasonable build context.
 FROM alpine:3.20
 RUN adduser -D -u 10001 verifier
 USER verifier
-COPY --from=build /out/keri-verifier /usr/local/bin/keri-verifier
+COPY bin/keri-verifier /usr/local/bin/keri-verifier
 EXPOSE 8600
 ENTRYPOINT ["/usr/local/bin/keri-verifier"]
