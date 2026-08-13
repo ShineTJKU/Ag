@@ -87,7 +87,15 @@ func g9cPythonRun(t *testing.T, requests []g8Request) []g8Obs {
 // TestG9C_PythonPrimaryGoShadow — replay a mutation sequence against both
 // sides; the shadow (Go) must match Python's observations without becoming
 // authoritative. HG-2: only Python mutates in MODE 0.
+//
+// TEST_ONLY_LEGACY_ORACLE: requires the Python keri-verifier container.
+// After G10-B the Python runtime is OFF (B3) and MODE 0 is retired —
+// this test is skipped when the legacy oracle is absent (decommission
+// rehearsal, HG-1: Python process NOT RUNNING).
 func TestG9C_PythonPrimaryGoShadow(t *testing.T) {
+	if !g10bPythonAvailable() {
+		t.Skip("TEST_ONLY_LEGACY_ORACLE: Python keri-verifier OFF (G10-B); MODE 0 retired")
+	}
 	k0 := g8NewKey()
 	k1 := g8NewKey()
 	_, raw := g8IcpRaw(k0, k1)
@@ -119,3 +127,14 @@ func TestG9C_PythonPrimaryGoShadow(t *testing.T) {
 }
 
 var _ = strings.TrimSpace
+
+// g10bPythonAvailable reports whether the legacy Python keri-verifier
+// container is running (G10-B: after B3 it must be OFF — used to skip
+// TEST_ONLY_LEGACY_ORACLE tests without failing the Go-only rehearsal).
+func g10bPythonAvailable() bool {
+	out, err := exec.Command("docker", "ps", "--filter", "name=aegisdrive-keri-verifier", "--format", "{{.Names}} {{.Status}}").CombinedOutput()
+	if err != nil {
+		return false
+	}
+	return len(out) > 0 && !strings.Contains(string(out), "Exited") && !strings.Contains(string(out), "Created")
+}
