@@ -72,14 +72,13 @@ func DerivationCode(s string) string {
 // ---------------------------------------------------------------------------
 
 // DigestFromBytes computes a KERI self-addressing digest (code E, Blake3-256)
-// over raw bytes and returns its qb64 form (44 chars, 'E' prefix).
-//
-// NOTE: this is the raw-digest primitive. For SAID verification of an event,
-// use SAIDVerify/SAIDCompute which apply KERI's self-addressing placeholder
-// rule (the 'd' field is replaced by Dummy × 44 before hashing).
+// over raw bytes and returns its qb64 form (44 chars, 'E' prefix), encoded
+// with the CESR fixed-size mid-padding rule (keripy Diger.qb64). This matches
+// how keripy computes next-commitments (Diger(ser=key.qb64b, code='E').qb64)
+// and self-addressing digests.
 func DigestFromBytes(raw []byte) (string, error) {
 	h := blake3Sum256(raw)
-	return "E" + qb64Encode(h[:]), nil
+	return "E" + cesrFixedEncode(h[:], 1), nil
 }
 
 // DigestVerify checks that qb64 digest d (code E) matches Blake3-256 over raw.
@@ -105,23 +104,51 @@ const Dummy = '#'
 
 // SAIDCompute computes the KERI self-addressing identifier (SAID) for an event
 // map by serializing it in canonical KERI field order with every saidive
-// digest field (currently: 'd') replaced by Dummy × its length, then hashing
-// with Blake3-256 (code 'E'). The digest is CESR-encoded with mid-padding
-// (keripy Matter._infil fixed-size branch): raw is prepadded with ps zero bytes
-// so the base64 has no trailing pad, and the first ps base64 chars are skipped.
-// This reproduces keripy's Serder._verify dummied-sad digest + qb64 encoding
-// (ADR-011 G2; verified against keripy 1.3.6 golden vectors).
+// digest field replaced by Dummy × its length, then hashing with Blake3-256
+// (code 'E'). The digest is CESR-encoded with mid-padding.
+//
+// Saidive fields are ilk-dependent (keripy 1.3.6 FieldDex): icp -> {d, i},
+// rot/ixn -> {d}. keripy Serder._verify only dummies a saidive field when its
+// CURRENT value carries a derivation code in DigDex (digest codes E/F/G/H/I…);
+// identifier codes (e.g. 'D') are NOT dummied (they are already committed
+// content). This dynamic behavior is required for multi-key icp where the
+// self-addressing identifier `i` is itself a digest (code E) and must be
+// dummied (G3 differential evidence).
 func SAIDCompute(ev map[string]interface{}) (string, error) {
 	sad := make(map[string]interface{}, len(ev))
 	for k, v := range ev {
 		sad[k] = v
 	}
-	if d, ok := sad["d"].(string); ok {
-		sad["d"] = strings.Repeat(string(Dummy), len(d))
+	ilk, _ := sad["t"].(string)
+	for _, label := range saidiveFields(ilk) {
+		if sv, ok := sad[label].(string); ok && isDigestCode(DerivationCode(sv)) {
+			sad[label] = strings.Repeat(string(Dummy), len(sv))
+		}
 	}
 	raw := canonicalSerialize(sad)
 	h := blake3Sum256(raw)
 	return "E" + cesrFixedEncode(h[:], 1), nil
+}
+
+// saidiveFields returns the SAID-eligible field labels for an ilk
+// (keripy 1.3.6 FieldDex: icp -> {d,i}, rot/ixn -> {d}).
+func saidiveFields(ilk string) []string {
+	switch ilk {
+	case "icp":
+		return []string{"d", "i"}
+	default:
+		return []string{"d"}
+	}
+}
+
+// isDigestCode reports whether a derivation code is a digest code (in
+// keripy DigDex: E,F,G,H,I,0D,0E,0F,0G,...) eligible for SAID dummying.
+func isDigestCode(code string) bool {
+	switch code {
+	case "E", "F", "G", "H", "I", "0D", "0E", "0F", "0G":
+		return true
+	}
+	return false
 }
 
 // cesrFixedEncode encodes raw with the CESR fixed-size mid-padding rule:
