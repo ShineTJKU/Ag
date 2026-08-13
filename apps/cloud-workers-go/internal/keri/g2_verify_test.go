@@ -13,7 +13,7 @@ import (
 
 func mustFixture(t *testing.T) *fixtureEvent {
 	t.Helper()
-	path := "../../../../services/keri-verifier/tests/control_event_fixture.json"
+	path := "testdata/control_event_fixture.json"
 	b, err := os.ReadFile(path)
 	if err != nil {
 		t.Fatalf("read fixture: %v", err)
