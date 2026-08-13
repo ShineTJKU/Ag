@@ -385,5 +385,53 @@ func (s *DurableKELStore) ApplyIxn(ctx context.Context, ev *Event, valid []int) 
 	})
 }
 
+// AddWitnessReceipt validates and accumulates a witness receipt for the
+// CURRENT event of an AID (G4 semantics; W5 restricted profile). The receipt
+// is verified against the persisted event's witness config and the updated
+// receipts are persisted atomically with the state.
+func (s *DurableKELStore) AddWitnessReceipt(ctx context.Context, aid string, rec WitnessReceipt, witnessSig Signature, eventRaw []byte) error {
+	// hydrate the current state into a memory store for validation
+	mem := NewKELStore()
+	if err := s.hydrate(ctx, mem, aid); err != nil {
+		return err
+	}
+	if err := mem.AddWitnessReceipt(aid, rec, witnessSig, eventRaw); err != nil {
+		return err
+	}
+	// persist the accumulated receipts (state_json refresh)
+	st, err := s.LoadCurrentState(ctx, aid)
+	if err != nil {
+		return err
+	}
+	if st == nil {
+		return &ErrUnknownAID{AID: aid}
+	}
+	st.Receipts = mem.Get(aid).Receipts
+	stateJSON, err := json.Marshal(st)
+	if err != nil {
+		return fmt.Errorf("keri: marshal state: %w", err)
+	}
+	if _, err := s.db.ExecContext(ctx,
+		`UPDATE kel_current_state SET state_json=?, revision=revision+1 WHERE aid=?`,
+		stateJSON, aid); err != nil {
+		return fmt.Errorf("keri: persist receipts: %w", err)
+	}
+	return nil
+}
+
+// WitnessThresholdSatisfied reports whether accumulated receipts meet toad.
+func (s *DurableKELStore) WitnessThresholdSatisfied(ctx context.Context, aid string) (bool, error) {
+	st, err := s.LoadCurrentState(ctx, aid)
+	if err != nil {
+		return false, err
+	}
+	if st == nil {
+		return false, &ErrUnknownAID{AID: aid}
+	}
+	mem := NewKELStore()
+	mem.byAID[aid] = st
+	return mem.WitnessThresholdSatisfied(aid)
+}
+
 // Close closes the underlying DB handle.
 func (s *DurableKELStore) Close() error { return s.db.Close() }

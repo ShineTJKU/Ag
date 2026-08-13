@@ -66,6 +66,14 @@ type sigWire struct {
 	Index int    `json:"index"`
 }
 
+// receiptWire is the Python _validate_receipts wire form.
+type receiptWire struct {
+	Witness string `json:"witness"`
+	Raw     string `json:"raw"`
+	Index   int    `json:"index"`
+	Digest  string `json:"digest"`
+}
+
 type recoverRequest struct {
 	Event      json.RawMessage   `json:"event"`
 	Signatures []sigWire         `json:"signatures"`
@@ -261,6 +269,30 @@ func (e *APIEngine) verify(ctx context.Context, aid string, req verifyRequest) (
 		return e.verifyError(aid, aerr), http.StatusBadRequest
 	}
 
+	// G8-R1: wire receipts into the G4 witness receipt verifier. Python
+	// _validate_receipts VALIDATES every supplied receipt; any invalid
+	// receipt fails closed (never silently ignored).
+	if len(req.Receipts) > 0 {
+		for _, r := range req.Receipts {
+			var rw receiptWire
+			if err := json.Unmarshal(r, &rw); err != nil {
+				return e.verifyError(aid, &ErrWitnessReceipt{Reason: "malformed witness receipt"}), http.StatusBadRequest
+			}
+			sigRaw, err := hexDecode(rw.Raw)
+			if err != nil {
+				return e.verifyError(aid, &ErrWitnessReceipt{Reason: "witness signature raw must be hex"}), http.StatusBadRequest
+			}
+			rec := WitnessReceipt{
+				WitnessIndex: rw.Index,
+				WitnessQB64:  rw.Witness,
+				EventDigest:  rw.Digest,
+			}
+			if err := e.store.AddWitnessReceipt(ctx, st.AID, rec, Signature{Raw: sigRaw, Index: rw.Index}, raw); err != nil {
+				return e.verifyError(aid, err), http.StatusBadRequest
+			}
+		}
+	}
+
 	return map[string]interface{}{
 		"valid":                true,
 		"aid":                  st.AID,
@@ -304,6 +336,10 @@ func apiReasonOf(err error) string {
 		return "AUTH_SIGNATURE_INVALID"
 	case *ErrIllegalRecovery, *ErrRecoveryPriorMismatch:
 		return "RECOVERY_REJECTED"
+	case *ErrWitnessReceipt:
+		// Python kel_engine WitnessReceiptInvalid surfaces as
+		// WITNESS_RECEIPT_INVALID (observed in G8 S18/S20 debug).
+		return "WITNESS_RECEIPT_INVALID"
 	case *ErrUnknownAID:
 		return "AID_UNKNOWN"
 	default:
