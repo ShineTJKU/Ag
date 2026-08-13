@@ -5,8 +5,8 @@
 | 字段 | 值 |
 |------|-----|
 | decision_status | **RATIFIED（ADR-011 ACCEPTED，2026-08-13；D-1..D-9 全冻结）** |
-| implementation_status | IN_PROGRESS（G1 ✅ done；G2 Serder/SAID 进行中） |
-| validation_status | NOT_STARTED |
+| implementation_status | IN_PROGRESS（G1 ✅、G2 ✅；G3 未授权） |
+| validation_status | IN_PROGRESS（G2 差分测试 8/8 PASS；G3 未开始） |
 | integration_status | NOT_STARTED |
 | acceptance_status | NOT_REVIEWED |
 | final_status | **IN_PROGRESS（G1）** |
