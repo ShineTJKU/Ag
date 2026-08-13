@@ -84,3 +84,21 @@ HTTP / Python removal。G4 只做 witness receipt + toad 验证（内存）+ ker
 RG-1..3 保留（multi-key icp dummy / CESR digest / nt=0）
 G4 新增：W5-2key-rot（2-key + witness 继承回归链）
 ```
+
+## 9. 验证证据边界（G4 closeout 2026-08-13）
+
+```text
+G4-EVIDENCE.md                   → sealed in 7cd4ea3d（canonical evidence）
+G4-VERIFY-170956.txt             → SUPPLEMENTAL POST-COMMIT VERIFICATION
+                                   （untracked，7cd4ea3d 之后生成，未 seal）
+                                   git ls-files 无输出 = 未进任何 commit
+```
+
+## 10. G4 收口表述（用户裁定 2026-08-13）
+
+```text
+G4 状态 = KERI Go 到 witness/toad 层的协议语义闭环（非"纵向完整"）
+recovery 会改变 G3 的"(aid,sn) 只能有一个事件"基本假设 → G5 前不可声称协议语义完整
+受限 profile（known-event receipt accumulate / unknown fail-closed）
+≠ keripy 完整 receipt escrow 子系统（明确非产品化 escrow）
+```
