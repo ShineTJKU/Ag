@@ -8,7 +8,7 @@ import (
 
 // fixtureEvent is the shape of services/keri-verifier/tests/control_event_fixture.json
 type fixtureEvent struct {
-	AID      string `json:"aid"`
+	AID       string `json:"aid"`
 	Inception struct {
 		Event      map[string]interface{} `json:"event"`
 		Signatures []struct {
@@ -141,7 +141,7 @@ func TestG1_ParseFixtureVerifierKeys(t *testing.T) {
 
 // TestG1_DerivationDispatch covers fail-closed dispatch for unknown codes.
 func TestG1_DerivationDispatch(t *testing.T) {
-	if c := DerivationCode("A"+string(make([]byte, 87))); c != "A" {
+	if c := DerivationCode("A" + string(make([]byte, 87))); c != "A" {
 		t.Fatalf("code A dispatch = %q", c)
 	}
 	if c := DerivationCode("1A" + string(make([]byte, 87))); c != "1A" {

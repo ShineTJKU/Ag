@@ -206,6 +206,11 @@ type VerifyKey struct {
 // ParseVerifier parses a qb64 Ed25519 verifier key. KERI controller keys are
 // either code 'B' (bare Ed25519 verifier, 44 chars) or code 'D' (self-addressing
 // Ed25519 verifier whose key bytes equal the identifier digest, 44 chars).
+//
+// CESR fixed-size mid-padding: a 32-byte raw is encoded as
+// b64url(0x00||raw)[1:] — the 43-char body omits the first base64 char (which
+// encodes the zero pad byte with 2 leading zero bits = 'A'). Decoding re-adds
+// the 'A' prefix to recover 33 bytes (0x00||raw) and takes the last 32.
 func ParseVerifier(s string) (VerifyKey, error) {
 	var vk VerifyKey
 	if len(s) != 44 {
@@ -215,18 +220,19 @@ func ParseVerifier(s string) (VerifyKey, error) {
 	if code != "B" && code != "D" {
 		return vk, &ErrUnsupportedMaterial{Code: DerivationCode(s)}
 	}
-	raw, err := qb64Decode(s[1:])
+	body := s[1:] // 43 chars
+	// re-add the CESR pad char: b64url(0x00||raw)[1:] omits the first char 'A'
+	padded, err := qb64Decode("A" + body)
 	if err != nil {
 		return vk, fmt.Errorf("keri: verifier decode: %w", err)
 	}
-	// CESR mid-padding: the raw 32 bytes are stored with ps zero-byte prefix
-	// skipped in the text form; ps = (3 - (len%3)) % 3 = 1 for 32 bytes.
-	ps := (3 - (len(raw) % 3)) % 3
-	if len(raw) != 32 {
-		return vk, fmt.Errorf("keri: verifier raw length %d != 32", len(raw))
+	if len(padded) != 33 {
+		return vk, fmt.Errorf("keri: verifier padded decode length %d != 33", len(padded))
 	}
-	_ = ps
-	copy(vk.Key[:], raw)
+	if padded[0] != 0x00 {
+		return vk, fmt.Errorf("keri: verifier pad byte not zero: %02x", padded[0])
+	}
+	copy(vk.Key[:], padded[1:])
 	vk.QB64 = s
 	return vk, nil
 }
@@ -241,10 +247,10 @@ func ParseVerifier(s string) (VerifyKey, error) {
 // signature is NOT just raw Ed25519 — the index selects the key and threshold
 // evaluation uses the controller set).
 type SignatureMaterial struct {
-	QB64     string
-	Raw      [64]byte
-	Index    int
-	Index2   *int // second index for 2A; nil for A/1A
+	QB64      string
+	Raw       [64]byte
+	Index     int
+	Index2    *int // second index for 2A; nil for A/1A
 	DerivCode string
 }
 
