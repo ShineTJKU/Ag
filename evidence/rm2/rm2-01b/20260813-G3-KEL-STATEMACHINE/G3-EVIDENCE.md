@@ -101,3 +101,21 @@ DIRECT PARENT = 9a83acf0（oracle correction）
 
 本阶段未实现：recovery / witness receipts / HTTP cutover / Python removal /
 production switch / KEL 持久化（D-9 后续）。G3 只做内存状态机 + keripy 对照。
+
+## 8. 验证证据边界（G3 closeout 2026-08-13）
+
+```text
+G3-EVIDENCE.md                   → sealed in 48656f22（canonical evidence）
+G3-VERIFY-POSTCOMMIT-165254.txt  → SUPPLEMENTAL POST-COMMIT VERIFICATION
+                                   （untracked，48656f22 之后生成，未 seal）
+                                   git ls-files 无输出 = 未进任何 commit
+```
+
+## 9. Regression gates（G3 暴露的永久防线）
+
+```text
+RG-1  multi-key icp（i=E... digest）→ d+i saidive dummy（G3-HG 2-key 链）
+RG-2  next-commitment digest → CESR qb64 encoding semantics（CommitmentMatches）
+RG-3  nt=0 → valid when no future commitment（rot 无 ndigs）
+G4+ 每阶段至少保留一条 2-key KEL 回归链（防 1-key fixture 隐藏 bug）
+```
