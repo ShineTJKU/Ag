@@ -79,12 +79,23 @@ HG-10 并发任务卡零吸收    PASS（7 卡保持 unstaged）
 ## 7. 提交
 
 ```text
-G1  = ea98dd57（前序）
-G2  = a735f6ef（本阶段：9 文件，+1179/-14）
-并发任务卡未触碰（RM2-04P/06/06C-OTA/06D/06E/09/10）
+G2 BASE           = ea98dd57（G1 完成态）
+G2 IMPLEMENTATION = a735f6ef
+G2 EVIDENCE       = 83baf536（DIRECT PARENT = a735f6ef）
+G2 COMMIT COUNT   = 2（impl + evidence；ea98dd57 是 base 不计入）
+并发任务卡未触碰（RM2-04P/06/06C-OTA/06D/06E/09/10，全程 unstaged）
 ```
 
-## 8. 边界声明（禁止提前 G3）
+## 8. 验证证据边界
+
+```text
+G2-EVIDENCE.md              → sealed in 83baf536（canonical evidence）
+G2-VERIFY-144133.txt        → SUPPLEMENTAL POST-COMMIT VERIFICATION（untracked，
+                              83baf536 之后生成，未 seal；仅作为补充复核输出）
+                              git ls-files 对该文件无输出 = 未进任何 commit
+```
+
+## 9. 边界声明（禁止提前 G3）
 
 本阶段未实现：KELStore / AID state / sequence continuity / prior digest 链 /
 next-commitment enforcement / fork / recovery / witness / HTTP / Python 删除。
