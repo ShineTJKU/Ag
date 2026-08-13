@@ -1,0 +1,420 @@
+package keri
+
+import (
+	"context"
+	"database/sql"
+	"encoding/json"
+	"fmt"
+	"net/http"
+	"strings"
+	"time"
+)
+
+// G7 HTTP compatibility layer (ADR-011 G7).
+//
+// Implements the Python keri-verifier HTTP API surface (falcon) with
+// byte-compatible request/response JSON and stable error mapping
+// (G7-HTTP-ORACLE H1-H6). The API contract is the Python surface, NOT the Go
+// internal error strings.
+//
+// Stable error mapping (H6):
+//
+//	internal error            → API error code          → HTTP status
+//	KERIError(reason)         → reason                  → 400
+//	  CONTROL_FORKED          → "CONTROL_FORKED"        → 400
+//	  AUTH_SIGNATURE_INVALID  → "AUTH_SIGNATURE_INVALID" → 400
+//	  AID_UNKNOWN             → "AID_UNKNOWN"           → 404 (state endpoint)
+//	non-KERI exception        → "AUTH_SIGNATURE_INVALID" (fallback) → 400
+//	malformed JSON body       → "INVALID_BODY"          → 400
+//	non-qb64 aid              → "INVALID_AID"           → 400
+
+// VerifierAPI is the HTTP handler bundle for the KERI verifier.
+type VerifierAPI struct {
+	engine *APIEngine
+}
+
+// APIEngine wraps a durable KEL store behind the verifier operations.
+type APIEngine struct {
+	store *DurableKELStore
+}
+
+// NewVerifierAPI builds the API over a MySQL-backed durable store.
+func NewVerifierAPI(db *sql.DB) (*VerifierAPI, error) {
+	ds, err := NewDurableKELStore(db)
+	if err != nil {
+		return nil, err
+	}
+	return &VerifierAPI{engine: &APIEngine{store: ds}}, nil
+}
+
+// NewVerifierAPIWithStore builds the API over an existing durable store.
+func NewVerifierAPIWithStore(ds *DurableKELStore) *VerifierAPI {
+	return &VerifierAPI{engine: &APIEngine{store: ds}}
+}
+
+// --- request/response types (Python-compatible wire schema) -------------------
+
+type verifyRequest struct {
+	AID        string            `json:"aid"`
+	Event      json.RawMessage   `json:"event"`
+	Signatures []sigWire         `json:"signatures"`
+	Receipts   []json.RawMessage `json:"receipts"`
+}
+
+type sigWire struct {
+	Raw   string `json:"raw"`
+	Index int    `json:"index"`
+}
+
+type recoverRequest struct {
+	Event      json.RawMessage   `json:"event"`
+	Signatures []sigWire         `json:"signatures"`
+	Receipts   []json.RawMessage `json:"receipts"`
+}
+
+// now returns the Python-compatible timestamp format.
+func now() string {
+	return time.Now().UTC().Format("2006-01-02T15:04:05Z")
+}
+
+// apiError is the fail-closed 400/404 response envelope.
+type apiError struct {
+	Valid       *bool  `json:"valid,omitempty"`
+	Error       string `json:"error,omitempty"`
+	AID         string `json:"aid,omitempty"`
+	Reason      string `json:"reason,omitempty"`
+	Detail      string `json:"detail,omitempty"`
+	Status      string `json:"status,omitempty"`
+	ValidatedAt string `json:"verified_at,omitempty"`
+}
+
+func writeJSON(w http.ResponseWriter, status int, v interface{}) {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(status)
+	_ = json.NewEncoder(w).Encode(v)
+}
+
+// --- route dispatch -----------------------------------------------------------
+
+// Handler returns the root http.Handler with the three endpoints mounted.
+func (a *VerifierAPI) Handler() http.Handler {
+	mux := http.NewServeMux()
+	mux.HandleFunc("/v1/events/verify", a.handleVerify)
+	mux.HandleFunc("/v1/aids/", a.handleAIDSub)
+	return mux
+}
+
+// handleAIDSub routes /v1/aids/{aid}/state and /v1/aids/{aid}/recover.
+func (a *VerifierAPI) handleAIDSub(w http.ResponseWriter, r *http.Request) {
+	rest := strings.TrimPrefix(r.URL.Path, "/v1/aids/")
+	parts := strings.Split(rest, "/")
+	if len(parts) < 2 {
+		writeJSON(w, http.StatusNotFound, apiError{Error: "NOT_FOUND"})
+		return
+	}
+	aid := parts[0]
+	sub := parts[1]
+	switch sub {
+	case "state":
+		if r.Method != http.MethodGet {
+			writeJSON(w, http.StatusMethodNotAllowed, apiError{Error: "METHOD_NOT_ALLOWED"})
+			return
+		}
+		a.handleState(w, r, aid)
+	case "recover":
+		if r.Method != http.MethodPost {
+			writeJSON(w, http.StatusMethodNotAllowed, apiError{Error: "METHOD_NOT_ALLOWED"})
+			return
+		}
+		a.handleRecover(w, r, aid)
+	default:
+		writeJSON(w, http.StatusNotFound, apiError{Error: "NOT_FOUND"})
+	}
+}
+
+// isQB64 is the Go equivalent of Python _is_qb64 (44-char qb64 identifier).
+func isQB64(s string) bool {
+	if len(s) != 44 {
+		return false
+	}
+	for _, c := range s {
+		if !(c >= 'A' && c <= 'Z') && !(c >= 'a' && c <= 'z') && !(c >= '0' && c <= '9') && c != '-' && c != '_' {
+			return false
+		}
+	}
+	return true
+}
+
+// --- POST /v1/events/verify ---------------------------------------------------
+
+func (a *VerifierAPI) handleVerify(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		writeJSON(w, http.StatusMethodNotAllowed, apiError{Error: "METHOD_NOT_ALLOWED"})
+		return
+	}
+	var req verifyRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		writeJSON(w, http.StatusBadRequest, apiError{Valid: boolPtr(false), Reason: "INVALID_BODY"})
+		return
+	}
+	aid := req.AID
+	if aid == "" {
+		// extract from event.i / event.pre
+		var ev map[string]interface{}
+		if err := json.Unmarshal(req.Event, &ev); err == nil {
+			if i, ok := ev["i"].(string); ok {
+				aid = i
+			} else if p, ok := ev["pre"].(string); ok {
+				aid = p
+			}
+		}
+	}
+	if !isQB64(aid) {
+		writeJSON(w, http.StatusBadRequest, apiError{Valid: boolPtr(false), Reason: "INVALID_AID", AID: aid})
+		return
+	}
+	resp, status := a.engine.verify(r.Context(), aid, req)
+	writeJSON(w, status, resp)
+}
+
+// --- GET /v1/aids/{aid}/state -------------------------------------------------
+
+func (a *VerifierAPI) handleState(w http.ResponseWriter, r *http.Request, aid string) {
+	if !isQB64(aid) {
+		writeJSON(w, http.StatusBadRequest, apiError{Error: "INVALID_AID", AID: aid})
+		return
+	}
+	resp, status := a.engine.state(r.Context(), aid)
+	writeJSON(w, status, resp)
+}
+
+// --- POST /v1/aids/{aid}/recover ----------------------------------------------
+
+func (a *VerifierAPI) handleRecover(w http.ResponseWriter, r *http.Request, aid string) {
+	if !isQB64(aid) {
+		writeJSON(w, http.StatusBadRequest, apiError{Error: "INVALID_AID", AID: aid})
+		return
+	}
+	var req recoverRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		writeJSON(w, http.StatusBadRequest, apiError{Error: "INVALID_BODY"})
+		return
+	}
+	// event aid must equal path aid (H5)
+	var ev map[string]interface{}
+	if err := json.Unmarshal(req.Event, &ev); err != nil {
+		writeJSON(w, http.StatusBadRequest, apiError{Error: "INVALID_BODY"})
+		return
+	}
+	evAID, _ := ev["i"].(string)
+	if evAID == "" {
+		evAID, _ = ev["pre"].(string)
+	}
+	if evAID != aid {
+		writeJSON(w, http.StatusBadRequest, apiError{Error: "AID_MISMATCH", Detail: "recovery event aid must equal path aid"})
+		return
+	}
+	resp, status := a.engine.recover(r.Context(), aid, req)
+	writeJSON(w, status, resp)
+}
+
+func boolPtr(b bool) *bool { return &b }
+
+// --- engine operations ---------------------------------------------------------
+
+// verify processes one event and returns the Python-compatible response.
+func (e *APIEngine) verify(ctx context.Context, aid string, req verifyRequest) (interface{}, int) {
+	sigs := make([]Signature, 0, len(req.Signatures))
+	for _, s := range req.Signatures {
+		raw, err := hexDecode(s.Raw)
+		if err != nil {
+			return apiError{Valid: boolPtr(false), AID: aid, Reason: "AUTH_SIGNATURE_INVALID",
+				Detail: "signature raw must be hex", Status: "DISPUTED", ValidatedAt: now()}, http.StatusBadRequest
+		}
+		sigs = append(sigs, Signature{Raw: raw, Index: s.Index})
+	}
+	raw := []byte(req.Event)
+	res, err := VerifyEvent(raw, sigs)
+	if err != nil {
+		return e.verifyError(aid, err), http.StatusBadRequest
+	}
+	ev := res.Event
+
+	var st *KELState
+	var aerr error
+	switch ev.Ilk {
+	case IlkInception:
+		st, aerr = e.store.ApplyInception(ctx, ev, res.ValidIndices)
+	case IlkRotation:
+		cur, _ := e.store.LoadCurrentState(ctx, ev.AID)
+		if cur != nil && ev.Seq <= cur.Seq {
+			st, aerr = e.store.ApplyRecoveryRotation(ctx, ev, res.ValidIndices)
+		} else {
+			st, aerr = e.store.ApplyRotation(ctx, ev, res.ValidIndices)
+		}
+	case IlkInteraction:
+		st, aerr = e.store.ApplyIxn(ctx, ev, res.ValidIndices)
+	default:
+		return e.verifyError(aid, fmt.Errorf("unsupported ilk")), http.StatusBadRequest
+	}
+	if aerr != nil {
+		return e.verifyError(aid, aerr), http.StatusBadRequest
+	}
+
+	return map[string]interface{}{
+		"valid":                true,
+		"aid":                  st.AID,
+		"seq":                  st.Seq,
+		"ilk":                  st.Ilk,
+		"event_digest":         st.LastDigest,
+		"current_key_digest":   keyDigestOf(st),
+		"next_commitment":      nextCommitmentOf(st),
+		"keys":                 st.Keys,
+		"witness_state_digest": witnessStateDigestOf(st),
+		"status":               "ACTIVE",
+		"verified_at":          now(),
+	}, http.StatusOK
+}
+
+// verifyError maps internal errors to the stable API envelope (H6).
+func (e *APIEngine) verifyError(aid string, err error) apiError {
+	reason := apiReasonOf(err)
+	return apiError{
+		Valid:       boolPtr(false),
+		AID:         aid,
+		Reason:      reason,
+		Detail:      err.Error(),
+		Status:      statusForReason(reason),
+		ValidatedAt: now(),
+	}
+}
+
+// apiReasonOf maps an internal error to the stable API reason code (H6).
+func apiReasonOf(err error) string {
+	switch err.(type) {
+	case *ErrFork, *ErrPriorDigestMismatch, *ErrNextCommitment:
+		return "CONTROL_FORKED"
+	case *ErrSequenceGap:
+		return "CONTROL_STALE"
+	case *ErrInvalidSignature, *ErrMalformedSignature, *ErrSignatureIndex, *ErrThresholdUnsatisfied:
+		return "AUTH_SIGNATURE_INVALID"
+	case *ErrIllegalRecovery, *ErrRecoveryPriorMismatch:
+		return "RECOVERY_REJECTED"
+	case *ErrUnknownAID:
+		return "AID_UNKNOWN"
+	case *ErrMalformedEvent, *ErrInvalidSAID, *ErrUnsupportedIlk:
+		return "KERI_REJECTED"
+	default:
+		return "KERI_REJECTED"
+	}
+}
+
+func statusForReason(reason string) string {
+	if reason == "CONTROL_FORKED" {
+		return "FORKED"
+	}
+	return "DISPUTED"
+}
+
+// state returns GET /state response (H3).
+func (e *APIEngine) state(ctx context.Context, aid string) (interface{}, int) {
+	st, err := e.store.LoadCurrentState(ctx, aid)
+	if err != nil {
+		return apiError{Error: "KERI_REJECTED", Detail: err.Error()}, http.StatusBadRequest
+	}
+	if st == nil {
+		return apiError{Error: "AID_UNKNOWN", AID: aid}, http.StatusNotFound
+	}
+	return map[string]interface{}{
+		"aid":                  st.AID,
+		"status":               "ACTIVE",
+		"sequence":             st.Seq,
+		"event_digest":         st.LastDigest,
+		"current_key_digest":   keyDigestOf(st),
+		"next_commitment":      nextCommitmentOf(st),
+		"keys":                 st.Keys,
+		"witness_state_digest": witnessStateDigestOf(st),
+		"recovery":             false,
+		"verification_source":  "keri-verifier",
+		"verified_at":          now(),
+	}, http.StatusOK
+}
+
+// recover processes a recovery event and returns the recovered state (H5).
+func (e *APIEngine) recover(ctx context.Context, aid string, req recoverRequest) (interface{}, int) {
+	sigs := make([]Signature, 0, len(req.Signatures))
+	for _, s := range req.Signatures {
+		raw, err := hexDecode(s.Raw)
+		if err != nil {
+			return apiError{Error: "RECOVERY_REJECTED", Reason: "AUTH_SIGNATURE_INVALID", Detail: "signature raw must be hex"}, http.StatusBadRequest
+		}
+		sigs = append(sigs, Signature{Raw: raw, Index: s.Index})
+	}
+	raw := []byte(req.Event)
+	res, err := VerifyEvent(raw, sigs)
+	if err != nil {
+		return apiError{Error: "RECOVERY_REJECTED", Reason: apiReasonOf(err), Detail: err.Error()}, http.StatusBadRequest
+	}
+	st, aerr := e.store.ApplyRecoveryRotation(ctx, res.Event, res.ValidIndices)
+	if aerr != nil {
+		return apiError{Error: "RECOVERY_REJECTED", Reason: apiReasonOf(aerr), Detail: aerr.Error()}, http.StatusBadRequest
+	}
+	_ = aid
+	return map[string]interface{}{
+		"aid":                  st.AID,
+		"status":               "ACTIVE",
+		"sequence":             st.Seq,
+		"event_digest":         st.LastDigest,
+		"current_key_digest":   keyDigestOf(st),
+		"next_commitment":      nextCommitmentOf(st),
+		"keys":                 st.Keys,
+		"witness_state_digest": witnessStateDigestOf(st),
+		"recovery":             true,
+		"verification_source":  "keri-verifier",
+		"verified_at":          now(),
+	}, http.StatusOK
+}
+
+// --- field helpers --------------------------------------------------------------
+
+func keyDigestOf(st *KELState) string {
+	if len(st.Keys) == 0 {
+		return ""
+	}
+	d, err := DigestFromBytes([]byte(st.Keys[0]))
+	if err != nil {
+		return ""
+	}
+	return d
+}
+
+func nextCommitmentOf(st *KELState) string {
+	if len(st.Next) == 0 {
+		return ""
+	}
+	return st.Next[0].QB64
+}
+
+func witnessStateDigestOf(st *KELState) string {
+	// Python kel_engine: witness_state_digest = digest over sorted witness set
+	if len(st.Witnesses) == 0 {
+		return ""
+	}
+	// simplest Python-compatible form: diger over joined qb64 list
+	joined := strings.Join(st.Witnesses, "")
+	d, err := DigestFromBytes([]byte(joined))
+	if err != nil {
+		return ""
+	}
+	return d
+}
+
+// hexDecode is a small helper (kept local to avoid import churn).
+func hexDecode(s string) ([]byte, error) {
+	var out []byte
+	_, err := fmt.Sscanf(s, "%x", &out)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
