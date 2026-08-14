@@ -303,9 +303,25 @@ func (s *DurableKELStore) applyAndPersist(ctx context.Context, ev *Event, valid 
 	if err := s.hydrate(ctx, mem, ev.AID); err != nil {
 		return nil, err
 	}
+	// Capture the PRE-apply authoritative state (nil for a first event). This
+	// MUST happen before apply(): the in-memory state machine commits its
+	// candidate into mem.byAID, so reading it after apply() would see the
+	// just-applied state and misclassify every new event as a replay.
+	pre := mem.byAID[ev.AID]
 	st, err := apply(mem, ev, valid)
 	if err != nil {
 		return nil, err
+	}
+	// KERI-02-RM2 (E1-R2 K3): idempotent replay must persist NOTHING. The
+	// in-memory state machine already returns the existing state for an exact
+	// (aid,seq,digest) replay; a second durableCommit would append a duplicate
+	// kel_slot_versions row, insert a fresh kel_first_seen row (fn is
+	// auto-increment and the schema has no UNIQUE(aid,digest)), and bump
+	// kel_current_state.revision — a second physical mutation of the trusted
+	// KEL (E1 K3 invariant: same event repeated -> no second trusted-state
+	// mutation, no fork, log stays append-only w.r.t. distinct events).
+	if pre != nil && ev.Seq == pre.Seq && ev.Digest == pre.LastDigest {
+		return st, nil
 	}
 	if _, err := s.durableCommit(ctx, ev.AID, ev.Seq, ev.Digest, st, ev.Raw, ev.Ilk); err != nil {
 		return nil, err
