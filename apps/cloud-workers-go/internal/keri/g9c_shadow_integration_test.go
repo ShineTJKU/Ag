@@ -131,10 +131,17 @@ var _ = strings.TrimSpace
 // g10bPythonAvailable reports whether the legacy Python keri-verifier
 // container is running (G10-B: after B3 it must be OFF — used to skip
 // TEST_ONLY_LEGACY_ORACLE tests without failing the Go-only rehearsal).
+// G10-C: the Go keri-verifier reuses the SAME container name, so a running
+// container is NOT sufficient — the legacy Python oracle exists only if
+// `python` is actually present inside it.
 func g10bPythonAvailable() bool {
 	out, err := exec.Command("docker", "ps", "--filter", "name=aegisdrive-keri-verifier", "--format", "{{.Names}} {{.Status}}").CombinedOutput()
 	if err != nil {
 		return false
 	}
-	return len(out) > 0 && !strings.Contains(string(out), "Exited") && !strings.Contains(string(out), "Created")
+	if len(out) == 0 || strings.Contains(string(out), "Exited") || strings.Contains(string(out), "Created") {
+		return false
+	}
+	probe := exec.Command("docker", "exec", "aegisdrive-keri-verifier", "sh", "-c", "command -v python >/dev/null 2>&1")
+	return probe.Run() == nil
 }
