@@ -32,6 +32,7 @@ import (
 
 	"aegisdrive/cloud-api-go/internal/config"
 	"aegisdrive/cloud-api-go/internal/http/middleware"
+	"aegisdrive/cloud-api-go/internal/infrastructure/migrations"
 )
 
 const secV2JWTSecret = "pre-cpdl-sec-01-insecure-test-secret-00000000000000"
@@ -131,6 +132,13 @@ func TestV2SecurityBoundary(t *testing.T) {
 	defer db.Close()
 	if err := db.Ping(); err != nil {
 		t.Fatalf("mysql unreachable (ensure aegisdrive-rm2-mysql is up): %v", err)
+	}
+
+	// Full migration chain so the /api/v2 read-model tables + canonical tables
+	// exist with the exact production schema (same precondition as the other
+	// v2 integration tests; keeps this test independently runnable).
+	if err := migrations.RunMigrations(db); err != nil {
+		t.Fatalf("RunMigrations: %v", err)
 	}
 
 	// Clean state for a deterministic zero-side-effect assertion.
