@@ -9,6 +9,7 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
+	"aegisdrive/canonical"
 	"aegisdrive/cloud-api-go/internal/application/operationssvc"
 	"aegisdrive/cloud-api-go/internal/application/projectionquery"
 	"aegisdrive/cloud-api-go/internal/http/response"
@@ -22,16 +23,31 @@ import (
 // statuses; a status is only FINALIZED when a real receipt/anchor exists.
 
 // controlEventsBody is the accepted shape for POST /api/v2/control/events.
+//
+// PRE-CPDL-KERI-02-RM1 (KERI-R1 repair): the caller supplies the COMPLETE
+// KERI verification envelope — the exact event bytes plus indexed signature
+// material — NOT a flattened event digest. The Cloud API must not reconstruct
+// a KERI event from trusted-looking scalar fields: SAID, serialization and
+// signature verification depend on the real event material.
+//
+// The old flattened fields (sequence_number/event_digest/ilk/keys/...) are
+// rejected with an explicit 400 KERI_EVENT_MATERIAL_REQUIRED — the relay
+// never silently accepts both shapes and picks whichever succeeds.
 type controlEventsBody struct {
-	AID                string          `json:"aid"`
-	SequenceNumber     int64           `json:"sequence_number"`
-	EventDigest        string          `json:"event_digest"`
-	PreviousEventDigest string         `json:"previous_event_digest"`
-	Ilk                string          `json:"ilk"`
-	Keys               json.RawMessage `json:"keys"`
-	NextCommitment     json.RawMessage `json:"next_commitment"`
-	KeyDigest          string          `json:"key_digest"`
-	SubjectID          string          `json:"subject_id"`
+	AID        string              `json:"aid"`
+	Event      json.RawMessage     `json:"event"`
+	Signatures []canonical.KeriSigWire `json:"signatures"`
+	Receipts   []json.RawMessage   `json:"receipts"`
+	SubjectID  string              `json:"subject_id,omitempty"`
+
+	// Legacy flattened fields (rejected when present without event).
+	SequenceNumber     int64           `json:"sequence_number,omitempty"`
+	EventDigest        string          `json:"event_digest,omitempty"`
+	PreviousEventDigest string         `json:"previous_event_digest,omitempty"`
+	Ilk                string          `json:"ilk,omitempty"`
+	Keys               json.RawMessage `json:"keys,omitempty"`
+	NextCommitment     json.RawMessage `json:"next_commitment,omitempty"`
+	KeyDigest          string          `json:"key_digest,omitempty"`
 }
 
 // V2ControlEventIngress accepts a control event (KERI control-plane event)
@@ -50,12 +66,34 @@ func (h *Handlers) V2ControlEventIngress(w http.ResponseWriter, r *http.Request)
 		response.Error(w, r, http.StatusBadRequest, "VALIDATION_ERROR", "invalid JSON body: "+err.Error())
 		return
 	}
-	if body.AID == "" || body.EventDigest == "" || body.Ilk == "" {
-		response.Error(w, r, http.StatusBadRequest, "VALIDATION_ERROR", "aid, event_digest and ilk are required")
+
+	// RM1: reject the legacy flattened shape explicitly. The relay forwards
+	// the complete KERI verification envelope only; a flattened body lacks
+	// event bytes and signatures, so no cryptographic verification is
+	// possible. Accepting it (or silently converting) would preserve the
+	// ambiguous authority semantics that KERI-R1 introduced.
+	if len(body.Event) == 0 {
+		response.Error(w, r, http.StatusBadRequest, "KERI_EVENT_MATERIAL_REQUIRED",
+			"control event requires the complete KERI event material (event + signatures); the legacy flattened body is not accepted")
 		return
 	}
-	if len(body.Keys) == 0 {
-		response.Error(w, r, http.StatusBadRequest, "VALIDATION_ERROR", "keys must be present for a control event")
+	if len(body.Signatures) == 0 {
+		response.Error(w, r, http.StatusBadRequest, "KERI_EVENT_MATERIAL_REQUIRED",
+			"control event requires indexed signatures")
+		return
+	}
+
+	// RM1 §7: subject binding must use a trusted AID↔subject mapping. This
+	// repository has NO trustworthy mapping table (KERI-02 finding), so the
+	// relay fails closed unless the caller binds the subject to the AID
+	// itself. A caller-provided subject_id that differs from the AID is never
+	// sufficient to rebind the AID to another subject.
+	subject := body.SubjectID
+	if subject == "" {
+		subject = body.AID
+	} else if subject != body.AID {
+		response.Error(w, r, http.StatusBadRequest, "SUBJECT_AID_MISMATCH",
+			"no trusted aid<->subject mapping exists; subject_id must equal the aid (or be omitted)")
 		return
 	}
 
@@ -64,23 +102,21 @@ func (h *Handlers) V2ControlEventIngress(w http.ResponseWriter, r *http.Request)
 		verifierURL = h.Config.KeriVerifierURL
 	}
 
-	// Forward the event to the KERI verifier. The verifier performs the real
-	// KERI validation (signature / threshold / sequence / prior digest / next
-	// commitment / fork / recovery) and, ONLY after a valid KEL commit,
-	// projects the verified verdict into control_events/control_states via its
-	// VerifiedControlStateSink. A missing/unreachable verifier fails closed:
-	// no accepted event, no derived state.
-	payload, err := json.Marshal(map[string]interface{}{
-		"aid":                   body.AID,
-		"sequence_number":       body.SequenceNumber,
-		"event_digest":          body.EventDigest,
-		"previous_event_digest": body.PreviousEventDigest,
-		"ilk":                   body.Ilk,
-		"keys":                  body.Keys,
-		"next_commitment":       body.NextCommitment,
-		"key_digest":            body.KeyDigest,
-		"subject_id":            body.SubjectID,
-	})
+	// Forward the COMPLETE verification envelope to the KERI verifier. The
+	// verifier performs the real KERI validation (parsing / SAID / signature
+	// / threshold / sequence / prior / next-commitment / fork / recovery)
+	// and, ONLY after a valid KEL commit, projects the verified verdict into
+	// control_events/control_states via its VerifiedControlStateSink. A
+	// missing/unreachable verifier fails closed: no accepted event, no
+	// derived state.
+	env := canonical.KeriWireEnvelope{
+		AID:        body.AID,
+		Event:      body.Event,
+		Signatures: body.Signatures,
+		Receipts:   body.Receipts,
+		SubjectID:  subject,
+	}
+	payload, err := json.Marshal(env)
 	if err != nil {
 		response.Error(w, r, http.StatusInternalServerError, "INTERNAL_ERROR", "marshal control event: "+err.Error())
 		return
@@ -128,7 +164,7 @@ func (h *Handlers) V2ControlEventIngress(w http.ResponseWriter, r *http.Request)
 	response.Success(w, r, map[string]interface{}{
 		"accepted":   true,
 		"aid":        body.AID,
-		"subject_id": firstNonEmpty(body.SubjectID, body.AID),
+		"subject_id": subject,
 		"status":     verdict["status"],
 	})
 }

@@ -30,6 +30,7 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/golang-jwt/jwt/v5"
 
+	"aegisdrive/canonical"
 	"aegisdrive/cloud-api-go/internal/config"
 	"aegisdrive/cloud-api-go/internal/http/middleware"
 	"aegisdrive/cloud-api-go/internal/infrastructure/migrations"
@@ -121,6 +122,17 @@ func TestV2KeriAuthority(t *testing.T) {
 	}
 
 	payload := map[string]interface{}{
+		"aid":   "AID-KERI-02",
+		"event": json.RawMessage(`{"v":"KERI10JSON00011c_","t":"icp","d":"0xkeri02","i":"AID-KERI-02","s":"0"}`),
+		"signatures": []map[string]interface{}{
+			{"raw": "0xSIG", "index": 0},
+		},
+		"subject_id": "AID-KERI-02",
+	}
+
+	// legacyFlattened is the OLD R1-era body: flattened scalar fields with no
+	// event/signatures. RM1 requires an explicit 400 + zero mutation.
+	legacyFlattened := map[string]interface{}{
 		"aid":              "AID-KERI-02",
 		"sequence_number":  5,
 		"event_digest":     "0xkeri02",
@@ -128,13 +140,31 @@ func TestV2KeriAuthority(t *testing.T) {
 		"ilk":              "rot",
 		"keys":             []string{"0xAAA"},
 		"key_digest":       "0xkid",
-		"subject_id":       "veh-keri-02",
+		"subject_id":       "AID-KERI-02",
 	}
 
-	t.Run("verifier valid verdict is relayed, handler writes NO derived state", func(t *testing.T) {
+	t.Run("verifier valid verdict is relayed with COMPLETE envelope, handler writes NO derived state", func(t *testing.T) {
 		vs := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			// Transport contract: the relay must forward {aid, event,
+			// signatures, receipts, subject_id} — the exact canonical envelope.
+			var got canonical.KeriWireEnvelope
+			if err := json.NewDecoder(r.Body).Decode(&got); err != nil {
+				t.Errorf("relay body is not canonical KeriWireEnvelope: %v", err)
+				w.WriteHeader(http.StatusBadRequest)
+				return
+			}
+			if len(got.Event) == 0 || len(got.Signatures) == 0 {
+				t.Errorf("relay forwarded incomplete envelope (event=%d sigs=%d)", len(got.Event), len(got.Signatures))
+				w.WriteHeader(http.StatusBadRequest)
+				return
+			}
+			if got.AID != "AID-KERI-02" || got.SubjectID != "AID-KERI-02" {
+				t.Errorf("relay envelope aid/subject mismatch: %+v", got)
+				w.WriteHeader(http.StatusBadRequest)
+				return
+			}
 			w.WriteHeader(http.StatusOK)
-			_, _ = w.Write([]byte(`{"valid":true,"aid":"AID-KERI-02","seq":5,"status":"ACTIVE","verification_source":"go"}`))
+			_, _ = w.Write([]byte(`{"valid":true,"aid":"AID-KERI-02","seq":0,"status":"ACTIVE","verification_source":"go"}`))
 		}))
 		defer vs.Close()
 		r := buildKeriRouter(t, db, vs.URL)
@@ -151,6 +181,47 @@ func TestV2KeriAuthority(t *testing.T) {
 		}
 		if n := keriCount(t, db, "governance_subject_projection"); n != 0 {
 			t.Fatalf("governance_subject_projection rows = %d, want 0", n)
+		}
+	})
+
+	t.Run("legacy flattened body is rejected 400 KERI_EVENT_MATERIAL_REQUIRED with zero mutation", func(t *testing.T) {
+		vs := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			w.WriteHeader(http.StatusOK)
+			_, _ = w.Write([]byte(`{"valid":true,"aid":"AID-KERI-02","seq":5,"status":"ACTIVE"}`))
+		}))
+		defer vs.Close()
+		r := buildKeriRouter(t, db, vs.URL)
+		code, resp := keriReq(t, r, legacyFlattened, keriToken("identity:control"))
+		if code != http.StatusBadRequest {
+			t.Fatalf("legacy flattened = %d, want 400 (body=%v)", code, resp)
+		}
+		if n := keriCount(t, db, "control_events"); n != 0 {
+			t.Fatalf("control_events rows after legacy = %d, want 0", n)
+		}
+		if n := keriCount(t, db, "governance_subject_projection"); n != 0 {
+			t.Fatalf("projection rows after legacy = %d, want 0", n)
+		}
+	})
+
+	t.Run("subject_id different from aid is rejected 400 SUBJECT_AID_MISMATCH", func(t *testing.T) {
+		vs := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			w.WriteHeader(http.StatusOK)
+			_, _ = w.Write([]byte(`{"valid":true,"aid":"AID-KERI-02","seq":0,"status":"ACTIVE"}`))
+		}))
+		defer vs.Close()
+		r := buildKeriRouter(t, db, vs.URL)
+		bad := map[string]interface{}{
+			"aid":        "AID-KERI-02",
+			"event":      json.RawMessage(`{"v":"KERI10JSON00011c_","t":"icp","d":"0xkeri02","i":"AID-KERI-02","s":"0"}`),
+			"signatures": []map[string]interface{}{{"raw": "0xSIG", "index": 0}},
+			"subject_id": "VEH-OTHER",
+		}
+		code, resp := keriReq(t, r, bad, keriToken("identity:control"))
+		if code != http.StatusBadRequest {
+			t.Fatalf("subject mismatch = %d, want 400 (body=%v)", code, resp)
+		}
+		if n := keriCount(t, db, "control_events"); n != 0 {
+			t.Fatalf("control_events rows after mismatch = %d, want 0", n)
 		}
 	})
 

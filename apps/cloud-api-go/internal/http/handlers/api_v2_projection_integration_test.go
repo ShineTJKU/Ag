@@ -1,4 +1,4 @@
-//go:build integration
+﻿//go:build integration
 
 // RM2-11 API v2 core-subset real-DB integration test. Against the REAL RM2
 // test MySQL (aegisdrive_rm2_test @127.0.0.1:33308) it mounts the production
@@ -29,12 +29,14 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"strconv"
 	"testing"
 	"time"
 
 	"github.com/go-chi/chi/v5"
 	"github.com/golang-jwt/jwt/v5"
 
+	"aegisdrive/canonical"
 	"aegisdrive/cloud-api-go/internal/application/operationssvc"
 	"aegisdrive/cloud-api-go/internal/config"
 	"aegisdrive/cloud-api-go/internal/http/middleware"
@@ -107,25 +109,37 @@ func TestAPIV2Projection(t *testing.T) {
 	// verifier would do via its VerifiedControlStateSink, so the read-model
 	// honesty assertions below remain meaningful.
 	vs := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		var ev controlEventsBody
-		_ = json.NewDecoder(r.Body).Decode(&ev)
+		// PRE-CPDL-KERI-02-RM1: relay forwards the canonical envelope
+		// {aid, event, signatures, receipts, subject_id}. Parse the event
+		// digest/sequence/ilk from the raw event JSON (the flattened fields
+		// no longer exist on the wire).
+		var env canonical.KeriWireEnvelope
+		_ = json.NewDecoder(r.Body).Decode(&env)
+		var ev struct {
+			D   string `json:"d"`
+			S   string `json:"s"`
+			T   string `json:"t"`
+			I   string `json:"i"`
+		}
+		_ = json.Unmarshal(env.Event, &ev)
+		seq, _ := strconv.ParseInt(ev.S, 10, 64)
+		subject := env.SubjectID
+		if subject == "" {
+			subject = env.AID
+		}
 		// Simulate the verifier + sink: persist the verified verdict into the
 		// derived control read state (what keri-verifier-go does after a real
 		// KEL commit through SQLControlStateStore.RecordVerified).
-		subject := ev.SubjectID
-		if subject == "" {
-			subject = ev.AID
-		}
 		_, _ = db.Exec(`INSERT INTO control_events
 			(aid, sequence_number, event_digest, previous_event_digest, ilk, keys_json, next_commitment_json, key_digest, signatures_json, receipts_json, verified, verified_at)
-			VALUES (?, ?, ?, ?, ?, '[]', '{}', ?, NULL, NULL, 1, NOW())
+			VALUES (?, ?, ?, '', ?, '[]', '{}', ?, NULL, NULL, 1, NOW())
 			ON DUPLICATE KEY UPDATE event_digest = event_digest`,
-			ev.AID, ev.SequenceNumber, ev.EventDigest, ev.PreviousEventDigest, ev.Ilk, ev.KeyDigest)
+			env.AID, seq, ev.D, ev.T, ev.D)
 		_, _ = db.Exec(`INSERT INTO governance_subject_projection
 			(subject_id, control_status, control_sequence, control_aid, updated_block, updated_tx_hash, derived_at)
 			VALUES (?, 'ACTIVE', ?, ?, 0, '', CURRENT_TIMESTAMP)
 			ON DUPLICATE KEY UPDATE control_status = VALUES(control_status), control_sequence = VALUES(control_sequence), control_aid = VALUES(control_aid), derived_at = CURRENT_TIMESTAMP`,
-			subject, ev.SequenceNumber, ev.AID)
+			subject, seq, env.AID)
 		w.Header().Set("Content-Type", "application/json")
 		_, _ = w.Write([]byte(`{"valid":true,"aid":"AID-RM2-11","seq":5,"status":"ACTIVE","verification_source":"test"}`))
 	}))
@@ -156,22 +170,23 @@ func TestAPIV2Projection(t *testing.T) {
 	})
 
 	// 1. Control-event ingress folds a subject control projection.
+	// PRE-CPDL-KERI-02-RM1: send the complete KERI verification envelope.
 	code, body := apiV2Req(t, r, http.MethodPost, "/api/v2/control/events", map[string]interface{}{
-		"aid":              "AID-RM2-11",
-		"sequence_number":  5,
-		"event_digest":     "0xdeadbeef",
-		"previous_event_digest": "0x000000",
-		"ilk":              "rot",
-		"keys":             []string{"0xAAA"},
-		"key_digest":       "0xkid",
-		"subject_id":       "veh-rm2-11",
+		"aid":   "AID-RM2-11",
+		"event": json.RawMessage(`{"v":"KERI10JSON00011c_","t":"rot","d":"0xdeadbeef","i":"AID-RM2-11","s":"5","p":"0x000000"}`),
+		"signatures": []map[string]interface{}{
+			{"raw": "0xSIG", "index": 0},
+		},
+		"subject_id": "AID-RM2-11",
 	})
 	if code != http.StatusOK {
 		t.Fatalf("control ingress status = %d, want 200 (body=%v)", code, body)
 	}
 
 	// 2. GET /api/v2/control/subjects/{id} returns the projected control state.
-	code, body = apiV2Req(t, r, http.MethodGet, "/api/v2/control/subjects/veh-rm2-11", nil)
+	// RM1: subject binding forces subject_id == aid, so the projection is
+	// written under the AID (AID-RM2-11), not a separate vehicle id.
+	code, body = apiV2Req(t, r, http.MethodGet, "/api/v2/control/subjects/AID-RM2-11", nil)
 	if code != http.StatusOK {
 		t.Fatalf("control subject status = %d, want 200 (body=%v)", code, body)
 	}
@@ -183,7 +198,7 @@ func TestAPIV2Projection(t *testing.T) {
 	// 3. GET /api/v2/subjects/{id}/governance returns honest PENDING for the
 	//    capability/trust/risk planes that have no authoritative rows yet —
 	//    never a fabricated FINALIZED.
-	code, body = apiV2Req(t, r, http.MethodGet, "/api/v2/subjects/veh-rm2-11/governance", nil)
+	code, body = apiV2Req(t, r, http.MethodGet, "/api/v2/subjects/AID-RM2-11/governance", nil)
 	if code != http.StatusOK {
 		t.Fatalf("governance status = %d, want 200 (body=%v)", code, body)
 	}
@@ -205,16 +220,16 @@ func TestAPIV2Projection(t *testing.T) {
 	}
 
 	// 4. capabilities + eligibility endpoints return the projected values.
-	code, body = apiV2Req(t, r, http.MethodGet, "/api/v2/subjects/veh-rm2-11/capabilities", nil)
+	code, body = apiV2Req(t, r, http.MethodGet, "/api/v2/subjects/AID-RM2-11/capabilities", nil)
 	if code != http.StatusOK { t.Fatalf("capabilities status=%d", code) }
-	code, body = apiV2Req(t, r, http.MethodGet, "/api/v2/subjects/veh-rm2-11/eligibility", nil)
+	code, body = apiV2Req(t, r, http.MethodGet, "/api/v2/subjects/AID-RM2-11/eligibility", nil)
 	if code != http.StatusOK { t.Fatalf("eligibility status=%d", code) }
 
 	// 5. Seed canonical OTA operation + authz + settlement (PENDING_ANCHOR) and
 	//    re-run the governance read to confirm an operation timeline entry.
 	mustAPIExec(t, db, `
 		INSERT INTO operations (operation_id, business_type, subject_id, status, created_at)
-		VALUES ('op-rm2-11', 'OTA', 'veh-rm2-11', 'EVIDENCED', NOW())`)
+		VALUES ('op-rm2-11', 'OTA', 'AID-RM2-11', 'EVIDENCED', NOW())`)
 	mustAPIExec(t, db, `
 		INSERT INTO authorization_decisions (decision_id, operation_id, action_type, decision)
 		VALUES ('authz-rm2-11', 'op-rm2-11', 'ota_upgrade', 'ALLOW')`)

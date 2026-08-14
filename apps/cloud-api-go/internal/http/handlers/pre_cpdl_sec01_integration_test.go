@@ -154,15 +154,17 @@ func TestV2SecurityBoundary(t *testing.T) {
 
 	r := buildSecV2Router(t, db)
 
+	// PRE-CPDL-KERI-02-RM1: the control-event body is the complete KERI
+	// verification envelope {aid, event, signatures, subject_id}. SEC-01
+	// only asserts the security boundary; the payload just needs to be
+	// envelope-shaped so the permission gate is what rejects/accepts.
 	controlPayload := map[string]interface{}{
-		"aid":              "AID-SEC-01",
-		"sequence_number":  5,
-		"event_digest":     "0xsec01",
-		"previous_event_digest": "0x000000",
-		"ilk":              "rot",
-		"keys":             []string{"0xAAA"},
-		"key_digest":       "0xkid",
-		"subject_id":       "veh-sec-01",
+		"aid":   "AID-SEC-01",
+		"event": json.RawMessage(`{"v":"KERI10JSON00011c_","t":"rot","d":"0xsec01","i":"AID-SEC-01","s":"5"}`),
+		"signatures": []map[string]interface{}{
+			{"raw": "0xSIG", "index": 0},
+		},
+		"subject_id": "AID-SEC-01",
 	}
 
 	t.Run("anonymous reads are rejected 401", func(t *testing.T) {
@@ -237,7 +239,7 @@ func TestV2SecurityBoundary(t *testing.T) {
 			t.Fatalf("POST control/events with identity:control = %d, permission gate must not block (body=%v)", code, resp)
 		}
 		if n := secV2Count(t, db, "control_events"); n != 0 {
-			t.Fatalf("control_events rows after authorized write = %d, want 1", n)
+			t.Fatalf("control_events rows after authorized write = %d, want 0 (handler must not write derived state)", n)
 		}
 	})
 }

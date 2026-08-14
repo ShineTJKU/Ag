@@ -10,6 +10,7 @@ import (
 	"strings"
 	"time"
 
+	"aegisdrive/canonical"
 	"aegisdrive/cloud-workers-go/internal/controlstate"
 )
 
@@ -107,12 +108,19 @@ func (e *APIEngine) projectVerified(ctx context.Context, st *KELState, subjectID
 }
 
 // --- request/response types (Python-compatible wire schema) -------------------
+//
+// PRE-CPDL-KERI-02-RM1 (KERI-R1 repair): the Cloud API relay and this
+// verifier must share ONE canonical wire contract. The transport DTO shape is
+// defined once in packages/canonical (KeriWireEnvelope); verifyRequest keeps
+// the package-internal struct (used by verify/recover logic) but its field
+// types now reference the canonical signature wire type so the encoded JSON
+// is byte-identical to what the Cloud API relay produces.
 
 type verifyRequest struct {
-	AID        string            `json:"aid"`
-	Event      json.RawMessage   `json:"event"`
-	Signatures []sigWire         `json:"signatures"`
-	Receipts   []json.RawMessage `json:"receipts"`
+	AID        string                `json:"aid"`
+	Event      json.RawMessage       `json:"event"`
+	Signatures []canonical.KeriSigWire `json:"signatures"`
+	Receipts   []json.RawMessage     `json:"receipts"`
 	// SubjectID is OPTIONAL (PRE-CPDL-KERI-02): the governance subject the
 	// verified event is projected under (control_states.subject_id). The
 	// ingress resolves it from an existing aid<->subject mapping and falls
@@ -120,10 +128,9 @@ type verifyRequest struct {
 	SubjectID string `json:"subject_id,omitempty"`
 }
 
-type sigWire struct {
-	Raw   string `json:"raw"`
-	Index int    `json:"index"`
-}
+// sigWire is retained as an alias for the canonical indexed-signature wire
+// type (kept for the recoverRequest path and any legacy call sites).
+type sigWire = canonical.KeriSigWire
 
 // receiptWire is the Python _validate_receipts wire form.
 type receiptWire struct {
