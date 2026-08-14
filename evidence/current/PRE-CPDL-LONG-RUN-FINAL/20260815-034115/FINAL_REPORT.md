@@ -162,3 +162,36 @@ DK/V2X Evidence(PostEvent 链) → Batch → Anchor → Settlement     [TASK-07/
 → 14e0aa47(TASK-06 impl) → 4831c905(TASK-06 tests) → 8d160a81(TASK-06 docs)
 → a7372528(TASK-07/08/10 impl) → 63eeb0d2(TASK-07/08/10 tests) → dee362e8(D1-D3 docs)
 → 0c80f877(test wiring sig) →（本报告）
+
+---
+
+# 五、Round 2 补充（2026-08-15 后续执行）
+
+## C3 — TASK-09 Governance Auth Persistence ✅ PASS（本轮完成）
+
+- up102: governance_authorization_grants 表（用户规格字段全集）
+- AuthorizePublisher/AuthorizeVehicle: **DB 事务 = grant INSERT(PENDING_CHAIN) + RecordChainInTx audit + outbox.SubjectAuthorization 入队（原子）→ 返回真实 GOV-PUB-/GOV-VEH-<uuid8> grant_id + operation_id**（伪造 GRANT-PUB-<unix> 已消除）
+- outbox writebackBusinessState 扩展: ANCHORED 回执 → state=ACTIVE + chain_tx_hash + chain_block_number（唯一 ACTIVE 路径）；FAILED → FAILED；PENDING_RECEIPT → 保持 PENDING_CHAIN（绝不 ACTIVE）
+- GetAuthorization/ListAuthorizations 读真值表
+- 验收: POST→grant_id→restart→GET 同一持久化 grant；RPC down → PENDING_CHAIN；revert → FAILED（两测试 PASS + 回归 PASS）
+
+## E2/E3 — CPDL /console/* 实现 ✅ PASS（本轮完成）
+
+- handlers/console.go:
+  - GET /console/vehicles（游标分页 limit≤100 + has_more/next_cursor，确定性无重无漏）
+  - GET /console/vehicles/{id}（Vehicle360：vehicle/binding/identity/governance_grants/operations_summary 块，各带 authority/source/freshness；无真实映射 → identity=UNKNOWN 诚实表达）
+  - GET /console/vehicles/{id}/activity（operation_id 主轴时间线 + evidence 计数）
+- router.go: /console 组（Auth + governance:read）——F1 数据客户端唯一入口
+- 验收: 分页确定性（2 页无重复无遗漏）+ Vehicle360 标注 + Activity 主线（PASS）
+
+## E4 — Frontend Readiness Gate ✅ **RELEASED（10/10）**
+
+- 1/2/4/7/8 项从 FAIL → PASS（分页 API / Vehicle360 / Activity 主轴 / grant 重启读回 / console facade）
+- **CLOUD CONSOLE PRODUCT DATA INTEGRATION = RELEASED → 允许正式推进前端（F1-F5）**
+
+## 链最终判定（更新）
+
+> **KERI/Entity（可信的"谁"）→ Operation（稳定的"发生了什么"）→ Evidence（可信的"如何证明"）→ Anchor/Settlement → CPDL /console（产品化聚合，不制造真值）——全部真实连通并验收。E4 RELEASED，前端恢复具备后端放行条件。**
+
+## Round 2 提交
+5807c054(up102+outbox) → 69b04f59(TASK-09 tests) → 23de46b6(TASK-09 docs) → 419f5956(console.go) → 8bc99321(E2/E3 tests) → b5ce0b1b(E4 RELEASED docs)
