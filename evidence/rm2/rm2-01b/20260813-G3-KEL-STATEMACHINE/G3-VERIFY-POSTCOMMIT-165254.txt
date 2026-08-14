@@ -1,0 +1,134 @@
+﻿=== G3 POST-COMMIT VERIFICATION 2026-08-13 16:52:54 ===
+HEAD: 48656f22
+go version: go version go1.24.13 windows/amd64
+--- go build ./... ---
+BUILD_EXIT=0
+--- go vet ./internal/keri/... ---
+VET_EXIT=0
+--- gofmt check ---
+GOFMT_EXIT=0
+--- go test ./internal/keri/... -count=1 -v ---
+=== RUN   TestG1_DigestReproducesFixtureSAID
+--- PASS: TestG1_DigestReproducesFixtureSAID (0.00s)
+=== RUN   TestG1_DigestVerifyTamperedRejected
+--- PASS: TestG1_DigestVerifyTamperedRejected (0.00s)
+=== RUN   TestG1_ParseFixtureVerifierKeys
+--- PASS: TestG1_ParseFixtureVerifierKeys (0.00s)
+=== RUN   TestG1_DerivationDispatch
+--- PASS: TestG1_DerivationDispatch (0.00s)
+=== RUN   TestG2_DifferentialParity
+=== RUN   TestG2_DifferentialParity/P1-icp-valid
+=== RUN   TestG2_DifferentialParity/P2-rot-valid
+=== RUN   TestG2_DifferentialParity/N4-said-mismatch
+=== RUN   TestG2_DifferentialParity/N11-sig-bitflip
+=== RUN   TestG2_DifferentialParity/N12-index-oob
+=== RUN   TestG2_DifferentialParity/N13-dup-index-kt2
+=== RUN   TestG2_DifferentialParity/N14-insufficient-kt2
+=== RUN   TestG2_DifferentialParity/N15-wrong-key
+--- PASS: TestG2_DifferentialParity (0.00s)
+    --- PASS: TestG2_DifferentialParity/P1-icp-valid (0.00s)
+    --- PASS: TestG2_DifferentialParity/P2-rot-valid (0.00s)
+    --- PASS: TestG2_DifferentialParity/N4-said-mismatch (0.00s)
+    --- PASS: TestG2_DifferentialParity/N11-sig-bitflip (0.00s)
+    --- PASS: TestG2_DifferentialParity/N12-index-oob (0.00s)
+    --- PASS: TestG2_DifferentialParity/N13-dup-index-kt2 (0.00s)
+    --- PASS: TestG2_DifferentialParity/N14-insufficient-kt2 (0.00s)
+    --- PASS: TestG2_DifferentialParity/N15-wrong-key (0.00s)
+=== RUN   TestG2_P1_ValidICP
+--- PASS: TestG2_P1_ValidICP (0.00s)
+=== RUN   TestG2_P2_ValidROT
+--- PASS: TestG2_P2_ValidROT (0.00s)
+=== RUN   TestG2_N1_MalformedJSON
+--- PASS: TestG2_N1_MalformedJSON (0.00s)
+=== RUN   TestG2_N2_MissingD
+--- PASS: TestG2_N2_MissingD (0.00s)
+=== RUN   TestG2_N3_InvalidDCode
+--- PASS: TestG2_N3_InvalidDCode (0.00s)
+=== RUN   TestG2_N4_SAIDMismatch
+--- PASS: TestG2_N4_SAIDMismatch (0.00s)
+=== RUN   TestG2_N5_PayloadTamper
+--- PASS: TestG2_N5_PayloadTamper (0.00s)
+=== RUN   TestG2_N6_MalformedV
+--- PASS: TestG2_N6_MalformedV (0.00s)
+=== RUN   TestG2_N7_UnsupportedIlk
+--- PASS: TestG2_N7_UnsupportedIlk (0.00s)
+=== RUN   TestG2_N8_MalformedS
+--- PASS: TestG2_N8_MalformedS (0.00s)
+=== RUN   TestG2_N9_MalformedSig
+--- PASS: TestG2_N9_MalformedSig (0.00s)
+=== RUN   TestG2_N11_SignatureBitFlip
+--- PASS: TestG2_N11_SignatureBitFlip (0.00s)
+=== RUN   TestG2_N12_IndexOOB
+--- PASS: TestG2_N12_IndexOOB (0.00s)
+=== RUN   TestG2_N13_DuplicateIndex
+--- PASS: TestG2_N13_DuplicateIndex (0.00s)
+=== RUN   TestG2_N14_InsufficientThreshold
+--- PASS: TestG2_N14_InsufficientThreshold (0.00s)
+=== RUN   TestG2_N15_WrongKey
+--- PASS: TestG2_N15_WrongKey (0.00s)
+=== RUN   TestG2_N16_SignatureOverDifferentBytes
+--- PASS: TestG2_N16_SignatureOverDifferentBytes (0.00s)
+=== RUN   TestG2_ThresholdEdges
+--- PASS: TestG2_ThresholdEdges (0.00s)
+=== RUN   TestG3_KeripyStateDifferential
+=== RUN   TestG3_KeripyStateDifferential/S1
+=== RUN   TestG3_KeripyStateDifferential/S1/S1-icp
+=== RUN   TestG3_KeripyStateDifferential/S1/S1-rot1
+=== RUN   TestG3_KeripyStateDifferential/S1/S1-rot2
+=== RUN   TestG3_KeripyStateDifferential/S2
+=== RUN   TestG3_KeripyStateDifferential/S2/S2-icp
+=== RUN   TestG3_KeripyStateDifferential/S2/S2-rot-full
+=== RUN   TestG3_KeripyStateDifferential/S3
+=== RUN   TestG3_KeripyStateDifferential/S3/S3-icp
+=== RUN   TestG3_KeripyStateDifferential/S3/S3-rot-wrongprior
+=== RUN   TestG3_KeripyStateDifferential/S4
+=== RUN   TestG3_KeripyStateDifferential/S4/S4-icp
+=== RUN   TestG3_KeripyStateDifferential/S4/S4-rot-uncommitted
+=== RUN   TestG3_KeripyStateDifferential/S5
+=== RUN   TestG3_KeripyStateDifferential/S5/S5-icp
+=== RUN   TestG3_KeripyStateDifferential/S5/S5-rot-only-kC
+--- PASS: TestG3_KeripyStateDifferential (0.00s)
+    --- PASS: TestG3_KeripyStateDifferential/S1 (0.00s)
+        --- PASS: TestG3_KeripyStateDifferential/S1/S1-icp (0.00s)
+        --- PASS: TestG3_KeripyStateDifferential/S1/S1-rot1 (0.00s)
+        --- PASS: TestG3_KeripyStateDifferential/S1/S1-rot2 (0.00s)
+    --- PASS: TestG3_KeripyStateDifferential/S2 (0.00s)
+        --- PASS: TestG3_KeripyStateDifferential/S2/S2-icp (0.00s)
+        --- PASS: TestG3_KeripyStateDifferential/S2/S2-rot-full (0.00s)
+    --- PASS: TestG3_KeripyStateDifferential/S3 (0.00s)
+        --- PASS: TestG3_KeripyStateDifferential/S3/S3-icp (0.00s)
+        --- PASS: TestG3_KeripyStateDifferential/S3/S3-rot-wrongprior (0.00s)
+    --- PASS: TestG3_KeripyStateDifferential/S4 (0.00s)
+        --- PASS: TestG3_KeripyStateDifferential/S4/S4-icp (0.00s)
+        --- PASS: TestG3_KeripyStateDifferential/S4/S4-rot-uncommitted (0.00s)
+    --- PASS: TestG3_KeripyStateDifferential/S5 (0.00s)
+        --- PASS: TestG3_KeripyStateDifferential/S5/S5-icp (0.00s)
+        --- PASS: TestG3_KeripyStateDifferential/S5/S5-rot-only-kC (0.00s)
+=== RUN   TestG3_ApplyInception_CreatesState
+--- PASS: TestG3_ApplyInception_CreatesState (0.00s)
+=== RUN   TestG3_ExactReplay_Idempotent
+--- PASS: TestG3_ExactReplay_Idempotent (0.00s)
+=== RUN   TestG3_ConflictingInception_Fork
+--- PASS: TestG3_ConflictingInception_Fork (0.00s)
+=== RUN   TestG3_Rotation_NewKeySigned_Accepted
+--- PASS: TestG3_Rotation_NewKeySigned_Accepted (0.00s)
+=== RUN   TestG3_Rotation_OldKeySigned_Rejected
+--- PASS: TestG3_Rotation_OldKeySigned_Rejected (0.00s)
+=== RUN   TestG3_Rotation_UncommittedKey_Rejected
+--- PASS: TestG3_Rotation_UncommittedKey_Rejected (0.00s)
+=== RUN   TestG3_HG_2KeyNt2_FullExpose_Accept
+--- PASS: TestG3_HG_2KeyNt2_FullExpose_Accept (0.00s)
+=== RUN   TestG3_HG_2KeyNt2_OnlyIdx0_Reject
+--- PASS: TestG3_HG_2KeyNt2_OnlyIdx0_Reject (0.00s)
+=== RUN   TestG3_HG_2KeyNt2_DuplicateIdx0_Reject
+--- PASS: TestG3_HG_2KeyNt2_DuplicateIdx0_Reject (0.00s)
+=== RUN   TestG3_HG_2KeyNt2_UncommittedSlot_Reject
+--- PASS: TestG3_HG_2KeyNt2_UncommittedSlot_Reject (0.00s)
+=== RUN   TestG3_Atomicity_FailedRotationLeavesState
+--- PASS: TestG3_Atomicity_FailedRotationLeavesState (0.00s)
+PASS
+ok  	aegisdrive/cloud-workers-go/internal/keri	0.873s
+KERI_TEST_EXIT=0
+--- go test ./internal/controlstate/... -count=1 ---
+ok  	aegisdrive/cloud-workers-go/internal/controlstate	1.848s
+CTRL_EXIT=0
