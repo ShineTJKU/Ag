@@ -256,13 +256,17 @@ func (h *Handlers) CreateAccessGrant(w http.ResponseWriter, r *http.Request) {
 			"grant_id", grantID, "legacy_grant_id", legacyGrantID, "error", dwErr.Error())
 	}
 
-	// Audit log
-	h.DB.ExecContext(r.Context(), `
-		INSERT INTO operator_audit_logs
-			(action, status, target_type, target_id, reason, request_path, created_at)
-		VALUES ('access_grant.created', 'success', 'grant', ?, ?, '/api/v1/ota/access-grants', NOW())
-	`, grantID, fmt.Sprintf("firmware=%s scope=%s scope_value=%s vehicle=%s gateway=%s",
-		payload.FirmwareID, scopeType, scopeValue, vehicleID, gatewayID))
+	// Audit log (high-risk grant issuance: strict — a grant without its audit
+	// record fails the response loudly).
+	if aErr := h.writeOperatorAuditStrict(r, "access_grant.created", "grant", grantID,
+		fmt.Sprintf("firmware=%s scope=%s scope_value=%s vehicle=%s gateway=%s",
+			payload.FirmwareID, scopeType, scopeValue, vehicleID, gatewayID)); aErr != nil {
+		slog.Error("operator audit failed after OTA access grant create",
+			"grant_id", grantID, "error", aErr.Error())
+		response.Error(w, r, http.StatusInternalServerError, "AUDIT_WRITE_FAILED",
+			"access grant created but audit failed: "+aErr.Error())
+		return
+	}
 
 	// Vehicle exception grants can still be mirrored on-chain. Batch grants stay local to avoid fake per-car writes.
 	if scopeType == "vehicle" && h.ChainRegistry != nil {

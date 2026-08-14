@@ -116,6 +116,7 @@ var migrations = []Migration{
 	{Version: 97, Name: "create_v2x_witness_evidence_and_event_state", Up: up97},
 	{Version: 98, Name: "seed_identity_control_permission", Up: up98},
 	{Version: 99, Name: "seed_pre_cpdl_rbac_permissions", Up: up99},
+	{Version: 100, Name: "add_operator_audit_actor_columns", Up: up100},
 }
 
 // RunMigrations executes all pending migrations in order.

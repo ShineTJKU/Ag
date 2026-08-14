@@ -213,6 +213,17 @@ func (h *Handlers) PublishRelease(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// High-risk OTA governance mutation: handler-level audit with full actor
+	// attribution (the OtaService row carries actor_id but no
+	// actor_username/actor_type). Audit failure fails the response loudly.
+	if aErr := h.writeOperatorAuditStrict(r, "ota.release.published", "release", releaseID, ""); aErr != nil {
+		slog.Error("operator audit failed after OTA release publish",
+			"release_id", releaseID, "error", aErr.Error())
+		response.Error(w, r, http.StatusInternalServerError, "AUDIT_WRITE_FAILED",
+			"release published but audit failed: "+aErr.Error())
+		return
+	}
+
 	// Return the full updated release object so the frontend can update its list.
 	release, _ := h.OtaService.GetRelease(r.Context(), h.DB, releaseID)
 	response.Success(w, r, release)
@@ -247,6 +258,16 @@ func (h *Handlers) RevokeRelease(w http.ResponseWriter, r *http.Request) {
 	err := h.OtaService.RevokeRelease(r.Context(), h.DB, releaseID, payload.Reason, userID)
 	if err != nil {
 		response.Error(w, r, http.StatusBadRequest, "VALIDATION_ERROR", err.Error())
+		return
+	}
+
+	// High-risk OTA governance mutation: handler-level audit with full actor
+	// attribution. Audit failure fails the response loudly.
+	if aErr := h.writeOperatorAuditStrict(r, "ota.release.revoked", "release", releaseID, payload.Reason); aErr != nil {
+		slog.Error("operator audit failed after OTA release revoke",
+			"release_id", releaseID, "error", aErr.Error())
+		response.Error(w, r, http.StatusInternalServerError, "AUDIT_WRITE_FAILED",
+			"release revoked but audit failed: "+aErr.Error())
 		return
 	}
 

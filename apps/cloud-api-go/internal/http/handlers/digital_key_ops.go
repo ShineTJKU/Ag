@@ -11,6 +11,7 @@ import (
 	"github.com/go-chi/chi/v5"
 
 	"aegisdrive/cloud-api-go/internal/application/digitalkeyopssvc"
+	"aegisdrive/cloud-api-go/internal/application/operatoraudit"
 	"aegisdrive/cloud-api-go/internal/authorization"
 	"aegisdrive/cloud-api-go/internal/http/response"
 )
@@ -224,16 +225,29 @@ func (h *Handlers) DecideDigitalKeyOpsRequest(w http.ResponseWriter, r *http.Req
 			})
 			return
 		}
-		h.writeOperatorAudit(r, "digital_key.request.decided", "request", requestID,
-			"decision="+payload.Decision+" grant="+gd.GrantID)
+		// High-risk governance mutation: audit must persist, else fail loudly.
+		if aErr := h.writeOperatorAuditStrict(r, "digital_key.request.decided", "request", requestID,
+			"decision="+payload.Decision+" grant="+gd.GrantID); aErr != nil {
+			slog.Error("operator audit failed after DK request decision",
+				"request_id", requestID, "error", aErr.Error())
+			response.Error(w, r, http.StatusInternalServerError, "AUDIT_WRITE_FAILED",
+				"decision recorded but audit failed: "+aErr.Error())
+			return
+		}
 		response.Success(w, r, map[string]interface{}{
 			"request": rd,
 			"grant":   gd,
 		})
 		return
 	}
-	h.writeOperatorAudit(r, "digital_key.request.decided", "request", requestID,
-		"decision="+payload.Decision)
+	if aErr := h.writeOperatorAuditStrict(r, "digital_key.request.decided", "request", requestID,
+		"decision="+payload.Decision); aErr != nil {
+		slog.Error("operator audit failed after DK request decision",
+			"request_id", requestID, "error", aErr.Error())
+		response.Error(w, r, http.StatusInternalServerError, "AUDIT_WRITE_FAILED",
+			"decision recorded but audit failed: "+aErr.Error())
+		return
+	}
 	response.Success(w, r, map[string]interface{}{
 		"request": rd,
 		"grant":   nil,
@@ -365,7 +379,14 @@ func (h *Handlers) RevokeDigitalKeyOpsGrant(w http.ResponseWriter, r *http.Reque
 		writeDigitalKeyOpsError(w, r, err)
 		return
 	}
-	h.writeOperatorAudit(r, "digital_key.grant.revoked", "grant", grantID, payload.Reason)
+	// High-risk governance mutation: audit must persist, else fail loudly.
+	if aErr := h.writeOperatorAuditStrict(r, "digital_key.grant.revoked", "grant", grantID, payload.Reason); aErr != nil {
+		slog.Error("operator audit failed after DK grant revoke",
+			"grant_id", grantID, "error", aErr.Error())
+		response.Error(w, r, http.StatusInternalServerError, "AUDIT_WRITE_FAILED",
+			"grant revoked but audit failed: "+aErr.Error())
+		return
+	}
 	response.Success(w, r, gd)
 }
 
@@ -421,14 +442,19 @@ func atoiDefault(s string, def int) int {
 	return n
 }
 
-// writeOperatorAudit writes an operator_audit_logs entry (best-effort).
+// writeOperatorAudit writes an operator_audit_logs entry with full actor
+// attribution (best-effort for low-risk telemetry; failures are logged loudly,
+// never silently swallowed). High-risk governance mutations use
+// writeOperatorAuditStrict instead and fail the request on error.
 func (h *Handlers) writeOperatorAudit(r *http.Request, action, targetType, targetID, reason string) {
 	if h.DB == nil {
 		return
 	}
-	_, _ = h.DB.ExecContext(r.Context(), `
-		INSERT INTO operator_audit_logs
-			(action, status, target_type, target_id, reason, request_path, created_at)
-		VALUES (?, 'success', ?, ?, ?, ?, NOW())
-	`, action, targetType, targetID, reason, r.URL.Path)
+	_ = operatoraudit.NewWriter(h.DB).Record(r.Context(), operatoraudit.AuditEntry{
+		Action:      action,
+		TargetType:  targetType,
+		TargetID:    targetID,
+		Reason:      reason,
+		RequestPath: r.URL.Path,
+	}, operatorAuditPrincipal(r))
 }

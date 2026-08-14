@@ -11,6 +11,7 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
+	"aegisdrive/cloud-api-go/internal/application/operatoraudit"
 	"aegisdrive/cloud-api-go/internal/authorization"
 	"aegisdrive/cloud-api-go/internal/http/response"
 )
@@ -103,7 +104,17 @@ func (h *Handlers) CreateDigitalKeyAuthorization(w http.ResponseWriter, r *http.
 	}
 
 	now := time.Now()
-	_, err := h.DB.ExecContext(r.Context(), `
+	// Same-transaction audit (PRE-CPDL-AUDIT-04): the authorization INSERT and
+	// its actor-attributed audit row commit atomically — an issued grant
+	// without its audit record is never silently accepted.
+	tx, err := h.DB.BeginTx(r.Context(), nil)
+	if err != nil {
+		response.Error(w, r, http.StatusInternalServerError, "INTERNAL_ERROR", "failed to begin tx: "+err.Error())
+		return
+	}
+	defer func() { _ = tx.Rollback() }()
+
+	_, err = tx.ExecContext(r.Context(), `
 		INSERT INTO digital_key_authorizations
 			(authorization_id, key_id, subject_id, vehicle_id, gateway_id, status, scopes, valid_from, valid_until, revoked, created_at, updated_at)
 		VALUES (?, ?, ?, ?, ?, 'ACTIVE', ?, ?, ?, 0, ?, ?)
@@ -118,11 +129,23 @@ func (h *Handlers) CreateDigitalKeyAuthorization(w http.ResponseWriter, r *http.
 		return
 	}
 
-	h.DB.ExecContext(r.Context(), `
-		INSERT INTO operator_audit_logs
-			(action, status, target_type, target_id, reason, request_path, created_at)
-		VALUES ('digital_key_authorization.created', 'success', 'digital_key_authorization', ?, ?, '/api/v1/digital-key/authorizations', NOW())
-	`, payload.KeyID, fmt.Sprintf("vehicle=%s gateway=%s scopes=%s", payload.VehicleID, payload.GatewayID, scopes))
+	if aErr := operatoraudit.NewWriter(h.DB).RecordInTx(r.Context(), tx, operatoraudit.AuditEntry{
+		Action:      "digital_key_authorization.created",
+		TargetType:  "digital_key_authorization",
+		TargetID:    payload.KeyID,
+		Reason:      fmt.Sprintf("vehicle=%s gateway=%s scopes=%s", payload.VehicleID, payload.GatewayID, scopes),
+		RequestPath: "/api/v1/digital-key/authorizations",
+	}, operatorAuditPrincipal(r)); aErr != nil {
+		slog.Error("operator audit failed in DK authorization create tx",
+			"key_id", payload.KeyID, "error", aErr.Error())
+		response.Error(w, r, http.StatusInternalServerError, "AUDIT_WRITE_FAILED",
+			"authorization not issued because its audit record failed: "+aErr.Error())
+		return
+	}
+	if err := tx.Commit(); err != nil {
+		response.Error(w, r, http.StatusInternalServerError, "INTERNAL_ERROR", "failed to commit: "+err.Error())
+		return
+	}
 
 	response.Success(w, r, map[string]interface{}{
 		"authorization_id": payload.AuthorizationID,
@@ -280,7 +303,16 @@ func (h *Handlers) RevokeDigitalKeyAuthorization(w http.ResponseWriter, r *http.
 
 	now := time.Now()
 	auditEventID := fmt.Sprintf("audit-dka-revoke-%d", now.Unix())
-	result, err := h.DB.ExecContext(r.Context(), `
+	// Same-transaction audit (PRE-CPDL-AUDIT-04): the revoke UPDATE and its
+	// actor-attributed audit row commit atomically.
+	tx, err := h.DB.BeginTx(r.Context(), nil)
+	if err != nil {
+		response.Error(w, r, http.StatusInternalServerError, "INTERNAL_ERROR", "failed to begin tx: "+err.Error())
+		return
+	}
+	defer func() { _ = tx.Rollback() }()
+
+	result, err := tx.ExecContext(r.Context(), `
 		UPDATE digital_key_authorizations
 		SET status = 'REVOKED', revoked = 1, revoked_at = ?, revoked_reason = ?, audit_event_id = ?, updated_at = ?
 		WHERE key_id = ? AND revoked = 0
@@ -295,11 +327,23 @@ func (h *Handlers) RevokeDigitalKeyAuthorization(w http.ResponseWriter, r *http.
 		return
 	}
 
-	h.DB.ExecContext(r.Context(), `
-		INSERT INTO operator_audit_logs
-			(action, status, target_type, target_id, reason, request_path, created_at)
-		VALUES ('digital_key_authorization.revoked', 'success', 'digital_key_authorization', ?, ?, '/api/v1/digital-key/authorizations', NOW())
-	`, keyID, payload.Reason)
+	if aErr := operatoraudit.NewWriter(h.DB).RecordInTx(r.Context(), tx, operatoraudit.AuditEntry{
+		Action:      "digital_key_authorization.revoked",
+		TargetType:  "digital_key_authorization",
+		TargetID:    keyID,
+		Reason:      payload.Reason,
+		RequestPath: "/api/v1/digital-key/authorizations",
+	}, operatorAuditPrincipal(r)); aErr != nil {
+		slog.Error("operator audit failed in DK authorization revoke tx",
+			"key_id", keyID, "error", aErr.Error())
+		response.Error(w, r, http.StatusInternalServerError, "AUDIT_WRITE_FAILED",
+			"authorization not revoked because its audit record failed: "+aErr.Error())
+		return
+	}
+	if err := tx.Commit(); err != nil {
+		response.Error(w, r, http.StatusInternalServerError, "INTERNAL_ERROR", "failed to commit: "+err.Error())
+		return
+	}
 
 	response.Success(w, r, map[string]interface{}{
 		"key_id":         keyID,
