@@ -88,7 +88,7 @@ func wireHost(t *testing.T, db *sql.DB) *Handlers {
 		DB:                db,
 		Config:            wireConfig(),
 		AuthorizationHost: authorityruntime.NewAuthorizationHost(authorityruntime.NewProductionRuntime(db)),
-		V2XOpsSvc:         v2xopssvc.NewService(nil),
+		V2XOpsSvc:         v2xopssvc.NewService(nil, nil),
 	}
 }
 

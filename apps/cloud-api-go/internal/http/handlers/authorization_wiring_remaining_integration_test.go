@@ -39,8 +39,8 @@ func wireOpsHost(db *sql.DB) *Handlers {
 		DB:                db,
 		Config:            wireConfig(),
 		AuthorizationHost: authorityruntime.NewAuthorizationHost(authorityruntime.NewProductionRuntime(db)),
-		V2XOpsSvc:         v2xopssvc.NewService(nil),
-		DigitalKeyOpsSvc:  digitalkeyopssvc.NewService(nil),
+		V2XOpsSvc:         v2xopssvc.NewService(nil, nil),
+		DigitalKeyOpsSvc:  digitalkeyopssvc.NewService(nil, nil),
 	}
 }
 
