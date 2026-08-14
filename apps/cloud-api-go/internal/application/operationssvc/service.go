@@ -1,14 +1,20 @@
-// Package operationssvc implements the AegisTrust V2.9.2 P0-1 operation-ledger
-// service: an `operations` table keyed by operation_id plus a GET
+// Package operationssvc implements the AegisDrive operation-ledger service: an
+// `operations` table keyed by operation_id plus a GET
 // /operations/{operation_id} state-machine query. It is the production entry
-// that lets an operator pull the whole REQUESTED..COMPLETED responsibility
+// that lets an operator pull the whole RECEIVED..COMPLETED responsibility
 // chain for one business request (audit reconstruction via operation_id).
 //
-// The operation_id is the canonical cross-service correlation key for P0-1
-// (AegisTrust V2.9.2 §97 GovernedOperationEnvelope): it must span HTTP entry,
-// evidence, settlement and transition. This package owns the operations ledger
-// read/write and reconstructs its stage refs from the production evidence,
-// settlement, and transition tables.
+// The operation_id is the canonical cross-service correlation key (P0-1
+// GovernedOperationEnvelope): it must span HTTP entry, evidence, settlement
+// and transition. This package owns the operations ledger read/write and
+// reconstructs its stage refs from the production evidence, settlement, and
+// transition tables.
+//
+// PRE-CPDL TASK-05: the state machine is the SINGLE canonical Operation
+// Lifecycle in aegisdrive/canonical/operationstate (16-state vocabulary,
+// up83 chk_operations_status_16). No separate constant table / ordering /
+// canAdvance lives here anymore — DB CHECK, service logic and the settlement
+// worker all read the same canonical package.
 package operationssvc
 
 import (
@@ -17,27 +23,24 @@ import (
 	"errors"
 	"fmt"
 	"time"
+
+	"aegisdrive/canonical/operationstate"
 )
 
-// State machine (P0-1, in migration up77 CHECK constraint).
+// Canonical status constants (backward-compatible aliases to
+// aegisdrive/canonical/operationstate). StatusRequested is REMOVED — the
+// canonical entry state is RECEIVED (up83); "REQUESTED" is not part of the
+// 16-state vocabulary and would violate the DB CHECK.
 const (
-	StatusRequested   = "REQUESTED"
-	StatusAuthorized  = "AUTHORIZED"
-	StatusExecuting   = "EXECUTING"
-	StatusExecuted    = "EXECUTED"
-	StatusEvidenced   = "EVIDENCED"
-	StatusAnchored    = "ANCHORED"
-	StatusSettled     = "SETTLED"
-	StatusTransitioned = "TRANSITIONED"
-	StatusCompleted   = "COMPLETED"
+	StatusAuthorized   = operationstate.Authorized
+	StatusExecuting    = operationstate.Executing
+	StatusExecuted     = operationstate.Executed
+	StatusEvidenced    = operationstate.Evidenced
+	StatusAnchored     = operationstate.Anchored
+	StatusSettled      = operationstate.Settled
+	StatusTransitioned = operationstate.Transitioned
+	StatusCompleted    = operationstate.Completed
 )
-
-// Order defines the valid forward ordering of the P0-1 state machine.
-var Order = []string{
-	StatusRequested, StatusAuthorized, StatusExecuting, StatusExecuted,
-	StatusEvidenced, StatusAnchored, StatusSettled, StatusTransitioned,
-	StatusCompleted,
-}
 
 // ErrNotFound is returned when no operation row exists for an operation_id.
 var ErrNotFound = errors.New("operation not found")
@@ -64,25 +67,31 @@ func (s *Service) Create(ctx context.Context, db *sql.DB, operationID, businessT
 		INSERT INTO operations (operation_id, business_type, subject_id, status, created_at, terminal_at)
 		VALUES (?, ?, ?, ?, NOW(), NULL)
 		ON DUPLICATE KEY UPDATE operation_id = operation_id
-	`, operationID, businessType, subjectID, StatusRequested)
+	`, operationID, businessType, subjectID, operationstate.Received)
 	if err != nil {
 		return fmt.Errorf("operationssvc: create: %w", err)
 	}
 	return nil
 }
 
-// Transition advances an operation to a legal next state. It is monotone
-// forward-only: a request to move backward or skip is rejected fail-closed.
+// Transition advances an operation to a legal next state in the canonical
+// Operation Lifecycle (aegisdrive/canonical/operationstate). Monotone
+// forward-only: backward moves, terminal escape and unknown states are
+// rejected fail-closed. Same-state delivery (duplicate feedback) is an
+// IDEMPOTENT no-op, not an error.
 func (s *Service) Transition(ctx context.Context, db *sql.DB, operationID, newStatus string) error {
 	cur, err := s.currentStatus(ctx, db, operationID)
 	if err != nil {
 		return err
 	}
-	if !canAdvance(cur, newStatus) {
-		return fmt.Errorf("operationssvc: illegal transition %s -> %s", cur, newStatus)
+	if cur == newStatus {
+		return nil // duplicate feedback — idempotent no-op
+	}
+	if err := operationstate.ValidateTransition(cur, newStatus); err != nil {
+		return fmt.Errorf("operationssvc: %w", err)
 	}
 	terminal := "terminal_at = NULL"
-	if newStatus == StatusCompleted || isTerminal(newStatus) {
+	if operationstate.IsTerminal(newStatus) {
 		terminal = "terminal_at = NOW()"
 	}
 	_, err = db.ExecContext(ctx, fmt.Sprintf(`
@@ -93,8 +102,6 @@ func (s *Service) Transition(ctx context.Context, db *sql.DB, operationID, newSt
 	}
 	return nil
 }
-
-func isTerminal(s string) bool { return s == StatusCompleted }
 
 func (s *Service) currentStatus(ctx context.Context, db *sql.DB, operationID string) (string, error) {
 	var cur string
@@ -109,20 +116,6 @@ func (s *Service) currentStatus(ctx context.Context, db *sql.DB, operationID str
 	return cur, nil
 }
 
-// canAdvance reports whether from may move to to in the P0-1 state machine.
-func canAdvance(from, to string) bool {
-	fromIdx := -1
-	toIdx := -1
-	for i, s := range Order {
-		if s == from {
-			fromIdx = i
-		}
-		if s == to {
-			toIdx = i
-		}
-	}
-	return fromIdx >= 0 && toIdx > fromIdx
-}
 
 // StageRefs are the cross-service references surfaced by the GET
 // /operations/{operation_id} state-machine endpoint.

@@ -20,6 +20,8 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+
+	"aegisdrive/canonical/operationstate"
 )
 
 // OutboxMessage is a P0-2 ANCHOR_FINALIZED handoff row consumed by the worker.
@@ -234,11 +236,13 @@ func (s *Store) AdvanceOperation(ctx context.Context, operationID, newStatus str
 	if err != nil {
 		return err
 	}
-	if !canAdvance(cur, newStatus) {
+	// PRE-CPDL TASK-05: the canonical Operation Lifecycle governs ALL
+	// operation transitions (cloud-api service + this worker + DB CHECK).
+	if !operationstate.CanTransition(cur, newStatus) {
 		return fmt.Errorf("settlement: illegal operation transition %s -> %s (fail-closed)", cur, newStatus)
 	}
 	term := "terminal_at = terminal_at"
-	if newStatus == "COMPLETED" {
+	if operationstate.IsTerminal(newStatus) {
 		term = "terminal_at = NOW()"
 	}
 	_, err = s.db.ExecContext(ctx, `
@@ -255,23 +259,8 @@ func (s *Store) currentOpStatus(ctx context.Context, operationID string) (string
 	return cur, err
 }
 
-// canAdvance reports whether from may move to to in the P0-1 instruction state
-// machine (operations table, up77 CHECK). Anchoring/timing constraints are
-// enforced semantically by the worker, not re-judged here.
-func canAdvance(from, to string) bool {
-	order := []string{"REQUESTED", "AUTHORIZED", "EXECUTING", "EXECUTED",
-		"EVIDENCED", "ANCHORED", "SETTLED", "TRANSITIONED", "COMPLETED"}
-	fi, ti := -1, -1
-	for i, s := range order {
-		if s == from {
-			fi = i
-		}
-		if s == to {
-			ti = i
-		}
-	}
-	return fi >= 0 && ti > fi
-}
+// canAdvance removed — canonical graph lives in
+// aegisdrive/canonical/operationstate (PRE-CPDL TASK-05).
 
 // Poll interval helpers / small utils
 func nullableStr(v string) any {
