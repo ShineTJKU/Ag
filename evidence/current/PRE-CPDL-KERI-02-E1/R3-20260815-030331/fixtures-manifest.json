@@ -1,0 +1,20 @@
+[
+  {
+    "case": "RELAY-WIRE-CONTRACT",
+    "aid": "DJa9xFPX7HxJd0DuVp8f0n1H6YRu1Yz_LUCLFaI2Zi1k",
+    "seq": 0,
+    "ilk": "icp",
+    "said": "EKBDLChfX4fbviCmJUKo9f7_eMzmicpY8rmQOk1r4Tle",
+    "prior_digest": "",
+    "current_key_digest": "EJh2smMgg2CMa4cNUcP09v9FChFbZ6l-cVrOrvjDkL9l",
+    "next_commitment": [
+      "EAzZqvBnvzX-_4DhNvkR8RDJ38qpomr-nEOmcOKMFaWr"
+    ],
+    "sig_indexes": null,
+    "threshold": "1",
+    "expected_result": "REAL VERIFIER MUST REJECT (no event/signatures in relay payload)",
+    "actual_http_status": 400,
+    "actual_reason": "AUTH_SIGNATURE_INVALID",
+    "accepted": false
+  }
+]

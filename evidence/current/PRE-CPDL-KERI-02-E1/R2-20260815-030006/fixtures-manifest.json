@@ -1,0 +1,214 @@
+[
+  {
+    "case": "K1-VALID-INCEPTION",
+    "aid": "DHyielxej4miCDUw1L2qbT79MdVYdtiEIM-JUGgXcu-K",
+    "seq": 0,
+    "ilk": "icp",
+    "said": "ENsfXVct60FKNbNsWZmOnuE7pfAZymw1cn_19M3bSnkj",
+    "prior_digest": "",
+    "current_key_digest": "EFBpcYyoWrG-wQRkCA22TvRuxs0uxsc8LPrnuSMLw-el",
+    "next_commitment": [
+      "EPR0WnYK0IoB51jXqptX9cuUZyU1nbyJEKzTecQhQIVf"
+    ],
+    "sig_indexes": [
+      0
+    ],
+    "threshold": "1",
+    "expected_result": "ACCEPT 200",
+    "actual_http_status": 200,
+    "accepted": true
+  },
+  {
+    "case": "K2-VALID-ROTATION",
+    "aid": "DJ2sO_nLWqLMGce1CprM0cYK2fd_RRs17dPGBhTO7P15",
+    "seq": 1,
+    "ilk": "rot",
+    "said": "ELnen-VBkYfL5viZEGLxbm-QT8zp98O_SnZYV0QTbPKq",
+    "prior_digest": "EKhnShE94ib3Cgn4LwrJR5qeeisqa0YRDddDBcd8Hzkb",
+    "current_key_digest": "EHRy0I-eP7o-pfJ9cElZoliI5f-f4EPV_HLj03LMttNF",
+    "next_commitment": [
+      "EJy67mgV4joKUgPTMD7R_zn7M7dOLYtUS67FBUfI7v9y"
+    ],
+    "sig_indexes": [
+      0
+    ],
+    "threshold": "1",
+    "expected_result": "ACCEPT 200",
+    "actual_http_status": 200,
+    "accepted": true
+  },
+  {
+    "case": "K4-STALE",
+    "aid": "DBhHIiQhZSKXoAdzKmVOHS7tFGf_o4--B0-Mli31rVFd",
+    "seq": 5,
+    "ilk": "rot",
+    "said": "EF0SBQcAATRFxiNpyDROrjofM8ToxaJQrjxjOH0w6GZ9",
+    "prior_digest": "ENjNYVrU3wLQztraYP7UDYsmlUY6zF5WDC4d5mAWemUg",
+    "current_key_digest": "EL3R4YDzhkMCVjHVqsmv_skn75y5UnKieh8_cY6VAZMd",
+    "next_commitment": [
+      "EE_avaJ0_nmM6mb2U4CSkjOhD1z4LrKTqhgBJCK42Mtn"
+    ],
+    "sig_indexes": [
+      0
+    ],
+    "threshold": "1",
+    "expected_result": "REJECT 400 CONTROL_STALE",
+    "actual_http_status": 400,
+    "actual_reason": "CONTROL_STALE",
+    "accepted": false
+  },
+  {
+    "case": "K5-INVALID-SIGNATURE",
+    "aid": "DOuNk9cKT7FbZg1-1hITvoELipr3LqA8LJiebumRazAr",
+    "seq": 1,
+    "ilk": "rot",
+    "said": "EAFk-KKZa3L7pno8Iu_bPBN9qD6sX_YJ0yJsrZUkZcki",
+    "prior_digest": "EOquKK6yRV_7wlkoQ_2zNLqb_dHZxvtPk7Dt9qhzn0Il",
+    "current_key_digest": "ELrWz7cUjPSZn6mSGk9kyzCnqESNnPn5DLwge3KiZeE-",
+    "next_commitment": [
+      "EPbOzSNTR26IjJCstYy7j13GifwjBtEvJ6972Fr3eYzz"
+    ],
+    "sig_indexes": [
+      0
+    ],
+    "threshold": "1",
+    "expected_result": "REJECT 400 AUTH_SIGNATURE_INVALID",
+    "actual_http_status": 400,
+    "actual_reason": "AUTH_SIGNATURE_INVALID",
+    "accepted": false
+  },
+  {
+    "case": "K6-PRIOR-DIGEST-MISMATCH",
+    "aid": "DDTB5fN8yuIb-6s20z8WtMGl3aGut6OLF1d85wi5Mhhn",
+    "seq": 1,
+    "ilk": "rot",
+    "said": "EGXWYlKnERRbwCKHOMe4_FFEECWsG3UYyy9NHtVkhPf4",
+    "prior_digest": "E\u003c43x\u003e (wrong)",
+    "current_key_digest": "EMoENtJ-H3QhtbA8hnitt0GAVy_m9NHIL-0Y12Jy5WPx",
+    "next_commitment": [],
+    "sig_indexes": [
+      0
+    ],
+    "threshold": "1",
+    "expected_result": "REJECT 400 CONTROL_FORKED",
+    "actual_http_status": 400,
+    "actual_reason": "CONTROL_FORKED",
+    "accepted": false
+  },
+  {
+    "case": "K7-NEXT-COMMITMENT-VIOLATION",
+    "aid": "DIYMCayYxLFMOv5scSPfdkZbVIZf3la16pUhT5CxrcDG",
+    "seq": 1,
+    "ilk": "rot",
+    "said": "EO24ek-hktjK2efSBVvjOp27aHDCIAZAKrk26Qs_9vyj",
+    "prior_digest": "EHVWblqQhKTFM2UfdiY44zvOCo8Yqd__j2jn8SXXILDV",
+    "current_key_digest": "EAF5GCpR5sNoxNyY02-Fd03llFE_7HElw8ejJW0lE8r0",
+    "next_commitment": [
+      "EDNNqw6z42xB1VaO5jYLukcgGEX8KGDyqwkKGeDg9djn"
+    ],
+    "sig_indexes": [
+      0
+    ],
+    "threshold": "1",
+    "expected_result": "REJECT 400 CONTROL_FORKED",
+    "actual_http_status": 400,
+    "actual_reason": "CONTROL_FORKED",
+    "accepted": false
+  },
+  {
+    "case": "K8-FORK",
+    "aid": "DCRbFb8RF7rpPGMj2ibN5XgVxGeZfrgrbfek6ZwfiZTa",
+    "seq": 0,
+    "ilk": "icp",
+    "said": "EML9mAr7n0ZuD1S2tKdkhq-ovDpBoiVT-5iIUVKD11B8",
+    "prior_digest": "",
+    "current_key_digest": "EGrVS61Q070GuYkaMV99mflVyI0j9qyUZKg82oxjHBl8",
+    "next_commitment": [
+      "EMACjAH0WNe8heq76NWOuzGRy9iuSZgYvT-9TzwBTyUR"
+    ],
+    "sig_indexes": [
+      0
+    ],
+    "threshold": "1",
+    "expected_result": "REJECT 400 CONTROL_FORKED",
+    "actual_http_status": 400,
+    "actual_reason": "CONTROL_FORKED",
+    "accepted": false
+  },
+  {
+    "case": "K9-VALID-RECOVERY",
+    "aid": "DFY4P2jDXO7o8pos-uPDPUtkn4jY6mCO7rKo7vV_MSlb",
+    "seq": 2,
+    "ilk": "rot",
+    "said": "EGr7-8WOE-LPZYVNj_lbgaIS2KIl08PuuLgL0cGuSgoG",
+    "prior_digest": "EPh49GzNvHIi89OfxJ_jDqx70Z02zxqE0f0TvFxBpoaY",
+    "current_key_digest": "EJCR8u6pdsN2yvBWQn4X0IUdzWZn_51eLnBRSmApkwy8",
+    "next_commitment": [
+      "EGpmcfpH4Hei16w_2H-XrwUCoyj1Gtpt1d9_PZpzIpWW"
+    ],
+    "sig_indexes": [
+      0
+    ],
+    "threshold": "1",
+    "expected_result": "ACCEPT 200 (supersede ixn2)",
+    "actual_http_status": 200,
+    "accepted": true
+  },
+  {
+    "case": "K10-INVALID-RECOVERY",
+    "aid": "DPQ8C1t7QHwSj3yCnreQsID3oKh4kzKAs2fnmP4w4Me8",
+    "seq": 1,
+    "ilk": "rot",
+    "said": "EMYLQK4xhe-r4JQNdIHUtToR_kQitYbFKAZnguDoUSHs",
+    "prior_digest": "EPPmZk1NmB7PFwBn6kEHZ38wFShSaziy33mVZ17DJiJw",
+    "current_key_digest": "EOuLBkxZaMe4zHMAcqTMtKPqgMp021vTxEcnXrUFQ0Sq",
+    "next_commitment": [
+      "EM7KA8K9h7KkNrPwuXd5gEIYiGZyb4ftJ9rbD_XtyizE"
+    ],
+    "sig_indexes": [
+      0
+    ],
+    "threshold": "1",
+    "expected_result": "REJECT 400 RECOVERY_REJECTED",
+    "actual_http_status": 400,
+    "actual_reason": "RECOVERY_REJECTED",
+    "accepted": false
+  },
+  {
+    "case": "K11-RESTART-REBUILD",
+    "aid": "DHsJQXXy9JYmtZLMt1dNQ16ynS6MbhCoRE7f606QXLOs",
+    "seq": 2,
+    "ilk": "rot",
+    "said": "EABZf7J_C0-jI7S1Mrv6jK0hTPBTGg-BVVEh8dhi5MgN",
+    "prior_digest": "EFcPiokHNci28PWKqB0FHb0Tq_B3-01u3jXAaC_iMMiV",
+    "current_key_digest": "EBrXAAw8hb02BmaPA0_0ZKU2QSKBPpgT_y4dblmuyny5",
+    "next_commitment": [
+      "EO3sAYJm0qF4dy_y1NSY4a7j8uCkGsexjp_tn7KpKupI"
+    ],
+    "sig_indexes": [
+      0
+    ],
+    "threshold": "1",
+    "expected_result": "RESTART STATE + REBUILD CONVERGE + IDEMPOTENT",
+    "actual_http_status": 200,
+    "accepted": true
+  },
+  {
+    "case": "RELAY-WIRE-CONTRACT",
+    "aid": "DCE_yIKGYa3ikOxMr-R3wRxaDLBxb-aP0v-tvi_GzoDk",
+    "seq": 0,
+    "ilk": "icp",
+    "said": "EFobV7ARSztdJK4JeiKHQcO8w3kVdYDNOBkimWum3gPA",
+    "prior_digest": "",
+    "current_key_digest": "EMg5KIIsEkOudnvJGuUwmUIinQwDKD9aq24dPqqEyWNH",
+    "next_commitment": [
+      "EKFS0vpUYfcxyvyJ0XYyg-1JLN39QHc7XpKPzO_XhUBk"
+    ],
+    "sig_indexes": null,
+    "threshold": "1",
+    "expected_result": "REAL VERIFIER MUST REJECT (no event/signatures in relay payload)",
+    "actual_http_status": 400,
+    "actual_reason": "AUTH_SIGNATURE_INVALID",
+    "accepted": false
+  }
+]

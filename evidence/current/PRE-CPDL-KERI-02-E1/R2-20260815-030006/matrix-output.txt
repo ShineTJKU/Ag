@@ -1,0 +1,45 @@
+=== RUN   TestE1_RealKERIAcceptanceMatrix
+=== RUN   TestE1_RealKERIAcceptanceMatrix/K1-VALID-INCEPTION
+=== RUN   TestE1_RealKERIAcceptanceMatrix/K2-VALID-ROTATION
+=== RUN   TestE1_RealKERIAcceptanceMatrix/K3-DUPLICATE
+    e1_acceptance_integration_test.go:447: K3-DUPLICATE (tip replay must be a no-op): rejected event mutated trusted state
+        BEFORE={KelEvents:2 KelCurrent:0xc000128880 KelSlots:map[0:[EKjuMDP1COKbDmI73u5K8z9wdbrx-6W4Y34E55GL6kTJ] 1:[EBT3ED5mz5XXyd1KE2gKX41M5HDI9800vaDRXs8oio84]] ControlEvents:[{Seq:0 Digest:EKjuMDP1COKbDmI73u5K8z9wdbrx-6W4Y34E55GL6kTJ Ilk:icp} {Seq:1 Digest:EBT3ED5mz5XXyd1KE2gKX41M5HDI9800vaDRXs8oio84 Ilk:rot}] ControlState:0xc000120be0 Proj:0xc00010fa40}
+        AFTER ={KelEvents:2 KelCurrent:0xc000286940 KelSlots:map[0:[EKjuMDP1COKbDmI73u5K8z9wdbrx-6W4Y34E55GL6kTJ] 1:[EBT3ED5mz5XXyd1KE2gKX41M5HDI9800vaDRXs8oio84 EBT3ED5mz5XXyd1KE2gKX41M5HDI9800vaDRXs8oio84]] ControlEvents:[{Seq:0 Digest:EKjuMDP1COKbDmI73u5K8z9wdbrx-6W4Y34E55GL6kTJ Ilk:icp} {Seq:1 Digest:EBT3ED5mz5XXyd1KE2gKX41M5HDI9800vaDRXs8oio84 Ilk:rot}] ControlState:0xc0002b2aa0 Proj:0xc00028baa0}
+=== RUN   TestE1_RealKERIAcceptanceMatrix/K4-STALE
+    e1_acceptance_integration_test.go:477: K4: HTTP 400 reason=AUTH_SIGNATURE_INVALID detail=keri: malformed event: malformed s: ? (want 400 CONTROL_STALE)
+=== RUN   TestE1_RealKERIAcceptanceMatrix/K5-INVALID-SIGNATURE
+=== RUN   TestE1_RealKERIAcceptanceMatrix/K6-PRIOR-DIGEST-MISMATCH
+=== RUN   TestE1_RealKERIAcceptanceMatrix/K7-NEXT-COMMITMENT-VIOLATION
+=== RUN   TestE1_RealKERIAcceptanceMatrix/K8-FORK
+=== RUN   TestE1_RealKERIAcceptanceMatrix/K9-VALID-RECOVERY
+=== RUN   TestE1_RealKERIAcceptanceMatrix/K10-INVALID-RECOVERY
+=== RUN   TestE1_RealKERIAcceptanceMatrix/K11-RESTART-REBUILD
+=== RUN   TestE1_RealKERIAcceptanceMatrix/RELAY-WIRE-CONTRACT
+    e1_acceptance_integration_test.go:760: RELAY-WIRE-CONTRACT: real verifier response to relay payload: HTTP 400 body={"valid":false,"aid":"DPJlzVwzzbZFkBRegrKJVGmGR70phoNAON9UsnwPDI75","reason":"AUTH_SIGNATURE_INVALID","detail":"keri: malformed event: empty input","status":"DISPUTED","verified_at":"2026-08-14T19:00:13Z"}
+--- FAIL: TestE1_RealKERIAcceptanceMatrix (3.51s)
+    --- PASS: TestE1_RealKERIAcceptanceMatrix/K1-VALID-INCEPTION (0.09s)
+    --- PASS: TestE1_RealKERIAcceptanceMatrix/K2-VALID-ROTATION (0.19s)
+    --- FAIL: TestE1_RealKERIAcceptanceMatrix/K3-DUPLICATE (0.17s)
+    --- FAIL: TestE1_RealKERIAcceptanceMatrix/K4-STALE (0.18s)
+    --- PASS: TestE1_RealKERIAcceptanceMatrix/K5-INVALID-SIGNATURE (0.16s)
+    --- PASS: TestE1_RealKERIAcceptanceMatrix/K6-PRIOR-DIGEST-MISMATCH (0.19s)
+    --- PASS: TestE1_RealKERIAcceptanceMatrix/K7-NEXT-COMMITMENT-VIOLATION (0.20s)
+    --- PASS: TestE1_RealKERIAcceptanceMatrix/K8-FORK (0.23s)
+    --- PASS: TestE1_RealKERIAcceptanceMatrix/K9-VALID-RECOVERY (0.53s)
+    --- PASS: TestE1_RealKERIAcceptanceMatrix/K10-INVALID-RECOVERY (0.30s)
+    --- PASS: TestE1_RealKERIAcceptanceMatrix/K11-RESTART-REBUILD (0.88s)
+    --- PASS: TestE1_RealKERIAcceptanceMatrix/RELAY-WIRE-CONTRACT (0.00s)
+=== RUN   TestE1_FailureInjection
+=== RUN   TestE1_FailureInjection/FI-SINK-FAILURE-AFTER-VALID-KEL
+    e1_acceptance_integration_test.go:840: FI-SINK PASS: KEL committed, request failed honestly (500), rebuild converged derived state
+=== RUN   TestE1_FailureInjection/FI-DB-UNAVAILABLE
+    e1_acceptance_integration_test.go:855: FI-DB PASS: startup fails closed: keri: begin schema tx: dial tcp 127.0.0.1:1: connectex: No connection could be made because the target machine actively refused it.
+=== RUN   TestE1_FailureInjection/FI-PROJECTION-FAILURE
+    e1_acceptance_integration_test.go:911: FI-PROJECTION PASS: error surfaced, control_states intact, projection rebuilt after restore
+--- PASS: TestE1_FailureInjection (0.82s)
+    --- PASS: TestE1_FailureInjection/FI-SINK-FAILURE-AFTER-VALID-KEL (0.31s)
+    --- PASS: TestE1_FailureInjection/FI-DB-UNAVAILABLE (0.00s)
+    --- PASS: TestE1_FailureInjection/FI-PROJECTION-FAILURE (0.39s)
+FAIL
+FAIL	aegisdrive/cloud-workers-go/internal/keri	5.183s
+FAIL

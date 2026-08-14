@@ -1,0 +1,11 @@
+# E1-R3 验收环境（PRE-CPDL-KERI-02-E1-R3）
+
+- 日期: 2026-08-15
+- 分支: feature/rm2-01b-keri-go
+- HEAD: 95b853f9（E1-R2 基线）→ RM2 修复（工作树，未提交）→ E1-R3 验收
+- go: 1.24.13 windows/amd64
+- MySQL: 127.0.0.1:33308（aegisdrive-rm2-mysql 容器，aegisdrive_rm2_test）
+- keri-verifier: 127.0.0.1:8600（Go 实现，RM2 后重建容器，见 commands.txt）
+- Besu: 127.0.0.1:8545（aegisdrive-besu-qbft-rpc）
+- 测试模式: go test -p 1 -tags=integration -count=1（real-DB 串行）
+- 共享契约: packages/canonical/keriwire.go（KeriWireEnvelope）

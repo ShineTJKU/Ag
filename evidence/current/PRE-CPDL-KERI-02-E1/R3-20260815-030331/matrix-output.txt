@@ -1,0 +1,52 @@
+=== RUN   TestE1_RealKERIAcceptanceMatrix
+=== RUN   TestE1_RealKERIAcceptanceMatrix/K1-VALID-INCEPTION
+    e1_acceptance_integration_test.go:392: K1: kel_events 0 -> 0
+=== RUN   TestE1_RealKERIAcceptanceMatrix/K2-VALID-ROTATION
+    e1_acceptance_integration_test.go:400: K1: kel_events 0 -> 0
+=== RUN   TestE1_RealKERIAcceptanceMatrix/K3-DUPLICATE
+    e1_acceptance_integration_test.go:435: K1: kel_events 0 -> 0
+=== RUN   TestE1_RealKERIAcceptanceMatrix/K4-STALE
+    e1_acceptance_integration_test.go:472: K1: kel_events 0 -> 0
+=== RUN   TestE1_RealKERIAcceptanceMatrix/K5-INVALID-SIGNATURE
+    e1_acceptance_integration_test.go:490: K1: kel_events 0 -> 0
+=== RUN   TestE1_RealKERIAcceptanceMatrix/K6-PRIOR-DIGEST-MISMATCH
+    e1_acceptance_integration_test.go:508: K1: kel_events 0 -> 0
+=== RUN   TestE1_RealKERIAcceptanceMatrix/K7-NEXT-COMMITMENT-VIOLATION
+    e1_acceptance_integration_test.go:535: K1: kel_events 0 -> 0
+=== RUN   TestE1_RealKERIAcceptanceMatrix/K8-FORK
+    e1_acceptance_integration_test.go:553: K1: kel_events 0 -> 0
+=== RUN   TestE1_RealKERIAcceptanceMatrix/K9-VALID-RECOVERY
+    e1_acceptance_integration_test.go:571: K1: kel_events 0 -> 0
+=== RUN   TestE1_RealKERIAcceptanceMatrix/K10-INVALID-RECOVERY
+    e1_acceptance_integration_test.go:620: K1: kel_events 0 -> 0
+=== RUN   TestE1_RealKERIAcceptanceMatrix/K11-RESTART-REBUILD
+    e1_acceptance_integration_test.go:642: K1: kel_events 0 -> 0
+=== RUN   TestE1_RealKERIAcceptanceMatrix/RELAY-WIRE-CONTRACT
+    e1_acceptance_integration_test.go:761: RELAY-WIRE-CONTRACT: real verifier response to relay payload: HTTP 400 body={"valid":false,"aid":"DJa9xFPX7HxJd0DuVp8f0n1H6YRu1Yz_LUCLFaI2Zi1k","reason":"AUTH_SIGNATURE_INVALID","detail":"keri: malformed event: empty input","status":"DISPUTED","verified_at":"2026-08-14T19:03:36Z"}
+--- FAIL: TestE1_RealKERIAcceptanceMatrix (0.64s)
+    --- FAIL: TestE1_RealKERIAcceptanceMatrix/K1-VALID-INCEPTION (0.03s)
+    --- FAIL: TestE1_RealKERIAcceptanceMatrix/K2-VALID-ROTATION (0.02s)
+    --- FAIL: TestE1_RealKERIAcceptanceMatrix/K3-DUPLICATE (0.02s)
+    --- FAIL: TestE1_RealKERIAcceptanceMatrix/K4-STALE (0.02s)
+    --- FAIL: TestE1_RealKERIAcceptanceMatrix/K5-INVALID-SIGNATURE (0.02s)
+    --- FAIL: TestE1_RealKERIAcceptanceMatrix/K6-PRIOR-DIGEST-MISMATCH (0.02s)
+    --- FAIL: TestE1_RealKERIAcceptanceMatrix/K7-NEXT-COMMITMENT-VIOLATION (0.02s)
+    --- FAIL: TestE1_RealKERIAcceptanceMatrix/K8-FORK (0.03s)
+    --- FAIL: TestE1_RealKERIAcceptanceMatrix/K9-VALID-RECOVERY (0.02s)
+    --- FAIL: TestE1_RealKERIAcceptanceMatrix/K10-INVALID-RECOVERY (0.02s)
+    --- FAIL: TestE1_RealKERIAcceptanceMatrix/K11-RESTART-REBUILD (0.02s)
+    --- PASS: TestE1_RealKERIAcceptanceMatrix/RELAY-WIRE-CONTRACT (0.00s)
+=== RUN   TestE1_FailureInjection
+=== RUN   TestE1_FailureInjection/FI-SINK-FAILURE-AFTER-VALID-KEL
+    e1_acceptance_integration_test.go:824: FI-SINK: kel_events=0 want 1 (KEL commit is authoritative)
+=== RUN   TestE1_FailureInjection/FI-DB-UNAVAILABLE
+    e1_acceptance_integration_test.go:856: FI-DB PASS: startup fails closed: keri: begin schema tx: dial tcp 127.0.0.1:1: connectex: No connection could be made because the target machine actively refused it.
+=== RUN   TestE1_FailureInjection/FI-PROJECTION-FAILURE
+    e1_acceptance_integration_test.go:912: FI-PROJECTION PASS: error surfaced, control_states intact, projection rebuilt after restore
+--- FAIL: TestE1_FailureInjection (1.23s)
+    --- FAIL: TestE1_FailureInjection/FI-SINK-FAILURE-AFTER-VALID-KEL (0.26s)
+    --- PASS: TestE1_FailureInjection/FI-DB-UNAVAILABLE (0.00s)
+    --- PASS: TestE1_FailureInjection/FI-PROJECTION-FAILURE (0.85s)
+FAIL
+FAIL	aegisdrive/cloud-workers-go/internal/keri	3.130s
+FAIL

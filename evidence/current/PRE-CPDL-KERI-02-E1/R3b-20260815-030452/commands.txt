@@ -1,0 +1,33 @@
+# E1-R2/R3 验收命令记录（正式仓库命令，无 hermes-verify-*）
+
+## 环境
+- go 1.24.13 / MySQL 127.0.0.1:33308 (aegisdrive_rm2_test) / keri-verifier 127.0.0.1:8600
+
+## R2 首次运行（发现 K3/K4）
+cd apps/cloud-workers-go
+$env:E1_EVIDENCE_DIR="evidence/current/PRE-CPDL-KERI-02-E1/R2-20260815-030006"
+go test -p 1 -tags=integration -count=1 -v -run "TestE1_RealKERIAcceptanceMatrix|TestE1_FailureInjection" ./internal/keri/
+# → K1/K2/K5-K11/RELAY/FI PASS；K3 FAIL（slot 重复）；K4 FAIL（itoa "?"）
+
+## harness 修复（仅测试文件）
+# e1_acceptance_integration_test.go: itoa(seq) → strconv.FormatInt(seq,10) ×2 + import
+
+## R2 复跑（确认 K4 修复 + K3 稳定复现）
+go test -p 1 -tags=integration -count=1 -v -run "TestE1_RealKERIAcceptanceMatrix|TestE1_FailureInjection" ./internal/keri/
+# → 10/11 PASS；K3 FAIL（唯一）
+
+## RM2 修复（生产）: durable.go applyAndPersist replay 检测（pre-apply state）
+go build ./... ; go vet ./internal/keri/
+
+## R3b 验收（11/11 + FI 全 PASS）
+$env:E1_EVIDENCE_DIR="evidence/current/PRE-CPDL-KERI-02-E1/R3b-20260815-030452"
+go test -p 1 -tags=integration -count=1 -v -run "TestE1_RealKERIAcceptanceMatrix|TestE1_FailureInjection" ./internal/keri/
+
+## 回归（后续执行）
+cd apps/cloud-workers-go; go test -p 1 -tags=integration -count=1 ./internal/keri/   # 全 KERI 引擎
+cd apps/cloud-api-go; go test -p 1 -tags=integration -count=1 -run "TestRM1RealE2E|TestV2KeriAuthority|TestV2SecurityBoundary|TestAPIV2Projection|TestRBACPermission|TestAuditActor" ./internal/...
+
+## 容器重建（relay E2E 需要当前 HEAD 二进制）
+cd apps/cloud-workers-go; go build -o bin/keri-verifier ./cmd/keri-verifier-go
+cd infra/docker; docker compose -f docker-compose.aegisdrive-final.yml build keri-verifier
+docker compose -f docker-compose.aegisdrive-final.yml up -d --force-recreate keri-verifier
