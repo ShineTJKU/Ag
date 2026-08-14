@@ -382,5 +382,14 @@ func NewRouter(h *handlers.Handlers, chainRegistry *besu.Registry, outboxWorker 
 		})
 	})
 
+	// CPDL /console/* product-data namespace (E2/E3 + F1 facade): the Cloud
+	// Console reads ONLY these endpoints — never the domain API surface.
+	r.Route("/console", func(r chi.Router) {
+		r.Use(middleware.Auth(h.Config.JWTSecret))
+		r.Get("/vehicles", middleware.RequirePermission("governance:read")(nethttp.HandlerFunc(h.ConsoleListVehicles)).ServeHTTP)
+		r.Get("/vehicles/{id}", middleware.RequirePermission("governance:read")(nethttp.HandlerFunc(h.ConsoleGetVehicle)).ServeHTTP)
+		r.Get("/vehicles/{id}/activity", middleware.RequirePermission("governance:read")(nethttp.HandlerFunc(h.ConsoleVehicleActivity)).ServeHTTP)
+	})
+
 	return r
 }
