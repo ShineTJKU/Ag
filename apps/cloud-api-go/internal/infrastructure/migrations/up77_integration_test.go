@@ -5,6 +5,11 @@
 // REQUESTED..COMPLETED state-machine CHECK constraint, and threads
 // operation_id into the production evidence / state-transition tables.
 //
+// PRE-CPDL TASK-05: up83 upgraded the CHECK to the canonical 16-state machine
+// (chk_operations_status_16, entry RECEIVED); this test asserts the CURRENT
+// canonical vocabulary from aegisdrive/canonical/operationstate, not the
+// legacy 9-state REQUESTED set.
+//
 // REQUIRES real MySQL via $AEGIS_TEST_MYSQL_DSN (default: isolated RM2 test
 // database, 127.0.0.1:33308, aegisdrive_rm2_test, TEST-ONLY creds).
 package migrations
@@ -14,6 +19,8 @@ import (
 	"testing"
 
 	_ "github.com/go-sql-driver/mysql"
+
+	"aegisdrive/canonical/operationstate"
 )
 
 func TestUp77RealDB(t *testing.T) {
@@ -54,18 +61,22 @@ func TestUp77RealDB(t *testing.T) {
 		t.Fatalf("operations PK must be operation_id, got %s", pkCol)
 	}
 
-	// 2. state-machine CHECK constraint present with all nine P0-1 states.
+	// 2. state-machine CHECK constraint present with the canonical 16 states
+	// (up83 chk_operations_status_16 — PRE-CPDL TASK-05 canonical vocabulary).
 	var checkClause string
 	if err := db.QueryRow(`
 		SELECT CHECK_CLAUSE FROM information_schema.CHECK_CONSTRAINTS
-		WHERE constraint_schema = DATABASE() AND constraint_name = 'chk_operations_status'`,
+		WHERE constraint_schema = DATABASE() AND constraint_name = 'chk_operations_status_16'`,
 	).Scan(&checkClause); err != nil {
 		t.Fatalf("check operations status constraint: %v", err)
 	}
-	for _, state := range []string{"REQUESTED", "AUTHORIZED", "EXECUTING", "EXECUTED", "EVIDENCED", "ANCHORED", "SETTLED", "TRANSITIONED", "COMPLETED"} {
+	for _, state := range operationstate.AllStates() {
 		if !contains(checkClause, state) {
-			t.Fatalf("chk_operations_status must admit %s (clause: %s)", state, checkClause)
+			t.Fatalf("chk_operations_status_16 must admit %s (clause: %s)", state, checkClause)
 		}
+	}
+	if contains(checkClause, "REQUESTED") {
+		t.Fatalf("chk_operations_status_16 must not admit legacy REQUESTED (clause: %s)", checkClause)
 	}
 
 	// 3. operation_id threaded into production evidence / transition tables.
@@ -83,13 +94,20 @@ func TestUp77RealDB(t *testing.T) {
 		}
 	}
 
-	// 4. actual insert of a legal REQUESTED row + CHECK blocks an illegal state.
+	// 4. actual insert of a legal canonical RECEIVED row + CHECK blocks an
+	// illegal state (and the legacy REQUESTED vocabulary).
 	var opsID = "0000000000000000000000000000000000000000000000000000000000000042"
 	if _, err := db.Exec(
 		"INSERT INTO operations (operation_id, business_type, subject_id, status) VALUES (?,?,?,?)",
-		opsID, "OTA", "vehicle-v1", "REQUESTED",
+		opsID, "OTA", "vehicle-v1", operationstate.Received,
 	); err != nil {
-		t.Fatalf("insert legal REQUESTED row: %v", err)
+		t.Fatalf("insert legal RECEIVED row: %v", err)
+	}
+	if _, err := db.Exec(
+		"INSERT INTO operations (operation_id, business_type, subject_id, status) VALUES (?,?,?,?)",
+		opsID+"REQ", "OTA", "vehicle-v1", "REQUESTED",
+	); err == nil {
+		t.Fatal("CHECK must reject legacy REQUESTED (canonical entry is RECEIVED)")
 	}
 	if _, err := db.Exec(
 		"INSERT INTO operations (operation_id, business_type, subject_id, status) VALUES (?,?,?,?)",

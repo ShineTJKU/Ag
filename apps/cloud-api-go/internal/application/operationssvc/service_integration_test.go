@@ -6,10 +6,12 @@ import (
 	"context"
 	"database/sql"
 	"os"
+	"strings"
 	"testing"
 
 	_ "github.com/go-sql-driver/mysql"
 
+	"aegisdrive/canonical/operationstate"
 	"aegisdrive/cloud-api-go/internal/infrastructure/migrations"
 )
 
@@ -75,8 +77,8 @@ func TestOperationsServiceRealDB(t *testing.T) {
 	if err != nil {
 		t.Fatalf("get after create: %v", err)
 	}
-	if op.Status != StatusRequested {
-		t.Fatalf("expected REQUESTED, got %s", op.Status)
+	if op.Status != operationstate.Received {
+		t.Fatalf("expected RECEIVED (canonical entry), got %s", op.Status)
 	}
 
 	for _, s := range []string{StatusExecuting, StatusEvidenced, StatusCompleted} {
@@ -95,8 +97,8 @@ func TestOperationsServiceRealDB(t *testing.T) {
 		t.Fatal("terminal operation must have terminal_at set")
 	}
 
-	if err := svc.Transition(ctx, db, opID, StatusRequested); err == nil {
-		t.Fatal("backward transition must be rejected fail-closed")
+	if err := svc.Transition(ctx, db, opID, operationstate.Received); err == nil {
+		t.Fatal("backward transition from terminal must be rejected fail-closed")
 	}
 
 	if _, _, err := svc.GetByID(ctx, db, "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"); err == nil {
@@ -149,7 +151,15 @@ func TestOperationsRebuildFullOTAP11(t *testing.T) {
 		evID, "h"+opID[:62], opID); err != nil {
 		t.Fatalf("seed evidence: %v", err)
 	}
-	// Fake settlement_record row keyed by the operation.
+	// Fake settlement_record row keyed by the operation. up79's anchor hard
+	// rule (trg_settlement_require_anchor_insert) requires a genuinely
+	// ANCHORED evidence_batches row first (D2; SETTLED over a synthetic anchor
+	// is refused) — seed the batch the settlement anchors to.
+	if _, err := db.Exec(
+		"INSERT INTO evidence_batches (batch_id, event_count, status, tx_hash, block_number, created_at, anchored_at, updated_at) VALUES (?, 1, 'ANCHORED', '0xREAL', 12345, NOW(), NOW(), NOW())",
+		"anch"); err != nil {
+		t.Fatalf("seed ANCHORED evidence_batches for settlement: %v", err)
+	}
 	if _, err := db.Exec(
 		"INSERT INTO settlement_record (settlement_id, settlement_type, operation_id, evidence_root, evidence_set_id, anchor_id, state, result, policy_version, anchor_block_number, submitter_id, conflict_ref, created_at, finalized_at, chain_tx_hash, subject_id, decision, reason_code, previous_state_digest, resulting_transition_type, authority_version) VALUES (?, 'UPGRADE', ?, ?, 'set', 'anch', 'SETTLED_TRUSTED', 'SETTLED_TRUSTED', 1, 0, 'sub', '', 1, 1, 'tx', ?,'', '', 'SETTLED_TRUSTED', 'NONE', 1)",
 		settleID, opID, "0"+opID[:63], opID); err != nil {
@@ -371,4 +381,115 @@ func TestAuditChainFullOTAP11(t *testing.T) {
 	t.Logf("P0-11 audit chain ok: operation=%s stages=[auth exec evidence anchor settlement transition new-state] all bound to %s",
 		opID, opID)
 }
+
+// ---------------------------------------------------------------------------
+// PRE-CPDL TASK-05 acceptance: canonical Operation Lifecycle on the real DB.
+// Proves the state x state semantics against production storage:
+//   - canonical entry RECEIVED, forward edges legal (incl. production jumps)
+//   - duplicate feedback IDEMPOTENT (same-state no-op, no error)
+//   - out-of-order / reverse / unknown / terminal-escape FAIL closed
+//   - restart (fresh connection) preserves the persisted status
+//   - settlement-worker path EVIDENCED->SETTLED->TRANSITIONED->COMPLETED
+//   - DB CHECK vocabulary matches the canonical 16-state set
+// ---------------------------------------------------------------------------
+func TestOperationsCanonicalLifecycleRealDB(t *testing.T) {
+	db, err := sql.Open("mysql", testDSN())
+	if err != nil {
+		t.Fatalf("open mysql: %v", err)
+	}
+	defer db.Close()
+	if err := db.Ping(); err != nil {
+		t.Fatalf("mysql unreachable: %v", err)
+	}
+	t.Setenv("AEGIS_BOOTSTRAP_ADMIN_PASSWORD", "integration-admin-test-pw")
+	if err := migrations.RunMigrations(db); err != nil {
+		t.Fatalf("RunMigrations: %v", err)
+	}
+
+	// DB CHECK vocabulary must equal the canonical 16-state set (TASK-05).
+	var checkSQL string
+	if err := db.QueryRow(
+		"SELECT check_clause FROM information_schema.check_constraints WHERE constraint_schema = DATABASE() AND constraint_name = 'chk_operations_status_16'",
+	).Scan(&checkSQL); err != nil {
+		t.Fatalf("read chk_operations_status_16: %v", err)
+	}
+	for _, s := range operationstate.AllStates() {
+		// MySQL renders the clause as _utf8mb4\'RECEIVED\' — match the bare
+		// canonical state name inside it.
+		if !strings.Contains(checkSQL, s) {
+			t.Fatalf("DB CHECK missing canonical state %s: %s", s, checkSQL)
+		}
+	}
+	if strings.Contains(checkSQL, "REQUESTED") {
+		t.Fatalf("DB CHECK still admits legacy REQUESTED: %s", checkSQL)
+	}
+
+	svc := NewService()
+	ctx := context.Background()
+	opID := "00000000000000000000000000000000000000000000000000000000000000aa"
+
+	// create -> RECEIVED
+	if err := svc.Create(ctx, db, opID, "TASK05", "veh-05"); err != nil {
+		t.Fatalf("create: %v", err)
+	}
+	op, _, err := svc.GetByID(ctx, db, opID)
+	if err != nil {
+		t.Fatalf("get: %v", err)
+	}
+	if op.Status != operationstate.Received {
+		t.Fatalf("entry must be RECEIVED, got %s", op.Status)
+	}
+
+	// duplicate feedback on entry: same-state is an idempotent no-op
+	if err := svc.Transition(ctx, db, opID, operationstate.Received); err != nil {
+		t.Fatalf("same-state duplicate feedback must be idempotent no-op: %v", err)
+	}
+
+	// production jump (evidence handler): RECEIVED -> EVIDENCED
+	if err := svc.Transition(ctx, db, opID, operationstate.Evidenced); err != nil {
+		t.Fatalf("RECEIVED->EVIDENCED (production evidence jump) must be legal: %v", err)
+	}
+
+	// out-of-order / reverse fail-closed
+	if err := svc.Transition(ctx, db, opID, operationstate.Received); err == nil {
+		t.Fatal("reverse EVIDENCED->RECEIVED must fail closed")
+	}
+	if err := svc.Transition(ctx, db, opID, operationstate.Authorizing); err == nil {
+		t.Fatal("backward EVIDENCED->AUTHORIZING must fail closed")
+	}
+	if err := svc.Transition(ctx, db, opID, "BOGUS"); err == nil {
+		t.Fatal("unknown state must fail closed")
+	}
+
+	// settlement-worker path
+	for _, s := range []string{operationstate.Settled, operationstate.Transitioned, operationstate.Completed} {
+		if err := svc.Transition(ctx, db, opID, s); err != nil {
+			t.Fatalf("worker transition to %s: %v", s, err)
+		}
+	}
+	// terminal escape fail-closed
+	for _, s := range []string{operationstate.Executing, operationstate.Blocked, operationstate.Failed} {
+		if err := svc.Transition(ctx, db, opID, s); err == nil {
+			t.Fatalf("terminal COMPLETED->%s must fail closed", s)
+		}
+	}
+
+	// restart: fresh connection pool reads back the same persisted status
+	db2, err := sql.Open("mysql", testDSN())
+	if err != nil {
+		t.Fatalf("reopen: %v", err)
+	}
+	defer db2.Close()
+	op2, _, err := svc.GetByID(ctx, db2, opID)
+	if err != nil {
+		t.Fatalf("get after restart: %v", err)
+	}
+	if op2.Status != operationstate.Completed {
+		t.Fatalf("restart must preserve COMPLETED, got %s", op2.Status)
+	}
+	if op2.TerminalAt == nil {
+		t.Fatal("terminal operation must have terminal_at set")
+	}
+}
+
 
