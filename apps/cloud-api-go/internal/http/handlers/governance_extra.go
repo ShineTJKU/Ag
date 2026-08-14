@@ -4,6 +4,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"fmt"
+	"log/slog"
 	"net/http"
 	"time"
 
@@ -557,12 +558,14 @@ func (h *Handlers) AuthorizePublisher(w http.ResponseWriter, r *http.Request) {
 	now := time.Now()
 	grantID := fmt.Sprintf("GRANT-PUB-%d", now.Unix())
 
-	// Write audit log
-	h.DB.ExecContext(r.Context(), `
-		INSERT INTO operator_audit_logs
-			(action, status, target_type, target_id, reason, request_path, created_at)
-		VALUES ('publisher.authorized', 'success', 'publisher', ?, ?, '/api/v1/governance/publishers/authorize', NOW())
-	`, payload.EntityID, payload.Domain)
+	// High-risk governance authorization: audit must persist, else fail loudly.
+	if aErr := h.writeOperatorAuditStrict(r, "publisher.authorized", "publisher", payload.EntityID, payload.Domain); aErr != nil {
+		slog.Error("operator audit failed for publisher authorization",
+			"entity_id", payload.EntityID, "error", aErr.Error())
+		response.Error(w, r, http.StatusInternalServerError, "AUDIT_WRITE_FAILED",
+			"publisher not authorized because its audit record failed: "+aErr.Error())
+		return
+	}
 
 	response.Success(w, r, map[string]interface{}{
 		"grant_id":   grantID,
@@ -630,12 +633,14 @@ func (h *Handlers) AuthorizeVehicle(w http.ResponseWriter, r *http.Request) {
 	now := time.Now()
 	grantID := fmt.Sprintf("GRANT-VEH-%d", now.Unix())
 
-	// Write audit log
-	h.DB.ExecContext(r.Context(), `
-		INSERT INTO operator_audit_logs
-			(action, status, target_type, target_id, reason, request_path, created_at)
-		VALUES ('vehicle.authorized', 'success', 'vehicle', ?, ?, '/api/v1/governance/vehicles/authorize', NOW())
-	`, payload.EntityID, payload.Domain)
+	// High-risk governance authorization: audit must persist, else fail loudly.
+	if aErr := h.writeOperatorAuditStrict(r, "vehicle.authorized", "vehicle", payload.EntityID, payload.Domain); aErr != nil {
+		slog.Error("operator audit failed for vehicle authorization",
+			"entity_id", payload.EntityID, "error", aErr.Error())
+		response.Error(w, r, http.StatusInternalServerError, "AUDIT_WRITE_FAILED",
+			"vehicle not authorized because its audit record failed: "+aErr.Error())
+		return
+	}
 
 	response.Success(w, r, map[string]interface{}{
 		"grant_id":   grantID,

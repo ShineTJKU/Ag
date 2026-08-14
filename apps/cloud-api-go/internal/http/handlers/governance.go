@@ -10,6 +10,7 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
+	"aegisdrive/cloud-api-go/internal/application/operatoraudit"
 	"aegisdrive/cloud-api-go/internal/http/middleware"
 	"aegisdrive/cloud-api-go/internal/http/response"
 	"aegisdrive/cloud-api-go/internal/infrastructure/crypto"
@@ -160,9 +161,19 @@ func (h *Handlers) RegisterEntity(w http.ResponseWriter, r *http.Request) {
 
 	now := time.Now()
 
+	// Same-transaction audit (PRE-CPDL-AUDIT-04): the entity INSERT and its
+	// REQUESTED audit row commit atomically; the chain outcome is then
+	// transitioned to SUCCEEDED/FAILED via MarkChainResult.
+	tx, err := h.DB.BeginTx(r.Context(), nil)
+	if err != nil {
+		response.Error(w, r, http.StatusInternalServerError, "INTERNAL_ERROR", "failed to begin tx: "+err.Error())
+		return
+	}
+	defer func() { _ = tx.Rollback() }()
+
 	switch payload.EntityType {
 	case "vehicle":
-		_, err := h.DB.ExecContext(r.Context(), `
+		_, err := tx.ExecContext(r.Context(), `
 			INSERT INTO vehicles (vehicle_id, status, registered_at, created_at)
 			VALUES (?, 'WAITING_GATEWAY', ?, NOW())
 		`, payload.EntityID, now)
@@ -171,7 +182,7 @@ func (h *Handlers) RegisterEntity(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	case "gateway":
-		_, err := h.DB.ExecContext(r.Context(), `
+		_, err := tx.ExecContext(r.Context(), `
 			INSERT INTO gateways (gateway_id, status, enrolled_at, created_at)
 			VALUES (?, 'PENDING_CHAIN', ?, NOW())
 		`, payload.EntityID, now)
@@ -184,12 +195,24 @@ func (h *Handlers) RegisterEntity(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Write audit log.
-	h.DB.ExecContext(r.Context(), `
-		INSERT INTO operator_audit_logs
-			(action, status, target_type, target_id, request_path, created_at)
-		VALUES ('entity.registered', 'success', ?, ?, '/api/v1/governance/register', NOW())
-	`, payload.EntityType, payload.EntityID)
+	// Write audit log (REQUESTED; chain outcome appended below).
+	auditRowID, aErr := operatoraudit.NewWriter(h.DB).RecordChainInTx(r.Context(), tx, operatoraudit.AuditEntry{
+		Action:      "entity.registered",
+		TargetType:  payload.EntityType,
+		TargetID:    payload.EntityID,
+		RequestPath: "/api/v1/governance/register",
+	}, operatorAuditPrincipal(r))
+	if aErr != nil {
+		slog.Error("operator audit failed in entity register tx",
+			"entity_id", payload.EntityID, "error", aErr.Error())
+		response.Error(w, r, http.StatusInternalServerError, "AUDIT_WRITE_FAILED",
+			"entity not registered because its audit record failed: "+aErr.Error())
+		return
+	}
+	if err := tx.Commit(); err != nil {
+		response.Error(w, r, http.StatusInternalServerError, "INTERNAL_ERROR", "failed to commit: "+err.Error())
+		return
+	}
 
 	// --- On-chain registration via EntityIdentityRegistry ---
 	// Check contract availability first; return 503 if missing.
@@ -208,6 +231,8 @@ func (h *Handlers) RegisterEntity(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 		if allMissing && !anyDeployed {
+			_ = operatoraudit.NewWriter(h.DB).MarkChainResult(r.Context(), auditRowID, "FAILED",
+				" on_chain=chain_contracts_unavailable")
 			response.Error(w, r, http.StatusServiceUnavailable, "CHAIN_CONTRACT_UNAVAILABLE",
 				"no governance contracts deployed on chain")
 			return
@@ -262,6 +287,19 @@ func (h *Handlers) RegisterEntity(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
+	// Transition the audit row REQUESTED -> SUCCEEDED/FAILED with the chain
+	// outcome. The REQUESTED row was committed with the mutation, so the trail
+	// is never lost even if this update fails (it is logged loudly).
+	chainSuffix := " on_chain=" + onChainStatus
+	if txHash != "" {
+		chainSuffix += " tx=" + txHash
+	}
+	if onChainStatus == "anchored" {
+		_ = operatoraudit.NewWriter(h.DB).MarkChainResult(r.Context(), auditRowID, "SUCCEEDED", chainSuffix)
+	} else {
+		_ = operatoraudit.NewWriter(h.DB).MarkChainResult(r.Context(), auditRowID, "FAILED", chainSuffix)
+	}
+
 	response.Success(w, r, map[string]interface{}{
 		"entity_type":     payload.EntityType,
 		"entity_id":       payload.EntityID,
@@ -289,8 +327,18 @@ func (h *Handlers) RevokeEntity(w http.ResponseWriter, r *http.Request) {
 		body.Reason = "manual revocation"
 	}
 
+	// Same-transaction audit (PRE-CPDL-AUDIT-04): the revoke UPDATE and its
+	// REQUESTED audit row commit atomically; the chain outcome is then
+	// transitioned to SUCCEEDED/FAILED via MarkChainResult.
+	tx, err := h.DB.BeginTx(r.Context(), nil)
+	if err != nil {
+		response.Error(w, r, http.StatusInternalServerError, "INTERNAL_ERROR", "failed to begin tx: "+err.Error())
+		return
+	}
+	defer func() { _ = tx.Rollback() }()
+
 	// Try revoking as vehicle first.
-	result, err := h.DB.ExecContext(r.Context(), `
+	result, err := tx.ExecContext(r.Context(), `
 		UPDATE vehicles SET status = 'REVOKED' WHERE vehicle_id = ? AND status != 'REVOKED'
 	`, entityID)
 	if err != nil {
@@ -301,7 +349,7 @@ func (h *Handlers) RevokeEntity(w http.ResponseWriter, r *http.Request) {
 
 	if rows == 0 {
 		// Try gateway.
-		result, err = h.DB.ExecContext(r.Context(), `
+		result, err = tx.ExecContext(r.Context(), `
 			UPDATE gateways SET status = 'REVOKED' WHERE gateway_id = ? AND status != 'REVOKED'
 		`, entityID)
 		if err != nil {
@@ -316,12 +364,25 @@ func (h *Handlers) RevokeEntity(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Write audit log.
-	h.DB.ExecContext(r.Context(), `
-		INSERT INTO operator_audit_logs
-			(action, status, target_id, reason, request_path, created_at)
-		VALUES ('entity.revoked', 'success', ?, ?, '/api/v1/governance/revoke', NOW())
-	`, entityID, body.Reason)
+	// Write audit log (REQUESTED; chain outcome appended below).
+	auditRowID, aErr := operatoraudit.NewWriter(h.DB).RecordChainInTx(r.Context(), tx, operatoraudit.AuditEntry{
+		Action:      "entity.revoked",
+		TargetType:  "entity",
+		TargetID:    entityID,
+		Reason:      body.Reason,
+		RequestPath: "/api/v1/governance/revoke",
+	}, operatorAuditPrincipal(r))
+	if aErr != nil {
+		slog.Error("operator audit failed in entity revoke tx",
+			"entity_id", entityID, "error", aErr.Error())
+		response.Error(w, r, http.StatusInternalServerError, "AUDIT_WRITE_FAILED",
+			"entity not revoked because its audit record failed: "+aErr.Error())
+		return
+	}
+	if err := tx.Commit(); err != nil {
+		response.Error(w, r, http.StatusInternalServerError, "INTERNAL_ERROR", "failed to commit: "+err.Error())
+		return
+	}
 
 	// --- On-chain revocation via EntityIdentityRegistry ---
 	onChainStatus := "skipped"
@@ -339,6 +400,16 @@ func (h *Handlers) RevokeEntity(w http.ResponseWriter, r *http.Request) {
 			txHash = receipt.Hash
 			slog.Info("governance: entity revoked on-chain", "entity_id", entityID, "tx", txHash)
 		}
+	}
+
+	chainSuffix := " on_chain=" + onChainStatus
+	if txHash != "" {
+		chainSuffix += " tx=" + txHash
+	}
+	if onChainStatus == "anchored" {
+		_ = operatoraudit.NewWriter(h.DB).MarkChainResult(r.Context(), auditRowID, "SUCCEEDED", chainSuffix)
+	} else {
+		_ = operatoraudit.NewWriter(h.DB).MarkChainResult(r.Context(), auditRowID, "FAILED", chainSuffix)
 	}
 
 	response.Success(w, r, map[string]interface{}{
@@ -371,7 +442,16 @@ func (h *Handlers) RevokeAuthorization(w http.ResponseWriter, r *http.Request) {
 		if revokeReason == "" {
 			revokeReason = "operator_revoked"
 		}
-		result, err := h.DB.ExecContext(r.Context(), `
+		// Same-transaction audit (PRE-CPDL-AUDIT-04): the revoke UPDATE and its
+		// REQUESTED audit row commit atomically; the chain outcome is then
+		// transitioned to SUCCEEDED/FAILED.
+		tx, err := h.DB.BeginTx(r.Context(), nil)
+		if err != nil {
+			response.Error(w, r, http.StatusInternalServerError, "INTERNAL_ERROR", "failed to begin tx: "+err.Error())
+			return
+		}
+		defer func() { _ = tx.Rollback() }()
+		result, err := tx.ExecContext(r.Context(), `
 			UPDATE vehicle_gateway_bindings
 			SET status = 'REVOKED', revoked_at = NOW(), revoked_reason = ?, updated_at = NOW()
 			WHERE id = ? AND status != 'REVOKED'
@@ -387,26 +467,35 @@ func (h *Handlers) RevokeAuthorization(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
-		auditResult, auditErr := h.DB.ExecContext(r.Context(), `
-			INSERT INTO operator_audit_logs
-				(action, status, target_type, target_id, request_path, reason, created_at)
-			VALUES ('authorization.revoked', 'success', 'binding', ?, '/api/v1/governance/authorizations/revoke', ?, NOW())
-		`, authID, revokeReason)
-		auditEventID := ""
-		if auditErr == nil {
-			if id, idErr := auditResult.LastInsertId(); idErr == nil {
-				auditEventID = fmt.Sprintf("%d", id)
-			}
+		auditRowID, aErr := operatoraudit.NewWriter(h.DB).RecordChainInTx(r.Context(), tx, operatoraudit.AuditEntry{
+			Action:      "authorization.revoked",
+			TargetType:  "binding",
+			TargetID:    authID,
+			Reason:      revokeReason,
+			RequestPath: "/api/v1/governance/authorizations/revoke",
+		}, operatorAuditPrincipal(r))
+		if aErr != nil {
+			slog.Error("operator audit failed in authorization revoke tx",
+				"auth_id", authID, "error", aErr.Error())
+			response.Error(w, r, http.StatusInternalServerError, "AUDIT_WRITE_FAILED",
+				"authorization not revoked because its audit record failed: "+aErr.Error())
+			return
 		}
 		// Link the audit event back to the binding row.
-		if auditEventID != "" {
-			h.DB.ExecContext(r.Context(), `
-				UPDATE vehicle_gateway_bindings SET audit_event_id = ? WHERE id = ?
-			`, auditEventID, bindingID)
+		if _, lErr := tx.ExecContext(r.Context(), `
+			UPDATE vehicle_gateway_bindings SET audit_event_id = ? WHERE id = ?
+		`, auditRowID, bindingID); lErr != nil {
+			slog.Warn("governance: link audit_event_id to binding failed",
+				"binding_id", bindingID, "error", lErr.Error())
+		}
+		if err := tx.Commit(); err != nil {
+			response.Error(w, r, http.StatusInternalServerError, "INTERNAL_ERROR", "failed to commit: "+err.Error())
+			return
 		}
 
 		// --- On-chain revocation anchor ---
 		onChainStatus := "skipped"
+		var txHash string
 		if h.ChainRegistry != nil {
 			receipt, err := h.ChainRegistry.RevokeEntity(r.Context(), authID, "authorization revoked")
 			if err != nil {
@@ -417,8 +506,18 @@ func (h *Handlers) RevokeAuthorization(w http.ResponseWriter, r *http.Request) {
 				onChainStatus = "reverted"
 			} else {
 				onChainStatus = "anchored"
+				txHash = receipt.Hash
 				slog.Info("governance: authorization revoked on-chain", "auth_id", authID, "tx", receipt.Hash)
 			}
+		}
+		chainSuffix := " on_chain=" + onChainStatus
+		if txHash != "" {
+			chainSuffix += " tx=" + txHash
+		}
+		if onChainStatus == "anchored" {
+			_ = operatoraudit.NewWriter(h.DB).MarkChainResult(r.Context(), auditRowID, "SUCCEEDED", chainSuffix)
+		} else {
+			_ = operatoraudit.NewWriter(h.DB).MarkChainResult(r.Context(), auditRowID, "FAILED", chainSuffix)
 		}
 
 		response.Success(w, r, map[string]interface{}{
@@ -430,7 +529,13 @@ func (h *Handlers) RevokeAuthorization(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// Try revoking a key grant.
-	result, err := h.DB.ExecContext(r.Context(), `
+	tx, err := h.DB.BeginTx(r.Context(), nil)
+	if err != nil {
+		response.Error(w, r, http.StatusInternalServerError, "INTERNAL_ERROR", "failed to begin tx: "+err.Error())
+		return
+	}
+	defer func() { _ = tx.Rollback() }()
+	result, err := tx.ExecContext(r.Context(), `
 		UPDATE ota_key_grants SET revoked = 1, status = 'revoked', updated_at = NOW()
 		WHERE key_grant_id = ? AND status = 'active'
 	`, authID)
@@ -440,14 +545,28 @@ func (h *Handlers) RevokeAuthorization(w http.ResponseWriter, r *http.Request) {
 	}
 	rows, _ := result.RowsAffected()
 	if rows > 0 {
-		h.DB.ExecContext(r.Context(), `
-			INSERT INTO operator_audit_logs
-				(action, status, target_type, target_id, request_path, created_at)
-			VALUES ('authorization.revoked', 'success', 'grant', ?, '/api/v1/governance/authorizations/revoke', NOW())
-		`, authID)
+		// Same-transaction audit: grant revoke + REQUESTED audit row atomically.
+		auditRowID, aErr := operatoraudit.NewWriter(h.DB).RecordChainInTx(r.Context(), tx, operatoraudit.AuditEntry{
+			Action:      "authorization.revoked",
+			TargetType:  "grant",
+			TargetID:    authID,
+			RequestPath: "/api/v1/governance/authorizations/revoke",
+		}, operatorAuditPrincipal(r))
+		if aErr != nil {
+			slog.Error("operator audit failed in key grant revoke tx",
+				"grant_id", authID, "error", aErr.Error())
+			response.Error(w, r, http.StatusInternalServerError, "AUDIT_WRITE_FAILED",
+				"grant not revoked because its audit record failed: "+aErr.Error())
+			return
+		}
+		if err := tx.Commit(); err != nil {
+			response.Error(w, r, http.StatusInternalServerError, "INTERNAL_ERROR", "failed to commit: "+err.Error())
+			return
+		}
 
 		// --- On-chain revocation anchor ---
 		onChainStatus := "skipped"
+		var txHash string
 		if h.ChainRegistry != nil {
 			receipt, err := h.ChainRegistry.RevokeEntity(r.Context(), authID, "key grant revoked")
 			if err != nil {
@@ -458,8 +577,18 @@ func (h *Handlers) RevokeAuthorization(w http.ResponseWriter, r *http.Request) {
 				onChainStatus = "reverted"
 			} else {
 				onChainStatus = "anchored"
+				txHash = receipt.Hash
 				slog.Info("governance: key grant revoked on-chain", "grant_id", authID, "tx", receipt.Hash)
 			}
+		}
+		chainSuffix := " on_chain=" + onChainStatus
+		if txHash != "" {
+			chainSuffix += " tx=" + txHash
+		}
+		if onChainStatus == "anchored" {
+			_ = operatoraudit.NewWriter(h.DB).MarkChainResult(r.Context(), auditRowID, "SUCCEEDED", chainSuffix)
+		} else {
+			_ = operatoraudit.NewWriter(h.DB).MarkChainResult(r.Context(), auditRowID, "FAILED", chainSuffix)
 		}
 
 		response.Success(w, r, map[string]interface{}{
@@ -469,23 +598,42 @@ func (h *Handlers) RevokeAuthorization(w http.ResponseWriter, r *http.Request) {
 		})
 		return
 	}
+	_ = tx.Rollback()
 
 	// Try updating user status.
 	var userID int64
 	_, parseErr2 := fmt.Sscanf(authID, "%d", &userID)
 	if parseErr2 == nil && userID > 0 {
-		_, err = h.DB.ExecContext(r.Context(), `
+		tx2, err := h.DB.BeginTx(r.Context(), nil)
+		if err != nil {
+			response.Error(w, r, http.StatusInternalServerError, "INTERNAL_ERROR", "failed to begin tx: "+err.Error())
+			return
+		}
+		defer func() { _ = tx2.Rollback() }()
+		_, err = tx2.ExecContext(r.Context(), `
 			UPDATE users SET status = 'REVOKED' WHERE id = ?
 		`, userID)
 		if err != nil {
 			response.Error(w, r, http.StatusInternalServerError, "INTERNAL_ERROR", "failed to revoke user: "+err.Error())
 			return
 		}
-		h.DB.ExecContext(r.Context(), `
-			INSERT INTO operator_audit_logs
-				(action, status, target_type, target_id, request_path, created_at)
-			VALUES ('authorization.revoked', 'success', 'user', ?, '/api/v1/governance/authorizations/revoke', NOW())
-		`, authID)
+		// Same-transaction audit: user revoke + audit row atomically.
+		if aErr := operatoraudit.NewWriter(h.DB).RecordInTx(r.Context(), tx2, operatoraudit.AuditEntry{
+			Action:      "authorization.revoked",
+			TargetType:  "user",
+			TargetID:    authID,
+			RequestPath: "/api/v1/governance/authorizations/revoke",
+		}, operatorAuditPrincipal(r)); aErr != nil {
+			slog.Error("operator audit failed in user revoke tx",
+				"user_id", userID, "error", aErr.Error())
+			response.Error(w, r, http.StatusInternalServerError, "AUDIT_WRITE_FAILED",
+				"user not revoked because its audit record failed: "+aErr.Error())
+			return
+		}
+		if err := tx2.Commit(); err != nil {
+			response.Error(w, r, http.StatusInternalServerError, "INTERNAL_ERROR", "failed to commit: "+err.Error())
+			return
+		}
 		response.Success(w, r, map[string]interface{}{
 			"authorization_id": authID,
 			"status":           "revoked",
