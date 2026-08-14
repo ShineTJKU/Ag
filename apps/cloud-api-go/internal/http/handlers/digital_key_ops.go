@@ -300,8 +300,9 @@ func (h *Handlers) RevokeDigitalKeyOpsGrant(w http.ResponseWriter, r *http.Reque
 		return
 	}
 	var payload struct {
-		RevokedBy string `json:"revoked_by"`
-		Reason    string `json:"reason"`
+		RevokedBy             string                `json:"revoked_by"`
+		Reason                string                `json:"reason"`
+		AuthorizationEnvelope *OperationRM2Envelope `json:"authorization_envelope,omitempty"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&payload); err != nil {
 		response.Error(w, r, http.StatusBadRequest, "VALIDATION_ERROR", "invalid request body")
@@ -312,6 +313,53 @@ func (h *Handlers) RevokeDigitalKeyOpsGrant(w http.ResponseWriter, r *http.Reque
 			"revoke requires a non-empty reason (soft delete)")
 		return
 	}
+
+	// ===== RM2-04P-WIRE (DECISION-B + scope ruling, PRE-CPDL-RBAC-03): DK
+	// revoke is a governed domain business action and MUST pass the single
+	// production AuthorizationHost BEFORE the irreversible grant soft-delete.
+	// DECISION-A's "admin/ops keep JWT/RBAC" exemption does NOT apply to a
+	// domain business action like revoking a Digital Key grant. The
+	// actor/resource (gateway/vehicle) are resolved from the grant record; the
+	// caller presents the signed RM2 SignedOperationEnvelope (DK_REVOKE,
+	// digital-key domain). A missing/malformed/unsigned envelope is BLOCKED
+	// (fail-closed), never a fabricated ALLOW; a DENY/FREEZE/BLOCKED fails
+	// closed and no grant row / evidence / audit side effect is written.
+	gateGW, gateVeh := "", ""
+	cur, lerr := h.DigitalKeyOpsSvc.GetGrantDetail(r.Context(), h.DB, grantID)
+	if lerr != nil {
+		if errors.Is(lerr, digitalkeyopssvc.ErrNotFound) {
+			response.Error(w, r, http.StatusNotFound, "NOT_FOUND", "digital key grant not found")
+			return
+		}
+		response.ErrorDetail(w, r, http.StatusServiceUnavailable, "BLOCKED",
+			"dk revoke authorization unavailable", "DEPENDENCY_UNAVAILABLE",
+			"cannot resolve grant gateway/vehicle for DK_REVOKE gate: "+lerr.Error())
+		return
+	}
+	gateGW, gateVeh = cur.GatewayID, cur.VehicleID
+	if gateGW == "" || gateVeh == "" {
+		response.ErrorDetail(w, r, http.StatusServiceUnavailable, "BLOCKED",
+			"dk revoke authorization unavailable", "DEPENDENCY_UNAVAILABLE",
+			"cannot resolve grant gateway/vehicle for DK_REVOKE gate")
+		return
+	}
+	authRes, authErr := h.authorizeOperation(
+		r.Context(),
+		operationIDFromWire(keyGrantEnvelopeOpID(payload.AuthorizationEnvelope)),
+		authorization.ActionDKRevoke,
+		gateGW, gateVeh, "digital_key",
+		payload.AuthorizationEnvelope,
+	)
+	if authErr != nil {
+		slog.Error("dk revoke typed authorization error", "err", authErr.Error())
+		response.ErrorDetail(w, r, http.StatusServiceUnavailable, "BLOCKED",
+			"dk revoke authorization unavailable", "DEPENDENCY_UNAVAILABLE", authErr.Error())
+		return
+	}
+	if writeAuthorizationFailure(w, r, authRes) {
+		return
+	}
+
 	gd, err := h.DigitalKeyOpsSvc.RevokeGrant(r.Context(), h.DB, grantID, payload.RevokedBy, payload.Reason)
 	if err != nil {
 		writeDigitalKeyOpsError(w, r, err)

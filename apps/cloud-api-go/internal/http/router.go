@@ -123,122 +123,129 @@ func NewRouter(h *handlers.Handlers, chainRegistry *besu.Registry, outboxWorker 
 
 			// Runtime matrix and release-candidate console pages.
 			r.Get("/runtime/matrix", h.RuntimeMatrix)
-			r.Get("/v2x/candidates", h.GetV2XCandidates)
-			r.Post("/v2x/candidates/clear", h.ClearV2XCandidates)
+			r.Get("/v2x/candidates", middleware.RequirePermission("v2x:read")(nethttp.HandlerFunc(h.GetV2XCandidates)).ServeHTTP)
+			r.Post("/v2x/candidates/clear", middleware.RequirePermission("v2x:manage")(nethttp.HandlerFunc(h.ClearV2XCandidates)).ServeHTTP)
 			// P2-5: V2X entity reputation view (server-authoritative, NOT
 			// blockchain node ratings). Exposes the v2x_reputation table.
-			r.Get("/v2x/reputation", h.ListV2XReputation)
-			r.Get("/digital-key/status", h.DigitalKeyStatus)
+			r.Get("/v2x/reputation", middleware.RequirePermission("v2x:read")(nethttp.HandlerFunc(h.ListV2XReputation)).ServeHTTP)
+			r.Get("/digital-key/status", middleware.RequirePermission("digital-key:read")(nethttp.HandlerFunc(h.DigitalKeyStatus)).ServeHTTP)
 			r.Get("/deployment/status", h.DeploymentStatus)
 
 			// P0-3: Digital Key authorizations are server-authoritative. The
 			// Gateway digital-key/request handler consumes them via the gateway
 			// profile snapshot; these endpoints let operators issue / revoke /
 			// list authorizations without hand-editing SQL.
-			r.Post("/digital-key/authorizations", h.CreateDigitalKeyAuthorization)
-			r.Get("/digital-key/authorizations", h.ListDigitalKeyAuthorizations)
-			r.Post("/digital-key/authorizations/{key_id}/revoke", h.RevokeDigitalKeyAuthorization)
-			r.Post("/digital-key/offline-lease/issue", h.IssueOfflineDKLease)
-			r.Post("/digital-key/offline-lease/reconcile", h.ReconcileOfflineDK) // RM2-08H reconnect reconciliation HTTP surface
+			// PRE-CPDL-RBAC-03: issue = digital-key:operate, revoke =
+			// digital-key:revoke, list = digital-key:read.
+			r.Post("/digital-key/authorizations", middleware.RequirePermission("digital-key:operate")(nethttp.HandlerFunc(h.CreateDigitalKeyAuthorization)).ServeHTTP)
+			r.Get("/digital-key/authorizations", middleware.RequirePermission("digital-key:read")(nethttp.HandlerFunc(h.ListDigitalKeyAuthorizations)).ServeHTTP)
+			r.Post("/digital-key/authorizations/{key_id}/revoke", middleware.RequirePermission("digital-key:revoke")(nethttp.HandlerFunc(h.RevokeDigitalKeyAuthorization)).ServeHTTP)
+			r.Post("/digital-key/offline-lease/issue", middleware.RequirePermission("digital-key:operate")(nethttp.HandlerFunc(h.IssueOfflineDKLease)).ServeHTTP)
+			r.Post("/digital-key/offline-lease/reconcile", middleware.RequirePermission("digital-key:operate")(nethttp.HandlerFunc(h.ReconcileOfflineDK)).ServeHTTP) // RM2-08H reconnect reconciliation HTTP surface
 
 			// OTA protected routes (admin operations)
 			r.Route("/ota/releases", func(r chi.Router) {
-				r.Post("/upload", h.UploadRelease)
-				r.Get("/", h.ListReleases)
-				r.Get("/{release_id}", h.GetRelease)
-				r.Get("/{release_id}/chunks", h.ListReleaseChunks)
+				r.Post("/upload", middleware.RequirePermission("ota:upload")(nethttp.HandlerFunc(h.UploadRelease)).ServeHTTP)
+				r.Get("/", middleware.RequirePermission("ota:read")(nethttp.HandlerFunc(h.ListReleases)).ServeHTTP)
+				r.Get("/{release_id}", middleware.RequirePermission("ota:read")(nethttp.HandlerFunc(h.GetRelease)).ServeHTTP)
+				r.Get("/{release_id}/chunks", middleware.RequirePermission("ota:read")(nethttp.HandlerFunc(h.ListReleaseChunks)).ServeHTTP)
 				r.Post("/{release_id}/publish", middleware.RequirePermission("ota:publish")(nethttp.HandlerFunc(h.PublishRelease)).ServeHTTP)
 				r.Post("/{release_id}/revoke", middleware.RequirePermission("ota:revoke")(nethttp.HandlerFunc(h.RevokeRelease)).ServeHTTP)
 				r.Post("/{release_id}/anchor", middleware.RequirePermission("ota:anchor")(nethttp.HandlerFunc(h.AnchorRelease)).ServeHTTP)
-				r.Delete("/{release_id}", h.DeleteRelease)
+				r.Delete("/{release_id}", middleware.RequirePermission("ota:manage")(nethttp.HandlerFunc(h.DeleteRelease)).ServeHTTP)
 			})
 
 			// OTA access grants & campaigns (outside /releases)
-			r.Post("/ota/suppliers", h.RegisterSupplier)
-			r.Post("/ota/oem/approvers", h.RegisterOEMApprover)
-			r.Post("/ota/ecus", h.RegisterVehicleECU)
-			r.Post("/ota/permits/pre-state", h.RecordVehiclePreState)
-			r.Post("/ota/permits/issue", h.IssueOTAPermit)
-			r.Post("/ota/access-grants", h.CreateAccessGrant)
-			r.Get("/ota/campaigns", h.ListCampaigns)
-			r.Post("/ota/campaigns", h.CreateCampaign)
-			r.Get("/ota/campaigns/{campaignId}", h.GetCampaign)
-			r.Post("/ota/campaigns/{campaignId}/start", h.StartCampaign)
-			r.Post("/ota/campaigns/{campaignId}/pause", h.PauseCampaign)
-			r.Post("/ota/campaigns/{campaignId}/revoke", h.RevokeCampaign)
+			// PRE-CPDL-RBAC-03: lifecycle writes = ota:manage, reads = ota:read.
+			r.Post("/ota/suppliers", middleware.RequirePermission("ota:manage")(nethttp.HandlerFunc(h.RegisterSupplier)).ServeHTTP)
+			r.Post("/ota/oem/approvers", middleware.RequirePermission("ota:manage")(nethttp.HandlerFunc(h.RegisterOEMApprover)).ServeHTTP)
+			r.Post("/ota/ecus", middleware.RequirePermission("ota:manage")(nethttp.HandlerFunc(h.RegisterVehicleECU)).ServeHTTP)
+			r.Post("/ota/permits/pre-state", middleware.RequirePermission("ota:manage")(nethttp.HandlerFunc(h.RecordVehiclePreState)).ServeHTTP)
+			r.Post("/ota/permits/issue", middleware.RequirePermission("ota:manage")(nethttp.HandlerFunc(h.IssueOTAPermit)).ServeHTTP)
+			r.Post("/ota/access-grants", middleware.RequirePermission("ota:manage")(nethttp.HandlerFunc(h.CreateAccessGrant)).ServeHTTP)
+			r.Get("/ota/campaigns", middleware.RequirePermission("ota:read")(nethttp.HandlerFunc(h.ListCampaigns)).ServeHTTP)
+			r.Post("/ota/campaigns", middleware.RequirePermission("ota:manage")(nethttp.HandlerFunc(h.CreateCampaign)).ServeHTTP)
+			r.Get("/ota/campaigns/{campaignId}", middleware.RequirePermission("ota:read")(nethttp.HandlerFunc(h.GetCampaign)).ServeHTTP)
+			r.Post("/ota/campaigns/{campaignId}/start", middleware.RequirePermission("ota:manage")(nethttp.HandlerFunc(h.StartCampaign)).ServeHTTP)
+			r.Post("/ota/campaigns/{campaignId}/pause", middleware.RequirePermission("ota:manage")(nethttp.HandlerFunc(h.PauseCampaign)).ServeHTTP)
+			r.Post("/ota/campaigns/{campaignId}/revoke", middleware.RequirePermission("ota:manage")(nethttp.HandlerFunc(h.RevokeCampaign)).ServeHTTP)
 
 			// Evidence routes (event creation is public for Gateway; read/admin are protected)
+			// PRE-CPDL-RBAC-03: reads + verify-only = evidence:read, mutations = evidence:write.
 			r.Route("/evidence", func(r chi.Router) {
-				r.Get("/status", h.GetEvidenceStatus)
-				r.Get("/events", h.ListEvidenceEvents)
-				r.Get("/events/{evidence_id}", h.GetEvidenceEvent)
-				r.Get("/batches", h.ListEvidenceBatches)
-				r.Get("/pending", h.ListPendingEvidence)
-				r.Post("/verify-chain", h.VerifyEvidenceChain)
-				r.Post("/anchor", h.AnchorEvidence)
-				r.Post("/batch-anchor", h.BatchAnchor)
-				r.Post("/recover-pending", h.RecoverPending)
-				r.Post("/tamper-check", h.TamperCheck)
+				r.Get("/status", middleware.RequirePermission("evidence:read")(nethttp.HandlerFunc(h.GetEvidenceStatus)).ServeHTTP)
+				r.Get("/events", middleware.RequirePermission("evidence:read")(nethttp.HandlerFunc(h.ListEvidenceEvents)).ServeHTTP)
+				r.Get("/events/{evidence_id}", middleware.RequirePermission("evidence:read")(nethttp.HandlerFunc(h.GetEvidenceEvent)).ServeHTTP)
+				r.Get("/batches", middleware.RequirePermission("evidence:read")(nethttp.HandlerFunc(h.ListEvidenceBatches)).ServeHTTP)
+				r.Get("/pending", middleware.RequirePermission("evidence:read")(nethttp.HandlerFunc(h.ListPendingEvidence)).ServeHTTP)
+				r.Post("/verify-chain", middleware.RequirePermission("evidence:read")(nethttp.HandlerFunc(h.VerifyEvidenceChain)).ServeHTTP)
+				r.Post("/anchor", middleware.RequirePermission("evidence:write")(nethttp.HandlerFunc(h.AnchorEvidence)).ServeHTTP)
+				r.Post("/batch-anchor", middleware.RequirePermission("evidence:write")(nethttp.HandlerFunc(h.BatchAnchor)).ServeHTTP)
+				r.Post("/recover-pending", middleware.RequirePermission("evidence:write")(nethttp.HandlerFunc(h.RecoverPending)).ServeHTTP)
+				r.Post("/tamper-check", middleware.RequirePermission("evidence:read")(nethttp.HandlerFunc(h.TamperCheck)).ServeHTTP)
 
 				// Merkle Tree batch integrity verification (Phase E3).
 				// These close the off-chain root + per-event proof verification
 				// loop for new batches, and report IsLegacy=true for old batches.
-				r.Post("/batches/{batchId}/verify-integrity", h.VerifyBatchIntegrity)
-				r.Get("/batches/{batchId}/events/{evidenceId}/merkle-proof", h.GetMerkleProof)
-				r.Post("/batches/{batchId}/events/{evidenceId}/verify-proof", h.VerifyEventProof)
+				r.Post("/batches/{batchId}/verify-integrity", middleware.RequirePermission("evidence:read")(nethttp.HandlerFunc(h.VerifyBatchIntegrity)).ServeHTTP)
+				r.Get("/batches/{batchId}/events/{evidenceId}/merkle-proof", middleware.RequirePermission("evidence:read")(nethttp.HandlerFunc(h.GetMerkleProof)).ServeHTTP)
+				r.Post("/batches/{batchId}/events/{evidenceId}/verify-proof", middleware.RequirePermission("evidence:read")(nethttp.HandlerFunc(h.VerifyEventProof)).ServeHTTP)
 			})
 
 			// Governance routes
+			// PRE-CPDL-RBAC-03: reads = governance:read, identity reads =
+			// identity:read, audit reads = audit:read, mutations = governance:write,
+			// binding/authorization revoke = binding:revoke.
 			r.Route("/governance", func(r chi.Router) {
-				r.Get("/audit", h.ListAuditLogs)
-				r.Post("/audit", h.CreateAuditLog)
+				r.Get("/audit", middleware.RequirePermission("audit:read")(nethttp.HandlerFunc(h.ListAuditLogs)).ServeHTTP)
+				r.Post("/audit", middleware.RequirePermission("governance:write")(nethttp.HandlerFunc(h.CreateAuditLog)).ServeHTTP)
 
 				// Entities
-				r.Get("/entities", h.ListGovernanceEntities)
-				r.Post("/entities/register", h.RegisterEntity)
-				r.Post("/entities/{id}/revoke", h.RevokeEntity)
+				r.Get("/entities", middleware.RequirePermission("governance:read")(nethttp.HandlerFunc(h.ListGovernanceEntities)).ServeHTTP)
+				r.Post("/entities/register", middleware.RequirePermission("governance:write")(nethttp.HandlerFunc(h.RegisterEntity)).ServeHTTP)
+				r.Post("/entities/{id}/revoke", middleware.RequirePermission("governance:write")(nethttp.HandlerFunc(h.RevokeEntity)).ServeHTTP)
 
 				// Identities
-				r.Get("/identities", h.ListIdentities)
-				r.Get("/identities/{entityId}", h.GetIdentity)
+				r.Get("/identities", middleware.RequirePermission("identity:read")(nethttp.HandlerFunc(h.ListIdentities)).ServeHTTP)
+				r.Get("/identities/{entityId}", middleware.RequirePermission("identity:read")(nethttp.HandlerFunc(h.GetIdentity)).ServeHTTP)
 
 				// Trusted nodes
-				r.Get("/trusted-nodes", h.ListTrustedNodes)
+				r.Get("/trusted-nodes", middleware.RequirePermission("governance:read")(nethttp.HandlerFunc(h.ListTrustedNodes)).ServeHTTP)
 
 				// Authorizations
-				r.Get("/authorizations", h.ListAuthorizations)
-				r.Get("/authorizations/expiring", h.ListAuthorizationsExpiring)
-				r.Get("/authorizations/{grantId}", h.GetAuthorization)
-				r.Post("/authorizations/{id}/revoke", h.RevokeAuthorization)
+				r.Get("/authorizations", middleware.RequirePermission("governance:read")(nethttp.HandlerFunc(h.ListAuthorizations)).ServeHTTP)
+				r.Get("/authorizations/expiring", middleware.RequirePermission("governance:read")(nethttp.HandlerFunc(h.ListAuthorizationsExpiring)).ServeHTTP)
+				r.Get("/authorizations/{grantId}", middleware.RequirePermission("governance:read")(nethttp.HandlerFunc(h.GetAuthorization)).ServeHTTP)
+				r.Post("/authorizations/{id}/revoke", middleware.RequirePermission("binding:revoke")(nethttp.HandlerFunc(h.RevokeAuthorization)).ServeHTTP)
 
 				// Revocations
-				r.Get("/revocations", h.ListRevocations)
+				r.Get("/revocations", middleware.RequirePermission("governance:read")(nethttp.HandlerFunc(h.ListRevocations)).ServeHTTP)
 
 				// Trust view
-				r.Get("/trust-view", h.GetTrustView)
+				r.Get("/trust-view", middleware.RequirePermission("governance:read")(nethttp.HandlerFunc(h.GetTrustView)).ServeHTTP)
 
 				// P2-5: TrustEvents audit table (migration up42). Exposes the
 				// dedicated trust_events audit rows written by the V2X and
 				// Digital Key workers. The Web Console must use this endpoint
 				// for reputation-transition views rather than scraping
 				// evidence_events.
-				r.Get("/trust-events", h.ListTrustEvents)
-				r.Get("/trust-events/{subject_id}", h.GetTrustEventsBySubject)
+				r.Get("/trust-events", middleware.RequirePermission("audit:read")(nethttp.HandlerFunc(h.ListTrustEvents)).ServeHTTP)
+				r.Get("/trust-events/{subject_id}", middleware.RequirePermission("audit:read")(nethttp.HandlerFunc(h.GetTrustEventsBySubject)).ServeHTTP)
 
 				// Publisher / Vehicle authorization
-				r.Post("/publishers/authorize", h.AuthorizePublisher)
-				r.Post("/vehicles/authorize", h.AuthorizeVehicle)
+				r.Post("/publishers/authorize", middleware.RequirePermission("governance:write")(nethttp.HandlerFunc(h.AuthorizePublisher)).ServeHTTP)
+				r.Post("/vehicles/authorize", middleware.RequirePermission("governance:write")(nethttp.HandlerFunc(h.AuthorizeVehicle)).ServeHTTP)
 			})
 
 			r.Route("/audit", func(r chi.Router) {
-				r.Get("/user-operations", h.ListUserOperationAuditLogs)
+				r.Get("/user-operations", middleware.RequirePermission("audit:read")(nethttp.HandlerFunc(h.ListUserOperationAuditLogs)).ServeHTTP)
 				// P0 backend aggregation: unified audit timeline. Replaces the
 				// frontend's parallel scrape of operator-audit / evidence /
 				// trust / governance APIs with a single backend-driven timeline.
-				r.Get("/unified", h.GetUnifiedAudit)
+				r.Get("/unified", middleware.RequirePermission("audit:read")(nethttp.HandlerFunc(h.GetUnifiedAudit)).ServeHTTP)
 				// P0 backend aggregation: authoritative AUD-01..AUD-16 status +
 				// release-gate summary. Frontend MUST NOT hardcode AUD status.
-				r.Get("/aud-status", h.GetAudStatus)
+				r.Get("/aud-status", middleware.RequirePermission("audit:read")(nethttp.HandlerFunc(h.GetAudStatus)).ServeHTTP)
 			})
 
 			// ---- Operations console aggregation (P0) ----
@@ -264,20 +271,20 @@ func NewRouter(h *handlers.Handlers, chainRegistry *besu.Registry, outboxWorker 
 			// simulator, storage) return NOT_CHECKED rather than fake PASS.
 			// If campaign_id is supplied, results are persisted to
 			// ota_install_tasks.precheck_result_json.
-			r.Post("/ota/campaigns/precheck", h.PrecheckCampaign)
+			r.Post("/ota/campaigns/precheck", middleware.RequirePermission("ota:manage")(nethttp.HandlerFunc(h.PrecheckCampaign)).ServeHTTP)
 
 			// OTA campaign ops-detail / tasks: real aggregation backed by the
 			// ota_install_tasks table (migration up46). ANCHORED honesty enforced —
 			// anchor_status=ANCHORED with empty tx_hash or block_number<=0 is
 			// downgraded to PENDING_RECEIPT in the response.
-			r.Get("/ota/campaigns/{campaignId}/ops-detail", h.GetCampaignOpsDetail)
-			r.Get("/ota/campaigns/{campaignId}/tasks", h.ListCampaignTasks)
+			r.Get("/ota/campaigns/{campaignId}/ops-detail", middleware.RequirePermission("ota:read")(nethttp.HandlerFunc(h.GetCampaignOpsDetail)).ServeHTTP)
+			r.Get("/ota/campaigns/{campaignId}/tasks", middleware.RequirePermission("ota:read")(nethttp.HandlerFunc(h.ListCampaignTasks)).ServeHTTP)
 
 			// OTA campaign actions: START / PAUSE / RESUME / RETRY_FAILED / REVOKE /
 			// CLOSE. REVOKE requires a reason. RETRY_FAILED only acts on
 			// INSTALL_FAILED tasks. CLOSE requires all tasks to be terminal.
 			// All actions write operator audit logs.
-			r.Post("/ota/campaigns/{campaignId}/actions", h.PostCampaignAction)
+			r.Post("/ota/campaigns/{campaignId}/actions", middleware.RequirePermission("ota:manage")(nethttp.HandlerFunc(h.PostCampaignAction)).ServeHTTP)
 
 			// ---- Digital Key ops (P0 — independent lifecycle, NOT parasitic on
 			// ota_key_grants). Replaces the anti-pattern of trusting client-payload
@@ -285,16 +292,16 @@ func NewRouter(h *handlers.Handlers, chainRegistry *besu.Registry, outboxWorker 
 			// authorization facts are server-authoritative from DB. ANCHORED
 			// honesty enforced in digitalkeyopssvc. ----
 			r.Route("/digital-key/ops", func(r chi.Router) {
-				r.Get("/requests", h.ListDigitalKeyOpsRequests)
-				r.Post("/requests", h.CreateDigitalKeyOpsRequest)
-				r.Get("/requests/{request_id}", h.GetDigitalKeyOpsRequest)
-				r.Post("/requests/{request_id}/decision", h.DecideDigitalKeyOpsRequest)
+				r.Get("/requests", middleware.RequirePermission("digital-key:read")(nethttp.HandlerFunc(h.ListDigitalKeyOpsRequests)).ServeHTTP)
+				r.Post("/requests", middleware.RequirePermission("digital-key:operate")(nethttp.HandlerFunc(h.CreateDigitalKeyOpsRequest)).ServeHTTP)
+				r.Get("/requests/{request_id}", middleware.RequirePermission("digital-key:read")(nethttp.HandlerFunc(h.GetDigitalKeyOpsRequest)).ServeHTTP)
+				r.Post("/requests/{request_id}/decision", middleware.RequirePermission("digital-key:operate")(nethttp.HandlerFunc(h.DecideDigitalKeyOpsRequest)).ServeHTTP)
 
-				r.Get("/grants", h.ListDigitalKeyOpsGrants)
-				r.Get("/grants/{grant_id}", h.GetDigitalKeyOpsGrant)
-				r.Post("/grants/{grant_id}/revoke", h.RevokeDigitalKeyOpsGrant)
+				r.Get("/grants", middleware.RequirePermission("digital-key:read")(nethttp.HandlerFunc(h.ListDigitalKeyOpsGrants)).ServeHTTP)
+				r.Get("/grants/{grant_id}", middleware.RequirePermission("digital-key:read")(nethttp.HandlerFunc(h.GetDigitalKeyOpsGrant)).ServeHTTP)
+				r.Post("/grants/{grant_id}/revoke", middleware.RequirePermission("digital-key:revoke")(nethttp.HandlerFunc(h.RevokeDigitalKeyOpsGrant)).ServeHTTP)
 
-				r.Get("/audit-timeline", h.GetDigitalKeyOpsAuditTimeline)
+				r.Get("/audit-timeline", middleware.RequirePermission("audit:read")(nethttp.HandlerFunc(h.GetDigitalKeyOpsAuditTimeline)).ServeHTTP)
 			})
 
 			// ---- V2X ops (P0 — candidate / support / decision / reputation /
@@ -303,14 +310,14 @@ func NewRouter(h *handlers.Handlers, chainRegistry *besu.Registry, outboxWorker 
 			// only V2X business entity reputation. ANCHORED honesty enforced in
 			// v2xopssvc. ----
 			r.Route("/v2x/ops", func(r chi.Router) {
-				r.Get("/candidates", h.ListV2XOpsCandidates)
-				r.Post("/candidates", h.PostV2XOpsIngestCandidate)
-				r.Get("/candidates/{candidate_id}", h.GetV2XOpsCandidate)
-				r.Post("/candidates/{candidate_id}/action", h.PostV2XOpsCandidateAction)
-				r.Post("/candidates/{candidate_id}/support", h.PostV2XOpsCandidateSupport)
+				r.Get("/candidates", middleware.RequirePermission("v2x:read")(nethttp.HandlerFunc(h.ListV2XOpsCandidates)).ServeHTTP)
+				r.Post("/candidates", middleware.RequirePermission("v2x:manage")(nethttp.HandlerFunc(h.PostV2XOpsIngestCandidate)).ServeHTTP)
+				r.Get("/candidates/{candidate_id}", middleware.RequirePermission("v2x:read")(nethttp.HandlerFunc(h.GetV2XOpsCandidate)).ServeHTTP)
+				r.Post("/candidates/{candidate_id}/action", middleware.RequirePermission("v2x:manage")(nethttp.HandlerFunc(h.PostV2XOpsCandidateAction)).ServeHTTP)
+				r.Post("/candidates/{candidate_id}/support", middleware.RequirePermission("v2x:manage")(nethttp.HandlerFunc(h.PostV2XOpsCandidateSupport)).ServeHTTP)
 
-				r.Get("/events", h.ListV2XOpsEvents)
-				r.Get("/reputation/{subject_id}", h.GetV2XOpsReputation)
+				r.Get("/events", middleware.RequirePermission("v2x:read")(nethttp.HandlerFunc(h.ListV2XOpsEvents)).ServeHTTP)
+				r.Get("/reputation/{subject_id}", middleware.RequirePermission("v2x:read")(nethttp.HandlerFunc(h.GetV2XOpsReputation)).ServeHTTP)
 			})
 
 			// ---- Governance reputation ops (P0 — unified business-entity
@@ -320,14 +327,14 @@ func NewRouter(h *handlers.Handlers, chainRegistry *besu.Registry, outboxWorker 
 			// enforced in reputationsvc. chain_checkpoint_status=NOT_CONFIGURED —
 			// no contract support yet; API never fabricates ANCHORED. ----
 			r.Route("/governance/ops", func(r chi.Router) {
-				r.Get("/reputation/{subject_id}", h.GetGovernanceReputation)
-				r.Get("/reputation-events", h.ListGovernanceReputationEvents)
-				r.Post("/reputation/{subject_id}/checkpoint", h.CreateGovernanceReputationCheckpoint)
-				r.Post("/reputation/{subject_id}/event", h.ApplyGovernanceReputationEvent)
-				r.Get("/reputation-checkpoints/{checkpoint_id}", h.GetGovernanceReputationCheckpoint)
+				r.Get("/reputation/{subject_id}", middleware.RequirePermission("governance:read")(nethttp.HandlerFunc(h.GetGovernanceReputation)).ServeHTTP)
+				r.Get("/reputation-events", middleware.RequirePermission("governance:read")(nethttp.HandlerFunc(h.ListGovernanceReputationEvents)).ServeHTTP)
+				r.Post("/reputation/{subject_id}/checkpoint", middleware.RequirePermission("governance:write")(nethttp.HandlerFunc(h.CreateGovernanceReputationCheckpoint)).ServeHTTP)
+				r.Post("/reputation/{subject_id}/event", middleware.RequirePermission("governance:write")(nethttp.HandlerFunc(h.ApplyGovernanceReputationEvent)).ServeHTTP)
+				r.Get("/reputation-checkpoints/{checkpoint_id}", middleware.RequirePermission("governance:read")(nethttp.HandlerFunc(h.GetGovernanceReputationCheckpoint)).ServeHTTP)
 				// Alias of /governance/trust-events at the /ops/ path for the
 				// aggregation-driven frontend.
-				r.Get("/trust-events", h.ListTrustEvents)
+				r.Get("/trust-events", middleware.RequirePermission("audit:read")(nethttp.HandlerFunc(h.ListTrustEvents)).ServeHTTP)
 			})
 
 			// Reports routes
@@ -358,20 +365,20 @@ func NewRouter(h *handlers.Handlers, chainRegistry *besu.Registry, outboxWorker 
 		r.Route("/control", func(r chi.Router) {
 			r.Post("/events", middleware.RequirePermission("identity:control")(nethttp.HandlerFunc(h.V2ControlEventIngress)).ServeHTTP)
 			r.Route("/subjects", func(r chi.Router) {
-				r.Get("/{id}", h.V2GetControlSubject)
+				r.Get("/{id}", middleware.RequirePermission("identity:read")(nethttp.HandlerFunc(h.V2GetControlSubject)).ServeHTTP)
 			})
 		})
 		r.Route("/subjects", func(r chi.Router) {
-			r.Get("/{id}/governance", h.V2GetGovernance)
-			r.Get("/{id}/capabilities", h.V2GetCapabilities)
-			r.Get("/{id}/eligibility", h.V2GetEligibility)
+			r.Get("/{id}/governance", middleware.RequirePermission("governance:read")(nethttp.HandlerFunc(h.V2GetGovernance)).ServeHTTP)
+			r.Get("/{id}/capabilities", middleware.RequirePermission("governance:read")(nethttp.HandlerFunc(h.V2GetCapabilities)).ServeHTTP)
+			r.Get("/{id}/eligibility", middleware.RequirePermission("governance:read")(nethttp.HandlerFunc(h.V2GetEligibility)).ServeHTTP)
 		})
 		r.Route("/authorizations", func(r chi.Router) {
-			r.Get("/{id}", h.V2GetAuthorization)
+			r.Get("/{id}", middleware.RequirePermission("governance:read")(nethttp.HandlerFunc(h.V2GetAuthorization)).ServeHTTP)
 		})
 		r.Route("/operations", func(r chi.Router) {
-			r.Get("/{operation_id}", h.V2GetOperation)
-			r.Get("/{operation_id}/audit-bundle", h.V2GetAuditBundle)
+			r.Get("/{operation_id}", middleware.RequirePermission("governance:read")(nethttp.HandlerFunc(h.V2GetOperation)).ServeHTTP)
+			r.Get("/{operation_id}/audit-bundle", middleware.RequirePermission("audit:read")(nethttp.HandlerFunc(h.V2GetAuditBundle)).ServeHTTP)
 		})
 	})
 
