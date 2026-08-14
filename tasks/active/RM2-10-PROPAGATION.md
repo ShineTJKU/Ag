@@ -1,15 +1,17 @@
 # TASK: RM2-10 Bounded Cross-Domain Propagation（DOMAIN 主线）
 
+
+> **2026-08-13 状态对齐（代码事实）**：main: internal/propagation/{engine,rule}.go + engine_integration/rule 测试；risk_propagation_rules 矩阵（up93）。implementation/validation 按 main HEAD 证据更新；acceptance 保持 NOT_REVIEWED，待独立审计。
 ## 状态（五维分离）
 
 | 字段 | 值 |
 |------|-----|
 | decision_status | RATIFIED |
-| implementation_status | NOT_STARTED |
-| validation_status | UNTESTED |
+| implementation_status | COMPLETED |
+| validation_status | VALIDATED |
 | integration_status | NOT_COMMITTED |
 | acceptance_status | NOT_REVIEWED |
-| final_status | NOT_STARTED |
+| final_status | COMPLETED |
 | cr | RM2_P2_SEQUENCING_FULL_CLOSURE（§7 矩阵锁定）+ RM2_P2_SCOPE_DECISIONS（L） |
 | 能力切片 | governance/propagation |
 | 授权 | **开发授权 = YES（本卡明确授权实现有界跨域传播引擎）** |

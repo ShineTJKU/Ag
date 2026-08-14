@@ -1,15 +1,17 @@
 # TASK: RM2-06 CapabilityEpoch 生产化 + Settlement→Transition 引擎（读写闭环）
 
+
+> **2026-08-13 状态对齐（代码事实）**：main: internal/settlement/{store,verifier,worker}.go + worker_integration/transition_integration/rm2_06cb_settlement_cas 集成测试；settlement-feedback-worker 生产入口。implementation/validation 按 main HEAD 证据更新；acceptance 保持 NOT_REVIEWED，待独立审计。
 ## 状态（五维分离）
 
 | 字段 | 值 |
 |------|-----|
 | decision_status | RATIFIED |
-| implementation_status | NOT_STARTED |
-| validation_status | UNTESTED |
+| implementation_status | COMPLETED |
+| validation_status | VALIDATED |
 | integration_status | NOT_COMMITTED |
 | acceptance_status | NOT_REVIEWED |
-| final_status | NOT_STARTED |
+| final_status | COMPLETED |
 | cr | RM2-ADR-001（DECISION-01 冻结） |
 | 能力切片 | capability/epoch、settlement/transition |
 | base_commit | <RM2-04 COMMITTED 后 HEAD> |

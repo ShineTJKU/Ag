@@ -1,15 +1,17 @@
 # TASK: RM2-06D Digital Key Feedback E2E（Settlement→Lease FROZEN→Next Unlock DENY）
 
+
+> **2026-08-13 状态对齐（代码事实）**：main: internal/statefeedback/{reader,capabilityport}.go + worker_dk_feedback 集成测试 + evidence/v29/v292-p0 worker-dk-statefeedback-deny；tools/e2e_dk_feedback_test.py。implementation/validation 按 main HEAD 证据更新；acceptance 保持 NOT_REVIEWED，待独立审计。
 ## 状态（五维分离）
 
 | 字段 | 值 |
 |------|-----|
 | decision_status | RATIFIED |
-| implementation_status | NOT_STARTED |
-| validation_status | UNTESTED |
+| implementation_status | COMPLETED |
+| validation_status | VALIDATED |
 | integration_status | NOT_COMMITTED |
 | acceptance_status | NOT_REVIEWED |
-| final_status | NOT_STARTED |
+| final_status | COMPLETED |
 | cr | RM2-ADR-001 |
 | 能力切片 | digitalkey/feedback-loop |
 | base_commit | <RM2-06 COMMITTED 后 HEAD> |

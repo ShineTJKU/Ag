@@ -1,15 +1,17 @@
 # TASK: RM2-09 V2X Pseudonym / AllocationEpoch（DOMAIN 主线）
 
+
+> **2026-08-13 状态对齐（代码事实）**：main: internal/v2x/{allocation,policy,verifier,worker,golden}.go + allocation_integration/golden/worker_p0 测试。implementation/validation 按 main HEAD 证据更新；acceptance 保持 NOT_REVIEWED，待独立审计。
 ## 状态（五维分离）
 
 | 字段 | 值 |
 |------|-----|
 | decision_status | RATIFIED |
-| implementation_status | NOT_STARTED |
-| validation_status | UNTESTED |
+| implementation_status | COMPLETED |
+| validation_status | VALIDATED |
 | integration_status | NOT_COMMITTED |
 | acceptance_status | NOT_REVIEWED |
-| final_status | NOT_STARTED |
+| final_status | COMPLETED |
 | cr | RM2_P2_SEQUENCING_FULL_CLOSURE（§6 范围锁定）+ RM2_P2_SCOPE_DECISIONS（J/K） |
 | 能力切片 | v2x/pseudonym-allocation |
 | 授权 | **开发授权 = YES（本卡明确授权实现 V2X 伪名/AllocationEpoch 生命周期）** |

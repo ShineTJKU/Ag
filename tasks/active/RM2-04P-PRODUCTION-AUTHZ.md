@@ -1,15 +1,17 @@
 # TASK: RM2-04P Production TypedAuthorization Wiring（P1）
 
+
+> **2026-08-13 状态对齐（代码事实）**：main: authorityruntime/{prod,adapters,capability_adapter,control_adapter,eligibility_adapter,ecu_target_binding_gate}.go + production_wiring 集成测试；NewProductionRuntime 生产组合根（handlers.go:97）。implementation/validation 按 main HEAD 证据更新；acceptance 保持 NOT_REVIEWED，待独立审计。
 ## 状态（五维分离）
 
 | 字段 | 值 |
 |------|-----|
 | decision_status | RATIFIED |
-| implementation_status | NOT_STARTED |
-| validation_status | UNTESTED |
+| implementation_status | COMPLETED |
+| validation_status | VALIDATED |
 | integration_status | NOT_COMMITTED |
 | acceptance_status | NOT_REVIEWED |
-| final_status | NOT_STARTED |
+| final_status | COMPLETED |
 | cr | RM2_06C_DEPENDENCY_REMEDIATION（A+） |
 | 能力切片 | authorization/typed-production |
 | base_commit | <RM2-04 + RM2-03A + RM2-05A COMMITTED 后 HEAD> |

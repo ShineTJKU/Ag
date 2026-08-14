@@ -1,15 +1,17 @@
 # TASK: RM2-06C OTA Feedback E2E（Settlement→SUSPEND→Next Auth DENY）
 
+
+> **2026-08-13 状态对齐（代码事实）**：main: cloud-api authorityruntime/feedback_ota.go + cloud-workers internal/ota/feedback_cas.go + statefeedback_nextgrant 集成测试；tools/e2e_ota_feedback_test.py。implementation/validation 按 main HEAD 证据更新；acceptance 保持 NOT_REVIEWED，待独立审计。
 ## 状态（五维分离）
 
 | 字段 | 值 |
 |------|-----|
 | decision_status | RATIFIED |
-| implementation_status | NOT_STARTED |
-| validation_status | UNTESTED |
+| implementation_status | COMPLETED |
+| validation_status | VALIDATED |
 | integration_status | NOT_COMMITTED |
 | acceptance_status | NOT_REVIEWED |
-| final_status | NOT_STARTED |
+| final_status | COMPLETED |
 | cr | RM2-ADR-001 |
 | 能力切片 | ota/feedback-loop |
 | base_commit | <RM2-06 COMMITTED 后 HEAD> |
