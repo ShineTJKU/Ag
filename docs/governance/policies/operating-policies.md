@@ -1,7 +1,8 @@
 # AegisDrive 操作铁律与状态语义
 
-Last updated: 2026-08-06
+Last updated: 2026-08-14
 权威规则文件。所有 Agent 在动代码前必须阅读本文件 + `boundary-contract.md`。
+治理关闭阶段另见 `RM2_GOVERNANCE_CLOSURE_POLICY.md`（CR-2026-0814-RM2-GOVERNANCE-CLOSURE 授权）。
 
 ## 一、十条铁律
 

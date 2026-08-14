@@ -19,6 +19,12 @@ Last updated: 2026-08-06
 | ADR-008 | 任务与证据目录置于仓库根 | 2026-08-06 | ACCEPTED | CR-002 |
 | ADR-009 | 四角色（规划/实现/审计/收敛）分工模型 | 2026-08-06 | ACCEPTED | CR-002 |
 
+## CR 列表（治理授权）
+
+| ID | 标题 | 日期 | 状态 | 关联 |
+|----|------|------|------|------|
+| CR-2026-0814-RM2-GOVERNANCE-CLOSURE | RM2 Governance Closure Policy 授权 | 2026-08-14 | APPROVED | RM2_GOVERNANCE_CLOSURE_POLICY.md |
+
 ## 模板
 
 ```markdown
