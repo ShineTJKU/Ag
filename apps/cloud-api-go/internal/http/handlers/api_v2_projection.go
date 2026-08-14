@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"net/http"
@@ -33,9 +34,16 @@ type controlEventsBody struct {
 	SubjectID          string          `json:"subject_id"`
 }
 
-// V2ControlEventIngress accepts a control event (KERI control-plane event) and
-// records it into control_events + eagerly folds the subject's control status
-// into the governance read model. Written by the RM2-11 control-event ingress.
+// V2ControlEventIngress accepts a control event (KERI control-plane event)
+// and forwards it to the KERI verifier authority for REAL verification.
+//
+// PRE-CPDL-KERI-02 (authority invariants): the Cloud API is NOT a KERI
+// authority. It NEVER sets verified=1 itself and NEVER writes derived control
+// state (control_events / control_states / governance_subject_projection)
+// directly. Verified state can only originate from a real KEL commit inside
+// the KERI verifier (keri-verifier-go, which projects the verified verdict
+// into the derived control read state through its VerifiedControlStateSink).
+// This handler only relays the request and reports the verifier's verdict.
 func (h *Handlers) V2ControlEventIngress(w http.ResponseWriter, r *http.Request) {
 	var body controlEventsBody
 	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
@@ -46,67 +54,97 @@ func (h *Handlers) V2ControlEventIngress(w http.ResponseWriter, r *http.Request)
 		response.Error(w, r, http.StatusBadRequest, "VALIDATION_ERROR", "aid, event_digest and ilk are required")
 		return
 	}
-	status := "ACTIVE"
-	switch body.Ilk {
-	case "icp", "rot", "dip", "rpy":
-		// initial control / rotation / pre-rotation; ACTIVE after verification
-	case "ixn":
-		// interaction
-	default:
-		if body.Ilk != "" {
-			status = "ACTIVE"
-		}
-	}
-	// Fail-closed: a control event whose digest/fingerprint is empty cannot be
-	// projected as verified.
 	if len(body.Keys) == 0 {
 		response.Error(w, r, http.StatusBadRequest, "VALIDATION_ERROR", "keys must be present for a control event")
 		return
 	}
-	keysRaw, _ := body.Keys.MarshalJSON()
-	ncRaw := []byte("{}")
-	if len(body.NextCommitment) > 0 {
-		ncRaw, _ = body.NextCommitment.MarshalJSON()
+
+	verifierURL := "http://127.0.0.1:8600"
+	if h.Config != nil && h.Config.KeriVerifierURL != "" {
+		verifierURL = h.Config.KeriVerifierURL
 	}
-	// Idempotent insert into control_events (unique aid+seq+digest). On
-	// duplicate we treat it as already-accepted (no error).
-	if _, err := h.DB.ExecContext(r.Context(), `
-		INSERT INTO control_events
-			(aid, sequence_number, event_digest, previous_event_digest, ilk,
-			 keys_json, next_commitment_json, key_digest, signatures_json, receipts_json, verified, verified_at)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, NULL, NULL, 1, ?)
-		ON DUPLICATE KEY UPDATE event_digest = event_digest`,
-		body.AID, body.SequenceNumber, body.EventDigest,
-		orDefault(body.PreviousEventDigest, ""), body.Ilk,
-		string(keysRaw), string(ncRaw), orDefault(body.KeyDigest, body.EventDigest),
-		time.Now().UTC().Format("2006-01-02 15:04:05")); err != nil {
-		response.Error(w, r, http.StatusInternalServerError, "INTERNAL_ERROR", "failed to record control event: "+err.Error())
+
+	// Forward the event to the KERI verifier. The verifier performs the real
+	// KERI validation (signature / threshold / sequence / prior digest / next
+	// commitment / fork / recovery) and, ONLY after a valid KEL commit,
+	// projects the verified verdict into control_events/control_states via its
+	// VerifiedControlStateSink. A missing/unreachable verifier fails closed:
+	// no accepted event, no derived state.
+	payload, err := json.Marshal(map[string]interface{}{
+		"aid":                   body.AID,
+		"sequence_number":       body.SequenceNumber,
+		"event_digest":          body.EventDigest,
+		"previous_event_digest": body.PreviousEventDigest,
+		"ilk":                   body.Ilk,
+		"keys":                  body.Keys,
+		"next_commitment":       body.NextCommitment,
+		"key_digest":            body.KeyDigest,
+		"subject_id":            body.SubjectID,
+	})
+	if err != nil {
+		response.Error(w, r, http.StatusInternalServerError, "INTERNAL_ERROR", "marshal control event: "+err.Error())
 		return
 	}
-	// Eager fold into the governance read model (control plane).
-	subject := body.SubjectID
-	if subject == "" {
-		subject = body.AID
-	}
-	if _, err := h.DB.ExecContext(r.Context(), `
-		INSERT INTO governance_subject_projection
-			(subject_id, control_status, control_sequence, control_aid, updated_block, updated_tx_hash, derived_at)
-		VALUES (?, ?, ?, ?, 0, '', CURRENT_TIMESTAMP)
-		ON DUPLICATE KEY UPDATE
-			control_status = VALUES(control_status),
-			control_sequence = VALUES(control_sequence),
-			control_aid = VALUES(control_aid),
-			derived_at = CURRENT_TIMESTAMP`,
-		subject, status, body.SequenceNumber, body.AID); err != nil {
-		response.Error(w, r, http.StatusInternalServerError, "INTERNAL_ERROR", "failed to fold control projection: "+err.Error())
+	req, err := http.NewRequestWithContext(r.Context(), http.MethodPost, verifierURL+"/v1/events/verify", bytes.NewReader(payload))
+	if err != nil {
+		response.Error(w, r, http.StatusInternalServerError, "INTERNAL_ERROR", "build verifier request: "+err.Error())
 		return
 	}
+	req.Header.Set("Content-Type", "application/json")
+	resp, err := h.keriHTTPClient().Do(req)
+	if err != nil {
+		// Fail closed: verifier unreachable means no verification happened.
+		response.Error(w, r, http.StatusServiceUnavailable, "KERI_VERIFIER_UNAVAILABLE",
+			"control event not accepted: KERI verifier unreachable: "+err.Error())
+		return
+	}
+	defer resp.Body.Close()
+	var verdict map[string]interface{}
+	if err := json.NewDecoder(resp.Body).Decode(&verdict); err != nil {
+		response.Error(w, r, http.StatusServiceUnavailable, "KERI_VERIFIER_ERROR",
+			"control event not accepted: invalid verifier response")
+		return
+	}
+	valid, _ := verdict["valid"].(bool)
+	if !valid {
+		reason, _ := verdict["reason"].(string)
+		if reason == "" {
+			reason = "verifier rejected the control event"
+		}
+		detail, _ := verdict["detail"].(string)
+		if detail != "" {
+			reason = reason + ": " + detail
+		}
+		// The verifier already persisted NO trusted mutation for an invalid
+		// event. Report the honest rejection.
+		response.Error(w, r, http.StatusBadRequest, "KERI_REJECTED", reason)
+		return
+	}
+
+	// Verified by the KERI authority. The derived control state
+	// (control_events / control_states / projection) was written by the
+	// verifier's VerifiedControlStateSink after the real KEL commit. This
+	// handler performs no trusted-state mutation.
 	response.Success(w, r, map[string]interface{}{
 		"accepted":   true,
 		"aid":        body.AID,
-		"subject_id": subject,
-		"status":     status,
+		"subject_id": firstNonEmpty(body.SubjectID, body.AID),
+		"status":     verdict["status"],
 	})
+}
+
+// keriHTTPClient returns a short-timeout client used only to relay control
+// events to the KERI verifier. Kept as a method so tests can override it if
+// needed; production uses the default.
+func (h *Handlers) keriHTTPClient() *http.Client {
+	return &http.Client{Timeout: 15 * time.Second}
+}
+
+func firstNonEmpty(a, b string) string {
+	if a != "" {
+		return a
+	}
+	return b
 }
 
 // V2GetControlSubject returns the projected control-plane state for a subject.

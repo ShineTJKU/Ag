@@ -27,6 +27,147 @@ func NewSQLControlStateStore(db *sql.DB) *SQLControlStateStore {
 	return &SQLControlStateStore{DB: db}
 }
 
+// ControlEventsDDL / ControlStatesDDL are the PRODUCTION DDL statements for the
+// derived control read state (migration up80, owned by cloud-api-go). They are
+// exposed here so the keri-verifier can ensure the derived tables exist on a
+// fresh database before the first sink write (the verifier is the only
+// production writer). The statements are byte-identical to migration up80.
+const (
+	ControlStatesDDL = `CREATE TABLE IF NOT EXISTS control_states (
+		subject_id             VARCHAR(128) NOT NULL PRIMARY KEY,
+		aid                    VARCHAR(64)  NOT NULL,
+		sequence_number        BIGINT       NOT NULL,
+		latest_event_digest    VARCHAR(64)  NOT NULL,
+		previous_event_digest  VARCHAR(64)  NOT NULL DEFAULT '',
+		current_key_digest     VARCHAR(64)  NOT NULL,
+		next_key_commitment    VARCHAR(64)  NOT NULL DEFAULT '',
+		witness_state_digest   VARCHAR(64)  NOT NULL DEFAULT '',
+		status                 VARCHAR(24)  NOT NULL,
+		verified_at            DATETIME     NOT NULL,
+		verification_source    VARCHAR(64)  NOT NULL DEFAULT 'keri-verifier',
+		version                BIGINT       NOT NULL DEFAULT 1,
+		created_at             DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+		updated_at             DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+		UNIQUE KEY uq_control_states_aid (aid),
+		KEY idx_control_states_status (status),
+		KEY idx_control_states_seq (sequence_number),
+		CONSTRAINT chk_control_states_status CHECK (
+			status IN ('ACTIVE','ROTATING','DISPUTED','FORKED','RECOVERY_REQUIRED','REVOKED','CLOSED')
+		)
+	) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`
+
+	ControlEventsDDL = `CREATE TABLE IF NOT EXISTS control_events (
+		id                   BIGINT       AUTO_INCREMENT PRIMARY KEY,
+		aid                  VARCHAR(64)  NOT NULL,
+		sequence_number      BIGINT       NOT NULL,
+		event_digest         VARCHAR(64)  NOT NULL,
+		previous_event_digest VARCHAR(64) NOT NULL DEFAULT '',
+		ilk                  VARCHAR(16)  NOT NULL,
+		keys_json            JSON         NOT NULL,
+		next_commitment_json JSON         NOT NULL,
+		key_digest           VARCHAR(64)  NOT NULL,
+		signatures_json      JSON         NULL,
+		receipts_json        JSON         NULL,
+		verified             TINYINT(1)   NOT NULL DEFAULT 1,
+		verified_at          DATETIME     NOT NULL,
+		created_at           DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+		UNIQUE KEY uq_control_events_aid_seq_digest (aid, sequence_number, event_digest),
+		KEY idx_control_events_aid_seq (aid, sequence_number)
+	) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`
+)
+
+// EnsureSchema creates the derived control read state tables if absent
+// (idempotent; mirrors migration up80). The keri-verifier calls this before
+// the first sink write so the derived state can be projected even on a fresh
+// database that has not yet run the cloud-api-go migration chain.
+func (s *SQLControlStateStore) EnsureSchema(ctx context.Context) error {
+	if s == nil || s.DB == nil {
+		return fmt.Errorf("controlstate: nil store")
+	}
+	for _, ddl := range []string{ControlStatesDDL, ControlEventsDDL} {
+		if _, err := s.DB.ExecContext(ctx, ddl); err != nil {
+			return fmt.Errorf("controlstate: ensure schema: %w", err)
+		}
+	}
+	return nil
+}
+
+// RecordVerified implements VerifiedControlStateSink: it persists verified KEL
+// commits as the derived control read state (control_events + control_states).
+//
+// It is called by the KERI authority ONLY after a real KEL commit — it never
+// verifies, never applies KEL state, and never fabricates a verdict. Semantics:
+//
+//   - control_events: append-only. Exact replay (same aid/sequence/digest) is
+//     an idempotent no-op; a recovery supersede (same aid/sequence with a
+//     DIFFERENT digest, already accepted by the KEL) is inserted as a distinct
+//     audit row (the UNIQUE key is (aid, sequence_number, event_digest)).
+//   - control_states: advanced to the LAST event of each aid in the batch (the
+//     authoritative tip the KEL engine just committed).
+//
+// Unlike UpsertEvents (the adapter's fork-probing variant), this sink performs
+// NO fork probe: fork detection is the KEL engine's job (ErrFork etc.) and the
+// engine never commits a fork, so the derived projection faithfully records
+// whatever the KEL accepted — including recovery rollbacks.
+func (s *SQLControlStateStore) RecordVerified(ctx context.Context, events []VerifiedControlEvent) error {
+	if s == nil || s.DB == nil {
+		return fmt.Errorf("controlstate: nil store")
+	}
+	if len(events) == 0 {
+		return nil
+	}
+	tx, err := s.DB.BeginTx(ctx, nil)
+	if err != nil {
+		return fmt.Errorf("controlstate: begin tx: %w", err)
+	}
+	defer func() { _ = tx.Rollback() }()
+
+	for _, ev := range events {
+		if _, err := tx.ExecContext(ctx,
+			`INSERT INTO control_events (aid, sequence_number, event_digest, ilk, key_digest, keys_json, next_commitment_json, verified, verified_at)
+			 VALUES (?, ?, ?, ?, ?, ?, ?, 1, NOW())
+			 ON DUPLICATE KEY UPDATE event_digest = event_digest`,
+			ev.AID, ev.Sequence, ev.EventDigest, ev.Ilk, ev.KeyDigest,
+			mustJSONSlice(ev.Keys), mustJSONSlice(ev.NextKeyCommitment)); err != nil {
+			return fmt.Errorf("controlstate: record control_event: %w", err)
+		}
+	}
+
+	// advance control_states to the last event of each aid (batch order is the
+	// KEL commit order; the last entry per aid is the authoritative tip).
+	lastSeen := make(map[string]VerifiedControlEvent, len(events))
+	for _, ev := range events {
+		prev, ok := lastSeen[ev.AID]
+		if !ok || ev.Sequence > prev.Sequence {
+			lastSeen[ev.AID] = ev
+		}
+	}
+	for aid, ev := range lastSeen {
+		nextCommit := ""
+		if len(ev.NextKeyCommitment) > 0 {
+			nextCommit = ev.NextKeyCommitment[0]
+		}
+		if _, err := tx.ExecContext(ctx,
+			`INSERT INTO control_states (subject_id, aid, sequence_number, latest_event_digest, current_key_digest, next_key_commitment, witness_state_digest, status, verified_at, verification_source)
+			 VALUES (?, ?, ?, ?, ?, ?, ?, ?, NOW(), 'keri-verifier')
+			 ON DUPLICATE KEY UPDATE
+			   sequence_number=VALUES(sequence_number),
+			   latest_event_digest=VALUES(latest_event_digest),
+			   current_key_digest=VALUES(current_key_digest),
+			   next_key_commitment=VALUES(next_key_commitment),
+			   witness_state_digest=VALUES(witness_state_digest),
+			   status=VALUES(status),
+			   verified_at=VALUES(verified_at)`,
+			ev.SubjectID, aid, ev.Sequence, ev.EventDigest, ev.KeyDigest, nextCommit, ev.WitnessStateDigest, string(ev.Status)); err != nil {
+			return fmt.Errorf("controlstate: record control_state for aid=%s: %w", aid, err)
+		}
+	}
+	if err := tx.Commit(); err != nil {
+		return fmt.Errorf("controlstate: commit: %w", err)
+	}
+	return nil
+}
+
 // ErrControlForked marks a same-(aid, seq) control event with a conflicting
 // digest — the DB-level fork backstop / idempotency signal.
 var ErrControlForked = fmt.Errorf("controlstate: CONTROL_FORK: conflicting digest for (aid, sequence)")

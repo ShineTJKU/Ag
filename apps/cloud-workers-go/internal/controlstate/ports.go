@@ -58,6 +58,10 @@ type ControlEvent struct {
 	Event      map[string]interface{} `json:"event"`
 	Signatures []Signature            `json:"signatures,omitempty"`
 	Receipts   []Receipt              `json:"receipts,omitempty"`
+	// SubjectID is the OPTIONAL governance subject to project the verified
+	// event under. When empty the ingress must resolve it (aid<->subject
+	// mapping) or fall back to the AID itself — never fabricate a binding.
+	SubjectID string `json:"subject_id,omitempty"`
 }
 
 // Signature is an indexed Ed25519 signature carried by a control event.
@@ -78,6 +82,11 @@ type Receipt struct {
 // It carries the key-set / next-commitment / witness material so control_events
 // and control_states are persisted faithfully (never empty placeholders) per
 // RM2-D2 §9-§10.
+//
+// SubjectID is the governance subject the verified event is projected under
+// (the control_states primary key). It is resolved by the ingress (existing
+// aid<->subject mapping); when no trusted mapping exists it equals the AID so
+// the AID state is saved WITHOUT fabricating a vehicle binding.
 type VerifiedControlEvent struct {
 	AID                string
 	Ilk                string
@@ -88,6 +97,7 @@ type VerifiedControlEvent struct {
 	KeyDigest          string
 	NextKeyCommitment  []string
 	WitnessStateDigest string
+	SubjectID          string
 }
 
 // ControlStatePort is the RM2-D2 §6.1 continuous-control authority consumed by
@@ -105,4 +115,31 @@ type ControlStatePort interface {
 	// / fork as an error with the CONTROL_FORKED reason and transitions
 	// control_states to FORKED.
 	VerifyEvent(ctx context.Context, event ControlEvent) (VerifiedControlEvent, error)
+}
+
+// VerifiedControlStateSink is the NARROW production interface the KERI
+// authority (keri-verifier, internal/keri.APIEngine) uses to project a
+// VERIFIED KEL commit into the derived control read state
+// (control_events + control_states, migration up80).
+//
+// PRE-CPDL-KERI-02 authority invariants (frozen):
+//
+//	kel_* / Go KERI engine          = KERI authority (the only KEL writer)
+//	control_events / control_states = derived read state, written ONLY by
+//	                                  this sink, ONLY after a valid KEL commit
+//	governance_subject_projection   = derived projection (projection worker)
+//
+// The sink NEVER re-verifies and NEVER applies KEL state — it records the
+// verifier's verdict verbatim. It is called exactly once per accepted KERI
+// event (validation happens once, in the KERI engine). An HTTP handler must
+// never set verified=1 itself: verified state can only originate here, from a
+// real KEL commit.
+type VerifiedControlStateSink interface {
+	// RecordVerified persists one or more verified KEL commits as the derived
+	// control read state. Exact replay (same aid/sequence/digest) is an
+	// idempotent no-op; a recovery supersede (same aid/sequence, different
+	// digest — already accepted by the KEL) advances control_states to the
+	// recovered tip. It returns an error when the derived state cannot be
+	// persisted (caller must surface it; retry is safe).
+	RecordVerified(ctx context.Context, events []VerifiedControlEvent) error
 }
