@@ -755,9 +755,14 @@ func (h *Handlers) ClearV2XCandidates(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handlers) DigitalKeyStatus(w http.ResponseWriter, r *http.Request) {
+	// PRE-CPDL-DKSTATUS-10: the DK status aggregate reads the REAL DK
+	// authority tables (digital_key_grants / digital_key_authorizations /
+	// offline_dk_leases) — NEVER the parasitic ota_key_grants (OTA rows are
+	// OTA truth, not DK truth).
 	grants := queryMaps(r.Context(), h.DB, `
-		SELECT key_grant_id, release_id, vehicle_id, gateway_id, expires_at, revoked, issued_at, used_at, status
-		FROM ota_key_grants ORDER BY created_at DESC LIMIT 100
+		SELECT grant_id, request_id, vehicle_id, gateway_id, status, valid_from, valid_until,
+		       revoked_at, revoke_reason, evidence_id, anchor_status
+		FROM digital_key_grants ORDER BY created_at DESC LIMIT 100
 	`)
 	bindings := queryMaps(r.Context(), h.DB, `
 		SELECT id, vehicle_id, gateway_id, bound_at
@@ -769,26 +774,36 @@ func (h *Handlers) DigitalKeyStatus(w http.ResponseWriter, r *http.Request) {
 		WHERE LOWER(action) LIKE '%revok%' OR LOWER(action) LIKE '%authorization%'
 		ORDER BY created_at DESC LIMIT 100
 	`)
+	// Offline DK lease truth joins the aggregate (issued leases are DK
+	// capability, not OTA grants).
+	leases := queryMaps(r.Context(), h.DB, `
+		SELECT lease_id, vehicle_id, gateway_id, status, valid_from, valid_until, issued_at, reconciled_at
+		FROM offline_dk_leases ORDER BY created_at DESC LIMIT 100
+	`)
 
 	expired := 0
 	revoked := 0
 	for _, grant := range grants {
-		if v, ok := grant["revoked"].(bool); ok && v {
+		if v, ok := grant["status"].(string); ok && v == "REVOKED" {
 			revoked++
 		}
-		if expires, ok := grant["expires_at"].(time.Time); ok && time.Now().After(expires) {
+		if v, ok := grant["revoked_at"].(time.Time); ok && !v.IsZero() {
+			revoked++
+		}
+		if expires, ok := grant["valid_until"].(time.Time); ok && time.Now().After(expires) {
 			expired++
 		}
 	}
 
 	status := "EMPTY"
-	if len(grants) > 0 || len(bindings) > 0 || len(revocations) > 0 {
+	if len(grants) > 0 || len(bindings) > 0 || len(revocations) > 0 || len(leases) > 0 {
 		status = "PARTIAL"
 	}
 	response.Success(w, r, map[string]interface{}{
 		"status":      status,
 		"grants":      grants,
 		"bindings":    bindings,
+		"leases":      leases,
 		"revocations": revocations,
 		"summary": map[string]interface{}{
 			"authorized": len(grants),

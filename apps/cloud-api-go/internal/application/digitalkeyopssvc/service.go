@@ -96,6 +96,29 @@ const (
 // Service is the stateless Digital Key ops service.
 type Service struct {
 	reputationSvc ReputationClient
+	writer       EvidenceWriter
+}
+
+
+// DKEvidenceInput carries the DK event facts the EvidenceWriter needs.
+type DKEvidenceInput struct {
+	EventType   string
+	RequestID   string
+	VehicleID   string
+	GatewayID   string
+	Detail      string
+	OperationID string
+}
+
+// EvidenceWriter emits canonical, hash-chained evidence for a DK event
+// (PRE-CPDL-DKEVIDENCE-07). The DK domain service depends ONLY on this
+// narrow interface — never on the whole evidence application. The
+// production adapter wraps evidencesvc.PostEvent (payload_hash, prev/event
+// hash chain, batch eligibility, operation_id). A nil writer keeps the
+// legacy best-effort INSERT for un-wired test hosts only; production must
+// wire the adapter.
+type EvidenceWriter interface {
+	PostDKEvidence(ctx context.Context, db *sql.DB, in DKEvidenceInput) (string, error)
 }
 
 // ReputationClient is the interface to the reputation service (avoids hard
@@ -105,9 +128,11 @@ type ReputationClient interface {
 }
 
 // NewService constructs a Service. reputationSvc may be nil — reputation
-// impact calls become no-ops (logged but not fatal).
-func NewService(reputationSvc ReputationClient) *Service {
-	return &Service{reputationSvc: reputationSvc}
+// impact calls become no-ops (logged but not fatal). writer must be the
+// production EvidenceWriter adapter (evidencesvc.PostEvent); nil keeps the
+// legacy best-effort evidence INSERT for un-wired test hosts ONLY.
+func NewService(reputationSvc ReputationClient, writer EvidenceWriter) *Service {
+	return &Service{reputationSvc: reputationSvc, writer: writer}
 }
 
 // CreateRequestInput is the input to CreateRequest.
@@ -159,8 +184,11 @@ func (s *Service) CreateRequest(ctx context.Context, db *sql.DB, in CreateReques
 		}
 		return nil, fmt.Errorf("digitalkeyopssvc: insert request: %w", err)
 	}
-	// Best-effort evidence event (non-fatal).
-	s.writeEvidence(ctx, db, "DIGITAL_KEY_REQUEST_CREATED", in.RequestID, in.VehicleID, in.GatewayID, "")
+	// Canonical evidence event (TASK-07): a write failure with the production
+	// writer wired FAILS the request creation (evidence is part of the op).
+	if _, err := s.writeEvidence(ctx, db, "DIGITAL_KEY_REQUEST_CREATED", in.RequestID, in.VehicleID, in.GatewayID, "", in.OperationID); err != nil {
+		return nil, fmt.Errorf("digitalkeyopssvc: request created evidence: %w", err)
+	}
 	return s.GetRequestDetail(ctx, db, in.RequestID)
 }
 
@@ -228,12 +256,15 @@ func (s *Service) DecideRequest(ctx context.Context, db *sql.DB, requestID, deci
 		evType = "DIGITAL_KEY_REQUEST_REJECTED"
 	}
 	rd, _ := s.GetRequestDetail(ctx, db, requestID)
-	vehicleID, gatewayID := "", ""
+	vehicleID, gatewayID, opID := "", "", ""
 	if rd != nil {
 		vehicleID = rd.VehicleID
 		gatewayID = rd.GatewayID
+		opID = rd.OperationID
 	}
-	s.writeEvidence(ctx, db, evType, requestID, vehicleID, gatewayID, decisionReason)
+	if _, err := s.writeEvidence(ctx, db, evType, requestID, vehicleID, gatewayID, decisionReason, opID); err != nil {
+		return nil, fmt.Errorf("digitalkeyopssvc: decision evidence: %w", err)
+	}
 	return s.GetRequestDetail(ctx, db, requestID)
 }
 
@@ -283,7 +314,9 @@ func (s *Service) CreateGrantFromApprovedRequest(ctx context.Context, db *sql.DB
 	if err != nil {
 		return nil, fmt.Errorf("digitalkeyopssvc: update request grant_id: %w", err)
 	}
-	s.writeEvidence(ctx, db, "DIGITAL_KEY_GRANT_CREATED", requestID, rd.VehicleID, rd.GatewayID, grantID)
+	if _, err := s.writeEvidence(ctx, db, "DIGITAL_KEY_GRANT_CREATED", requestID, rd.VehicleID, rd.GatewayID, grantID, rd.OperationID); err != nil {
+		return nil, fmt.Errorf("digitalkeyopssvc: grant created evidence: %w", err)
+	}
 	return s.GetGrantDetail(ctx, db, grantID)
 }
 
@@ -313,7 +346,13 @@ func (s *Service) RevokeGrant(ctx context.Context, db *sql.DB, grantID, revokedB
 	if err != nil {
 		return nil, err
 	}
-	s.writeEvidence(ctx, db, "DIGITAL_KEY_GRANT_REVOKED", gd.RequestID, gd.VehicleID, gd.GatewayID, reason)
+	opID := ""
+	if rd, rerr := s.GetRequestDetail(ctx, db, gd.RequestID); rerr == nil && rd != nil {
+		opID = rd.OperationID
+	}
+	if _, err := s.writeEvidence(ctx, db, "DIGITAL_KEY_GRANT_REVOKED", gd.RequestID, gd.VehicleID, gd.GatewayID, reason, opID); err != nil {
+		return nil, fmt.Errorf("digitalkeyopssvc: grant revoke evidence: %w", err)
+	}
 	return gd, nil
 }
 
@@ -874,8 +913,20 @@ func (s *Service) applyReputationImpact(ctx context.Context, db *sql.DB, vehicle
 	}
 }
 
-// writeEvidence writes a best-effort evidence_events row.
-func (s *Service) writeEvidence(ctx context.Context, db *sql.DB, eventType, requestID, vehicleID, gatewayID, detail string) {
+// writeEvidence emits evidence for a DK lifecycle event. When the production
+// EvidenceWriter is wired, the event goes through the canonical evidence
+// service (PostEvent: payload_hash, prev/event hash chain, operation_id,
+// batch eligibility) and a write failure FAILS the business op (fail-closed,
+// never "evidence succeeded" on a failed write). With a nil writer (legacy
+// test hosts) it falls back to the old best-effort INSERT — production must
+// never run with a nil writer.
+func (s *Service) writeEvidence(ctx context.Context, db *sql.DB, eventType, requestID, vehicleID, gatewayID, detail, operationID string) (string, error) {
+	if s.writer != nil {
+		return s.writer.PostDKEvidence(ctx, db, DKEvidenceInput{
+			EventType: eventType, RequestID: requestID, VehicleID: vehicleID,
+			GatewayID: gatewayID, Detail: detail, OperationID: operationID,
+		})
+	}
 	evidenceID := fmt.Sprintf("EVID-DK-%s-%d", requestID, time.Now().UnixNano())
 	_, err := db.ExecContext(ctx, `
 		INSERT IGNORE INTO evidence_events
@@ -885,8 +936,9 @@ func (s *Service) writeEvidence(ctx context.Context, db *sql.DB, eventType, requ
 	`, evidenceID, vehicleID, gatewayID, eventType,
 		fmt.Sprintf(`{"request_id":"%s","detail":"%s"}`, requestID, detail))
 	if err != nil && !isTableMissing(err) {
-		// Non-fatal.
+		return "", fmt.Errorf("digitalkeyopssvc: legacy evidence write: %w", err)
 	}
+	return evidenceID, nil
 }
 
 // shortHash returns a short hex hash of s for ID derivation.

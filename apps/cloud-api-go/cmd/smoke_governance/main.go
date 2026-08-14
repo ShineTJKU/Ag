@@ -90,7 +90,7 @@ func main() {
 	anchor, err := kp.GetCheckpoint(ctx, cid)
 	check("GetCheckpoint", err)
 	if err == nil && anchor != nil {
-		fmt.Printf("    state=%s seq=%d\n", anchor.Status, anchor.SequenceNumber)
+		fmt.Printf("    state=%d seq=%d\n", anchor.Status, anchor.SequenceNumber)
 	}
 	finalized, err := kp.IsFinalized(ctx, cid)
 	check("IsFinalized", err)

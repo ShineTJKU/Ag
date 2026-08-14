@@ -73,6 +73,25 @@ var severeReasonCodes = map[string]bool{
 	"misbehavior":  true,
 }
 
+
+// V2XEvidenceInput carries the V2X event facts the EvidenceWriter needs.
+type V2XEvidenceInput struct {
+	EventType    string
+	CandidateID  string
+	VehicleID    string
+	GatewayID    string
+	SubjectID    string
+	OperationID  string
+}
+
+// EvidenceWriter emits canonical, hash-chained evidence for a V2X event
+// (PRE-CPDL-V2XEVIDENCE-08). The production adapter wraps
+// evidencesvc.PostEvent so writeEvidence returns a REAL evidence_id. A nil
+// writer keeps the legacy best-effort INSERT for un-wired test hosts only.
+type EvidenceWriter interface {
+	PostV2XEvidence(ctx context.Context, db *sql.DB, in V2XEvidenceInput) (string, error)
+}
+
 // ReputationClient is the interface to the reputation service.
 type ReputationClient interface {
 	ApplyReputationEvent(ctx context.Context, db *sql.DB, subjectID, subjectType, domain, eventType string, scoreDelta float64, reasonCode, sourceEventID, idempotencyKey string) error
@@ -81,11 +100,14 @@ type ReputationClient interface {
 // Service is the stateless V2X ops service.
 type Service struct {
 	reputationSvc ReputationClient
+	writer       EvidenceWriter
 }
 
-// NewService constructs a Service. reputationSvc may be nil.
-func NewService(reputationSvc ReputationClient) *Service {
-	return &Service{reputationSvc: reputationSvc}
+// NewService constructs a Service. reputationSvc may be nil. writer must be the
+// production EvidenceWriter adapter (evidencesvc.PostEvent); nil keeps the
+// legacy best-effort evidence INSERT for un-wired test hosts ONLY.
+func NewService(reputationSvc ReputationClient, writer EvidenceWriter) *Service {
+	return &Service{reputationSvc: reputationSvc, writer: writer}
 }
 
 // IngestCandidateInput is the input to IngestCandidate.
@@ -132,7 +154,7 @@ func (s *Service) IngestCandidate(ctx context.Context, db *sql.DB, in IngestCand
 		}
 		return nil, fmt.Errorf("v2xopssvc: insert candidate: %w", err)
 	}
-	s.writeEvidence(ctx, db, "V2X_CANDIDATE_CREATED", in.CandidateID, in.VehicleID, in.GatewayID, in.SubjectID)
+	_, _ = s.writeEvidence(ctx, db, "V2X_CANDIDATE_CREATED", in.CandidateID, in.VehicleID, in.GatewayID, in.SubjectID, "")
 	return s.GetCandidateDetail(ctx, db, in.CandidateID)
 }
 
@@ -218,7 +240,7 @@ func (s *Service) AddSupport(ctx context.Context, db *sql.DB, candidateID, sourc
 		return nil, fmt.Errorf("v2xopssvc: commit: %w", err)
 	}
 
-	s.writeEvidence(ctx, db, "V2X_CANDIDATE_SUPPORTED", candidateID, vehicleID, gatewayID, sourceID)
+	_, _ = s.writeEvidence(ctx, db, "V2X_CANDIDATE_SUPPORTED", candidateID, vehicleID, gatewayID, sourceID, "")
 	return s.GetCandidateDetail(ctx, db, candidateID)
 }
 
@@ -265,7 +287,14 @@ func (s *Service) EvaluateCandidate(ctx context.Context, db *sql.DB, candidateID
 	if decision == DecisionRejected {
 		evType = "V2X_CANDIDATE_REJECTED"
 	}
-	s.writeEvidence(ctx, db, evType, candidateID, cd.VehicleID, cd.GatewayID, cd.SubjectID)
+	// PRE-CPDL-V2XEVIDENCE-08: the FINAL decision evidence is the candidate's
+	// PRIMARY evidence — write the real evidence_id back to v2x_candidates so
+	// the candidate row is the read-back anchor for evidence -> batch -> anchor.
+	if evID, werr := s.writeEvidence(ctx, db, evType, candidateID, cd.VehicleID, cd.GatewayID, cd.SubjectID, cd.OperationID); werr == nil && evID != "" {
+		if _, uerr := db.ExecContext(ctx, "UPDATE v2x_candidates SET evidence_id = ? WHERE candidate_id = ? AND (evidence_id IS NULL OR evidence_id = '')", evID, candidateID); uerr != nil {
+			// non-fatal: the decision already committed; evidence link retryable
+		}
+	}
 	// Apply reputation impact via reputationsvc.
 	s.applyReputationImpact(ctx, db, cd.SubjectID, cd.VehicleID, cd.GatewayID, candidateID, decision, decisionReason)
 	return s.GetCandidateDetail(ctx, db, candidateID)
@@ -314,6 +343,7 @@ type CandidateDetail struct {
 	Decision        string
 	DecisionReason  string
 	DecidedAt       *time.Time
+	OperationID     string
 	EvidenceID      string
 	AnchorStatus    string
 	TxHash          string
@@ -343,6 +373,7 @@ func (s *Service) GetCandidateDetail(ctx context.Context, db *sql.DB, candidateI
 		       COALESCE(decision, ''), COALESCE(decision_reason, ''),
 		       decided_at, COALESCE(evidence_id, ''), COALESCE(anchor_status, ''),
 		       COALESCE(tx_hash, ''), COALESCE(block_number, 0),
+		       COALESCE(operation_id, ''),
 		       created_at, updated_at
 		FROM v2x_candidates
 		WHERE candidate_id = ?
@@ -353,7 +384,7 @@ func (s *Service) GetCandidateDetail(ctx context.Context, db *sql.DB, candidateI
 		&cd.Status, &cd.SupportCount, &cd.NodeCount, &cd.Threshold,
 		&cd.FirstSeenAt, &cd.LastSeenAt, &cd.ExpiresAt,
 		&cd.Decision, &cd.DecisionReason, &decidedAt,
-		&evidenceID, &anchorStatus, &txHash, &blockNumber,
+		&evidenceID, &anchorStatus, &txHash, &blockNumber, &cd.OperationID,
 		&cd.CreatedAt, &cd.UpdatedAt,
 	)
 	if err == sql.ErrNoRows {
@@ -438,6 +469,7 @@ func (s *Service) ListCandidates(ctx context.Context, db *sql.DB, q ListCandidat
 		       COALESCE(decision, ''), COALESCE(decision_reason, ''),
 		       decided_at, COALESCE(evidence_id, ''), COALESCE(anchor_status, ''),
 		       COALESCE(tx_hash, ''), COALESCE(block_number, 0),
+		       COALESCE(operation_id, ''),
 		       created_at, updated_at
 		FROM v2x_candidates
 		`+where+`
@@ -563,8 +595,18 @@ func (s *Service) applyReputationImpact(ctx context.Context, db *sql.DB, subject
 	}
 }
 
-// writeEvidence writes a best-effort evidence_events row.
-func (s *Service) writeEvidence(ctx context.Context, db *sql.DB, eventType, candidateID, vehicleID, gatewayID, subjectID string) {
+// writeEvidence emits evidence for a V2X lifecycle event. With the production
+// EvidenceWriter wired the event goes through the canonical evidence service
+// (PostEvent: payload hash + chain, operation_id) and returns the REAL
+// evidence_id (PRE-CPDL-V2XEVIDENCE-08). A nil writer keeps the legacy
+// best-effort INSERT for un-wired test hosts ONLY.
+func (s *Service) writeEvidence(ctx context.Context, db *sql.DB, eventType, candidateID, vehicleID, gatewayID, subjectID, operationID string) (string, error) {
+	if s.writer != nil {
+		return s.writer.PostV2XEvidence(ctx, db, V2XEvidenceInput{
+			EventType: eventType, CandidateID: candidateID, VehicleID: vehicleID,
+			GatewayID: gatewayID, SubjectID: subjectID, OperationID: operationID,
+		})
+	}
 	evidenceID := fmt.Sprintf("EVID-V2X-%s-%d", candidateID, time.Now().UnixNano())
 	_, err := db.ExecContext(ctx, `
 		INSERT IGNORE INTO evidence_events
@@ -574,8 +616,9 @@ func (s *Service) writeEvidence(ctx context.Context, db *sql.DB, eventType, cand
 	`, evidenceID, vehicleID, gatewayID, eventType,
 		fmt.Sprintf(`{"candidate_id":"%s","subject_id":"%s"}`, candidateID, subjectID))
 	if err != nil && !isTableMissing(err) {
-		// Non-fatal.
+		return "", fmt.Errorf("v2xopssvc: evidence write: %w", err)
 	}
+	return evidenceID, nil
 }
 
 // shortHash returns a short hex hash of s for ID derivation.

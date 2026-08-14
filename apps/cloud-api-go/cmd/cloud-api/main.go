@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"fmt"
 	"log"
 	"log/slog"
 	"net/http"
@@ -26,6 +27,7 @@ import (
 	"aegisdrive/cloud-api-go/internal/application/reputationsvc"
 	"aegisdrive/cloud-api-go/internal/application/v2xopssvc"
 	"aegisdrive/cloud-api-go/internal/config"
+	"aegisdrive/cloud-api-go/internal/domain/evidence"
 	apphttp "aegisdrive/cloud-api-go/internal/http"
 	"aegisdrive/cloud-api-go/internal/http/handlers"
 	"aegisdrive/cloud-api-go/internal/infrastructure/besu"
@@ -116,8 +118,11 @@ func main() {
 	// (avoids a hard import cycle).
 	reputationSvc := reputationsvc.NewService()
 	reputationAdapter := &reputationClientAdapter{svc: reputationSvc}
-	digitalKeyOpsSvc := digitalkeyopssvc.NewService(reputationAdapter)
-	v2xOpsSvc := v2xopssvc.NewService(reputationAdapter)
+	// PRE-CPDL-DKEVIDENCE-07: the DK service emits CANONICAL, hash-chained
+	// evidence through evidencesvc.PostEvent (payload_hash, prev/event hash,
+	// operation_id, batch eligibility) — never a raw INSERT with empty hash.
+	digitalKeyOpsSvc := digitalkeyopssvc.NewService(reputationAdapter, &dkEvidenceWriterAdapter{svc: evidenceSvc})
+	v2xOpsSvc := v2xopssvc.NewService(reputationAdapter, &v2xEvidenceWriterAdapter{svc: evidenceSvc})
 
 	operationsSvc := operationssvc.NewService()
 	// ---- Besu Blockchain Client ----
@@ -298,4 +303,54 @@ func (a *reputationClientAdapter) ApplyReputationEvent(
 		IdempotencyKey: idempotencyKey,
 	})
 	return err
+}
+
+// dkEvidenceWriterAdapter implements digitalkeyopssvc.EvidenceWriter on top
+// of the canonical evidence service (PRE-CPDL-DKEVIDENCE-07). Every DK
+// lifecycle event becomes a hash-chained evidence_events row with a real
+// payload_hash and the operation_id it belongs to.
+type dkEvidenceWriterAdapter struct{ svc *evidencesvc.EvidenceService }
+
+func (a *dkEvidenceWriterAdapter) PostDKEvidence(ctx context.Context, db *sql.DB, in digitalkeyopssvc.DKEvidenceInput) (string, error) {
+	if a == nil || a.svc == nil {
+		return "", fmt.Errorf("dk evidence writer not wired")
+	}
+	eid, err := a.svc.PostEvent(ctx, db, &evidence.EvidenceEvent{
+		EventType:   in.EventType,
+		EntityType:  "digital_key_request",
+		EntityID:    in.RequestID,
+		Actor:       in.GatewayID,
+		Data:        fmt.Sprintf(`{"request_id":"%s","detail":"%s"}`, in.RequestID, in.Detail),
+		VehicleID:   in.VehicleID,
+		GatewayID:   in.GatewayID,
+		OperationID: in.OperationID,
+	})
+	if err != nil {
+		return "", fmt.Errorf("dk evidence post: %w", err)
+	}
+	return eid, nil
+}
+
+// v2xEvidenceWriterAdapter implements v2xopssvc.EvidenceWriter on top of the
+// canonical evidence service (PRE-CPDL-V2XEVIDENCE-08).
+type v2xEvidenceWriterAdapter struct{ svc *evidencesvc.EvidenceService }
+
+func (a *v2xEvidenceWriterAdapter) PostV2XEvidence(ctx context.Context, db *sql.DB, in v2xopssvc.V2XEvidenceInput) (string, error) {
+	if a == nil || a.svc == nil {
+		return "", fmt.Errorf("v2x evidence writer not wired")
+	}
+	eid, err := a.svc.PostEvent(ctx, db, &evidence.EvidenceEvent{
+		EventType:   in.EventType,
+		EntityType:  "v2x_candidate",
+		EntityID:    in.CandidateID,
+		Actor:       in.GatewayID,
+		Data:        fmt.Sprintf(`{"candidate_id":"%s","subject_id":"%s"}`, in.CandidateID, in.SubjectID),
+		VehicleID:   in.VehicleID,
+		GatewayID:   in.GatewayID,
+		OperationID: in.OperationID,
+	})
+	if err != nil {
+		return "", fmt.Errorf("v2x evidence post: %w", err)
+	}
+	return eid, nil
 }
