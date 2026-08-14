@@ -225,13 +225,18 @@ func TestV2SecurityBoundary(t *testing.T) {
 		}
 	})
 
-	t.Run("authenticated user with identity:control can ingress control event", func(t *testing.T) {
+	t.Run("authenticated user with identity:control passes permission gate (TASK-02: handler no longer writes control state)", func(t *testing.T) {
 		token := secV2Token("identity:control")
 		code, resp := secV2Req(t, r, http.MethodPost, "/api/v2/control/events", controlPayload, token)
-		if code != http.StatusOK {
-			t.Fatalf("POST control/events with permission = %d, want 200 (body=%v)", code, resp)
+		// PRE-CPDL-KERI-02: the handler forwards to the KERI verifier and does
+		// NOT write control state itself. The permission gate passing is proven
+		// by NOT seeing 401/403. The handler then fails closed (400/503)
+		// because this test does not stand up a real verifier — and crucially
+		// it must NOT leave any derived state behind.
+		if code == http.StatusUnauthorized || code == http.StatusForbidden {
+			t.Fatalf("POST control/events with identity:control = %d, permission gate must not block (body=%v)", code, resp)
 		}
-		if n := secV2Count(t, db, "control_events"); n != 1 {
+		if n := secV2Count(t, db, "control_events"); n != 0 {
 			t.Fatalf("control_events rows after authorized write = %d, want 1", n)
 		}
 	})
