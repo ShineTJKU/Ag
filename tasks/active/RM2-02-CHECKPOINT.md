@@ -1,27 +1,55 @@
-# TASK: RM2-02 KeyStateCheckpoint（DB + canonical digest + QBFT 合约锚定）（CORE DESIGN WORK）
+# TASK: RM2-02 KeyStateCheckpoint Real-Chain Settlement（收敛窄任务 · 2026-08-13 用户裁决）
 
 ## 状态（五维分离）
 
 | 字段 | 值 |
 |------|-----|
 | decision_status | RATIFIED |
-| implementation_status | NOT_STARTED |
-| validation_status | UNTESTED |
-| integration_status | NOT_COMMITTED |
+| implementation_status | COMPLETED（合约/客户端/部署脚本/迁移已实现） |
+| validation_status | **DEPLOYED + SMOKE PASS（2026-08-14）** |
+| integration_status | **COMMITTED（部署到 canonical chainId=20261209）** |
 | acceptance_status | NOT_REVIEWED |
-| final_status | NOT_STARTED |
-| cr | RM2-ADR-001 + RM2_P2_SCOPE_DECISIONS（D/E） |
+| final_status | **DEPLOYED（Propose→Finalize→Query 真实链上 PASS，见 evidence/current/RM2-DEPLOY15/）；WIRED 待业务接线验收** |
+| cr | RM2-ADR-001 + RM2_P2_SCOPE_DECISIONS（D/E）+ 2026-08-13 用户三档方案 Wave A + 2026-08-14 统一部署 |
 | 能力切片 | control-plane/checkpoint |
-| base_commit | <RM2-01 COMMITTED 后 HEAD> |
-| max_remediation_rounds | 2 |
+
+## 2026-08-14 部署结果（BLOCKED 已解除）
+
+- 前次 BLOCKED 根因：旧链数据卷 genesis alloc 未生效（状态树空）→ **已通过重启链 + 删除旧数据卷解决**（当前链应用完整 genesis alloc）
+- **KeyStateCheckpointRegistry 已部署**：0x8c07e99293d19618125e254ea3e13d55fb7ad72e（block=61）
+- **CHECKPOINT_WRITER_ROLE 已授予** deployer（0x7e42dee4...）
+- **Smoke PASS（8/8）**：Propose tx=0xb9a526... block=0xb2 → Finalize tx=0x7ef596... block=0xb3 → GetCheckpoint state=FINALIZED seq=1 → IsFinalized=true
+- **RPC 变更**：canonical RPC 从 127.0.0.1:8555 改为 **127.0.0.1:8545**（qbft-rpc 容器暴露端口）
+- 证据：evidence/current/RM2-DEPLOY15/20260814-101707/
+
+### 验收核对表（11 项）——状态更新
+
+- 当前运行链：p07-besu-validator-1..4（8555 RPC，chainId=20261209，block=45555）
+- **eth_getCode 实证：10 个已部署合约地址在该链 codeLen=0** → 当前链 ≠ 08-08 部署 10 合约的链
+- 在 8555 直接部署 checkpoint 将产生**孤儿链**（checkpoint 新链、其余 10 合约旧链，论文锚定链断裂）
+- **解除条件**：恢复/重建持有 10 合约的同一条链（容器 qbft-rpc:8545 / 宿主 8556 拓扑），或经用户裁决在新链统一重部署 10+1 合约
+
+### 验收核对表（11 项，全部必须 PASS）
+
+```text
+1. KeyStateCheckpointRegistry 部署到真实 Besu QBFT（receipt.success=true, block_number>0）
+2. contract address 写入 canonical contract registry（configs/chain）
+3. deploy receipt.success = true
+4. block_number > 0
+5. writer role 真实授予（CHECKPOINT_WRITER_ROLE）
+6. Go checkpoint client 真实调用（checkpoint_registry.go）
+7. propose → finalize → query PASS（链上事件读回）
+8. finalized checkpoint 被 OTA / authorization 实际消费（ota_permit_gate B3 路径）
+9. unfinalized / disputed checkpoint → DENY/BLOCK（fail-closed）
+10. restart 后仍可查询（持久化）
+11. evidence + independent audit
+```
 
 ## 基础提交
 
 BASE_COMMIT = <RM2-01 合并后冻结>
 
 ## 任务目标（RM2-D2 §11-13；P2 决策 D/E）
-
-**结论上限: `KEY STATE CHECKPOINT = QBFT FINALIZED`（真实上链，非仅 MySQL）**
 
 ### 决策冻结
 - **D**：上链，必须做 `KeyStateCheckpointRegistry` 合约 + 真实 QBFT 锚定

@@ -233,14 +233,15 @@ capabilities:
       test_cases: ["npm test（contracts/test/）"]
       evidence_paths: []
     contract-governance:
-      status: CLAIMED_IMPLEMENTED
+      status: DISCOVERED
       acceptance_wave: 1
       acceptance_decision: NOT_TAKEN
       requirements: "合约治理（ContractUpgradeProposal / IdentityLifecycle / TrustGovernance / DigitalKeyGovernance）"
       architecture: "contracts/contracts/"
       implementation_paths: ["contracts/contracts/ContractUpgradeProposal.sol", "contracts/contracts/IdentityLifecycleRegistry.sol"]
       test_cases: ["contracts 治理用例"]
-      evidence_paths: []
+      evidence_paths: ["evidence/current/RM2-DEPLOY15/"]
+      note: "2026-08-14 统一部署完成：15/15 合约部署到 canonical Besu QBFT（chainId=20261209, rpc=127.0.0.1:8545），receipt+getCode+role+smoke 全 PASS。成熟度：原 10 合约 DEPLOYED（新链地址）；KeyStateCheckpointRegistry DEPLOYED（Propose→Finalize→Query 真实链上 PASS，RM2-02 闭环验证）→ 后续推进 WIRED；Trust/DK Gov DEPLOYED（配套包有生产引用，待 WIRED）；IdentityLifecycle/ContractUpgrade DEPLOYED/NOT_WIRED（原 V2.9 WBS WP2/WP8）。部署与生产接线分开记录；禁止以 .sol 文件数作为完成度指标。详细证据：evidence/current/RM2-DEPLOY15/"
     besu-qbft:
       status: CLAIMED_IMPLEMENTED
       acceptance_wave: 1
