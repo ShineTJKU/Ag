@@ -9,7 +9,9 @@ import (
 	"time"
 
 	"github.com/go-chi/chi/v5"
+	"github.com/google/uuid"
 
+	"aegisdrive/canonical/operationstate"
 	"aegisdrive/cloud-api-go/internal/application/digitalkeyopssvc"
 	"aegisdrive/cloud-api-go/internal/application/operatoraudit"
 	"aegisdrive/cloud-api-go/internal/authorization"
@@ -103,6 +105,17 @@ func (h *Handlers) CreateDigitalKeyOpsRequest(w http.ResponseWriter, r *http.Req
 		return
 	}
 
+	// PRE-CPDL-OPTHREAD-06: the DK online authorization is ONE canonical
+	// operation from entry — CreateRequest -> Decide -> Grant -> Evidence all
+	// share this operation_id (persisted on digital_key_requests).
+	opID := ""
+	if h.OperationSvc != nil {
+		opID = uuid.NewString()
+		if err := h.OperationSvc.Create(r.Context(), h.DB, opID, "DK_ONLINE_AUTH", payload.VehicleID); err != nil {
+			writeDigitalKeyOpsError(w, r, err)
+			return
+		}
+	}
 	rd, err := h.DigitalKeyOpsSvc.CreateRequest(r.Context(), h.DB, digitalkeyopssvc.CreateRequestInput{
 		RequestID:       payload.RequestID,
 		VehicleID:       payload.VehicleID,
@@ -113,6 +126,7 @@ func (h *Handlers) CreateDigitalKeyOpsRequest(w http.ResponseWriter, r *http.Req
 		ValidFrom:       payload.ValidFrom,
 		ValidUntil:      payload.ValidUntil,
 		Reason:          payload.Reason,
+		OperationID:     opID,
 	})
 	if err != nil {
 		writeDigitalKeyOpsError(w, r, err)
@@ -178,8 +192,10 @@ func (h *Handlers) DecideDigitalKeyOpsRequest(w http.ResponseWriter, r *http.Req
 	// is written. No Control/Eligibility/Capability/Trust/Risk judgement is
 	// replicated here (AuthorityRuntime owns that).
 	gateGW, gateVeh := "", ""
+	var curRD *digitalkeyopssvc.RequestDetail
 	if cur, lerr := h.DigitalKeyOpsSvc.GetRequestDetail(r.Context(), h.DB, requestID); lerr == nil {
 		gateGW, gateVeh = cur.GatewayID, cur.VehicleID
+		curRD = cur
 	}
 	if gateGW == "" || gateVeh == "" {
 		response.ErrorDetail(w, r, http.StatusServiceUnavailable, "BLOCKED",
@@ -207,11 +223,28 @@ func (h *Handlers) DecideDigitalKeyOpsRequest(w http.ResponseWriter, r *http.Req
 			return
 		}
 	}
+	// PRE-CPDL-OPTHREAD-06: the decision rides the SAME operation created at
+	// CreateRequest (RECEIVED -> AUTHORIZING -> AUTHORIZED | DENIED).
+	if h.OperationSvc != nil && curRD != nil && curRD.OperationID != "" {
+		if err := h.OperationSvc.Transition(r.Context(), h.DB, curRD.OperationID, operationstate.Authorizing); err != nil {
+			slog.Error("dk decision: cannot enter AUTHORIZING", "op", curRD.OperationID, "err", err.Error())
+		}
+	}
 	rd, err := h.DigitalKeyOpsSvc.DecideRequest(r.Context(), h.DB, requestID,
 		payload.Decision, payload.DecidedBy, payload.DecisionReason)
 	if err != nil {
 		writeDigitalKeyOpsError(w, r, err)
 		return
+	}
+	// PRE-CPDL-OPTHREAD-06: persist the decision outcome on the operation.
+	if h.OperationSvc != nil && curRD != nil && curRD.OperationID != "" {
+		outcome := operationstate.Denied
+		if payload.Decision == digitalkeyopssvc.DecisionApprove {
+			outcome = operationstate.Authorized
+		}
+		if err := h.OperationSvc.Transition(r.Context(), h.DB, curRD.OperationID, outcome); err != nil {
+			slog.Error("dk decision: cannot record outcome", "op", curRD.OperationID, "outcome", outcome, "err", err.Error())
+		}
 	}
 	// If approved, auto-create the grant.
 	if payload.Decision == digitalkeyopssvc.DecisionApprove && rd.Status == digitalkeyopssvc.StatusApproved {
@@ -224,6 +257,15 @@ func (h *Handlers) DecideDigitalKeyOpsRequest(w http.ResponseWriter, r *http.Req
 				"grant_error": gErr.Error(),
 			})
 			return
+		}
+		// PRE-CPDL-OPTHREAD-06: grant creation is the execution step of the
+		// SAME operation.
+		if h.OperationSvc != nil && curRD != nil && curRD.OperationID != "" {
+			for _, st := range []string{operationstate.Executing, operationstate.Executed} {
+				if err := h.OperationSvc.Transition(r.Context(), h.DB, curRD.OperationID, st); err != nil {
+					slog.Error("dk grant: operation transition failed", "op", curRD.OperationID, "st", st, "err", err.Error())
+				}
+			}
 		}
 		// High-risk governance mutation: audit must persist, else fail loudly.
 		if aErr := h.writeOperatorAuditStrict(r, "digital_key.request.decided", "request", requestID,
@@ -351,6 +393,17 @@ func (h *Handlers) RevokeDigitalKeyOpsGrant(w http.ResponseWriter, r *http.Reque
 		return
 	}
 	gateGW, gateVeh = cur.GatewayID, cur.VehicleID
+	// PRE-CPDL-OPTHREAD-06: a DK revoke is a NEW governed action with its own
+	// canonical operation (stable operation_id from the start; evidence/audit
+	// ride the same operation).
+	revokeOpID := ""
+	if h.OperationSvc != nil {
+		revokeOpID = uuid.NewString()
+		if err := h.OperationSvc.Create(r.Context(), h.DB, revokeOpID, "DK_REVOKE", gateVeh); err != nil {
+			writeDigitalKeyOpsError(w, r, err)
+			return
+		}
+	}
 	if gateGW == "" || gateVeh == "" {
 		response.ErrorDetail(w, r, http.StatusServiceUnavailable, "BLOCKED",
 			"dk revoke authorization unavailable", "DEPENDENCY_UNAVAILABLE",

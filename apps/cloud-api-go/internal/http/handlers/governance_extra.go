@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/go-chi/chi/v5"
+	"github.com/google/uuid"
 
 	"aegisdrive/cloud-api-go/internal/http/response"
 )
@@ -558,6 +559,18 @@ func (h *Handlers) AuthorizePublisher(w http.ResponseWriter, r *http.Request) {
 	now := time.Now()
 	grantID := fmt.Sprintf("GRANT-PUB-%d", now.Unix())
 
+	// PRE-CPDL-OPTHREAD-06: the governance authorization enters the canonical
+	// operation ledger from the start (grant persistence is TASK-09; the
+	// operation threading + audit is this task).
+	govOpID := ""
+	if h.OperationSvc != nil {
+		govOpID = uuid.NewString()
+		if err := h.OperationSvc.Create(r.Context(), h.DB, govOpID, "GOV_AUTHORIZE_PUBLISHER", payload.EntityID); err != nil {
+			response.Error(w, r, http.StatusInternalServerError, "OPERATION_LEDGER_FAILED", "operation ledger unavailable: "+err.Error())
+			return
+		}
+	}
+
 	// High-risk governance authorization: audit must persist, else fail loudly.
 	if aErr := h.writeOperatorAuditStrict(r, "publisher.authorized", "publisher", payload.EntityID, payload.Domain); aErr != nil {
 		slog.Error("operator audit failed for publisher authorization",
@@ -574,6 +587,7 @@ func (h *Handlers) AuthorizePublisher(w http.ResponseWriter, r *http.Request) {
 		"granted_at": now,
 		"expires_at": now.AddDate(1, 0, 0),
 		"status":     "PENDING_CHAIN",
+		"operation_id": govOpID,
 	})
 }
 
@@ -633,6 +647,16 @@ func (h *Handlers) AuthorizeVehicle(w http.ResponseWriter, r *http.Request) {
 	now := time.Now()
 	grantID := fmt.Sprintf("GRANT-VEH-%d", now.Unix())
 
+	// PRE-CPDL-OPTHREAD-06: governance authorization enters the operation ledger.
+	govOpID := ""
+	if h.OperationSvc != nil {
+		govOpID = uuid.NewString()
+		if err := h.OperationSvc.Create(r.Context(), h.DB, govOpID, "GOV_AUTHORIZE_VEHICLE", payload.EntityID); err != nil {
+			response.Error(w, r, http.StatusInternalServerError, "OPERATION_LEDGER_FAILED", "operation ledger unavailable: "+err.Error())
+			return
+		}
+	}
+
 	// High-risk governance authorization: audit must persist, else fail loudly.
 	if aErr := h.writeOperatorAuditStrict(r, "vehicle.authorized", "vehicle", payload.EntityID, payload.Domain); aErr != nil {
 		slog.Error("operator audit failed for vehicle authorization",
@@ -649,5 +673,6 @@ func (h *Handlers) AuthorizeVehicle(w http.ResponseWriter, r *http.Request) {
 		"granted_at": now,
 		"expires_at": now.AddDate(1, 0, 0),
 		"status":     "PENDING_CHAIN",
+		"operation_id": govOpID,
 	})
 }

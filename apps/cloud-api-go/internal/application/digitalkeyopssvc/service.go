@@ -121,6 +121,10 @@ type CreateRequestInput struct {
 	ValidFrom       *time.Time
 	ValidUntil      time.Time // required
 	Reason          string
+	// OperationID is the canonical operations.operation_id this request
+	// belongs to (PRE-CPDL-OPTHREAD-06: CreateRequest -> Decide -> Grant ->
+	// Evidence share ONE operation). Empty disables threading (legacy).
+	OperationID string
 }
 
 // CreateRequest creates a digital key request. This does NOT create a grant.
@@ -145,10 +149,10 @@ func (s *Service) CreateRequest(ctx context.Context, db *sql.DB, in CreateReques
 		INSERT INTO digital_key_requests
 			(request_id, vehicle_id, gateway_id, requester_id, device_id,
 			 requested_scopes, valid_from, valid_until, reason,
-			 risk_level, status, created_at, updated_at)
-		VALUES (?, ?, ?, ?, ?, CAST(? AS JSON), ?, ?, ?, 'UNKNOWN', 'REQUEST_CREATED', NOW(), NOW())
+			 risk_level, status, operation_id, created_at, updated_at)
+		VALUES (?, ?, ?, ?, ?, CAST(? AS JSON), ?, ?, ?, 'UNKNOWN', 'REQUEST_CREATED', ?, NOW(), NOW())
 	`, in.RequestID, in.VehicleID, in.GatewayID, in.RequesterID, in.DeviceID,
-		scopesJSON, in.ValidFrom, in.ValidUntil, in.Reason)
+		scopesJSON, in.ValidFrom, in.ValidUntil, in.Reason, nullIfEmpty(in.OperationID))
 	if err != nil {
 		if isTableMissing(err) {
 			return nil, ErrTableMissing
@@ -385,6 +389,7 @@ func (s *Service) ValidateGrantForGateway(ctx context.Context, db *sql.DB, vehic
 // RequestDetail is the projected request row with ANCHORED honesty.
 type RequestDetail struct {
 	RequestID           string     `json:"request_id"`
+	OperationID         string     `json:"operation_id"`
 	VehicleID           string     `json:"vehicle_id"`
 	GatewayID           string     `json:"gateway_id"`
 	RequesterID         string     `json:"requester_id"`
@@ -433,6 +438,15 @@ type GrantDetail struct {
 }
 
 // GetRequestDetail returns a request by ID with ANCHORED honesty.
+
+// nullIfEmpty returns nil for an empty string so the caller can bind a
+// nullable column (NULL when unset) with a plain driver value.
+func nullIfEmpty(s string) interface{} {
+	if s == "" {
+		return nil
+	}
+	return s
+}
 func (s *Service) GetRequestDetail(ctx context.Context, db *sql.DB, requestID string) (*RequestDetail, error) {
 	if db == nil {
 		return nil, fmt.Errorf("digitalkeyopssvc: db not configured")
@@ -448,7 +462,7 @@ func (s *Service) GetRequestDetail(ctx context.Context, db *sql.DB, requestID st
 	var txHash sql.NullString
 	var blockNumber sql.NullInt64
 	row := db.QueryRowContext(ctx, `
-		SELECT request_id, vehicle_id, gateway_id, requester_id, COALESCE(device_id, ''),
+		SELECT request_id, COALESCE(operation_id, ''), vehicle_id, gateway_id, requester_id, COALESCE(device_id, ''),
 		       JSON_UNQUOTE(JSON_EXTRACT(requested_scopes, '$')) AS scopes,
 		       valid_from, valid_until, COALESCE(reason, ''), COALESCE(risk_level, 'UNKNOWN'),
 		       status, COALESCE(decision, ''), COALESCE(decision_reason, ''),
@@ -460,7 +474,7 @@ func (s *Service) GetRequestDetail(ctx context.Context, db *sql.DB, requestID st
 		WHERE request_id = ?
 	`, requestID)
 	err := row.Scan(
-		&rd.RequestID, &rd.VehicleID, &rd.GatewayID, &rd.RequesterID, &rd.DeviceID,
+		&rd.RequestID, &rd.OperationID, &rd.VehicleID, &rd.GatewayID, &rd.RequesterID, &rd.DeviceID,
 		&rd.RequestedScopesJSON, &validFrom, &rd.ValidUntil, &rd.Reason, &rd.RiskLevel,
 		&rd.Status, &rd.Decision, &rd.DecisionReason, &rd.DecidedBy, &decidedAt, &rd.GrantID,
 		&evidenceID, &anchorStatus, &txHash, &blockNumber,

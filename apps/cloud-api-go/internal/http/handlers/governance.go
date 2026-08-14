@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/go-chi/chi/v5"
+	"github.com/google/uuid"
 
 	"aegisdrive/cloud-api-go/internal/application/operatoraudit"
 	"aegisdrive/cloud-api-go/internal/http/middleware"
@@ -327,6 +328,16 @@ func (h *Handlers) RevokeEntity(w http.ResponseWriter, r *http.Request) {
 		body.Reason = "manual revocation"
 	}
 
+	// PRE-CPDL-OPTHREAD-06: the governance revoke enters the operation ledger.
+	govOpID := ""
+	if h.OperationSvc != nil {
+		govOpID = uuid.NewString()
+		if err := h.OperationSvc.Create(r.Context(), h.DB, govOpID, "GOV_REVOKE_ENTITY", entityID); err != nil {
+			response.Error(w, r, http.StatusInternalServerError, "OPERATION_LEDGER_FAILED", "operation ledger unavailable: "+err.Error())
+			return
+		}
+	}
+
 	// Same-transaction audit (PRE-CPDL-AUDIT-04): the revoke UPDATE and its
 	// REQUESTED audit row commit atomically; the chain outcome is then
 	// transitioned to SUCCEEDED/FAILED via MarkChainResult.
@@ -441,6 +452,14 @@ func (h *Handlers) RevokeAuthorization(w http.ResponseWriter, r *http.Request) {
 		revokeReason := r.URL.Query().Get("reason")
 		if revokeReason == "" {
 			revokeReason = "operator_revoked"
+		}
+		// PRE-CPDL-OPTHREAD-06: the binding revoke enters the operation ledger.
+		if h.OperationSvc != nil {
+			govOpID := uuid.NewString()
+			if err := h.OperationSvc.Create(r.Context(), h.DB, govOpID, "GOV_REVOKE_AUTHORIZATION", fmt.Sprintf("binding-%d", bindingID)); err != nil {
+				response.Error(w, r, http.StatusInternalServerError, "OPERATION_LEDGER_FAILED", "operation ledger unavailable: "+err.Error())
+				return
+			}
 		}
 		// Same-transaction audit (PRE-CPDL-AUDIT-04): the revoke UPDATE and its
 		// REQUESTED audit row commit atomically; the chain outcome is then

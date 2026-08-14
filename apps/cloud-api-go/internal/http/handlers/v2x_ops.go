@@ -9,7 +9,9 @@ import (
 	"time"
 
 	"github.com/go-chi/chi/v5"
+	"github.com/google/uuid"
 
+	"aegisdrive/canonical/operationstate"
 	"aegisdrive/cloud-api-go/internal/application/v2xopssvc"
 	"aegisdrive/cloud-api-go/internal/authorization"
 	"aegisdrive/cloud-api-go/internal/http/response"
@@ -104,24 +106,28 @@ func (h *Handlers) PostV2XOpsCandidateAction(w http.ResponseWriter, r *http.Requ
 		if closed := h.v2xConfirmGate(w, r, candidateID, payload.AuthorizationEnvelope); closed {
 			return
 		}
+		opID := h.v2xFinalDecisionOperation(r, candidateID)
 		cd, err := h.V2XOpsSvc.EvaluateCandidate(r.Context(), h.DB, candidateID,
 			v2xopssvc.DecisionTrusted, payload.DecisionReason)
 		if err != nil {
 			writeV2XOpsError(w, r, err)
 			return
 		}
+		h.finishV2XDecisionOperation(r, opID, operationstate.Authorized)
 		h.writeOperatorAudit(r, "v2x.candidate.trusted", "candidate", candidateID, payload.DecisionReason)
 		response.Success(w, r, cd)
 	case "MARK_REJECTED":
 		if closed := h.v2xConfirmGate(w, r, candidateID, payload.AuthorizationEnvelope); closed {
 			return
 		}
+		opID := h.v2xFinalDecisionOperation(r, candidateID)
 		cd, err := h.V2XOpsSvc.EvaluateCandidate(r.Context(), h.DB, candidateID,
 			v2xopssvc.DecisionRejected, payload.DecisionReason)
 		if err != nil {
 			writeV2XOpsError(w, r, err)
 			return
 		}
+		h.finishV2XDecisionOperation(r, opID, operationstate.Denied)
 		h.writeOperatorAudit(r, "v2x.candidate.rejected", "candidate", candidateID, payload.DecisionReason)
 		response.Success(w, r, cd)
 	case "CLEAR_EXPIRED":
@@ -534,4 +540,53 @@ func (h *Handlers) v2xConfirmGate(w http.ResponseWriter, r *http.Request, candid
 		return true
 	}
 	return writeAuthorizationFailure(w, r, authRes)
+}
+
+// ---------------------------------------------------------------------------
+// PRE-CPDL-OPTHREAD-06: V2X final decision operation threading.
+//
+// A governance operation is bound ONLY at the FINAL decision (MARK_TRUSTED /
+// MARK_REJECTED); support votes and read actions never create operations.
+// The operation_id is persisted on v2x_candidates so a re-decision reuses the
+// same operation (binding, not churn).
+// ---------------------------------------------------------------------------
+
+// v2xFinalDecisionOperation returns the candidate's bound operation_id, creating
+// and persisting one when absent. Returns "" when the operations service is not
+// wired (legacy/test hosts).
+func (h *Handlers) v2xFinalDecisionOperation(r *http.Request, candidateID string) string {
+	if h.OperationSvc == nil {
+		return ""
+	}
+	var existing string
+	if err := h.DB.QueryRowContext(r.Context(),
+		"SELECT COALESCE(operation_id, '') FROM v2x_candidates WHERE candidate_id = ?", candidateID).Scan(&existing); err == nil && existing != "" {
+		return existing
+	}
+	opID := uuid.NewString()
+	if err := h.OperationSvc.Create(r.Context(), h.DB, opID, "V2X_FINAL_DECISION", candidateID); err != nil {
+		slog.Error("v2x final decision: operation create failed", "candidate", candidateID, "err", err.Error())
+		return ""
+	}
+	if _, err := h.DB.ExecContext(r.Context(),
+		"UPDATE v2x_candidates SET operation_id = ? WHERE candidate_id = ?", opID, candidateID); err != nil {
+		slog.Error("v2x final decision: persist operation_id failed", "candidate", candidateID, "err", err.Error())
+	}
+	if err := h.OperationSvc.Transition(r.Context(), h.DB, opID, operationstate.Authorizing); err != nil {
+		slog.Error("v2x final decision: enter AUTHORIZING failed", "op", opID, "err", err.Error())
+	}
+	return opID
+}
+
+// finishV2XDecisionOperation records the decision outcome + execution on the
+// operation bound to the candidate final decision.
+func (h *Handlers) finishV2XDecisionOperation(r *http.Request, opID, outcome string) {
+	if h.OperationSvc == nil || opID == "" {
+		return
+	}
+	for _, st := range []string{outcome, operationstate.Executed} {
+		if err := h.OperationSvc.Transition(r.Context(), h.DB, opID, st); err != nil {
+			slog.Error("v2x final decision: operation transition failed", "op", opID, "st", st, "err", err.Error())
+		}
+	}
 }
