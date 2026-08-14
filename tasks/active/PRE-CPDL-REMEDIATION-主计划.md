@@ -8,7 +8,7 @@
 | implementation_status | WAVE-1 IMPLEMENTATION = COMPLETE（KERI-02 + RBAC-03 + AUDIT-04 已合并，HEAD=96d48063） |
 | validation_status | BUILD/INTEGRATION/BOUNDARY = PASS |
 | integration_status | KERI AUTHORITY BOUNDARY = PASS；**KERI CRYPTOGRAPHIC ACCEPTANCE = FAIL（E1 发现 R1 生产接线缺陷，2026-08-15）** |
-| acceptance_status | **WAVE-1 ACCEPTED（2026-08-15: E1-R3b PASS + 16链复审 BROKEN=0）→ WAVE-2: TASK-05** |
+| acceptance_status | **WAVE-1 ACCEPTED；TASK-05/06/07/08/10 PASS（2026-08-15）；TASK-09 NOT_IMPLEMENTED（保留）；CPDL E2/E3 未建；E4 gate NOT_RELEASED** |
 
 ## 冻结顺序（2026-08-15 用户拍板）
 
