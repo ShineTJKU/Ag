@@ -9,6 +9,8 @@ import (
 	"net/http"
 	"strings"
 	"time"
+
+	"aegisdrive/cloud-workers-go/internal/controlstate"
 )
 
 // G7 HTTP compatibility layer (ADR-011 G7).
@@ -35,8 +37,15 @@ type VerifierAPI struct {
 }
 
 // APIEngine wraps a durable KEL store behind the verifier operations.
+//
+// PRE-CPDL-KERI-02: the engine is the single KERI authority. After every
+// VALID KEL commit it projects the verified verdict into the derived control
+// read state (control_events/control_states) through the optional
+// VerifiedControlStateSink. The sink is the ONLY production writer of the
+// derived control state; no HTTP handler ever sets verified=1 itself.
 type APIEngine struct {
 	store *DurableKELStore
+	sink  controlstate.VerifiedControlStateSink
 }
 
 // NewVerifierAPI builds the API over a MySQL-backed durable store.
@@ -48,9 +57,53 @@ func NewVerifierAPI(db *sql.DB) (*VerifierAPI, error) {
 	return &VerifierAPI{engine: &APIEngine{store: ds}}, nil
 }
 
+// NewVerifierAPIWithSink builds the API over a MySQL-backed durable store and
+// wires the VerifiedControlStateSink: after every valid KEL commit the engine
+// projects the verified verdict into control_events/control_states. This is
+// the PRE-CPDL-KERI-02 production wiring (keri-verifier-go main).
+func NewVerifierAPIWithSink(db *sql.DB, sink controlstate.VerifiedControlStateSink) (*VerifierAPI, error) {
+	ds, err := NewDurableKELStore(db)
+	if err != nil {
+		return nil, err
+	}
+	return &VerifierAPI{engine: &APIEngine{store: ds, sink: sink}}, nil
+}
+
 // NewVerifierAPIWithStore builds the API over an existing durable store.
 func NewVerifierAPIWithStore(ds *DurableKELStore) *VerifierAPI {
 	return &VerifierAPI{engine: &APIEngine{store: ds}}
+}
+
+// SetSink wires (or replaces) the verified-control-state sink. Test/embedded
+// deployments may leave it nil (verifier-only, no derived projection).
+func (e *APIEngine) SetSink(sink controlstate.VerifiedControlStateSink) {
+	e.sink = sink
+}
+
+// projectVerified records a verified KEL commit into the derived control read
+// state. Called ONLY after a successful Apply* (real KEL commit). A sink
+// write failure is surfaced so the caller can fail the request honestly —
+// retry is idempotent (KEL replay + RecordVerified replay).
+func (e *APIEngine) projectVerified(ctx context.Context, st *KELState, subjectID string) error {
+	if e.sink == nil {
+		return nil
+	}
+	ev := controlstate.VerifiedControlEvent{
+		AID:                st.AID,
+		Ilk:                st.Ilk,
+		Sequence:           st.Seq,
+		EventDigest:        st.LastDigest,
+		Status:             controlstate.Status(st.Status),
+		Keys:               append([]string(nil), st.Keys...),
+		KeyDigest:          keyDigestOf(st),
+		NextKeyCommitment:  nextCommitmentList(st),
+		WitnessStateDigest: witnessStateDigestOf(st),
+		SubjectID:          subjectID,
+	}
+	if err := e.sink.RecordVerified(ctx, []controlstate.VerifiedControlEvent{ev}); err != nil {
+		return fmt.Errorf("keri: project verified control state: %w", err)
+	}
+	return nil
 }
 
 // --- request/response types (Python-compatible wire schema) -------------------
@@ -60,6 +113,11 @@ type verifyRequest struct {
 	Event      json.RawMessage   `json:"event"`
 	Signatures []sigWire         `json:"signatures"`
 	Receipts   []json.RawMessage `json:"receipts"`
+	// SubjectID is OPTIONAL (PRE-CPDL-KERI-02): the governance subject the
+	// verified event is projected under (control_states.subject_id). The
+	// ingress resolves it from an existing aid<->subject mapping and falls
+	// back to the AID itself — the verifier never fabricates a binding.
+	SubjectID string `json:"subject_id,omitempty"`
 }
 
 type sigWire struct {
@@ -79,6 +137,8 @@ type recoverRequest struct {
 	Event      json.RawMessage   `json:"event"`
 	Signatures []sigWire         `json:"signatures"`
 	Receipts   []json.RawMessage `json:"receipts"`
+	// SubjectID is OPTIONAL — see verifyRequest.
+	SubjectID string `json:"subject_id,omitempty"`
 }
 
 // now returns the Python-compatible timestamp format.
@@ -302,6 +362,11 @@ func (e *APIEngine) verify(ctx context.Context, aid string, req verifyRequest) (
 				}
 			}
 		}
+		// PRE-CPDL-KERI-02: project the verified commit into the derived control
+		// state (control_events/control_states) — ONLY after the KEL accepted it.
+		if err := e.projectVerified(ctx, st, req.SubjectID); err != nil {
+			return e.derivedStateError(aid, err), http.StatusInternalServerError
+		}
 		return map[string]interface{}{
 			"valid": true, "aid": st.AID, "seq": st.Seq, "ilk": st.Ilk,
 			"event_digest": st.LastDigest, "current_key_digest": keyDigestOf(st),
@@ -309,9 +374,9 @@ func (e *APIEngine) verify(ctx context.Context, aid string, req verifyRequest) (
 			"witness_state_digest": witnessStateDigestOf(st),
 			"status":               "ACTIVE", "verified_at": now(),
 		}, http.StatusOK
-	}
+		}
 
-	switch ev.Ilk {
+		switch ev.Ilk {
 	case IlkInception:
 		st, aerr = e.store.ApplyInception(ctx, ev, res.ValidIndices)
 	case IlkRotation:
@@ -354,6 +419,12 @@ func (e *APIEngine) verify(ctx context.Context, aid string, req verifyRequest) (
 		}
 	}
 
+	// PRE-CPDL-KERI-02: project the verified commit into the derived control
+	// state (control_events/control_states) — ONLY after the KEL accepted it.
+	if err := e.projectVerified(ctx, st, req.SubjectID); err != nil {
+		return e.derivedStateError(aid, err), http.StatusInternalServerError
+	}
+
 	return map[string]interface{}{
 		"valid":                true,
 		"aid":                  st.AID,
@@ -378,6 +449,21 @@ func (e *APIEngine) verifyError(aid string, err error) apiError {
 		Reason:      reason,
 		Detail:      err.Error(),
 		Status:      statusForReason(reason),
+		ValidatedAt: now(),
+	}
+}
+
+// derivedStateError is the fail-closed envelope for a sink write failure AFTER
+// a valid KEL commit: the KEL accepted the event but the derived control state
+// could not be projected. 500 (not 400) so the caller knows the event was
+// committed and a retry is safe (idempotent).
+func (e *APIEngine) derivedStateError(aid string, err error) apiError {
+	return apiError{
+		Valid:       boolPtr(false),
+		AID:         aid,
+		Reason:      "DERIVED_STATE_WRITE_FAILED",
+		Detail:      err.Error(),
+		Status:      "DISPUTED",
 		ValidatedAt: now(),
 	}
 }
@@ -458,6 +544,11 @@ func (e *APIEngine) recover(ctx context.Context, aid string, req recoverRequest)
 	if aerr != nil {
 		return apiError{Error: "RECOVERY_REJECTED", Reason: apiReasonOf(aerr), Detail: aerr.Error()}, http.StatusBadRequest
 	}
+	// PRE-CPDL-KERI-02: the recovery committed to the KEL — project the
+	// verified recovered state into the derived control state.
+	if err := e.projectVerified(ctx, st, req.SubjectID); err != nil {
+		return e.derivedStateError(aid, err), http.StatusInternalServerError
+	}
 	_ = aid
 	return map[string]interface{}{
 		"aid":                  st.AID,
@@ -488,6 +579,19 @@ func keyDigestOf(st *KELState) string {
 }
 
 func nextCommitmentOf(st *KELState) interface{} {
+	if len(st.Next) == 0 {
+		return []string{}
+	}
+	out := make([]string, 0, len(st.Next))
+	for _, nc := range st.Next {
+		out = append(out, nc.QB64)
+	}
+	return out
+}
+
+// nextCommitmentList is the []string form of nextCommitmentOf for the derived
+// control state sink (VerifiedControlEvent.NextKeyCommitment).
+func nextCommitmentList(st *KELState) []string {
 	if len(st.Next) == 0 {
 		return []string{}
 	}

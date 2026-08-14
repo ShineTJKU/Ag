@@ -70,6 +70,12 @@ type Config struct {
 	OTAMaxUploadMB            int64
 	ServerPort                string
 	ReportsDir                string
+	// KeriVerifierURL is the base URL of the KERI verifier authority
+	// (keri-verifier-go :8600). V2ControlEventIngress forwards control events
+	// here for REAL KERI verification; the verifier (with its
+	// VerifiedControlStateSink) is the ONLY writer of derived control state.
+	// PRE-CPDL-KERI-02: the Cloud API never sets verified=1 itself.
+	KeriVerifierURL string
 }
 
 // Load reads configuration from environment variables, applying defaults
@@ -96,6 +102,7 @@ func Load() *Config {
 		OTAMaxUploadMB:            getEnvInt64("OTA_MAX_UPLOAD_MB", 512),
 		ServerPort:                getEnv("SERVER_PORT", "8000"),
 		ReportsDir:                getEnv("REPORTS_DIR", "reports/GO_FINAL"),
+		KeriVerifierURL:           getEnv("KERI_VERIFIER_URL", "http://127.0.0.1:8600"),
 	}
 	// RM2-00A fail-closed on known insecure defaults. Checked explicitly by
 	// production entrypoints via ValidateSecrets(); Load itself does not panic

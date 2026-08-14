@@ -27,6 +27,7 @@ import (
 
 	_ "github.com/go-sql-driver/mysql"
 
+	"aegisdrive/cloud-workers-go/internal/controlstate"
 	"aegisdrive/cloud-workers-go/internal/keri"
 )
 
@@ -46,13 +47,23 @@ func main() {
 	}
 	defer db.Close()
 
-	api, err := keri.NewVerifierAPI(db)
+	api, err := keri.NewVerifierAPIWithSink(db, sinkFor(db))
 	if err != nil {
 		log.Fatalf("init keri api: %v", err)
 	}
 
-	log.Printf("keri-verifier-go listening on %s (authority=go)", addr)
+	log.Printf("keri-verifier-go listening on %s (authority=go, verified-control-state sink wired)", addr)
 	if err := http.ListenAndServe(addr, api.Handler()); err != nil {
 		log.Fatalf("serve: %v", err)
 	}
+}
+
+// sinkFor returns the production VerifiedControlStateSink that projects a
+// verified KEL commit into the derived control read state
+// (control_events + control_states, migration up80). PRE-CPDL-KERI-02:
+// kel_* is the single KERI authority; control state is derived ONLY after a
+// valid KEL commit, and ONLY through this sink. The sink never re-verifies
+// and never applies KEL state.
+func sinkFor(db *sql.DB) controlstate.VerifiedControlStateSink {
+	return controlstate.NewSQLControlStateStore(db)
 }

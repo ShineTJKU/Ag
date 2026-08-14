@@ -78,14 +78,17 @@ func (a *Adapter) VerifyEvent(ctx context.Context, event ControlEvent) (Verified
 		KeyDigest:          verdict.CurrentKeyDigest,
 		NextKeyCommitment:  verdict.NextCommitment,
 		WitnessStateDigest: verdict.WitnessStateDigest,
+		SubjectID:          event.SubjectID,
 	}
 
-	// 2. persist the verified event + control-state projection (one tx)
-	if err := a.store.UpsertEvents(ctx, []VerifiedControlEvent{out}); err != nil {
-		if err == ErrControlForked {
-			_ = a.store.MarkForked(ctx, out.AID)
-			return zero, fmt.Errorf("controlstate: CONTROL_FORK for aid=%s: %w", out.AID, ErrControlForked)
-		}
+	// 2. persist the verified event + control-state projection (one tx).
+	// RecordVerified is the KERI-authority sink: it records the verifier's
+	// verdict verbatim (no re-verification, no KEL apply). Recovery events
+	// (same aid/seq, different digest — already accepted by the KEL) are
+	// recorded as distinct audit rows and control_states advances to the
+	// recovered tip; the fork probe lives in the KERI engine, which never
+	// commits a fork.
+	if err := a.store.RecordVerified(ctx, []VerifiedControlEvent{out}); err != nil {
 		return zero, fmt.Errorf("controlstate: persist verified event: %w", err)
 	}
 	return out, nil
