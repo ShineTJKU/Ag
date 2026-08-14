@@ -100,7 +100,38 @@ func TestAPIV2Projection(t *testing.T) {
 	// Build the v2 router (same routes as internal/http/router.go /api/v2,
 	// INCLUDING the PRE-CPDL-SEC-01 security boundary: JWT Auth on the whole
 	// group + identity:control permission on control-event ingress).
-	h := &Handlers{DB: db, OperationSvc: operationssvc.NewService(), Config: &config.Config{JWTSecret: apiV2JWTSecret}}
+	//
+	// PRE-CPDL-KERI-02: V2ControlEventIngress relays to the KERI verifier. This
+	// test stands up a FAKE verifier that (a) answers valid=true for the
+	// control event and (b) performs the derived-state write a production
+	// verifier would do via its VerifiedControlStateSink, so the read-model
+	// honesty assertions below remain meaningful.
+	vs := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		var ev controlEventsBody
+		_ = json.NewDecoder(r.Body).Decode(&ev)
+		// Simulate the verifier + sink: persist the verified verdict into the
+		// derived control read state (what keri-verifier-go does after a real
+		// KEL commit through SQLControlStateStore.RecordVerified).
+		subject := ev.SubjectID
+		if subject == "" {
+			subject = ev.AID
+		}
+		_, _ = db.Exec(`INSERT INTO control_events
+			(aid, sequence_number, event_digest, previous_event_digest, ilk, keys_json, next_commitment_json, key_digest, signatures_json, receipts_json, verified, verified_at)
+			VALUES (?, ?, ?, ?, ?, '[]', '{}', ?, NULL, NULL, 1, NOW())
+			ON DUPLICATE KEY UPDATE event_digest = event_digest`,
+			ev.AID, ev.SequenceNumber, ev.EventDigest, ev.PreviousEventDigest, ev.Ilk, ev.KeyDigest)
+		_, _ = db.Exec(`INSERT INTO governance_subject_projection
+			(subject_id, control_status, control_sequence, control_aid, updated_block, updated_tx_hash, derived_at)
+			VALUES (?, 'ACTIVE', ?, ?, 0, '', CURRENT_TIMESTAMP)
+			ON DUPLICATE KEY UPDATE control_status = VALUES(control_status), control_sequence = VALUES(control_sequence), control_aid = VALUES(control_aid), derived_at = CURRENT_TIMESTAMP`,
+			subject, ev.SequenceNumber, ev.AID)
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"valid":true,"aid":"AID-RM2-11","seq":5,"status":"ACTIVE","verification_source":"test"}`))
+	}))
+	defer vs.Close()
+
+	h := &Handlers{DB: db, OperationSvc: operationssvc.NewService(), Config: &config.Config{JWTSecret: apiV2JWTSecret, KeriVerifierURL: vs.URL}}
 	r := chi.NewRouter()
 	r.Route("/api/v2", func(r chi.Router) {
 		r.Use(middleware.Auth(h.Config.JWTSecret))
