@@ -30,12 +30,37 @@ import (
 	"net/http/httptest"
 	"os"
 	"testing"
+	"time"
 
 	"github.com/go-chi/chi/v5"
+	"github.com/golang-jwt/jwt/v5"
 
 	"aegisdrive/cloud-api-go/internal/application/operationssvc"
+	"aegisdrive/cloud-api-go/internal/config"
+	"aegisdrive/cloud-api-go/internal/http/middleware"
 	"aegisdrive/cloud-api-go/internal/infrastructure/migrations"
 )
+
+const apiV2JWTSecret = "rm2-11-api-v2-integration-insecure-secret-00000000000000"
+
+func apiV2Token(permissions ...string) string {
+	claims := middleware.AuthClaims{
+		RegisteredClaims: jwt.RegisteredClaims{
+			ID:        "api-v2-it-" + time.Now().UTC().Format("150405.000000000"),
+			Issuer:    "aegisdrive",
+			ExpiresAt: jwt.NewNumericDate(time.Now().UTC().Add(time.Hour)),
+			IssuedAt:  jwt.NewNumericDate(time.Now().UTC()),
+		},
+		Username:    "api-v2-operator",
+		Permissions: permissions,
+	}
+	tok := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
+	s, err := tok.SignedString([]byte(apiV2JWTSecret))
+	if err != nil {
+		panic("mint jwt: " + err.Error())
+	}
+	return s
+}
 
 func apiV2DSN(t *testing.T) string {
 	t.Helper()
@@ -72,12 +97,15 @@ func TestAPIV2Projection(t *testing.T) {
 		}
 	}
 
-	// Build the v2 router (same routes as internal/http/router.go /api/v2).
-	h := &Handlers{DB: db, OperationSvc: operationssvc.NewService()}
+	// Build the v2 router (same routes as internal/http/router.go /api/v2,
+	// INCLUDING the PRE-CPDL-SEC-01 security boundary: JWT Auth on the whole
+	// group + identity:control permission on control-event ingress).
+	h := &Handlers{DB: db, OperationSvc: operationssvc.NewService(), Config: &config.Config{JWTSecret: apiV2JWTSecret}}
 	r := chi.NewRouter()
 	r.Route("/api/v2", func(r chi.Router) {
+		r.Use(middleware.Auth(h.Config.JWTSecret))
 		r.Route("/control", func(r chi.Router) {
-			r.Post("/events", h.V2ControlEventIngress)
+			r.Post("/events", middleware.RequirePermission("identity:control")(http.HandlerFunc(h.V2ControlEventIngress)).ServeHTTP)
 			r.Route("/subjects", func(r chi.Router) {
 				r.Get("/{id}", h.V2GetControlSubject)
 			})
@@ -195,6 +223,9 @@ func apiV2Req(t *testing.T, r http.Handler, method, path string, payload interfa
 	}
 	req := httptest.NewRequest(method, path, bytes.NewReader(body))
 	req.Header.Set("Content-Type", "application/json")
+	// PRE-CPDL-SEC-01: all /api/v2 requests now require a valid JWT.
+	token := apiV2Token("identity:control", "governance:read", "audit:read", "evidence:read")
+	req.Header.Set("Authorization", "Bearer "+token)
 	rec := httptest.NewRecorder()
 	r.ServeHTTP(rec, req)
 	var out map[string]interface{}

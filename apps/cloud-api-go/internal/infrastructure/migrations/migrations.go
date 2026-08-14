@@ -114,6 +114,7 @@ var migrations = []Migration{
 	{Version: 95, Name: "create_v2x_physical_roots", Up: up95},
 	{Version: 96, Name: "create_v2x_observation_locations_and_trust_factors", Up: up96},
 	{Version: 97, Name: "create_v2x_witness_evidence_and_event_state", Up: up97},
+	{Version: 98, Name: "seed_identity_control_permission", Up: up98},
 }
 
 // RunMigrations executes all pending migrations in order.

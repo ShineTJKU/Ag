@@ -345,9 +345,18 @@ func NewRouter(h *handlers.Handlers, chainRegistry *besu.Registry, outboxWorker 
 	// queries over the governance_subject_projection materialisation; they do
 	// NOT duplicate the full /api/v1 surface. Control-event ingress is exposed
 	// here (necessary control-event ingress per §8).
+	//
+	// SECURITY BOUNDARY (PRE-CPDL-SEC-01): the whole /api/v2 group requires
+	// JWT authentication (PRE-CPDL Phase-1 audit: the group was previously
+	// registered OUTSIDE middleware.Auth, so every read endpoint and even
+	// POST /control/events were anonymously reachable). Reads now require a
+	// valid session; control-event ingress additionally requires the
+	// identity:control permission so an arbitrary logged-in user cannot
+	// submit KERI control events.
 	r.Route("/api/v2", func(r chi.Router) {
+		r.Use(middleware.Auth(h.Config.JWTSecret))
 		r.Route("/control", func(r chi.Router) {
-			r.Post("/events", h.V2ControlEventIngress)
+			r.Post("/events", middleware.RequirePermission("identity:control")(nethttp.HandlerFunc(h.V2ControlEventIngress)).ServeHTTP)
 			r.Route("/subjects", func(r chi.Router) {
 				r.Get("/{id}", h.V2GetControlSubject)
 			})
