@@ -27,6 +27,12 @@ const (
 	ActionDKControl                ActionType = "DK_CONTROL"
 	ActionDKOfflineUse             ActionType = "DK_OFFLINE_USE"
 	ActionDKReconcile              ActionType = "DK_RECONCILE"
+	// ActionDKRevoke is the typed action for the Digital Key revoke ingress
+	// (POST /api/v1/digital-key/ops/grants/{grant_id}/revoke and
+	// POST /api/v1/digital-key/authorizations/{key_id}/revoke). PRE-CPDL-RBAC-03:
+	// both DK revoke paths now pass the single production AuthorizationHost with
+	// this action before the irreversible soft-delete side effect.
+	ActionDKRevoke                 ActionType = "DK_REVOKE"
 	ActionV2XAllocate              ActionType = "V2X_ALLOCATE"
 	ActionV2XPublish               ActionType = "V2X_PUBLISH"
 	ActionV2XConfirm               ActionType = "V2X_CONFIRM"

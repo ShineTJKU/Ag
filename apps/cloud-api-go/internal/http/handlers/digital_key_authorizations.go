@@ -230,9 +230,53 @@ func (h *Handlers) RevokeDigitalKeyAuthorization(w http.ResponseWriter, r *http.
 		return
 	}
 	var payload struct {
-		Reason string `json:"reason"`
+		Reason                string                `json:"reason"`
+		AuthorizationEnvelope *OperationRM2Envelope `json:"authorization_envelope,omitempty"`
 	}
 	_ = json.NewDecoder(r.Body).Decode(&payload)
+
+	// ===== RM2-04P-WIRE (DECISION-B + scope ruling, PRE-CPDL-RBAC-03): DK
+	// revoke is a governed domain business action and MUST pass the single
+	// production AuthorizationHost BEFORE the irreversible authorization
+	// soft-delete. DECISION-A's "admin/ops keep JWT/RBAC" exemption does NOT
+	// apply to a domain business action like revoking a Digital Key
+	// authorization. The actor/resource (gateway/vehicle) are resolved from
+	// the authorization row; the caller presents the signed RM2
+	// SignedOperationEnvelope (DK_REVOKE, digital-key domain). A
+	// missing/malformed/unsigned envelope is BLOCKED (fail-closed), never a
+	// fabricated ALLOW; a DENY/FREEZE/BLOCKED fails closed and no
+	// authorization row / audit side effect is written.
+	var gateGW, gateVeh string
+	err := h.DB.QueryRowContext(r.Context(),
+		`SELECT vehicle_id, gateway_id FROM digital_key_authorizations WHERE key_id = ? AND revoked = 0`,
+		keyID).Scan(&gateVeh, &gateGW)
+	if err != nil {
+		// No resolvable active authorization row: the typed gate cannot derive
+		// actor/resource — fail closed. A missing row surfaces as NOT_FOUND
+		// (honest; the caller already holds digital-key:revoke).
+		if err == sql.ErrNoRows {
+			response.Error(w, r, http.StatusNotFound, "NOT_FOUND", "active digital key authorization not found for key_id")
+			return
+		}
+		response.Error(w, r, http.StatusInternalServerError, "INTERNAL_ERROR", "failed to resolve digital key authorization: "+err.Error())
+		return
+	}
+	authRes, authErr := h.authorizeOperation(
+		r.Context(),
+		operationIDFromWire(keyGrantEnvelopeOpID(payload.AuthorizationEnvelope)),
+		authorization.ActionDKRevoke,
+		gateGW, gateVeh, "digital_key",
+		payload.AuthorizationEnvelope,
+	)
+	if authErr != nil {
+		slog.Error("dk revoke typed authorization error", "err", authErr.Error())
+		response.ErrorDetail(w, r, http.StatusServiceUnavailable, "BLOCKED",
+			"dk revoke authorization unavailable", "DEPENDENCY_UNAVAILABLE", authErr.Error())
+		return
+	}
+	if writeAuthorizationFailure(w, r, authRes) {
+		return
+	}
 
 	now := time.Now()
 	auditEventID := fmt.Sprintf("audit-dka-revoke-%d", now.Unix())

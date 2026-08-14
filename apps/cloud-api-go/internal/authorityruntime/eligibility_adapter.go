@@ -30,7 +30,8 @@ func eligibilityDomainFor(action authorization.ActionType) (string, bool) {
 		action == authorization.ActionDKUnlock ||
 		action == authorization.ActionDKControl ||
 		action == authorization.ActionDKOfflineUse ||
-		action == authorization.ActionDKReconcile:
+		action == authorization.ActionDKReconcile ||
+		action == authorization.ActionDKRevoke:
 		return "digital_key", true
 	case action == authorization.ActionV2XAllocate ||
 		action == authorization.ActionV2XPublish ||
