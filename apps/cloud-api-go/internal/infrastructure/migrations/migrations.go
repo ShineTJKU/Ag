@@ -118,6 +118,7 @@ var migrations = []Migration{
 	{Version: 99, Name: "seed_pre_cpdl_rbac_permissions", Up: up99},
 	{Version: 100, Name: "add_operator_audit_actor_columns", Up: up100},
 	{Version: 101, Name: "thread_operation_id_dk_v2x", Up: up101},
+	{Version: 102, Name: "create_governance_authorization_grants", Up: up102},
 }
 
 // RunMigrations executes all pending migrations in order.

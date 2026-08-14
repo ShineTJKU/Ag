@@ -629,10 +629,34 @@ func (w *Worker) writebackBusinessState(ctx context.Context, e Entry, newStatus 
 				SET status = 'ACTIVE', updated_at = NOW()
 				WHERE key_grant_id = ? AND status != 'ACTIVE'
 			`, e.SubjectID)
+			// PRE-CPDL-GOVAUTH-09: governance authorization grants reach ACTIVE
+			// ONLY through this path — a real anchored receipt (the worker's
+			// pollReceipt verified receipt success + block>0 before ANCHORED).
+			w.db.ExecContext(ctx, `
+				UPDATE governance_authorization_grants
+				SET state = 'ACTIVE', chain_status = 'ANCHORED',
+				    chain_tx_hash = COALESCE(NULLIF(?, ''), chain_tx_hash),
+				    chain_block_number = COALESCE(?, chain_block_number),
+				    updated_at = NOW()
+				WHERE grant_id = ? AND state != 'ACTIVE'
+			`, txHash, blockNum, e.SubjectID)
 		} else {
 			w.db.ExecContext(ctx, `
 				UPDATE ota_key_grants SET status = ? WHERE key_grant_id = ?
 			`, newStatus, e.SubjectID)
+			// Non-anchored: a revert/RPC-down/failed receipt must NEVER promote
+			// the grant to ACTIVE — FAILED on terminal failure, otherwise the
+			// chain_status reflects the pending/retry state while state stays
+			// PENDING_CHAIN.
+			grantState := "PENDING_CHAIN"
+			if newStatus == StatusFailed {
+				grantState = "FAILED"
+			}
+			w.db.ExecContext(ctx, `
+				UPDATE governance_authorization_grants
+				SET state = ?, chain_status = ?, updated_at = NOW()
+				WHERE grant_id = ? AND state != 'ACTIVE'
+			`, grantState, newStatus, e.SubjectID)
 		}
 
 	case SubjectRevocation:

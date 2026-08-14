@@ -1,17 +1,19 @@
 package handlers
 
 import (
+	"crypto/sha256"
 	"database/sql"
 	"encoding/json"
 	"fmt"
-	"log/slog"
 	"net/http"
 	"time"
 
 	"github.com/go-chi/chi/v5"
 	"github.com/google/uuid"
 
+	"aegisdrive/cloud-api-go/internal/application/operatoraudit"
 	"aegisdrive/cloud-api-go/internal/http/response"
+	"aegisdrive/cloud-api-go/internal/infrastructure/outbox"
 )
 
 // ---------- Entities ----------
@@ -245,6 +247,36 @@ func (h *Handlers) ListAuthorizations(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
+	// PRE-CPDL-GOVAUTH-09: governance authorization grants (persisted)
+	govRows, err := h.DB.QueryContext(r.Context(), `
+		SELECT grant_id, subject_id, domain, state, chain_status, granted_at, expires_at,
+		       COALESCE(chain_tx_hash, ''), COALESCE(chain_block_number, 0)
+		FROM governance_authorization_grants ORDER BY created_at DESC
+	`)
+	if err == nil {
+		defer govRows.Close()
+		for govRows.Next() {
+			var grantID, subjectID, domain, state, chainStatus, txHash string
+			var grantedAt time.Time
+			var expiresAt sql.NullTime
+			var blockNumber int64
+			if err := govRows.Scan(&grantID, &subjectID, &domain, &state, &chainStatus, &grantedAt, &expiresAt, &txHash, &blockNumber); err != nil {
+				continue
+			}
+			auths = append(auths, map[string]interface{}{
+				"grant_id":      grantID,
+				"entity_id":     subjectID,
+				"domain":        domain,
+				"status":        state,
+				"chain_status":  chainStatus,
+				"chain_tx_hash": txHash,
+				"block_number":  blockNumber,
+				"granted_at":    grantedAt,
+				"expires_at":    expiresAt,
+			})
+		}
+	}
+
 	// OTA key grants
 	gRows, err := h.DB.QueryContext(r.Context(), `
 		SELECT key_grant_id, vehicle_id, release_id, status, created_at, updated_at, expires_at
@@ -319,6 +351,34 @@ func (h *Handlers) ListAuthorizationsExpiring(w http.ResponseWriter, r *http.Req
 // GetAuthorization returns a single authorization by grant ID.
 func (h *Handlers) GetAuthorization(w http.ResponseWriter, r *http.Request) {
 	grantID := chi.URLParam(r, "grantId")
+
+	// PRE-CPDL-GOVAUTH-09: governance authorization grants are persisted — read
+	// the real row (survives restart; chain_status/tx/block reflect the outbox
+	// worker's anchored receipt).
+	var gSubjectType, gSubjectID, gDomain, gState, gChainStatus string
+	var gGrantedAt, gExpiresAt sql.NullTime
+	var gTxHash sql.NullString
+	var gBlockNum sql.NullInt64
+	gErr := h.DB.QueryRowContext(r.Context(), `SELECT subject_type, subject_id, domain, state, chain_status,
+		granted_at, expires_at, COALESCE(chain_tx_hash, ''), COALESCE(chain_block_number, 0)
+		FROM governance_authorization_grants WHERE grant_id = ?`, grantID).Scan(
+		&gSubjectType, &gSubjectID, &gDomain, &gState, &gChainStatus,
+		&gGrantedAt, &gExpiresAt, &gTxHash, &gBlockNum)
+	if gErr == nil {
+		response.Success(w, r, map[string]interface{}{
+			"grant_id":      grantID,
+			"subject_type":  gSubjectType,
+			"entity_id":     gSubjectID,
+			"domain":        gDomain,
+			"status":        gState,
+			"chain_status":  gChainStatus,
+			"chain_tx_hash": gTxHash.String,
+			"block_number":  gBlockNum.Int64,
+			"granted_at":    gGrantedAt,
+			"expires_at":    gExpiresAt,
+		})
+		return
+	}
 
 	// Try OTA key grant
 	var vehicleID, firmwareID, status string
@@ -557,11 +617,11 @@ func (h *Handlers) AuthorizePublisher(w http.ResponseWriter, r *http.Request) {
 	}
 
 	now := time.Now()
-	grantID := fmt.Sprintf("GRANT-PUB-%d", now.Unix())
+	grantID := fmt.Sprintf("GOV-PUB-%s", uuid.NewString()[:8])
+	grantedBy := operatorAuditPrincipal(r).ActorUsername
 
 	// PRE-CPDL-OPTHREAD-06: the governance authorization enters the canonical
-	// operation ledger from the start (grant persistence is TASK-09; the
-	// operation threading + audit is this task).
+	// operation ledger from the start.
 	govOpID := ""
 	if h.OperationSvc != nil {
 		govOpID = uuid.NewString()
@@ -571,12 +631,52 @@ func (h *Handlers) AuthorizePublisher(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	// High-risk governance authorization: audit must persist, else fail loudly.
-	if aErr := h.writeOperatorAuditStrict(r, "publisher.authorized", "publisher", payload.EntityID, payload.Domain); aErr != nil {
-		slog.Error("operator audit failed for publisher authorization",
-			"entity_id", payload.EntityID, "error", aErr.Error())
+	// PRE-CPDL-GOVAUTH-09: PERSIST the grant. The fabricated GRANT-PUB- id is
+	// gone — grant_id now identifies a real row. state=PENDING_CHAIN; ACTIVE is
+	// reached ONLY via a real anchored receipt written by the outbox worker
+	// (SubjectAuthorization -> GrantAccess -> ANCHORED), never fabricated here.
+	payloadJSON := fmt.Sprintf("{\"grant_id\":\"%s\",\"entity_id\":\"%s\",\"domain\":\"%s\"}",
+		grantID, payload.EntityID, payload.Domain)
+	payloadHash := fmt.Sprintf("%x", sha256.Sum256([]byte(payloadJSON)))
+	tx, err := h.DB.BeginTx(r.Context(), nil)
+	if err != nil {
+		response.Error(w, r, http.StatusInternalServerError, "INTERNAL_ERROR", "failed to begin tx: "+err.Error())
+		return
+	}
+	defer func() { _ = tx.Rollback() }()
+
+	var opIDArg interface{}
+	if govOpID != "" {
+		opIDArg = govOpID
+	}
+	if _, err := tx.ExecContext(r.Context(), `INSERT INTO governance_authorization_grants
+		(grant_id, subject_type, subject_id, domain, state, chain_status,
+		 granted_by, granted_at, expires_at, operation_id)
+		VALUES (?, 'publisher', ?, ?, 'PENDING_CHAIN', 'PENDING', ?, ?, ?, ?)`,
+		grantID, payload.EntityID, payload.Domain, grantedBy, now, now.AddDate(1, 0, 0), opIDArg); err != nil {
+		response.Error(w, r, http.StatusInternalServerError, "GRANT_PERSIST_FAILED", "grant persistence failed: "+err.Error())
+		return
+	}
+
+	// Same-transaction audit (REQUESTED; chain outcome later via MarkChainResult).
+	if _, aErr := operatoraudit.NewWriter(h.DB).RecordChainInTx(r.Context(), tx, operatoraudit.AuditEntry{
+		Action: "publisher.authorized", TargetType: "publisher", TargetID: payload.EntityID,
+		RequestPath: "/api/v1/governance/publishers/authorize",
+	}, operatorAuditPrincipal(r)); aErr != nil {
 		response.Error(w, r, http.StatusInternalServerError, "AUDIT_WRITE_FAILED",
 			"publisher not authorized because its audit record failed: "+aErr.Error())
+		return
+	}
+
+	// Outbox: the authorization grant is anchored on chain by the outbox worker.
+	if _, oErr := outbox.NewWriter(h.DB).EnqueueWithPayloadTx(r.Context(), tx,
+		outbox.SubjectAuthorization, grantID, payloadHash, payloadJSON); oErr != nil {
+		response.Error(w, r, http.StatusInternalServerError, "OUTBOX_ENQUEUE_FAILED", "outbox enqueue failed: "+oErr.Error())
+		return
+	}
+
+	if err := tx.Commit(); err != nil {
+		response.Error(w, r, http.StatusInternalServerError, "INTERNAL_ERROR", "failed to commit: "+err.Error())
 		return
 	}
 
@@ -587,6 +687,7 @@ func (h *Handlers) AuthorizePublisher(w http.ResponseWriter, r *http.Request) {
 		"granted_at": now,
 		"expires_at": now.AddDate(1, 0, 0),
 		"status":     "PENDING_CHAIN",
+		"chain_status": "PENDING",
 		"operation_id": govOpID,
 	})
 }
@@ -645,7 +746,8 @@ func (h *Handlers) AuthorizeVehicle(w http.ResponseWriter, r *http.Request) {
 	}
 
 	now := time.Now()
-	grantID := fmt.Sprintf("GRANT-VEH-%d", now.Unix())
+	grantID := fmt.Sprintf("GOV-VEH-%s", uuid.NewString()[:8])
+	grantedBy := operatorAuditPrincipal(r).ActorUsername
 
 	// PRE-CPDL-OPTHREAD-06: governance authorization enters the operation ledger.
 	govOpID := ""
@@ -657,12 +759,48 @@ func (h *Handlers) AuthorizeVehicle(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	// High-risk governance authorization: audit must persist, else fail loudly.
-	if aErr := h.writeOperatorAuditStrict(r, "vehicle.authorized", "vehicle", payload.EntityID, payload.Domain); aErr != nil {
-		slog.Error("operator audit failed for vehicle authorization",
-			"entity_id", payload.EntityID, "error", aErr.Error())
+	// PRE-CPDL-GOVAUTH-09: PERSIST the grant (state=PENDING_CHAIN; ACTIVE only
+	// via a real anchored receipt from the outbox worker).
+	payloadJSON := fmt.Sprintf("{\"grant_id\":\"%s\",\"entity_id\":\"%s\",\"domain\":\"%s\"}",
+		grantID, payload.EntityID, payload.Domain)
+	payloadHash := fmt.Sprintf("%x", sha256.Sum256([]byte(payloadJSON)))
+	tx, err := h.DB.BeginTx(r.Context(), nil)
+	if err != nil {
+		response.Error(w, r, http.StatusInternalServerError, "INTERNAL_ERROR", "failed to begin tx: "+err.Error())
+		return
+	}
+	defer func() { _ = tx.Rollback() }()
+
+	var opIDArg interface{}
+	if govOpID != "" {
+		opIDArg = govOpID
+	}
+	if _, err := tx.ExecContext(r.Context(), `INSERT INTO governance_authorization_grants
+		(grant_id, subject_type, subject_id, domain, state, chain_status,
+		 granted_by, granted_at, expires_at, operation_id)
+		VALUES (?, 'vehicle', ?, ?, 'PENDING_CHAIN', 'PENDING', ?, ?, ?, ?)`,
+		grantID, payload.EntityID, payload.Domain, grantedBy, now, now.AddDate(1, 0, 0), opIDArg); err != nil {
+		response.Error(w, r, http.StatusInternalServerError, "GRANT_PERSIST_FAILED", "grant persistence failed: "+err.Error())
+		return
+	}
+
+	if _, aErr := operatoraudit.NewWriter(h.DB).RecordChainInTx(r.Context(), tx, operatoraudit.AuditEntry{
+		Action: "vehicle.authorized", TargetType: "vehicle", TargetID: payload.EntityID,
+		RequestPath: "/api/v1/governance/vehicles/authorize",
+	}, operatorAuditPrincipal(r)); aErr != nil {
 		response.Error(w, r, http.StatusInternalServerError, "AUDIT_WRITE_FAILED",
 			"vehicle not authorized because its audit record failed: "+aErr.Error())
+		return
+	}
+
+	if _, oErr := outbox.NewWriter(h.DB).EnqueueWithPayloadTx(r.Context(), tx,
+		outbox.SubjectAuthorization, grantID, payloadHash, payloadJSON); oErr != nil {
+		response.Error(w, r, http.StatusInternalServerError, "OUTBOX_ENQUEUE_FAILED", "outbox enqueue failed: "+oErr.Error())
+		return
+	}
+
+	if err := tx.Commit(); err != nil {
+		response.Error(w, r, http.StatusInternalServerError, "INTERNAL_ERROR", "failed to commit: "+err.Error())
 		return
 	}
 
@@ -673,6 +811,7 @@ func (h *Handlers) AuthorizeVehicle(w http.ResponseWriter, r *http.Request) {
 		"granted_at": now,
 		"expires_at": now.AddDate(1, 0, 0),
 		"status":     "PENDING_CHAIN",
+		"chain_status": "PENDING",
 		"operation_id": govOpID,
 	})
 }
