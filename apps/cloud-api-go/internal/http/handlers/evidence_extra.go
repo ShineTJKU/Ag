@@ -175,8 +175,14 @@ func (h *Handlers) BatchAnchor(w http.ResponseWriter, r *http.Request) {
 
 	// If no specific IDs provided, auto-select all PENDING events
 	if len(payload.EvidenceIDs) == 0 {
+		// F-018 (robustness): only rows with a canonical 64-hex hash may enter the
+		// merkle tree; malformed/non-canonical rows (e.g. legacy direct-DB inserts
+		// with NULL event_hash) are skipped instead of failing the whole batch.
 		rows, err := h.DB.QueryContext(r.Context(), `
-			SELECT evidence_id FROM evidence_events WHERE anchor_status = 'PENDING' LIMIT 200
+			SELECT evidence_id FROM evidence_events
+			WHERE anchor_status = 'PENDING'
+			  AND COALESCE(NULLIF(current_hash,''), NULLIF(event_hash,''), evidence_id) REGEXP '^[0-9a-fA-F]{64}$'
+			LIMIT 200
 		`)
 		if err != nil {
 			response.Error(w, r, http.StatusInternalServerError, "INTERNAL_ERROR", "failed to query pending events: "+err.Error())
@@ -221,6 +227,7 @@ func (h *Handlers) BatchAnchor(w http.ResponseWriter, r *http.Request) {
 		       COALESCE(seq, 0)
 		FROM evidence_events
 		WHERE evidence_id IN (%s)
+		  AND COALESCE(NULLIF(current_hash,''), NULLIF(event_hash,''), evidence_id) REGEXP '^[0-9a-fA-F]{64}$'
 		ORDER BY seq ASC, id ASC
 	`, placeholders), queryArgs...)
 	if err != nil {
