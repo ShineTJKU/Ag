@@ -1,0 +1,16 @@
+=== TASK-RM3-03 acceptance run (20260815-210745) ===
+ENV: AUDIT_HEAD=67e8ef23 BASE=6a991bfa(+RM3-01/02) branch=feature/rm2-01b-keri-go
+--- cloud-api-go: go build ./... ---
+exit=0
+--- vet handlers+healthmatrix ---
+exit=0
+--- chain truth tests ---
+=== RUN   TestGetChainContractsHonestUnknowns
+--- PASS: TestGetChainContractsHonestUnknowns (0.00s)
+=== RUN   TestGetChainPeersNoFabricatedIds
+--- PASS: TestGetChainPeersNoFabricatedIds (0.00s)
+PASS
+ok  	aegisdrive/cloud-api-go/internal/http/handlers	1.085s
+exit=0
+--- residual hardcoded-truth scan (repo root) ---
+chain.go:119 	// fabricated peer-N ids are removed. This client only exposes the peer
