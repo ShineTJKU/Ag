@@ -471,43 +471,53 @@ type txReceiptInfo struct {
 	Status      string
 }
 
-// parseToAddress validates and decodes a 20-byte contract address.
-// Returns an error for empty/invalid/zero addresses (BINDING CARD-01 fail-closed).
-func parseToAddress(addr string) ([20]byte, error) {
+// parseTargetContractAddress validates a caller-supplied hex contract address
+// and returns it as a 20-byte array. BACKEND-BUGFIX-WAVE-A A03 (EV-02): a
+// missing, malformed, or all-zero address is an ERROR — the caller must fail
+// closed instead of sending a bare transfer to 0x000...0.
+func parseTargetContractAddress(addrHex string) ([20]byte, error) {
+	var zero [20]byte
+	raw := strings.TrimPrefix(strings.TrimSpace(addrHex), "0x")
+	if raw == "" {
+		return zero, fmt.Errorf("anchor contract address is missing (zero/missing contract -> BLOCKED)")
+	}
+	b, err := hex.DecodeString(raw)
+	if err != nil || len(b) != 20 {
+		return zero, fmt.Errorf("anchor contract address is not a valid 20-byte hex address: %q", addrHex)
+	}
 	var out [20]byte
-	h := strings.TrimPrefix(strings.TrimSpace(addr), "0x")
-	if len(h) != 40 {
-		return out, fmt.Errorf("invalid contract address %q", addr)
-	}
-	b, err := hex.DecodeString(h)
-	if err != nil {
-		return out, fmt.Errorf("decode contract address: %w", err)
-	}
 	copy(out[:], b)
-	allZero := true
-	for _, x := range out {
-		if x != 0 {
-			allZero = false
-			break
-		}
-	}
-	if allZero {
-		return out, fmt.Errorf("contract address must not be zero (BINDING CARD-01)")
+	if out == zero {
+		return zero, fmt.Errorf("anchor contract address is zero (zero/missing contract -> BLOCKED)")
 	}
 	return out, nil
 }
 
 // sendBesuRawTransaction signs and sends a raw transaction to Besu.
 // It returns the transaction hash and mined receipt fields when a receipt is available.
+//
+// BACKEND-BUGFIX-WAVE-A A03 (EV-02): the destination address is now a required
+// parameter. Previously the local toAddr was never assigned, so every "anchor"
+// was a bare value transfer to 0x000...0. A missing/zero destination FAILS
+// CLOSED before any transaction is built or sent — the caller must resolve a
+// real registry contract address. (This closes the zero-address hole only; it
+// does NOT redefine ANCHORED finality — that stays protocol-owned, CR-010.)
 // BINDING CARD-01: `to` MUST be the configured contract address (never zero).
 func sendBesuRawTransaction(
 	ctx context.Context,
 	rpcURL string,
 	privateKeyHex string,
 	chainID int64,
-	to string,
 	dataHex string,
+	toAddrHex string,
 ) (txHash string, blockNumber string, blockHash string, receiptStatus string, err error) {
+	// 0. Fail-closed destination resolution: parse the caller-provided target
+	// contract address; refuse to build a transaction to a missing/zero address.
+	toAddr, err := parseTargetContractAddress(toAddrHex)
+	if err != nil {
+		return "", "", "", "", err
+	}
+
 	// 1. Parse private key.
 	privKey, err := appcrypto.HexToECDSA(privateKeyHex)
 	if err != nil {
@@ -544,12 +554,6 @@ func sendBesuRawTransaction(
 	// 5. Build unsigned transaction.
 	// Use eth_gasPrice because local QBFT profiles may configure a non-zero
 	// minimum gas price even when the demo chain has no economic fee model.
-	// BINDING CARD-01 fail-closed: tx.to MUST be the configured contract
-	// address; a zero/empty address is a hard error (no value transfer to 0x0).
-	toAddr, err := parseToAddress(to)
-	if err != nil {
-		return "", "", "", "", err
-	}
 	gasPrice := uint64(7)
 	if client, clientErr := besu.NewClient(rpcURL, chainID, privateKeyHex); clientErr == nil {
 		if gasPriceHex, gasErr := client.GetGasPrice(ctx); gasErr == nil {

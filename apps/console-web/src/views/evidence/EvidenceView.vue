@@ -153,18 +153,18 @@
                 class="op-btn__spinner"
               >↻</span>
             </button>
+            <!-- BACKEND-BUGFIX-WAVE-A A08 (FS-02): truthful NOT_AVAILABLE.
+                 POST /evidence/events requires a GatewaySignature the browser
+                 cannot produce, so this action is disabled instead of
+                 pretending success. The capability returns via platform/CPDL. -->
             <button
               class="op-btn op-btn--secondary op-btn--full"
-              :class="{ 'is-loading': opBusy.submitTest }"
-              :disabled="anyOpBusy"
+              disabled
+              title="NOT_AVAILABLE：提交测试事件需要网关签名（GatewaySignature），Web 控制台不可用；该能力后续将通过平台/CPDL 接回"
               @click="onSubmitTestEvent"
             >
               <span class="op-btn__icon">＋</span>
-              <span>提交测试事件</span>
-              <span
-                v-if="opBusy.submitTest"
-                class="op-btn__spinner"
-              >↻</span>
+              <span>提交测试事件（NOT_AVAILABLE）</span>
             </button>
           </div>
 
@@ -854,20 +854,10 @@ async function onTamperCheck(): Promise<void> {
 }
 
 async function onSubmitTestEvent(): Promise<void> {
-  opBusy.submitTest = true
-  opResult.value = null
-  try {
-    const evt = await evidenceApi.submitEvent({
-      entity_type: 'test',
-      event_type: 'MANUAL_AUDIT',
-      data: { source: 'console_operator', note: 'Manual test event from ops panel', ts: Date.now() }
-    })
-    setOpResult('success', `测试事件已提交：${evt.evidence_id.slice(0, 16)}...`)
-    await evidenceStore.loadEvents()
-    await evidenceStore.loadStatus()
-  } catch (e: any) {
-    setOpResult('error', `提交失败：${e.message}`)
-  } finally { opBusy.submitTest = false }
+  // BACKEND-BUGFIX-WAVE-A A08 (FS-02): truthful NOT_AVAILABLE — the browser
+  // cannot satisfy the GatewaySignature requirement of POST /evidence/events,
+  // so this action must not call the API nor pretend success.
+  setOpResult('warning', 'NOT_AVAILABLE：提交测试事件需要网关签名（GatewaySignature），Web 控制台不可用；该能力后续将通过平台/CPDL 接回')
 }
 
 onMounted(async () => {

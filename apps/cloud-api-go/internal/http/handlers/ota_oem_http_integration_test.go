@@ -73,7 +73,10 @@ func mintAdminJWT() string {
 			IssuedAt:  jwt.NewNumericDate(time.Now().UTC()),
 		},
 		Username:    "admin",
-		Permissions: []string{"ota:*"},
+		// BACKEND-BUGFIX-WAVE-A A02: RequirePermission uses EXACT string
+		// match (no wildcard), so the admin test token must carry the exact
+		// permission codes the wired routes require.
+		Permissions: []string{"ota:manage", "ota:upload", "ota:publish", "ota:revoke", "ota:anchor", "ota:read", "ota:anchor"},
 	}
 	tok := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
 	s, err := tok.SignedString([]byte(testJWTSecret))
@@ -93,12 +96,17 @@ func buildOEMRouter(t *testing.T, db *sql.DB) (http.Handler, *Handlers) {
 	}
 	r := chi.NewRouter()
 	r.Route("/api/v1", func(r chi.Router) {
-		// OEM/supplier-facing (no admin JWT) — same as router.go.
+		// OEM-facing (signature-authenticated inside the gate, no admin JWT) —
+		// same as router.go.
 		r.Post("/ota/oem/approve", h.ApplyOEMApproval)
-		r.Post("/ota/oem/release-proposals", h.RegisterReleaseProposal)
-		// Admin-protected registration — same as router.go.
+		// BACKEND-BUGFIX-WAVE-A A02 (OTA-F02): release-proposals was previously
+		// registered with NO auth at all. It now requires JWT + ota:manage
+		// (the supplier signature mechanism belongs to the OTA protocol CR and
+		// does not exist yet; fail-closed interim).
 		r.Group(func(r chi.Router) {
 			r.Use(middleware.Auth(h.Config.JWTSecret))
+			r.Use(middleware.RequirePermission("ota:manage"))
+			r.Post("/ota/oem/release-proposals", h.RegisterReleaseProposal)
 			r.Post("/ota/oem/approvers", h.RegisterOEMApprover)
 		})
 	})
@@ -159,7 +167,7 @@ func TestApplyOEMApprovalHTTP(t *testing.T) {
 	}
 	code, _ = doReq(t, router, "POST", "/api/v1/ota/oem/release-proposals",
 		map[string]interface{}{"proposal_id": "P-" + releaseID, "release_id": releaseID,
-			"supplier_id": supplierID, "identity_id": proposalIdentity, "release_digest": digest}, "")
+			"supplier_id": supplierID, "identity_id": proposalIdentity, "release_digest": digest}, adminTok)
 	if code != 200 {
 		t.Fatalf("register proposal: want 200 got %d", code)
 	}
@@ -231,11 +239,19 @@ func TestApplyOEMApprovalHTTP(t *testing.T) {
 	}
 	code, _ = doReq(t, router, "POST", "/api/v1/ota/oem/release-proposals",
 		map[string]interface{}{"proposal_id": "P-" + releaseRev, "release_id": releaseRev,
-			"supplier_id": supplierID, "identity_id": proposalIdentity, "release_digest": digest}, "")
+			"supplier_id": supplierID, "identity_id": proposalIdentity, "release_digest": digest}, adminTok)
 	if code != 200 {
 		t.Fatalf("register revoked-proposal: want 200 got %d", code)
 	}
 	seedOEMEligibilityRow(t, db, identityRev, "ACTIVE")
+
+	// ---- A02 negative auth: anonymous release-proposals -> 401 ----
+	code, _ = doReq(t, router, "POST", "/api/v1/ota/oem/release-proposals",
+		map[string]interface{}{"proposal_id": "P-ANON-" + suffix, "release_id": "REL-ANON-" + suffix,
+			"supplier_id": supplierID, "identity_id": "SUPPLIER_ANON_" + suffix, "release_digest": digest}, "")
+	if code != 401 {
+		t.Fatalf("A02: anonymous release-proposals must 401, got %d", code)
+	}
 	sig5 := signLowSHex(privRev, "AEGIS-OTA-APPROVE\noem_approver_id="+oemRev+
 		"\nidentity_id="+identityRev+"\nrelease_id="+releaseRev+"\nrelease_digest="+digest+
 		"\nsupplier_id="+supplierID+"\npolicy_version=1")

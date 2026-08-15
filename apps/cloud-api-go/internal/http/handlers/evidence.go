@@ -274,6 +274,12 @@ func (h *Handlers) AnchorEvidence(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// BINDING matrix §3.6 / CARD-01 (owner adjudication 2026-08-15): the anchor
+	// worker is the ONLY canonical writer of ANCHORED state. This legacy
+	// synchronous path must not send raw transactions or write anchor state
+	// directly. Fail-closed. (Wave-A A03's zero-address fix is preserved in
+	// sendBesuRawTransaction/parseTargetContractAddress as defense-in-depth;
+	// the sync handler itself stays disabled per the single-writer rule.)
 	response.Error(w, r, http.StatusGone, "ANCHORING_MOVED_TO_WORKER",
 		"sync evidence anchoring is disabled: use worker-based batch anchoring (BINDING matrix CARD-01)")
 }

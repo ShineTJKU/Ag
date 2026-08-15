@@ -49,15 +49,21 @@
         <!-- Operations panel -->
         <PanelCard title="运维操作">
           <div class="ops-list">
+            <!-- BACKEND-BUGFIX-WAVE-A A08 (FS-06): truthful NOT_AVAILABLE —
+                 the create-request form is not implemented; the previous green
+                 success toast fabricated completion. The capability returns via
+                 platform/CPDL. -->
             <button
               class="op-btn op-btn--primary"
+              disabled
+              title="NOT_AVAILABLE：创建请求表单尚未接入；该能力后续将通过平台/CPDL 接回"
               @click="onCreateRequest"
             >
               <AppIcon
                 name="plus"
                 :size="14"
               />
-              <span>Create Request</span>
+              <span>Create Request（NOT_AVAILABLE）</span>
             </button>
 
             <div
@@ -1186,8 +1192,10 @@ function onEvidenceClick(evidenceId: string) {
 
 // ─── Operation handlers ───
 function onCreateRequest() {
-  // Placeholder: will navigate or open a form
-  setOpResult('success', 'Create Request: placeholder -- form not yet implemented')
+  // BACKEND-BUGFIX-WAVE-A A08 (FS-06): truthful NOT_AVAILABLE — the create
+  // request form is not implemented; a green success toast here was a fake
+  // completion. Show the honest state instead.
+  setOpResult('error', 'NOT_AVAILABLE：创建请求表单尚未接入；该能力后续将通过平台/CPDL 接回')
 }
 
 async function onApproveRequest(): Promise<void> {
