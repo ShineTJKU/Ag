@@ -1,0 +1,52 @@
+TASK-P3-05 TRUST-EVENTS SINGLE WRITER — ACCEPTANCE OUTPUT
+Timestamp: 2026-08-15 22:12:03 (+0800)
+Workdir: C:\Users\29170\Desktop\AegisDrive\apps\cloud-api-go
+Environment: go version (see build), MySQL: n/a (unit/build-level acceptance; P4 real-env pending)
+
+COMMAND 1: go build ./...
+exit=0
+(no output; full module build success)
+
+COMMAND 2: go vet ./internal/application/trusteventsvc/ ./internal/application/v2xopssvc/ ./internal/http/handlers/
+exit=0
+(no findings)
+
+COMMAND 3: go test ./internal/http/handlers/ -run 'TestTrustEvent' -count=1 -v
+=== RUN   TestTrustEventEntryJSONTags
+--- PASS: TestTrustEventEntryJSONTags (0.00s)
+=== RUN   TestTrustEventsUsesErrorDetailForDBErrors
+--- PASS: TestTrustEventsUsesErrorDetailForDBErrors (0.00s)
+=== RUN   TestTrustEventsSourceFileNotEmpty
+--- PASS: TestTrustEventsSourceFileNotEmpty (0.00s)
+=== RUN   TestTrustEventSingleWriter
+--- PASS: TestTrustEventSingleWriter (0.00s)
+=== RUN   TestTrustEventUp57NoWriter
+--- PASS: TestTrustEventUp57NoWriter (0.00s)
+PASS
+ok  	aegisdrive/cloud-api-go/internal/http/handlers	1.274s
+exit=0
+
+COMMAND 4: go test ./internal/application/... -count=1
+ok  	aegisdrive/cloud-api-go/internal/application/opssvc	1.369s
+ok  	aegisdrive/cloud-api-go/internal/application/otacampaignsvc	0.349s
+ok  	aegisdrive/cloud-api-go/internal/application/otainstalltaskssvc	0.382s
+ok  	aegisdrive/cloud-api-go/internal/application/reputationsvc	1.497s
+ok  	aegisdrive/cloud-api-go/internal/application/v2xopssvc	0.346s
+(trusteventsvc: no test files — guarded via handlers p305 guard tests)
+exit=0
+
+COMMAND 5: go test ./internal/http/handlers/ -run 'TestTrustEventSingleWriter|TestTrustEventUp57NoWriter|TestEffectiveAuthorityProductionWired' -count=1 -v
+=== RUN   TestEffectiveAuthorityProductionWired
+--- PASS: TestEffectiveAuthorityProductionWired (0.00s)
+=== RUN   TestTrustEventSingleWriter
+--- PASS: TestTrustEventSingleWriter (0.00s)
+=== RUN   TestTrustEventUp57NoWriter
+--- PASS: TestTrustEventUp57NoWriter (0.00s)
+PASS
+ok  	aegisdrive/cloud-api-go/internal/http/handlers	0.772s
+exit=0
+
+RESULT: PASS (5/5 commands exit=0; guard tests PASS)
+Scope: cloud-api 单写者收敛 (CARD-13). Worker-side trust_events write
+(internal/ota/e2e_store.go:145) = cross-module convergence deferred (CARD-19 pattern).
+P4 real-env validation (REAL_BESU/REAL_KERI/full E2E) NOT covered here — PENDING.
