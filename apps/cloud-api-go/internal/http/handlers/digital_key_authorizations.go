@@ -321,9 +321,22 @@ func (h *Handlers) RevokeDigitalKeyAuthorization(w http.ResponseWriter, r *http.
 		response.Error(w, r, http.StatusInternalServerError, "INTERNAL_ERROR", "failed to revoke digital key authorization: "+err.Error())
 		return
 	}
-	rows, _ := result.RowsAffected()
+	// CARD-12: RowsAffected error must never be swallowed, and a zero-row
+	// result must distinguish NOT_FOUND (no such key) from STATE_CONFLICT
+	// (present but not in a revocable state, e.g. already revoked).
+	rows, raErr := result.RowsAffected()
+	if raErr != nil {
+		response.Error(w, r, http.StatusInternalServerError, "INTERNAL_ERROR", "failed to read revoke result: "+raErr.Error())
+		return
+	}
 	if rows == 0 {
-		response.Error(w, r, http.StatusNotFound, "NOT_FOUND", "active digital key authorization not found for key_id")
+		var exists int
+		_ = h.DB.QueryRowContext(r.Context(), `SELECT COUNT(*) FROM digital_key_authorizations WHERE key_id = ?`, keyID).Scan(&exists)
+		if exists == 0 {
+			response.Error(w, r, http.StatusNotFound, "NOT_FOUND", "digital key authorization not found for key_id")
+		} else {
+			response.Error(w, r, http.StatusConflict, "STATE_CONFLICT", "digital key authorization is not in a revocable state (already revoked)")
+		}
 		return
 	}
 

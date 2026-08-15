@@ -444,7 +444,11 @@ func (s *Service) ExpireGrants(ctx context.Context, db *sql.DB) (int, error) {
 		}
 		return 0, fmt.Errorf("digitalkeyopssvc: expire grants: %w", err)
 	}
-	n, _ := res.RowsAffected()
+	// CARD-12: RowsAffected must never be silently swallowed.
+	n, raErr := res.RowsAffected()
+	if raErr != nil {
+		return 0, fmt.Errorf("digitalkeyopssvc: expire grants rows affected: %w", raErr)
+	}
 	return int(n), nil
 }
 
