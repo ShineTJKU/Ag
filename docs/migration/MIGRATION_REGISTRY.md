@@ -90,6 +90,8 @@ status:         CANONICAL | RESERVED | LEGACY_PROVENANCE | FORWARD_RECONCILIATIO
 | **110** | BACKEND / MIGRATION_GOVERNANCE | （待应用后回填） | 待回填 | 1..109 | CANONICAL（apply 后）；实现已提交（up110.go） |
 | **111** | BACKEND / MIGRATION_GOVERNANCE | （待应用后回填） | 待回填 | 1..110 | CANONICAL（apply 后）；实现已提交（up111.go，vehicles.status 去成功默认值） |
 | **112** | BACKEND / MIGRATION_GOVERNANCE | （待应用后回填） | 待回填 | 1..111 | CANONICAL（apply 后）；实现已提交（up112.go，ota_campaigns.status CARD-04 枚举收敛 + CHECK） |
+| **113** | BACKEND / MIGRATION_GOVERNANCE | BA510EDC… | 13a5afc1 | 1..112 | CANONICAL（DEC-07；gateway_bindings.status BOUND 枚举 + CHECK） |
+| **114** | BACKEND / MIGRATION_GOVERNANCE | PENDING | PENDING | 1..113 | ALLOCATED（P4 gate fix 2026-08-15：ota_campaigns.updated_at forward-only 补齐；up27 无此列，otacampaignsvc 转换写它） |
 
 ## 5. 当前待办（P0）
 
