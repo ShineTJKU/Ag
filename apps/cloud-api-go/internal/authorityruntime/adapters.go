@@ -2,15 +2,13 @@ package authorityruntime
 
 import (
 	"context"
-	"crypto/ecdsa"
-	"crypto/x509"
 	"database/sql"
-	"encoding/pem"
 	"errors"
 	"fmt"
 
 	"aegisdrive/canonical"
 	"aegisdrive/cloud-api-go/internal/authorization"
+	appcrypto "aegisdrive/cloud-api-go/internal/infrastructure/crypto"
 )
 
 // ---------------------------------------------------------------
@@ -91,7 +89,7 @@ func (v *CanonicalVerifier) VerifyAuthenticated(ctx context.Context, actorKeyID 
 	if err != nil {
 		return false, authorization.ReasonDependencyUnavailable, err
 	}
-	pub, err := parsePublicKeyPEM(pubPEM)
+	pub, err := appcrypto.ParseGatewayPublicKey(pubPEM)
 	if err != nil {
 		return false, authorization.ReasonSignatureInvalid, fmt.Errorf("parse public key: %w", err)
 	}
@@ -103,22 +101,4 @@ func (v *CanonicalVerifier) VerifyAuthenticated(ctx context.Context, actorKeyID 
 		return false, authorization.ReasonSignatureInvalid, nil
 	}
 	return true, "", nil
-}
-
-func parsePublicKeyPEM(pemData string) (*ecdsa.PublicKey, error) {
-	block, _ := pem.Decode([]byte(pemData))
-	if block == nil {
-		return nil, errors.New("no PEM block")
-	}
-	if k, err := x509.ParsePKIXPublicKey(block.Bytes); err == nil {
-		if ecdsaPub, ok := k.(*ecdsa.PublicKey); ok {
-			return ecdsaPub, nil
-		}
-	}
-	if k, err := x509.ParsePKCS8PrivateKey(block.Bytes); err == nil {
-		if priv, ok := k.(*ecdsa.PrivateKey); ok {
-			return &priv.PublicKey, nil
-		}
-	}
-	return nil, errors.New("unsupported public key PEM")
 }

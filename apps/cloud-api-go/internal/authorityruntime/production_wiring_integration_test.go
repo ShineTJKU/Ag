@@ -60,8 +60,8 @@ func seedBaseAuthority(t *testing.T, db *sql.DB, gatewayID, vehicleID string, pu
 		VALUES (?, ?, 'ECDSA_P256', 'ACTIVE')`, gatewayID, pkmPEM(t, pub)); err != nil {
 		t.Fatalf("seed gateway_identities: %v", err)
 	}
-	if _, err := db.Exec(`INSERT IGNORE INTO vehicle_gateway_bindings (vehicle_id, gateway_id)
-		VALUES (?, ?)`, vehicleID, gatewayID); err != nil {
+	if _, err := db.Exec(`INSERT IGNORE INTO vehicle_gateway_bindings (vehicle_id, gateway_id, status)
+		VALUES (?, ?, 'BOUND')`, vehicleID, gatewayID); err != nil {
 		t.Fatalf("seed binding: %v", err)
 	}
 	if _, err := db.Exec(`INSERT IGNORE INTO risk_policies
