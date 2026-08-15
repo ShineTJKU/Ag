@@ -46,14 +46,16 @@ func TestNormalizeRawEvidence(t *testing.T) {
 	if normalized.RiskLevel != "HIGH" {
 		t.Errorf("RiskLevel = %s, want HIGH", normalized.RiskLevel)
 	}
-	if normalized.Seq != 42 {
-		t.Errorf("Seq = %d, want 42", normalized.Seq)
+	// BINDING CARD-02 STRICT: canonical seq/hashes are allocated at insert by
+	// the Transactional Global Chain Head — never taken from the wire.
+	if normalized.Seq != 0 {
+		t.Errorf("Seq = %d, want 0 (canonical seq allocated at insert)", normalized.Seq)
 	}
-	if normalized.PreviousHash != "prev123prev456" {
-		t.Errorf("PreviousHash = %s, want prev123prev456", normalized.PreviousHash)
+	if normalized.PreviousHash != "" {
+		t.Errorf("PreviousHash = %s, want empty (canonical prev bound at insert)", normalized.PreviousHash)
 	}
-	if normalized.CurrentHash == "" {
-		t.Error("CurrentHash should not be empty")
+	if normalized.CurrentHash != "" {
+		t.Errorf("CurrentHash = %s, want empty (canonical hash computed at insert)", normalized.CurrentHash)
 	}
 	if normalized.Domain != "OTA" {
 		t.Errorf("Domain = %s, want OTA", normalized.Domain)

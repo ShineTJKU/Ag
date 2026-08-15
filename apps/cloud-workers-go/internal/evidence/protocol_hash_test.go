@@ -1,6 +1,7 @@
 package evidence
 
 import (
+	"strings"
 	"testing"
 
 	"aegisdrive/cloud-workers-go/internal/protocol"
@@ -64,10 +65,11 @@ func TestProtocolPayloadHashJSONCanonical(t *testing.T) {
 	}
 }
 
-// TestNormalizeRawEvidenceProtocolHash verifies that NormalizeRawEvidence now
-// computes payload_hash and event_hash via the protocol library (not the old
-// hand-written sha256). This is verified by checking that the computed
-// event_hash matches protocol.EventHash for the same inputs.
+// TestNormalizeRawEvidenceProtocolHash verifies that NormalizeRawEvidence
+// computes payload_hash via the protocol library and — per BINDING CARD-02
+// STRICT — leaves the canonical seq/hashes EMPTY for the Transactional Global
+// Chain Head to allocate at insert; the canonical event_hash is produced by
+// canonicalChainFields (identical AEGIS-EVIDENCE-V1 formula to cloud-api).
 func TestNormalizeRawEvidenceProtocolHash(t *testing.T) {
 	raw := RawEvidence{
 		VehicleID:      "VIN-PROTO-001",
@@ -89,25 +91,38 @@ func TestNormalizeRawEvidenceProtocolHash(t *testing.T) {
 			normalized.PayloadHash, wantPayloadHash)
 	}
 
-	// event_hash (current_hash) must equal protocol.EventHash 7-field formula.
+	// CARD-02 STRICT: current_hash is NOT computed at normalize (wire seq
+	// unknown); canonicalChainFields produces it at insert from the chain head.
+	if normalized.CurrentHash != "" || normalized.Seq != 0 {
+		t.Fatalf("canonical fields must be empty at normalize, got hash=%q seq=%d",
+			normalized.CurrentHash, normalized.Seq)
+	}
+	// Canonical formula check (head empty → FirstEventPrevHash, headSeq 0 → seq 1).
+	seq, prevHash, currentHash := canonicalChainFields("", 0,
+		raw.VehicleID, raw.GatewayID, raw.EventType, wantPayloadHash)
+	if seq != 1 || prevHash != protocol.FirstEventPrevHash {
+		t.Fatalf("canonical head allocation wrong: seq=%d prev=%s", seq, prevHash)
+	}
 	wantEventHash := protocol.EventHash(
 		protocol.ProtocolVersion,
 		raw.VehicleID,
 		raw.GatewayID,
 		raw.EventType,
-		raw.SequenceNumber,
-		protocol.FirstEventPrevHash,
+		seq,
+		prevHash,
 		wantPayloadHash,
 	)
-	if normalized.CurrentHash != wantEventHash {
-		t.Fatalf("event_hash mismatch: got %s want %s",
-			normalized.CurrentHash, wantEventHash)
+	if currentHash != wantEventHash {
+		t.Fatalf("canonical event_hash mismatch: got %s want %s",
+			currentHash, wantEventHash)
 	}
 }
 
-// TestNormalizeRawEvidenceBackwardCompatProvidedHash verifies that when
-// EventHash and PayloadHash are already provided (old events), they are used
-// verbatim and NOT re-hashed. This enforces "老事件不重算，新事件走协议".
+// TestNormalizeRawEvidenceBackwardCompatProvidedHash verifies BINDING CARD-02
+// STRICT: wire-supplied event_hash/payload_hash/prev_event_hash are NEVER
+// trusted as canonical facts (previously used verbatim); the wire message is
+// preserved verbatim in Data for provenance, but canonical fields are empty
+// until the chain head allocates them at insert.
 func TestNormalizeRawEvidenceBackwardCompatProvidedHash(t *testing.T) {
 	raw := RawEvidence{
 		VehicleID:      "VIN-OLD-001",
@@ -124,12 +139,21 @@ func TestNormalizeRawEvidenceBackwardCompatProvidedHash(t *testing.T) {
 	if err != nil {
 		t.Fatalf("NormalizeRawEvidence: %v", err)
 	}
-	if normalized.CurrentHash != "old-event-hash-abc123" {
-		t.Fatalf("provided event_hash must be used verbatim, got %s",
+	// CARD-02 STRICT: wire hashes are ignored for canonical fields.
+	if normalized.CurrentHash != "" {
+		t.Fatalf("wire event_hash must NOT be trusted as canonical, got %s",
 			normalized.CurrentHash)
 	}
-	if normalized.PayloadHash != "old-payload-hash-def456" {
-		t.Fatalf("provided payload_hash must be used verbatim, got %s",
+	// payload_hash is recomputed canonically (wire value ignored).
+	if normalized.PayloadHash == "old-payload-hash-def456" {
+		t.Fatalf("wire payload_hash must NOT be trusted; canonical = %s",
 			normalized.PayloadHash)
+	}
+	if normalized.PayloadHash != computePayloadHash(raw.Payload) {
+		t.Fatalf("payload_hash must be canonical, got %s", normalized.PayloadHash)
+	}
+	// Wire message preserved verbatim in Data for provenance.
+	if !strings.Contains(normalized.Data, "old-event-hash-abc123") {
+		t.Fatal("wire message must be preserved verbatim in Data")
 	}
 }

@@ -54,6 +54,15 @@ type NormalizedEvent struct {
 
 // NormalizeRawEvidence converts a RawEvidence message into a NormalizedEvent
 // suitable for insertion into evidence_events table.
+//
+// BINDING CARD-02 STRICT (owner adjudication 2026-08-15): wire-supplied
+// sequence/hashes are NEVER trusted as canonical facts. payload_hash is always
+// recomputed via the canonical AEGIS-EVIDENCE-V1 formula; prev_hash /
+// current_hash / seq are allocated by the canonical Transactional Global Chain
+// Head at insert time (InsertNormalizedEventWithDedup). The wire
+// SequenceNumber is preserved ONLY as the idempotency key (producer identity +
+// logical request identity) for deduplication; the full wire message is
+// preserved verbatim in Data.
 func NormalizeRawEvidence(raw RawEvidence) (*NormalizedEvent, error) {
 	if raw.VehicleID == "" && raw.GatewayID == "" {
 		return nil, fmt.Errorf("raw evidence: vehicle_id or gateway_id is required")
@@ -62,50 +71,14 @@ func NormalizeRawEvidence(raw RawEvidence) (*NormalizedEvent, error) {
 		return nil, fmt.Errorf("raw evidence: event_type is required")
 	}
 
-	// Derive canonical hash fields
-	prevHash := raw.PrevEventHash
-	if prevHash == "" && raw.EventHash != "" {
-		// If prev_event_hash is not explicitly set, use event_hash as fallback
-		prevHash = ""
-	}
+	// CARD-02 STRICT: canonical payload_hash computed from the payload, never
+	// taken from the wire (provided wire hashes are preserved in Data only).
+	payloadHash := computePayloadHash(raw.Payload)
 
-	// payload_hash: use provided value (backward compat) or compute via protocol.
-	// Old events that already carry payload_hash are NOT re-hashed.
-	payloadHash := raw.PayloadHash
-	if payloadHash == "" {
-		// Compute payload_hash via Protocol Contract v1 §8.1:
-		//   sha256_hex(canonical_json(payload))
-		// If the payload is a JSON string, parse it first so canonical JSON
-		// sorts object keys. Otherwise hash the string literal.
-		payloadHash = computePayloadHash(raw.Payload)
-	}
-
-	// event_hash (current_hash): use provided value (backward compat) or compute
-	// via Protocol Contract v1 §8.1 7-field formula. Old events that already
-	// carry event_hash are NOT re-hashed.
-	currentHash := raw.EventHash
-	if currentHash == "" {
-		prevForHash := prevHash
-		if prevForHash == "" {
-			prevForHash = protocol.FirstEventPrevHash
-		}
-		currentHash = protocol.EventHash(
-			protocol.ProtocolVersion,
-			raw.VehicleID,
-			raw.GatewayID,
-			raw.EventType,
-			raw.SequenceNumber,
-			prevForHash,
-			payloadHash,
-		)
-	}
-
+	// Idempotency key: producer identity (vehicle) + logical request identity
+	// (wire sequence). This is NOT the canonical chain sequence.
 	evidenceID := fmt.Sprintf("EVID-%s-%s-%d",
 		raw.VehicleID, raw.EventType, raw.SequenceNumber)
-	eventID := raw.EventHash
-	if eventID == "" {
-		eventID = currentHash
-	}
 
 	timestamp := time.Unix(raw.Timestamp, 0)
 	if raw.Timestamp == 0 {
@@ -128,18 +101,18 @@ func NormalizeRawEvidence(raw RawEvidence) (*NormalizedEvent, error) {
 
 	return &NormalizedEvent{
 		EvidenceID:   evidenceID,
-		EventID:      eventID,
+		EventID:      "", // canonical event id assigned at insert
 		EventType:    raw.EventType,
 		EntityType:   entityType,
 		EntityID:     entityID,
 		VehicleID:    raw.VehicleID,
 		GatewayID:    raw.GatewayID,
-		PreviousHash: prevHash,
-		CurrentHash:  currentHash,
+		PreviousHash: "", // canonical chain head binds at insert
+		CurrentHash:  "", // canonical computed at insert
 		PayloadHash:  payloadHash,
 		Data:         string(dataJSON),
 		Timestamp:    timestamp,
-		Seq:          raw.SequenceNumber,
+		Seq:          0, // canonical chain head allocates at insert
 		SubjectID:    entityID,
 		RiskLevel:    riskLevel,
 		Actor:        raw.GatewayID,
@@ -368,11 +341,44 @@ func InsertNormalizedEventWithDedup(ctx context.Context, db *sql.DB, ev *Normali
 	if ev == nil {
 		return false, fmt.Errorf("insert normalized event: nil event")
 	}
+	// BINDING CARD-02 STRICT: canonical seq/hashes must not be supplied by the
+	// caller; they are allocated by the Transactional Global Chain Head below.
+	if ev.Seq != 0 || ev.CurrentHash != "" || ev.PreviousHash != "" {
+		return false, fmt.Errorf("insert normalized event: caller supplied canonical seq/hash (BINDING CARD-02 STRICT)")
+	}
+
+	tx, err := db.BeginTx(ctx, nil)
+	if err != nil {
+		return false, fmt.Errorf("insert normalized event: begin tx: %w", err)
+	}
+	defer func() { _ = tx.Rollback() }()
+
+	// Transactional Global Chain Head (same semantics as cloud-api
+	// evidencesvc.PostEvent): lock the head row so sequence allocation +
+	// prev_hash binding are serialized across processes.
+	var headSeq int64
+	var headHash string
+	err = tx.QueryRowContext(ctx, `
+		SELECT COALESCE(current_hash, ''), COALESCE(seq, 0) FROM evidence_events ORDER BY id DESC LIMIT 1 FOR UPDATE
+	`).Scan(&headHash, &headSeq)
+	if err != nil && err != sql.ErrNoRows {
+		return false, fmt.Errorf("insert normalized event: query chain head: %w", err)
+	}
+	seq, prevHash, currentHash := canonicalChainFields(headHash, headSeq,
+		ev.VehicleID, ev.GatewayID, ev.EventType, ev.PayloadHash)
+	ev.Seq = seq
+	ev.PreviousHash = prevHash
+	ev.CurrentHash = currentHash
+
 	data := ev.Data
 	if data == "" {
 		data = "{}"
 	}
-	result, err := db.ExecContext(ctx, `
+	eventID := ev.EventID
+	if eventID == "" {
+		eventID = ev.EvidenceID
+	}
+	result, err := tx.ExecContext(ctx, `
 INSERT INTO evidence_events
   (evidence_id, event_id, event_type, entity_type, entity_id,
    vehicle_id, gateway_id, previous_hash, current_hash,
@@ -381,7 +387,7 @@ INSERT INTO evidence_events
 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'UPLOADED', NULL, NULL, NOW())
 ON DUPLICATE KEY UPDATE evidence_id = evidence_id`,
 		nullableString(ev.EvidenceID),
-		nullableString(ev.EventID),
+		nullableString(eventID),
 		nullableString(ev.EventType),
 		nullableString(ev.EntityType),
 		nullableString(ev.EntityID),
@@ -404,8 +410,33 @@ ON DUPLICATE KEY UPDATE evidence_id = evidence_id`,
 		// Cannot determine dedup status — treat as non-duplicate.
 		return false, nil
 	}
+	if err := tx.Commit(); err != nil {
+		return false, fmt.Errorf("insert normalized event: commit: %w", err)
+	}
 	// MySQL: 1 = new insert, 0 = no-op (duplicate), 2 = updated row.
 	return rowsAffected == 0, nil
+}
+
+// canonicalChainFields computes the canonical seq / prev_hash / current_hash
+// for an event given the current chain head. Pure — BINDING CARD-02 STRICT:
+// wire-supplied values are never used; the AEGIS-EVIDENCE-V1 formula is
+// unchanged and identical to cloud-api evidencesvc.PostEvent.
+func canonicalChainFields(headPrevHash string, headSeq int64, vehicleID, gatewayID, eventType, payloadHash string) (seq int64, prevHash, currentHash string) {
+	prevHash = headPrevHash
+	if prevHash == "" {
+		prevHash = protocol.FirstEventPrevHash
+	}
+	seq = headSeq + 1
+	currentHash = protocol.EventHash(
+		protocol.ProtocolVersion,
+		vehicleID,
+		gatewayID,
+		eventType,
+		seq,
+		prevHash,
+		payloadHash,
+	)
+	return seq, prevHash, currentHash
 }
 
 // nullableString converts an empty string to nil so the column stores NULL
