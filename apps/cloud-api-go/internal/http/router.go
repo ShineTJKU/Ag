@@ -107,34 +107,41 @@ func NewRouter(h *handlers.Handlers, chainRegistry *besu.Registry, outboxWorker 
 			// Auth protected routes
 			r.Post("/auth/logout", h.Logout)
 			r.Get("/auth/me", h.Me)
-			r.Get("/auth/roles", h.ListRoles)
-			r.Get("/auth/users", h.ListUsers)
+			// BACKEND-BUGFIX-WAVE-A A04 (GOV-AUTHZ-01): /auth/users exposes PII
+			// (email/phone) and /auth/roles + /auth/permissions are RBAC
+			// metadata — reads now require user:manage (was Auth-only).
+			r.Get("/auth/roles", middleware.RequirePermission("user:manage")(nethttp.HandlerFunc(h.ListRoles)).ServeHTTP)
+			r.Get("/auth/users", middleware.RequirePermission("user:manage")(nethttp.HandlerFunc(h.ListUsers)).ServeHTTP)
 			r.Post("/auth/users", middleware.RequirePermission("user:manage")(nethttp.HandlerFunc(h.CreateUser)).ServeHTTP)
 			r.Patch("/auth/users/{id}/status", middleware.RequirePermission("user:manage")(nethttp.HandlerFunc(h.UpdateUserStatus)).ServeHTTP)
 			r.Delete("/auth/users/{id}", middleware.RequirePermission("user:manage")(nethttp.HandlerFunc(h.DeleteUser)).ServeHTTP)
-			r.Get("/auth/permissions", h.ListPermissions)
+			r.Get("/auth/permissions", middleware.RequirePermission("user:manage")(nethttp.HandlerFunc(h.ListPermissions)).ServeHTTP)
 
 			// Vehicle routes
 			r.Post("/vehicles/register", h.RegisterVehicle)
-			r.Get("/fleet/vehicles", h.ListVehicles)
-			r.Get("/fleet/gateways", h.ListGateways)
-			r.Get("/fleet/topology", h.FleetTopology)
-			r.Get("/fleet/live-status", h.FleetLiveStatus)
-			r.Get("/fleet/gateway-bindings", h.ListGatewayBindings)
-			r.Get("/fleet/status", h.FleetStatus)
-			r.Get("/fleet/ota-distribution", h.OTADistribution)
-			r.Get("/fleet/security-stream", h.SecurityStream)
-			r.Get("/gateways/{gateway_id}/runtime", h.GetGatewayRuntime)
+			// BACKEND-BUGFIX-WAVE-A A04 (GOV-AUTHZ-02): fleet reads were
+			// Auth-only; they now require fleet:read.
+			r.Get("/fleet/vehicles", middleware.RequirePermission("fleet:read")(nethttp.HandlerFunc(h.ListVehicles)).ServeHTTP)
+			r.Get("/fleet/gateways", middleware.RequirePermission("fleet:read")(nethttp.HandlerFunc(h.ListGateways)).ServeHTTP)
+			r.Get("/fleet/topology", middleware.RequirePermission("fleet:read")(nethttp.HandlerFunc(h.FleetTopology)).ServeHTTP)
+			r.Get("/fleet/live-status", middleware.RequirePermission("fleet:read")(nethttp.HandlerFunc(h.FleetLiveStatus)).ServeHTTP)
+			r.Get("/fleet/gateway-bindings", middleware.RequirePermission("fleet:read")(nethttp.HandlerFunc(h.ListGatewayBindings)).ServeHTTP)
+			r.Get("/fleet/status", middleware.RequirePermission("fleet:read")(nethttp.HandlerFunc(h.FleetStatus)).ServeHTTP)
+			r.Get("/fleet/ota-distribution", middleware.RequirePermission("fleet:read")(nethttp.HandlerFunc(h.OTADistribution)).ServeHTTP)
+			r.Get("/fleet/security-stream", middleware.RequirePermission("fleet:read")(nethttp.HandlerFunc(h.SecurityStream)).ServeHTTP)
+			r.Get("/gateways/{gateway_id}/runtime", middleware.RequirePermission("fleet:read")(nethttp.HandlerFunc(h.GetGatewayRuntime)).ServeHTTP)
 
 			// Runtime matrix and release-candidate console pages.
-			r.Get("/runtime/matrix", h.RuntimeMatrix)
+			// BACKEND-BUGFIX-WAVE-A A04: governance:read.
+			r.Get("/runtime/matrix", middleware.RequirePermission("governance:read")(nethttp.HandlerFunc(h.RuntimeMatrix)).ServeHTTP)
 			r.Get("/v2x/candidates", middleware.RequirePermission("v2x:read")(nethttp.HandlerFunc(h.GetV2XCandidates)).ServeHTTP)
 			r.Post("/v2x/candidates/clear", middleware.RequirePermission("v2x:manage")(nethttp.HandlerFunc(h.ClearV2XCandidates)).ServeHTTP)
 			// P2-5: V2X entity reputation view (server-authoritative, NOT
 			// blockchain node ratings). Exposes the v2x_reputation table.
 			r.Get("/v2x/reputation", middleware.RequirePermission("v2x:read")(nethttp.HandlerFunc(h.ListV2XReputation)).ServeHTTP)
 			r.Get("/digital-key/status", middleware.RequirePermission("digital-key:read")(nethttp.HandlerFunc(h.DigitalKeyStatus)).ServeHTTP)
-			r.Get("/deployment/status", h.DeploymentStatus)
+			// BACKEND-BUGFIX-WAVE-A A04: governance:read.
+			r.Get("/deployment/status", middleware.RequirePermission("governance:read")(nethttp.HandlerFunc(h.DeploymentStatus)).ServeHTTP)
 
 			// P0-3: Digital Key authorizations are server-authoritative. The
 			// Gateway digital-key/request handler consumes them via the gateway
@@ -263,17 +270,20 @@ func NewRouter(h *handlers.Handlers, chainRegistry *besu.Registry, outboxWorker 
 			// V2X / Evidence / Governance chains in one response. Replaces the
 			// frontend's Promise.allSettled拼接 of fleet / digital-key / v2x /
 			// evidence APIs.
-			r.Get("/ops/entities/{entity_id}/panorama", h.GetEntityPanorama)
+			// BACKEND-BUGFIX-WAVE-A A04: governance:read.
+			r.Get("/ops/entities/{entity_id}/panorama", middleware.RequirePermission("governance:read")(nethttp.HandlerFunc(h.GetEntityPanorama)).ServeHTTP)
 
 			// ---- P0-1 operation ledger: GET /operations/{operation_id} ----
 			// Returns the full REQUESTED..COMPLETED state machine + per-stage refs
 			// (evidence / settlement / transition / audit bundle) for one operation_id.
-			r.Get("/operations/{operation_id}", h.GetOperation)
+			// BACKEND-BUGFIX-WAVE-A A04: governance:read.
+			r.Get("/operations/{operation_id}", middleware.RequirePermission("governance:read")(nethttp.HandlerFunc(h.GetOperation)).ServeHTTP)
 
 			// System Health Matrix: aggregates infrastructure (MySQL/MinIO/Besu),
 			// fleet, evidence, chain, OTA, digital key, V2X, governance health.
 			// Replaces the frontend's Promise.allSettled of 6+ APIs.
-			r.Get("/system/ops/health-matrix", h.GetHealthMatrix)
+			// BACKEND-BUGFIX-WAVE-A A04: governance:read.
+			r.Get("/system/ops/health-matrix", middleware.RequirePermission("governance:read")(nethttp.HandlerFunc(h.GetHealthMatrix)).ServeHTTP)
 
 			// OTA campaign precheck: validates target readiness before a campaign
 			// is created. Checks gateway_active / binding_active / profile_synced /
@@ -348,10 +358,12 @@ func NewRouter(h *handlers.Handlers, chainRegistry *besu.Registry, outboxWorker 
 			})
 
 			// Reports routes
+			// BACKEND-BUGFIX-WAVE-A A04 (GOV-AUTHZ-02): reports are audit/test
+			// outputs — reads now require audit:read (was Auth-only).
 			r.Route("/reports", func(r chi.Router) {
-				r.Get("/runs", h.ListTestRuns)
-				r.Get("/latest", h.LatestReport)
-				r.Get("/files/{filename}", h.GetReportFile)
+				r.Get("/runs", middleware.RequirePermission("audit:read")(nethttp.HandlerFunc(h.ListTestRuns)).ServeHTTP)
+				r.Get("/latest", middleware.RequirePermission("audit:read")(nethttp.HandlerFunc(h.LatestReport)).ServeHTTP)
+				r.Get("/files/{filename}", middleware.RequirePermission("audit:read")(nethttp.HandlerFunc(h.GetReportFile)).ServeHTTP)
 			})
 		})
 	})
