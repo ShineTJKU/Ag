@@ -126,6 +126,7 @@ var migrations = []Migration{
 	{Version: 110, Name: "backend_runtime_convergence_v1_reconciliation", Up: up110},
 	{Version: 111, Name: "vehicles_status_no_success_default", Up: up111},
 	{Version: 112, Name: "ota_campaign_status_canonical", Up: up112},
+	{Version: 113, Name: "gateway_binding_state_bound", Up: up113},
 }
 
 // RunMigrations executes all pending migrations in order.

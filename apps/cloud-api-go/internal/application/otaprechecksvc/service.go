@@ -197,7 +197,7 @@ func resolveTargets(ctx context.Context, db *sql.DB, vehicleIDs, gatewayIDs []st
 		err := db.QueryRowContext(ctx, `
 			SELECT v.current_version, b.gateway_id
 			FROM vehicles v
-			LEFT JOIN vehicle_gateway_bindings b ON b.vehicle_id = v.vehicle_id AND b.binding_status = 'ACTIVE'
+			LEFT JOIN vehicle_gateway_bindings b ON b.vehicle_id = v.vehicle_id AND b.binding_status IN ('BOUND','ACTIVE')
 			WHERE v.vehicle_id = ?
 			LIMIT 1
 		`, vID).Scan(&currentVer, &gwID)
@@ -316,7 +316,7 @@ func findTargetPair(ctx context.Context, db *sql.DB, vehicleID, gatewayID string
 		err := db.QueryRowContext(ctx, `
 			SELECT v.current_version, b.gateway_id
 			FROM vehicles v
-			LEFT JOIN vehicle_gateway_bindings b ON b.vehicle_id = v.vehicle_id AND b.binding_status = 'ACTIVE'
+			LEFT JOIN vehicle_gateway_bindings b ON b.vehicle_id = v.vehicle_id AND b.binding_status IN ('BOUND','ACTIVE')
 			WHERE v.vehicle_id = ?
 			LIMIT 1
 		`, vehicleID).Scan(&currentVer, &gwID)
@@ -333,7 +333,7 @@ func findTargetPair(ctx context.Context, db *sql.DB, vehicleID, gatewayID string
 	}
 	if gatewayID != "" {
 		var vID sql.NullString
-		_ = db.QueryRowContext(ctx, `SELECT vehicle_id FROM vehicle_gateway_bindings WHERE gateway_id = ? AND binding_status = 'ACTIVE' LIMIT 1`, gatewayID).Scan(&vID)
+		_ = db.QueryRowContext(ctx, `SELECT vehicle_id FROM vehicle_gateway_bindings WHERE gateway_id = ? AND binding_status IN ('BOUND','ACTIVE') LIMIT 1`, gatewayID).Scan(&vID)
 		t := targetPair{GatewayID: gatewayID}
 		if vID.Valid {
 			t.VehicleID = vID.String
@@ -479,3 +479,4 @@ func contains(s, sub string) bool {
 	}
 	return false
 }
+

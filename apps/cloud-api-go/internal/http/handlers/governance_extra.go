@@ -571,7 +571,7 @@ func (h *Handlers) AuthorizePublisher(w http.ResponseWriter, r *http.Request) {
 	err := h.DB.QueryRowContext(r.Context(), `
 		SELECT v.status, b.status, b.bind_block_number
 		FROM vehicles v
-		LEFT JOIN vehicle_gateway_bindings b ON b.vehicle_id = v.vehicle_id AND b.status = 'ACTIVE'
+		LEFT JOIN vehicle_gateway_bindings b ON b.vehicle_id = v.vehicle_id AND b.status IN ('BOUND','ACTIVE')
 		WHERE v.vehicle_id = ?
 		ORDER BY b.updated_at DESC LIMIT 1
 	`, payload.EntityID).Scan(&entityStatus, &bindStatus, &bindBlock)
@@ -581,7 +581,7 @@ func (h *Handlers) AuthorizePublisher(w http.ResponseWriter, r *http.Request) {
 		err2 := h.DB.QueryRowContext(r.Context(), `
 			SELECT g.status, b.status, b.bind_block_number
 			FROM gateways g
-			LEFT JOIN vehicle_gateway_bindings b ON b.gateway_id = g.gateway_id AND b.status = 'ACTIVE'
+			LEFT JOIN vehicle_gateway_bindings b ON b.gateway_id = g.gateway_id AND b.status IN ('BOUND','ACTIVE')
 			WHERE g.gateway_id = ?
 			ORDER BY b.updated_at DESC LIMIT 1
 		`, payload.EntityID).Scan(&gwStatus, &bindStatus, &bindBlock)
@@ -716,7 +716,7 @@ func (h *Handlers) AuthorizeVehicle(w http.ResponseWriter, r *http.Request) {
 	err := h.DB.QueryRowContext(r.Context(), `
 		SELECT v.status, b.status, b.bind_block_number
 		FROM vehicles v
-		LEFT JOIN vehicle_gateway_bindings b ON b.vehicle_id = v.vehicle_id AND b.status = 'ACTIVE'
+		LEFT JOIN vehicle_gateway_bindings b ON b.vehicle_id = v.vehicle_id AND b.status IN ('BOUND','ACTIVE')
 		WHERE v.vehicle_id = ?
 		ORDER BY b.updated_at DESC LIMIT 1
 	`, payload.EntityID).Scan(&vehicleStatus, &bindStatus, &bindBlock)
@@ -815,3 +815,4 @@ func (h *Handlers) AuthorizeVehicle(w http.ResponseWriter, r *http.Request) {
 		"operation_id": govOpID,
 	})
 }
+

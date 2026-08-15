@@ -19,7 +19,7 @@ func (h *Handlers) FleetStatus(w http.ResponseWriter, r *http.Request) {
 	// receipt-gated ACTIVE binding (vehicle_gateway_bindings.status, promoted by
 	// the outbox worker only on a real chain receipt).
 	var onlineVehicles int
-	h.DB.QueryRowContext(r.Context(), `SELECT COUNT(DISTINCT vehicle_id) FROM vehicle_gateway_bindings WHERE status = 'ACTIVE'`).Scan(&onlineVehicles)
+	h.DB.QueryRowContext(r.Context(), `SELECT COUNT(DISTINCT vehicle_id) FROM vehicle_gateway_bindings WHERE status IN ('BOUND','ACTIVE')`).Scan(&onlineVehicles)
 
 	// offline = not currently available (no active binding). Derived, honest.
 	offlineVehicles := totalVehicles - onlineVehicles
@@ -233,3 +233,4 @@ func containsAny(s string, subs ...string) bool {
 	}
 	return false
 }
+

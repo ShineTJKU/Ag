@@ -489,7 +489,7 @@ func (h *Handlers) CreateCampaign(w http.ResponseWriter, r *http.Request) {
 				_ = h.DB.QueryRowContext(r.Context(), `
 					SELECT b.gateway_id, v.current_version
 					FROM vehicles v
-					LEFT JOIN vehicle_gateway_bindings b ON b.vehicle_id = v.vehicle_id AND b.binding_status = 'ACTIVE'
+					LEFT JOIN vehicle_gateway_bindings b ON b.vehicle_id = v.vehicle_id AND b.binding_status IN ('BOUND','ACTIVE')
 					WHERE v.vehicle_id = ?
 					LIMIT 1
 				`, vID).Scan(&gatewayID, &currentVer)
@@ -852,3 +852,4 @@ func (h *Handlers) ListReleaseChunks(w http.ResponseWriter, r *http.Request) {
 
 	response.Success(w, r, chunks)
 }
+

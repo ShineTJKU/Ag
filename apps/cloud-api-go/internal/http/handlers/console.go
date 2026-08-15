@@ -87,7 +87,7 @@ func (h *Handlers) ConsoleListVehicles(w http.ResponseWriter, r *http.Request) {
 		       (SELECT COUNT(*) FROM v2x_candidates c WHERE c.vehicle_id = v.vehicle_id) AS v2x_candidates,
 		       (SELECT COUNT(*) FROM operations o WHERE o.subject_id = v.vehicle_id) AS ops_count
 		FROM vehicles v
-		LEFT JOIN vehicle_gateway_bindings b ON b.vehicle_id = v.vehicle_id AND b.status = 'ACTIVE'
+		LEFT JOIN vehicle_gateway_bindings b ON b.vehicle_id = v.vehicle_id AND b.status IN ('BOUND','ACTIVE')
 		WHERE (? = '' OR v.vehicle_id > ?)
 		ORDER BY v.vehicle_id ASC
 		LIMIT ?
@@ -172,7 +172,7 @@ func (h *Handlers) ConsoleGetVehicle(w http.ResponseWriter, r *http.Request) {
 	var gwID, bindStatus string
 	var bindBlock int64
 	_ = h.DB.QueryRowContext(r.Context(), `SELECT COALESCE(gateway_id,''), COALESCE(status,''), COALESCE(bind_block_number,0)
-		FROM vehicle_gateway_bindings WHERE vehicle_id = ? AND status = 'ACTIVE' ORDER BY updated_at DESC LIMIT 1`, vehicleID).Scan(&gwID, &bindStatus, &bindBlock)
+		FROM vehicle_gateway_bindings WHERE vehicle_id = ? AND status IN ('BOUND','ACTIVE') ORDER BY updated_at DESC LIMIT 1`, vehicleID).Scan(&gwID, &bindStatus, &bindBlock)
 
 	// KERI identity projection — BINDING CARD-05: control_states is a DERIVED
 	// cache, never root authority. This projection must carry provenance +
@@ -280,3 +280,4 @@ func (h *Handlers) ConsoleVehicleActivity(w http.ResponseWriter, r *http.Request
 		"freshness":  "LIVE",
 	})
 }
+

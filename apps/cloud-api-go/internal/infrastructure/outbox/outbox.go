@@ -575,11 +575,14 @@ func (w *Worker) writebackBusinessState(ctx context.Context, e Entry, newStatus 
 	switch e.SubjectType {
 	case SubjectVehicleBinding, SubjectGatewayIdentity:
 		if newStatus == StatusAnchored {
+			// OWNER DEC-07: GatewayBindingState adopts BOUND; the binding
+			// namespace no longer writes ACTIVE (migration up113 converts
+			// legacy rows; readers accept BOUND during the compat window).
 			w.db.ExecContext(ctx, `
 				UPDATE vehicle_gateway_bindings
-				SET status = 'ACTIVE', bind_tx_hash = COALESCE(NULLIF(?, ''), bind_tx_hash),
+				SET status = 'BOUND', bind_tx_hash = COALESCE(NULLIF(?, ''), bind_tx_hash),
 				    bind_block_number = COALESCE(?, bind_block_number), updated_at = NOW()
-				WHERE gateway_id = ? AND status != 'ACTIVE'
+				WHERE gateway_id = ? AND status != 'BOUND'
 			`, txHash, blockNum, e.SubjectID)
 			w.db.ExecContext(ctx, `
 				UPDATE gateways SET status = 'ACTIVE' WHERE gateway_id = ? AND status != 'ACTIVE'
@@ -587,9 +590,12 @@ func (w *Worker) writebackBusinessState(ctx context.Context, e Entry, newStatus 
 			// A real successful receipt is the ONLY path that promotes the
 			// identity to ACTIVE. The up50 lifecycle columns are updated
 			// together so auth decisions and chain state never diverge.
+			// DEC-07: only the binding-status dimension uses BOUND; the other
+			// identity dimensions (key_status/status/trust_status/
+			// chain_registration_status) legitimately remain ACTIVE/VERIFIED.
 			w.db.ExecContext(ctx, `
 				UPDATE gateway_identities
-				SET key_status = 'ACTIVE', status = 'ACTIVE', binding_status = 'ACTIVE',
+				SET key_status = 'ACTIVE', status = 'ACTIVE', binding_status = 'BOUND',
 				    trust_status = 'VERIFIED',
 				    chain_registration_status = 'ACTIVE',
 				    chain_tx_hash = COALESCE(NULLIF(?, ''), chain_tx_hash),
@@ -599,12 +605,10 @@ func (w *Worker) writebackBusinessState(ctx context.Context, e Entry, newStatus 
 				    updated_at = NOW()
 				WHERE gateway_id = ?
 			`, txHash, blockNum, e.SubjectID)
-			w.db.ExecContext(ctx, `
-				UPDATE vehicles v
-				JOIN vehicle_gateway_bindings b ON b.vehicle_id = v.vehicle_id
-				SET v.status = 'ACTIVE'
-				WHERE b.gateway_id = ? AND v.status != 'ACTIVE' AND b.status = 'ACTIVE'
-			`, e.SubjectID)
+			// CARD-03 / DEC-06: binding finality must NOT mutate the vehicle
+			// registration state (VehicleRegistrationState is an independent
+			// dimension; REGISTERED != BOUND). The legacy vehicles.status
+			// mirror writeback is removed.
 		} else {
 			// Failure / retry: propagate the failure to the identity lifecycle
 			// columns so they never stay at the up50 default ACTIVE.

@@ -19,8 +19,8 @@ func TestFleetAvailabilityDerivedFromBinding(t *testing.T) {
 	if strings.Contains(body, `vehicles WHERE status = 'ACTIVE'`) {
 		t.Fatal("fleet must not derive availability from vehicles.status (CARD-03)")
 	}
-	if !strings.Contains(body, `vehicle_gateway_bindings WHERE status = 'ACTIVE'`) {
-		t.Fatal("fleet availability must be derived from the binding lifecycle")
+	if !strings.Contains(body, `vehicle_gateway_bindings WHERE status IN ('BOUND','ACTIVE')`) {
+		t.Fatal("fleet availability must be derived from the binding lifecycle (BOUND compat window, DEC-07)")
 	}
 	if !strings.Contains(body, "offlineVehicles := totalVehicles - onlineVehicles") {
 		t.Fatal("offline must be derived (total - available), not read from legacy status values")

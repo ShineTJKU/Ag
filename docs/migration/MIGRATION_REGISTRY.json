@@ -1,0 +1,31 @@
+{
+  "schema": "AEGISDRIVE_MIGRATION_REGISTRY_V1",
+  "authority": "BACKEND-RUNTIME-CONVERGENCE-V1 (owner 2026-08-15); central allocation from 110",
+  "rules": [
+    "history never rewritten (55-67/98-104/103-104 registered as legacy provenance)",
+    "applied migration = immutable",
+    "same version + different checksum = HARD GOVERNANCE CONFLICT",
+    "new versions allocated by this registry only (110+); parallel branches must not self-allocate",
+    "forward-only reconciliation for existing DBs"
+  ],
+  "versions": [
+    {"version": 1, "owner": "BACKEND/LEGACY", "checksum": "UNKNOWN", "commit": "UNKNOWN", "dependencies": [], "status": "LEGACY"},
+    {"version": 60, "owner": "RESERVED", "checksum": "N/A", "commit": "N/A", "dependencies": [], "status": "RESERVED_GOVERNANCE_GAP"},
+    {"version": 61, "owner": "RESERVED", "checksum": "N/A", "commit": "N/A", "dependencies": [], "status": "RESERVED_GOVERNANCE_GAP"},
+    {"version": 62, "owner": "RESERVED", "checksum": "N/A", "commit": "N/A", "dependencies": [], "status": "RESERVED_GOVERNANCE_GAP"},
+    {"version": 63, "owner": "RESERVED", "checksum": "N/A", "commit": "N/A", "dependencies": [], "status": "RESERVED_GOVERNANCE_GAP"},
+    {"version": 103, "owner": "KERI_WORKLINE", "checksum": "UNKNOWN", "commit": "9dfbb708", "dependencies": [102], "status": "LEGACY_PROVENANCE_KERI_VARIANT"},
+    {"version": 104, "owner": "KERI_WORKLINE", "checksum": "UNKNOWN", "commit": "9dfbb708", "dependencies": [103], "status": "LEGACY_PROVENANCE_KERI_VARIANT"},
+    {"version": 105, "owner": "KERI_WORKLINE", "checksum": "UNKNOWN", "commit": "a1e78be1", "dependencies": [104], "status": "LEGACY_PROVENANCE_KERI_VARIANT"},
+    {"version": 106, "owner": "KERI_WORKLINE", "checksum": "UNKNOWN", "commit": "a1e78be1", "dependencies": [105], "status": "LEGACY_PROVENANCE_KERI_VARIANT"},
+    {"version": 107, "owner": "KERI_WORKLINE", "checksum": "UNKNOWN", "commit": "e9d83cbd", "dependencies": [106], "status": "LEGACY_PROVENANCE_KERI_VARIANT"},
+    {"version": 108, "owner": "KERI_WORKLINE", "checksum": "UNKNOWN", "commit": "1badb24c", "dependencies": [107], "status": "LEGACY_PROVENANCE_KERI_VARIANT"},
+    {"version": 109, "owner": "BACKEND/WAVE-A", "checksum": "UNKNOWN", "commit": "feefc45f", "dependencies": [102], "status": "CANONICAL_KEEP"},
+    {"version": 110, "owner": "BACKEND/MIGRATION_GOVERNANCE", "checksum": "74193AC7952B8E7E7B79A0AA8ECB42C467852C04458A115C27590B5B00C2AD6F", "commit": "57c2b988", "dependencies": [109], "status": "CANONICAL"},
+    {"version": 111, "owner": "BACKEND/MIGRATION_GOVERNANCE", "checksum": "94E572FCB7FD3CF95E50848E2B4173E0EB32D124E9F9CC25D85FA65ABDDC6A5E", "commit": "d554bc90", "dependencies": [110], "status": "CANONICAL"},
+    {"version": 112, "owner": "BACKEND/MIGRATION_GOVERNANCE", "checksum": "22D9E3A5A1BFC76E40F81AFD331FA73F21DBC0329A8435C6A95892C1F66FCEB0", "commit": "b4643072", "dependencies": [111], "status": "CANONICAL"},
+    {"version": 113, "owner": "BACKEND/MIGRATION_GOVERNANCE", "checksum": "BA510EDC3B8C6E99B870B3E356B793F4A8C7C665EBC73DC05B10AEF039BADD8D", "commit": "PENDING", "dependencies": [112], "status": "CANONICAL"}
+  ],
+  "next_available_version": 114
+}
+
