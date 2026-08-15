@@ -524,6 +524,7 @@ func (s *Service) ListCandidates(ctx context.Context, db *sql.DB, q ListCandidat
 			&cd.FirstSeenAt, &cd.LastSeenAt, &cd.ExpiresAt,
 			&cd.Decision, &cd.DecisionReason, &decidedAt,
 			&evidenceID, &anchorStatus, &txHash, &blockNumber,
+			&cd.OperationID,
 			&cd.CreatedAt, &cd.UpdatedAt,
 		); err != nil {
 			return nil, 0, fmt.Errorf("v2xopssvc: scan candidate: %w", err)
