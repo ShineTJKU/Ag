@@ -40,5 +40,16 @@ Environment: REAL MySQL(33308)/Redis/MinIO/KERI(8600)/Besu(8545 QBFT chainId 202
 - F-028  OTA enrollment writeback leaves vehicle_gateway_bindings.bind_tx_hash NULL despite a real on-chain bind tx (bind_block_number present) — P2 truth gap (audit observation).
 - F-029  sync batch-anchor does not write chain_anchors (that is the anchor worker's job; the API writes honest state to evidence_batches/evidence_events) — documented behavior.
 
+
+- F-030  DK disputed-reconcile response reports a stale lease_status (ACTIVE) while the DB row was flipped to REVOKED in the same request (digital-key card probe).
+- F-031  DK settlement_record decision/reason_code not refreshed on re-reconcile (duplicate settlement_id keeps first batch values).
+- F-032  DK grant-revoke creates a DK_REVOKE operations row that never advances (stays RECEIVED).
+- F-033  DK duplicate lease_id -> 503 BLOCKED/DEPENDENCY_UNAVAILABLE (not 409).
+- F-034  DK double-revoke -> 404 NOT_FOUND (409 STATE_CONFLICT reachable only in a race).
+- F-035  DK ops/audit-timeline requires audit:read (not digital-key:read) — permission mapping decision, documented in card.
+- F-036  DK offline-lease issue writes no operator audit / operations row (audit asymmetry).
+- F-037  DigitalKeyStatus counts grants only; digital_key_authorizations rows do not feed the authorized count.
+- F-038  Scope-brief route counts exceeded router reality for several domains (DK 15->14, OTA 35->32, V2X/GOV 38->34, vehicle-gw-auth 29->23, evidence 20->15): the production router is the fact source; briefs were over-counted.
+
 ## Severity matrix (final)
 OPEN P0 = 0 | OPEN P1 = 0
