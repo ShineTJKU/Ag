@@ -1,0 +1,11 @@
+=== TASK-RM3-02B acceptance run (20260815-212824) ===
+ENV: branch=feature/backend-runtime-convergence-v1 HEAD=fe16016b evidence(rm3-p0a): archive up110 acceptance (build/vet exit=0, guard tests PASS)
+--- go build ./... ---
+exit=0
+--- go vet ./internal/evidence/ ---
+exit=0
+--- evidence tests ---
+ok  	aegisdrive/cloud-workers-go/internal/evidence	0.555s
+exit=0
+--- residual wire-trust scan ---
+CLEAN: no wire-trust residue
