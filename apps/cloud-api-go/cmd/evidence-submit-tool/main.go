@@ -19,8 +19,10 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"encoding/pem"
+	"flag"
 	"fmt"
 	"io"
+	"math/big"
 	"net/http"
 	"os"
 	"strconv"
@@ -32,7 +34,56 @@ import (
 
 const baseURL = "http://localhost:8000"
 
+// resumeKeyFile, when set via -resume-key, skips registration/enrollment and
+// submits evidence for an ALREADY-ACTIVE gateway (identity reached ACTIVE via
+// the outbox chain-registration writeback). The saved key file is produced by
+// a prior full run (runtime/tmp/evidence_key.json).
 func main() {
+	resume := flag.String("resume-key", "", "path to a saved evidence_key.json (skip register/enroll; gateway must already be ACTIVE)")
+	flag.Parse()
+
+	if *resume != "" {
+		key, err := os.ReadFile(*resume)
+		if err != nil {
+			die("read resume key: " + err.Error())
+		}
+		var saved struct {
+			VehicleID  string `json:"vehicle_id"`
+			GatewayID  string `json:"gateway_id"`
+			DB64       string `json:"d_b64"`
+			XB64       string `json:"x_b64"`
+			YB64       string `json:"y_b64"`
+			PublicKey  string `json:"public_key"`
+			Fingerprint string `json:"fingerprint"`
+		}
+		if err := json.Unmarshal(key, &saved); err != nil {
+			die("parse resume key: " + err.Error())
+		}
+		dBytes, err := base64.StdEncoding.DecodeString(saved.DB64)
+		if err != nil {
+			die("decode d_b64: " + err.Error())
+		}
+		xBytes, err := base64.StdEncoding.DecodeString(saved.XB64)
+		if err != nil {
+			die("decode x_b64: " + err.Error())
+		}
+		yBytes, err := base64.StdEncoding.DecodeString(saved.YB64)
+		if err != nil {
+			die("decode y_b64: " + err.Error())
+		}
+		priv := &ecdsa.PrivateKey{
+			PublicKey: ecdsa.PublicKey{
+				Curve: elliptic.P256(),
+				X:     new(big.Int).SetBytes(xBytes),
+				Y:     new(big.Int).SetBytes(yBytes),
+			},
+			D: new(big.Int).SetBytes(dBytes),
+		}
+		submitEvidence(saved.VehicleID, saved.GatewayID, saved.GatewayID, priv)
+		fmt.Printf("[resume-done] evidence submitted for gateway=%s (identity ACTIVE)\n", saved.GatewayID)
+		return
+	}
+
 	// Step 1: login as admin
 	jwt := login()
 	fmt.Printf("[1/5] login OK (jwt len=%d)\n", len(jwt))
@@ -88,6 +139,25 @@ func main() {
 	fmt.Printf("[5a] profile status=%s body=%s\n", profResp.status, profResp.body)
 
 	// Step 5b: submit 3 evidence events
+	submitEvidence(vehicleID, gatewayID, gatewayID, priv)
+
+	// Save key for later use (e.g., digital-key test)
+	keyOut := map[string]string{
+		"vehicle_id":  vehicleID,
+		"gateway_id":  gatewayID,
+		"d_b64":       base64.StdEncoding.EncodeToString(priv.D.Bytes()),
+		"x_b64":       base64.StdEncoding.EncodeToString(xBytes),
+		"y_b64":       base64.StdEncoding.EncodeToString(yBytes),
+		"public_key":  pubKeyStr,
+		"fingerprint": fingerprint,
+	}
+	keyBytes, _ := json.MarshalIndent(keyOut, "", "  ")
+	_ = os.WriteFile("runtime/tmp/evidence_key.json", keyBytes, 0644)
+	fmt.Printf("[done] saved key to runtime/tmp/evidence_key.json vehicle_id=%s gateway_id=%s\n", vehicleID, gatewayID)
+}
+
+// submitEvidence posts 3 gateway-signed evidence events for a vehicle/gateway.
+func submitEvidence(vehicleID, gatewayID, identityID string, priv *ecdsa.PrivateKey) {
 	for i := 1; i <= 3; i++ {
 		evType := fmt.Sprintf("V2X_BSM_RECEIVED_%d", i)
 		body := map[string]interface{}{
@@ -131,20 +201,6 @@ func main() {
 		fmt.Printf("[5b-%d] evidence %s status=%d body=%s\n", i, evType, resp.StatusCode, string(respBody))
 		time.Sleep(500 * time.Millisecond)
 	}
-
-	// Save key for later use (e.g., digital-key test)
-	keyOut := map[string]string{
-		"vehicle_id":  vehicleID,
-		"gateway_id":  gatewayID,
-		"d_b64":       base64.StdEncoding.EncodeToString(priv.D.Bytes()),
-		"x_b64":       base64.StdEncoding.EncodeToString(xBytes),
-		"y_b64":       base64.StdEncoding.EncodeToString(yBytes),
-		"public_key":  pubKeyStr,
-		"fingerprint": fingerprint,
-	}
-	keyBytes, _ := json.MarshalIndent(keyOut, "", "  ")
-	_ = os.WriteFile("runtime/tmp/evidence_key.json", keyBytes, 0644)
-	fmt.Printf("[done] saved key to runtime/tmp/evidence_key.json vehicle_id=%s gateway_id=%s\n", vehicleID, gatewayID)
 }
 
 type httpResp struct {
