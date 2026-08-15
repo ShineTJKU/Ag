@@ -28,5 +28,17 @@ Environment: REAL MySQL(33308)/Redis/MinIO/KERI(8600)/Besu(8545 QBFT chainId 202
 - F-017  /api/v1/reports/latest 500 REPORT_DIR_ERROR is a CWD-relative REPORTS_DIR artifact (started from apps/cloud-api-go); /reports/runs + /reports/files contracts verified 200/400.
 - F-019  Minor response-shape nits reported by card agents (evidence empty-list null vs [], batches/pending swallow DB errors to 200-empty, merkle legacy 404 vs 409, besu propose-add/remove stubs, chain metrics label) — recorded in domain SUMMARY.md files; not P0/P1.
 
+
+- F-020  /api/v1/system/health vs /health/governance disagree on the governance outbox worker (system/health omits/negates it while governance health reports "running") — health-contract inconsistency (verified live).
+- F-021  /chain/metrics/summary and /besu/metrics/summary report total_tx == total_blocks (block count mislabeled as tx count) — verified live (12752 == 12752).
+- F-022  /besu/peers fabricates peer-1..N identifiers (honesty gap vs /chain/peers CARD-06).
+- F-023  POST /besu/permissioning/nodes/propose-add|remove are UNAUTHENTICATED stubs that return 200 "proposed" with NO on-chain effect (verified live) — misleading contract surface; no real mutation occurs so no auth bypass.
+- F-024  /deployment/status is a file-existence check -> always PARTIAL in this deployment (never real deployment health).
+- F-025  Entity panorama risk_level=HIGH for fresh/no-data vehicles (score<30 default rule).
+- F-026  /console/vehicles/{id}/activity returns 200-empty for unknown vehicles (no 404, unlike ConsoleGetVehicle).
+- F-027  health-matrix chain reachability derived from an empty DB cache (WARNING) rather than a live probe.
+- F-028  OTA enrollment writeback leaves vehicle_gateway_bindings.bind_tx_hash NULL despite a real on-chain bind tx (bind_block_number present) — P2 truth gap (audit observation).
+- F-029  sync batch-anchor does not write chain_anchors (that is the anchor worker's job; the API writes honest state to evidence_batches/evidence_events) — documented behavior.
+
 ## Severity matrix (final)
 OPEN P0 = 0 | OPEN P1 = 0
