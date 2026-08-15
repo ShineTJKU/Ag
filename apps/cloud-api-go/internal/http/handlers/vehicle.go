@@ -478,9 +478,17 @@ func (h *Handlers) EnrollGateway(w http.ResponseWriter, r *http.Request) {
 		response.Error(w, r, http.StatusConflict, "GATEWAY_ID_CONFLICT", "gateway_id already exists")
 		return
 	}
+	// F-045 (API-FULL-CONTRACT-ACCEPTANCE-V1, vehicle-gateway-auth domain):
+	// the conflict gate previously checked only the legacy statuses
+	// ('ACTIVE','PENDING_RECEIPT') and missed the DEC-07 canonical namespace —
+	// enrollment writes PENDING (up113) and the outbox worker settles it to
+	// BOUND. A vehicle with a PENDING or BOUND binding could therefore enroll a
+	// SECOND gateway. The gate now covers all active/in-progress canonical
+	// states (BOUND/PENDING + legacy ACTIVE/PENDING_RECEIPT); REVOKED/FAILED/
+	// UNKNOWN do not block re-enrollment.
 	if err := tx.QueryRowContext(r.Context(), `
 		SELECT COUNT(*) FROM vehicle_gateway_bindings
-		WHERE vehicle_id = ? AND status IN ('ACTIVE', 'PENDING_RECEIPT')
+		WHERE vehicle_id = ? AND status IN ('BOUND', 'PENDING', 'ACTIVE', 'PENDING_RECEIPT')
 	`, vehicleID).Scan(&existing); err != nil {
 		response.Error(w, r, http.StatusInternalServerError, "INTERNAL_ERROR", "failed to check active binding")
 		return
