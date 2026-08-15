@@ -76,9 +76,14 @@ func NewRouter(h *handlers.Handlers, chainRegistry *besu.Registry, outboxWorker 
 		r.Get("/ota/releases/{release_id}/manifest", h.GetReleaseManifest)
 		r.Post("/ota/suppliers/precheck-proposal", h.PrecheckSupplierProposal)
 		r.Post("/ota/oem/approve", h.ApplyOEMApproval)
-		r.Post("/ota/oem/release-proposals", h.RegisterReleaseProposal)
-		r.Post("/ota/ecus/bind-target", h.BindTargetECU)
-		r.Post("/ota/ecus/execute-sim", h.ExecuteSimulatedInstall)
+		// BACKEND-BUGFIX-WAVE-A A02 (OTA-F02): /ota/oem/release-proposals and
+		// /ota/ecus/bind-target were previously registered HERE with NO
+		// authentication (the handlers did not self-authenticate either), so
+		// anonymous callers could create ECU bindings and release proposals.
+		// They now live under the JWT+RBAC protected group (ota:manage).
+		// /ota/ecus/execute-sim is a SIMULATED capability with no product
+		// caller — it is REMOVED from the production router (the handler
+		// remains for tests).
 
 		// Signature-protected gateway routes.
 		r.Group(func(r chi.Router) {
@@ -159,6 +164,11 @@ func NewRouter(h *handlers.Handlers, chainRegistry *besu.Registry, outboxWorker 
 			// PRE-CPDL-RBAC-03: lifecycle writes = ota:manage, reads = ota:read.
 			r.Post("/ota/suppliers", middleware.RequirePermission("ota:manage")(nethttp.HandlerFunc(h.RegisterSupplier)).ServeHTTP)
 			r.Post("/ota/oem/approvers", middleware.RequirePermission("ota:manage")(nethttp.HandlerFunc(h.RegisterOEMApprover)).ServeHTTP)
+			// BACKEND-BUGFIX-WAVE-A A02 (OTA-F02): release-proposals +
+			// bind-target moved here (JWT + ota:manage). execute-sim is not
+			// registered in the production router at all.
+			r.Post("/ota/oem/release-proposals", middleware.RequirePermission("ota:manage")(nethttp.HandlerFunc(h.RegisterReleaseProposal)).ServeHTTP)
+			r.Post("/ota/ecus/bind-target", middleware.RequirePermission("ota:manage")(nethttp.HandlerFunc(h.BindTargetECU)).ServeHTTP)
 			r.Post("/ota/ecus", middleware.RequirePermission("ota:manage")(nethttp.HandlerFunc(h.RegisterVehicleECU)).ServeHTTP)
 			r.Post("/ota/permits/pre-state", middleware.RequirePermission("ota:manage")(nethttp.HandlerFunc(h.RecordVehiclePreState)).ServeHTTP)
 			r.Post("/ota/permits/issue", middleware.RequirePermission("ota:manage")(nethttp.HandlerFunc(h.IssueOTAPermit)).ServeHTTP)

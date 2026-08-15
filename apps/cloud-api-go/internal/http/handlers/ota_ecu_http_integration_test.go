@@ -21,7 +21,9 @@ package handlers
 
 import (
 	"database/sql"
+	"encoding/json"
 	"net/http"
+	"net/http/httptest"
 	"os"
 	"strings"
 	"testing"
@@ -52,7 +54,12 @@ func ecuHTTPDB(t *testing.T) *sql.DB {
 
 // buildECURouter mounts the production ECU handlers + auth middleware the same
 // way internal/http/router.go does.
-func buildECURouter(t *testing.T, db *sql.DB) http.Handler {
+//
+// BACKEND-BUGFIX-WAVE-A A02 (OTA-F02): bind-target is now JWT+RBAC protected
+// (ota:manage) exactly like the production router; execute-sim is NOT
+// registered in the production router (SIMULATED capability with no product
+// caller) — its handler remains available for direct invocation in this test.
+func buildECURouter(t *testing.T, db *sql.DB) (http.Handler, *Handlers) {
 	t.Helper()
 	h := &Handlers{
 		DB:     db,
@@ -60,19 +67,19 @@ func buildECURouter(t *testing.T, db *sql.DB) http.Handler {
 	}
 	r := chi.NewRouter()
 	r.Route("/api/v1", func(r chi.Router) {
-		r.Post("/ota/ecus/bind-target", h.BindTargetECU)
-		r.Post("/ota/ecus/execute-sim", h.ExecuteSimulatedInstall)
 		r.Group(func(r chi.Router) {
 			r.Use(middleware.Auth(h.Config.JWTSecret))
+			r.Use(middleware.RequirePermission("ota:manage"))
+			r.Post("/ota/ecus/bind-target", h.BindTargetECU)
 			r.Post("/ota/ecus", h.RegisterVehicleECU)
 		})
 	})
-	return r
+	return r, h
 }
 
 func TestECUTargetHTTP(t *testing.T) {
 	db := ecuHTTPDB(t)
-	router := buildECURouter(t, db)
+	router, h := buildECURouter(t, db)
 	adminTok := mintAdminJWT()
 	suffix := time.Now().UTC().Format("150405000")
 
@@ -114,7 +121,7 @@ func TestECUTargetHTTP(t *testing.T) {
 	code, res = doReq(t, router, "POST", "/api/v1/ota/ecus/bind-target",
 		map[string]interface{}{"target_id": "THTTP-1" + suffix, "release_id": releaseID,
 			"release_digest": digest, "supplier_id": "SUP-HTTP", "target_vehicle": vehicle,
-			"target_ecu": "ecu-adas", "hardware_profile": hw, "from_version": "1.0.0", "to_version": "1.1.0"}, "")
+			"target_ecu": "ecu-adas", "hardware_profile": hw, "from_version": "1.0.0", "to_version": "1.1.0"}, adminTok)
 	if code != 200 {
 		t.Fatalf("case1: coherent binding must 200, code=%d res=%v", code, res)
 	}
@@ -131,7 +138,7 @@ func TestECUTargetHTTP(t *testing.T) {
 	code, res = doReq(t, router, "POST", "/api/v1/ota/ecus/bind-target",
 		map[string]interface{}{"target_id": "THTTP-2" + suffix, "release_id": releaseID,
 			"release_digest": digest, "supplier_id": "SUP-HTTP", "target_vehicle": vehicle,
-			"target_ecu": "ecu-adas", "hardware_profile": hw, "from_version": "1.0.0", "to_version": "1.1.0"}, "")
+			"target_ecu": "ecu-adas", "hardware_profile": hw, "from_version": "1.0.0", "to_version": "1.1.0"}, adminTok)
 	if code != 403 || !strings.Contains(resReason(res), "REPLAY_DETECTED") {
 		t.Fatalf("case2: replay must DENY REPLAY_DETECTED, code=%d res=%v", code, res)
 	}
@@ -140,16 +147,23 @@ func TestECUTargetHTTP(t *testing.T) {
 	code, res = doReq(t, router, "POST", "/api/v1/ota/ecus/bind-target",
 		map[string]interface{}{"target_id": "THTTP-3" + suffix, "release_id": releaseID,
 			"release_digest": digest, "supplier_id": "SUP-HTTP", "target_vehicle": vehicle,
-			"target_ecu": "ecu-body", "hardware_profile": "WRONG-HW", "from_version": "1.0.0", "to_version": "1.1.0"}, "")
+			"target_ecu": "ecu-body", "hardware_profile": "WRONG-HW", "from_version": "1.0.0", "to_version": "1.1.0"}, adminTok)
 	if code != 403 || !strings.Contains(resReason(res), "HARDWARE_MISMATCH") {
 		t.Fatalf("case3: hardware mismatch must DENY HARDWARE_MISMATCH, code=%d res=%v", code, res)
 	}
 
 	// ---- case4: SIMULATED_ECU_PROVIDER executes the BOUND target -> SIMULATED_EXECUTED ----
-	code, res = doReq(t, router, "POST", "/api/v1/ota/ecus/execute-sim",
-		map[string]interface{}{"target_id": "THTTP-1" + suffix, "result_id": "R-HTTP-1",
+	// BACKEND-BUGFIX-WAVE-A A02: execute-sim is no longer registered in the
+	// production router (SIMULATED capability); the handler remains for tests
+	// and is invoked directly here.
+	execRec := httptest.NewRecorder()
+	execReq := httptest.NewRequest("POST", "/api/v1/ota/ecus/execute-sim",
+		strings.NewReader(mustJSON(t, map[string]interface{}{"target_id": "THTTP-1" + suffix, "result_id": "R-HTTP-1",
 			"release_id": releaseID, "release_digest": digest,
-			"target_vehicle": vehicle, "target_ecu": "ecu-adas"}, "")
+			"target_vehicle": vehicle, "target_ecu": "ecu-adas"})))
+	h.ExecuteSimulatedInstall(execRec, execReq)
+	code = execRec.Code
+	_ = json.Unmarshal(execRec.Body.Bytes(), &res)
 	if code != 200 {
 		t.Fatalf("case4: execute-sim must 200, code=%d res=%v", code, res)
 	}
@@ -166,11 +180,46 @@ func TestECUTargetHTTP(t *testing.T) {
 	}
 
 	// ---- case5: execution on an already-EXECUTED target -> 403 TARGET_ECU_UNKNOWN ----
-	code, res = doReq(t, router, "POST", "/api/v1/ota/ecus/execute-sim",
-		map[string]interface{}{"target_id": "THTTP-1" + suffix, "result_id": "R-HTTP-2",
+	execRec2 := httptest.NewRecorder()
+	execReq2 := httptest.NewRequest("POST", "/api/v1/ota/ecus/execute-sim",
+		strings.NewReader(mustJSON(t, map[string]interface{}{"target_id": "THTTP-1" + suffix, "result_id": "R-HTTP-2",
 			"release_id": releaseID, "release_digest": digest,
-			"target_vehicle": vehicle, "target_ecu": "ecu-adas"}, "")
-	if code != 403 || !strings.Contains(resReason(res), "TARGET_ECU_UNKNOWN") {
-		t.Fatalf("case5: executing an already-EXECUTED target must DENY TARGET_ECU_UNKNOWN, code=%d res=%v", code, res)
+			"target_vehicle": vehicle, "target_ecu": "ecu-adas"})))
+	h.ExecuteSimulatedInstall(execRec2, execReq2)
+	if execRec2.Code != 403 || !strings.Contains(resReasonFromRec(execRec2), "TARGET_ECU_UNKNOWN") {
+		t.Fatalf("case5: executing an already-EXECUTED target must DENY TARGET_ECU_UNKNOWN, code=%d body=%s", execRec2.Code, execRec2.Body.String())
 	}
+
+	// ---- A02 negative auth: bind-target without a JWT -> 401 ----
+	code, res = doReq(t, router, "POST", "/api/v1/ota/ecus/bind-target",
+		map[string]interface{}{"target_id": "THTTP-NA" + suffix, "release_id": releaseID,
+			"release_digest": digest, "supplier_id": "SUP-HTTP", "target_vehicle": vehicle,
+			"target_ecu": "ecu-adas", "hardware_profile": hw, "from_version": "1.0.0", "to_version": "1.1.0"}, "")
+	if code != 401 {
+		t.Fatalf("A02: anonymous bind-target must 401, got %d res=%v", code, res)
+	}
+}
+
+func mustJSON(t *testing.T, v interface{}) string {
+	t.Helper()
+	b, err := json.Marshal(v)
+	if err != nil {
+		t.Fatalf("marshal json: %v", err)
+	}
+	return string(b)
+}
+
+func resReasonFromRec(rec *httptest.ResponseRecorder) string {
+	var out map[string]interface{}
+	_ = json.Unmarshal(rec.Body.Bytes(), &out)
+	if out == nil {
+		return ""
+	}
+	if r, ok := out["reason"].(string); ok {
+		return r
+	}
+	if r, ok := out["code"].(string); ok {
+		return r
+	}
+	return ""
 }
