@@ -26,8 +26,11 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"log/slog"
 	"strings"
 	"time"
+
+	"aegisdrive/cloud-api-go/internal/application/trusteventsvc"
 )
 
 // Sentinel errors.
@@ -290,6 +293,23 @@ func (s *Service) EvaluateCandidate(ctx context.Context, db *sql.DB, candidateID
 	evType := "V2X_CANDIDATE_TRUSTED"
 	if decision == DecisionRejected {
 		evType = "V2X_CANDIDATE_REJECTED"
+	}
+	// CARD-13 / V2X-F04: the final decision enters the canonical trust domain
+	// event log through the single semantic writer. Best-effort (CARD-15):
+	// a write failure is logged and must not determine the authoritative
+	// decision.
+	if terr := trusteventsvc.Post(ctx, db, trusteventsvc.TrustEvent{
+		SubjectID:           cd.SubjectID,
+		VehicleID:           cd.VehicleID,
+		GatewayID:           cd.GatewayID,
+		Domain:              "V2X",
+		EventType:           evType,
+		ReasonCode:          decisionReason,
+		ServiceStatusBefore: cd.Status,
+		ServiceStatusAfter:  newStatus,
+	}); terr != nil {
+		slog.Warn("v2xopssvc: trust_events write failed (best-effort)",
+			"candidate_id", candidateID, "err", terr.Error())
 	}
 	// PRE-CPDL-V2XEVIDENCE-08: the FINAL decision evidence is the candidate's
 	// PRIMARY evidence — write the real evidence_id back to v2x_candidates so
