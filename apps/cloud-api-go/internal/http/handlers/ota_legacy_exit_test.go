@@ -269,3 +269,29 @@ func TestListReleaseChunksQueriesChunkSizeColumn(t *testing.T) {
 		t.Fatal("ListReleaseChunks must not SELECT a bare `size` column from firmware_chunks (mySQL Unknown column 'size')")
 	}
 }
+// TestStartCampaignNoGrantPathIsBlocked verifies the StartCampaign no-grant
+// path (no bound gateway -> zero grants created) returns BLOCKED / NO_GRANT
+// and NEVER attempts the illegal ActionFail transition (CARD-04 frozen table
+// has no FAIL from READY). Regression for
+// AEGISDRIVE-API-FULL-CONTRACT-ACCEPTANCE-V1 F-003 (previously surfaced a
+// misleading 409 CAMPAIGN_STATE "no transition FAIL from READY").
+func TestStartCampaignNoGrantPathIsBlocked(t *testing.T) {
+	idx := strings.Index(otaExtraSource, "func (h *Handlers) StartCampaign(")
+	if idx < 0 {
+		t.Fatal("StartCampaign handler not found")
+	}
+	body := otaExtraSource[idx:]
+	end := strings.Index(body[1:], "\nfunc ")
+	if end >= 0 {
+		body = body[:end+1]
+	}
+	if !strings.Contains(body, "response.ErrorDetail") || !strings.Contains(body, "NO_GRANT") {
+		t.Fatal("StartCampaign no-grant path must respond BLOCKED with NO_GRANT reason")
+	}
+	if !strings.Contains(body, "http.StatusForbidden") {
+		t.Fatal("StartCampaign no-grant path must return HTTP 403")
+	}
+	if strings.Contains(body, "failed to fail campaign") {
+		t.Fatal("StartCampaign no-grant path must not attempt ActionFail (no FAIL from READY in CARD-04)")
+	}
+}

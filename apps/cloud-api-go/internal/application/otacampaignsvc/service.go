@@ -14,6 +14,7 @@ package otacampaignsvc
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"fmt"
 )
 
@@ -66,6 +67,12 @@ var allowedTransitions = map[OtaCampaignState]map[CampaignAction]OtaCampaignStat
 	CampaignCancelled: {},
 }
 
+// ErrCampaignNotFound is returned by Transition when the campaign does not
+// exist (HTTP 404 semantics). AEGISDRIVE-API-FULL-CONTRACT-ACCEPTANCE-V1
+// F-006: previously the raw "sql: no rows" error escaped to handlers and
+// surfaced as HTTP 500 on /actions for an unknown campaign.
+var ErrCampaignNotFound = errors.New("otacampaignsvc: campaign not found")
+
 // TransitionError is a typed validation failure (HTTP 409 semantics).
 type TransitionError struct{ Reason string }
 
@@ -94,6 +101,9 @@ func Transition(ctx context.Context, db *sql.DB, campaignID string, action Campa
 	err := db.QueryRowContext(ctx,
 		`SELECT status FROM ota_campaigns WHERE campaign_id = ?`, campaignID).Scan(&current)
 	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return "", ErrCampaignNotFound
+		}
 		return "", fmt.Errorf("otacampaignsvc: load campaign: %w", err)
 	}
 	from := OtaCampaignState(current)

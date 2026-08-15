@@ -8,6 +8,7 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
+	"aegisdrive/cloud-api-go/internal/application/otacampaignsvc"
 	"aegisdrive/cloud-api-go/internal/application/otainstalltaskssvc"
 	"aegisdrive/cloud-api-go/internal/application/otaprechecksvc"
 	"aegisdrive/cloud-api-go/internal/http/response"
@@ -178,6 +179,10 @@ func (h *Handlers) PostCampaignAction(w http.ResponseWriter, r *http.Request) {
 			response.Error(w, r, http.StatusNotFound, "NOT_FOUND", err.Error())
 		case errors.Is(err, otainstalltaskssvc.ErrTableMissing):
 			response.Error(w, r, http.StatusNotImplemented, "NOT_IMPLEMENTED", err.Error())
+		case func() bool { var te *otacampaignsvc.TransitionError; return errors.As(err, &te) }():
+			// F-006: canonical state-machine violations are 409 CAMPAIGN_STATE,
+			// never a 500 (e.g. START on a campaign in a non-startable state).
+			response.Error(w, r, http.StatusConflict, "CAMPAIGN_STATE", err.Error())
 		default:
 			response.Error(w, r, http.StatusInternalServerError, "INTERNAL_ERROR", err.Error())
 		}

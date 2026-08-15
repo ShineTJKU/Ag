@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"log/slog"
 	"net/http"
@@ -163,7 +164,9 @@ func (h *Handlers) CreateAccessGrant(w http.ResponseWriter, r *http.Request) {
 	}
 
 	now := time.Now()
-	grantID := fmt.Sprintf("AG-%d", now.Unix())
+	// F-014: AG-<unix-seconds> collided for two same-second logical operations and
+	// INSERT IGNORE silently dropped the second row while still returning 200.
+	grantID := fmt.Sprintf("AG-%d-%06d", now.Unix(), now.UnixNano()%1000000)
 	expiresAt := now.Add(30 * 24 * time.Hour)
 	idempotencyKey := fmt.Sprintf("createaccessgrant:%s:%s:%s:%s:%s",
 		payload.FirmwareID, scopeType, scopeValue, vehicleID, gatewayID)
@@ -524,7 +527,10 @@ func (h *Handlers) CreateCampaign(w http.ResponseWriter, r *http.Request) {
 		"campaign_id":          campaignID,
 		"release_id":           releaseID,
 		"name":                 payload.Name,
-		"status":               "CREATED",
+		// F-015: the canonical created state is DRAFT (CARD-04). The previous
+		// "CREATED" string was not a valid campaign state and contradicted the
+		// GET response + the DB row.
+		"status":               "DRAFT",
 		"strategy":             strategy,
 		"target_count":         targetCount,
 		"target_vehicles":      targetVehicles,
@@ -662,7 +668,11 @@ func (h *Handlers) StartCampaign(w http.ResponseWriter, r *http.Request) {
 		// legacy ota_key_grants INSERT below is a LEGACY_COMPAT dual-write
 		// so existing read paths that still consult the legacy table keep
 		// working during the compat stage.
-		grantID := fmt.Sprintf("AG-%s-%s-%s", campaignID, vehicleID, now.Format("20060102"))
+		// F-014: grant_id must be unique per logical operation; retry idempotency is
+		// enforced by uq_oag_scope (campaign, release, vehicle, gateway, scope), not
+		// by grant_id. The nano-suffix prevents same-second collisions from being
+		// silently swallowed by INSERT IGNORE.
+		grantID := fmt.Sprintf("AG-%s-%s-%s-%06d", campaignID, vehicleID, now.Format("20060102"), now.UnixNano()%1000000)
 		idempotencyKey := fmt.Sprintf("startcampaign:%s:%s:%s:%s:OTA_INSTALL", campaignID, releaseID, vehicleID, gatewayID)
 		result, insertErr := h.DB.ExecContext(r.Context(), `
 			INSERT IGNORE INTO ota_access_grants
@@ -726,11 +736,18 @@ func (h *Handlers) StartCampaign(w http.ResponseWriter, r *http.Request) {
 	}
 	if grantCreated == 0 && grantExisting == 0 && grantFailed > 0 {
 		// All grants failed — the campaign cannot run; fail closed.
-		if _, terr := otacampaignsvc.Transition(r.Context(), h.DB, campaignID, otacampaignsvc.ActionFail, otacampaignsvc.AuthGranted); terr != nil {
-			response.Error(w, r, http.StatusConflict, "CAMPAIGN_STATE", "failed to fail campaign: "+terr.Error())
-			return
-		}
-		campaignStatus = "FAILED"
+		// CARD-04 frozen transition table has NO FAIL from READY (READY only
+		// allows START and CANCEL), so the previous ActionFail attempt
+		// surfaced a misleading 409 CAMPAIGN_STATE ("no transition FAIL from
+		// READY") and left the campaign stranded in READY.
+		// AEGISDRIVE-API-FULL-CONTRACT-ACCEPTANCE-V1 F-003: the contract
+		// result for "no grant possible" is BLOCKED (owner spec §35: no grant
+		// -> BLOCKED/DENY); the campaign stays READY so the operator can bind
+		// a gateway and retry start.
+		response.ErrorDetail(w, r, http.StatusForbidden, "BLOCKED",
+			"campaign start blocked: no OTA install grant could be created (no bound gateway for target vehicle(s))",
+			"NO_GRANT", "bind a gateway to the target vehicle(s), then retry start")
+		return
 	} else {
 		if _, terr := otacampaignsvc.Transition(r.Context(), h.DB, campaignID, otacampaignsvc.ActionStart, otacampaignsvc.AuthGranted); terr != nil {
 			response.Error(w, r, http.StatusConflict, "CAMPAIGN_STATE", "failed to start campaign: "+terr.Error())
@@ -761,15 +778,15 @@ func (h *Handlers) StartCampaign(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-// PauseCampaign pauses a campaign by updating status.
+// PauseCampaign pauses a campaign through the canonical transition service
+// (CARD-04: RUNNING → PAUSED). AEGISDRIVE-API-FULL-CONTRACT-ACCEPTANCE-V1
+// F-005: the previous raw UPDATE bypassed the state machine (e.g. it allowed
+// DRAFT → PAUSED, which the frozen table forbids).
 func (h *Handlers) PauseCampaign(w http.ResponseWriter, r *http.Request) {
 	campaignID := chi.URLParam(r, "campaignId")
 
-	_, err := h.DB.ExecContext(r.Context(), `
-		UPDATE ota_campaigns SET status = 'PAUSED' WHERE campaign_id = ?
-	`, campaignID)
-	if err != nil {
-		response.Error(w, r, http.StatusInternalServerError, "INTERNAL_ERROR", "failed to pause campaign")
+	if _, err := otacampaignsvc.Transition(r.Context(), h.DB, campaignID, otacampaignsvc.ActionPause, otacampaignsvc.AuthGranted); err != nil {
+		writeCampaignTransitionError(w, r, "pause", err)
 		return
 	}
 
@@ -785,15 +802,16 @@ func (h *Handlers) PauseCampaign(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-// RevokeCampaign revokes a campaign by updating status.
+// RevokeCampaign revokes a campaign through the canonical transition service.
+// CARD-04 has NO REVOKED state: the canonical terminal for revoke is CANCELLED
+// (ActionCancel; READY/RUNNING/PAUSED → CANCELLED). The previous raw UPDATE to
+// status='REVOKED' violated chk_ota_campaigns_status and always returned HTTP
+// 500 (AEGISDRIVE-API-FULL-CONTRACT-ACCEPTANCE-V1 F-004).
 func (h *Handlers) RevokeCampaign(w http.ResponseWriter, r *http.Request) {
 	campaignID := chi.URLParam(r, "campaignId")
 
-	_, err := h.DB.ExecContext(r.Context(), `
-		UPDATE ota_campaigns SET status = 'REVOKED', completed_at = NOW() WHERE campaign_id = ?
-	`, campaignID)
-	if err != nil {
-		response.Error(w, r, http.StatusInternalServerError, "INTERNAL_ERROR", "failed to revoke campaign")
+	if _, err := otacampaignsvc.Transition(r.Context(), h.DB, campaignID, otacampaignsvc.ActionCancel, otacampaignsvc.AuthGranted); err != nil {
+		writeCampaignTransitionError(w, r, "revoke", err)
 		return
 	}
 
@@ -805,7 +823,7 @@ func (h *Handlers) RevokeCampaign(w http.ResponseWriter, r *http.Request) {
 
 	response.Success(w, r, map[string]interface{}{
 		"campaign_id":  campaignID,
-		"status":       "REVOKED",
+		"status":       "CANCELLED",
 		"completed_at": time.Now(),
 	})
 }
@@ -853,3 +871,19 @@ func (h *Handlers) ListReleaseChunks(w http.ResponseWriter, r *http.Request) {
 	response.Success(w, r, chunks)
 }
 
+// writeCampaignTransitionError maps otacampaignsvc.Transition errors to the
+// contract HTTP responses shared by /pause and /revoke (F-004/F-005):
+// unknown campaign -> 404 NOT_FOUND; state-machine violation -> 409
+// CAMPAIGN_STATE; anything else -> 500 INTERNAL_ERROR.
+func writeCampaignTransitionError(w http.ResponseWriter, r *http.Request, action string, err error) {
+	if errors.Is(err, otacampaignsvc.ErrCampaignNotFound) {
+		response.Error(w, r, http.StatusNotFound, "NOT_FOUND", "campaign not found")
+		return
+	}
+	var te *otacampaignsvc.TransitionError
+	if errors.As(err, &te) {
+		response.Error(w, r, http.StatusConflict, "CAMPAIGN_STATE", "failed to "+action+" campaign: "+err.Error())
+		return
+	}
+	response.Error(w, r, http.StatusInternalServerError, "INTERNAL_ERROR", "failed to "+action+" campaign: "+err.Error())
+}

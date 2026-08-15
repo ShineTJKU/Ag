@@ -612,6 +612,11 @@ func (s *Service) applyCampaignStateTransition(ctx context.Context, db *sql.DB, 
 	}
 	target, err := otacampaignsvc.Transition(ctx, db, campaignID, action, otacampaignsvc.AuthGranted)
 	if err != nil {
+		// F-006: map the typed not-found sentinel so the HTTP layer can return
+		// 404 instead of leaking "sql: no rows" as a 500.
+		if errors.Is(err, otacampaignsvc.ErrCampaignNotFound) {
+			return nil, ErrCampaignNotFound
+		}
 		return nil, err
 	}
 	s.writeAudit(ctx, db, "campaign."+lowerString(req.Action), campaignID, req.Reason)
@@ -628,6 +633,9 @@ func (s *Service) applyRevoke(ctx context.Context, db *sql.DB, campaignID string
 	// service (REVOKE maps to the canonical CANCELLED terminal).
 	target, terr := otacampaignsvc.Transition(ctx, db, campaignID, otacampaignsvc.ActionCancel, otacampaignsvc.AuthGranted)
 	if terr != nil {
+		if errors.Is(terr, otacampaignsvc.ErrCampaignNotFound) {
+			return nil, ErrCampaignNotFound
+		}
 		return nil, terr
 	}
 	// Mark all non-terminal tasks as REVOKED.
