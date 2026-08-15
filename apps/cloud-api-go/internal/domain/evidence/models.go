@@ -29,4 +29,11 @@ type EvidenceEvent struct {
 	GatewayID   string `json:"gateway_id,omitempty"`
 	OperationID string `json:"operation_id,omitempty"`
 	Seq         int64  `json:"seq,omitempty"`
+
+	// BINDING CARD-02 idempotency: producer identity + idempotency key.
+	// When both are present, PostEvent derives a deterministic evidence_id
+	// (uuid5(producer_id, sha256(producer|key))) so a retried logical request
+	// is a safe no-op against the unique evidence_id index.
+	ProducerID     string `json:"producer_id,omitempty"`
+	IdempotencyKey string `json:"idempotency_key,omitempty"`
 }

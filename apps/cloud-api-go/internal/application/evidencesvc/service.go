@@ -2,6 +2,7 @@ package evidencesvc
 
 import (
 	"context"
+	"crypto/sha256"
 	"database/sql"
 	"encoding/json"
 	"fmt"
@@ -25,6 +26,16 @@ func NewEvidenceService() *EvidenceService {
 	return &EvidenceService{}
 }
 
+// CallerSuppliedFieldError is returned when a caller tries to supply a
+// canonical field (sequence, hashes, anchor_status, evidence_id) directly.
+// BINDING CARD-02 STRICT: caller supplied → REJECT (previously silently
+// overwritten, which let non-canonical writers pretend to own the chain).
+type CallerSuppliedFieldError struct{ Field string }
+
+func (e *CallerSuppliedFieldError) Error() string {
+	return "evidencesvc: caller supplied canonical field: " + e.Field
+}
+
 // PostEvent records a new evidence event onto the hash chain and returns its
 // evidence ID.
 //
@@ -36,31 +47,63 @@ func NewEvidenceService() *EvidenceService {
 //	    sequence_number | prev_event_hash | payload_hash
 //	)
 //
+// BINDING CARD-02 (owner adjudication 2026-08-15): PostEvent is the ONLY
+// semantic writer of evidence_events. It enforces:
+//   - STRICT: caller-supplied sequence/hash/anchor_status/evidence_id → REJECT
+//   - Transactional Global Chain Head: head-row lock + sequence allocation +
+//     prev_hash binding + hash computation + insert + commit in ONE
+//     transaction, so sequence allocation is serialized across processes
+//     (the process-local mutex is only a fast path)
+//   - Idempotency: when ProducerID + IdempotencyKey are supplied, evidence_id
+//     is derived deterministically and an already-processed logical request
+//     returns the existing id (safe no-op)
+//   - Historical noncanonical evidence is PRESERVED, never rewritten
+//
 // Events submitted with vehicle_id + gateway_id use the protocol 7-field
-// formula. Events missing those fields (legacy callers) fall back to the
-// pre-protocol 6-field formula to preserve backward compatibility.
-// prev_event_hash is read from the latest stored event's current_hash so the
-// chain stays continuous; the first event uses "-".
+// formula; legacy callers fall back to the pre-protocol 6-field formula.
 func (s *EvidenceService) PostEvent(
 	ctx context.Context,
 	db *sql.DB,
 	event *evidence.EvidenceEvent,
 ) (string, error) {
+	// CARD-02 STRICT: caller-supplied canonical fields are rejected, not
+	// silently overwritten.
+	if err := rejectCallerSupplied(event); err != nil {
+		return "", err
+	}
+
 	evidenceWriteMu.Lock()
 	defer evidenceWriteMu.Unlock()
 
+	tx, err := db.BeginTx(ctx, nil)
+	if err != nil {
+		return "", fmt.Errorf("evidencesvc: begin tx: %w", err)
+	}
+	defer func() { _ = tx.Rollback() }()
+
+	// CARD-02 idempotency: deterministic evidence_id from producer identity +
+	// idempotency key; an already-processed logical request is a no-op.
 	evidenceID := uuid.NewString()
+	if event.ProducerID != "" && event.IdempotencyKey != "" {
+		evidenceID = idempotentEvidenceID(event.ProducerID, event.IdempotencyKey)
+		var existing string
+		if err := tx.QueryRowContext(ctx,
+			`SELECT evidence_id FROM evidence_events WHERE evidence_id = ?`, evidenceID).Scan(&existing); err == nil {
+			return existing, nil
+		}
+	}
 	event.EvidenceID = evidenceID
 	event.Timestamp = time.Now()
 
-	// Get the previous event's hash and seq for chain continuity.
+	// Transactional Global Chain Head: lock the head row so sequence
+	// allocation + prev_hash binding are serialized across processes.
 	type previousEvent struct {
 		currentHash string
 		seq         int
 	}
 	var prev previousEvent
-	err := db.QueryRowContext(ctx, `
-		SELECT COALESCE(current_hash, ''), COALESCE(seq, 0) FROM evidence_events ORDER BY id DESC LIMIT 1
+	err = tx.QueryRowContext(ctx, `
+		SELECT COALESCE(current_hash, ''), COALESCE(seq, 0) FROM evidence_events ORDER BY id DESC LIMIT 1 FOR UPDATE
 	`).Scan(&prev.currentHash, &prev.seq)
 	if err != nil && err != sql.ErrNoRows {
 		return "", fmt.Errorf("evidencesvc: query previous hash: %w", err)
@@ -73,7 +116,7 @@ func (s *EvidenceService) PostEvent(
 	}
 	event.PreviousHash = prevHash
 
-	// Strictly monotonic sequence number.
+	// Strictly monotonic sequence number, allocated under the head lock.
 	nextSeq := int64(prev.seq + 1)
 	event.Seq = nextSeq
 
@@ -84,8 +127,7 @@ func (s *EvidenceService) PostEvent(
 	}
 
 	// Compute event_hash. Use protocol 7-field formula when vehicle_id +
-	// gateway_id are present; fall back to legacy 6-field formula otherwise
-	// so existing callers that don't supply identity fields keep working.
+	// gateway_id are present; fall back to legacy 6-field formula otherwise.
 	var eventHash string
 	if event.VehicleID != "" && event.GatewayID != "" {
 		eventHash = protocol.EventHash(
@@ -109,7 +151,7 @@ func (s *EvidenceService) PostEvent(
 		dataJSON = "{}"
 	}
 
-	_, err = db.ExecContext(ctx, `
+	if _, err := tx.ExecContext(ctx, `
 		INSERT INTO evidence_events
 			(event_id, seq, event_type, subject_id, risk_level,
 			 event_hash, prev_event_hash, payload_json, anchor_status,
@@ -126,12 +168,41 @@ func (s *EvidenceService) PostEvent(
 		event.EvidenceID, event.EntityType, event.EntityID,
 		event.Actor, event.Data, event.PreviousHash, event.CurrentHash, event.Timestamp,
 		event.VehicleID, event.GatewayID, event.OperationID,
-	)
-	if err != nil {
+	); err != nil {
 		return "", fmt.Errorf("evidencesvc: insert event: %w", err)
 	}
 
+	if err := tx.Commit(); err != nil {
+		return "", fmt.Errorf("evidencesvc: commit: %w", err)
+	}
 	return evidenceID, nil
+}
+
+// rejectCallerSupplied enforces CARD-02 STRICT: sequence/hash/anchor_status/
+// evidence_id are owned by the canonical writer and must not be supplied by
+// callers (previous behavior silently overwrote them).
+func rejectCallerSupplied(event *evidence.EvidenceEvent) error {
+	switch {
+	case event.Seq != 0:
+		return &CallerSuppliedFieldError{Field: "seq"}
+	case event.CurrentHash != "":
+		return &CallerSuppliedFieldError{Field: "current_hash"}
+	case event.PreviousHash != "":
+		return &CallerSuppliedFieldError{Field: "previous_hash"}
+	case event.AnchorStatus != "":
+		return &CallerSuppliedFieldError{Field: "anchor_status"}
+	case event.EvidenceID != "":
+		return &CallerSuppliedFieldError{Field: "evidence_id"}
+	}
+	return nil
+}
+
+// idempotentEvidenceID derives a deterministic evidence_id from producer
+// identity + idempotency key (uuid5 of the logical request digest), so a
+// retried logical request maps to the same row (CARD-02 idempotency).
+func idempotentEvidenceID(producerID, idempotencyKey string) string {
+	digest := sha256.Sum256([]byte(producerID + "\x00" + idempotencyKey))
+	return uuid.NewSHA1(uuid.NameSpaceOID, digest[:]).String()
 }
 
 // computePayloadHash returns sha256_hex(canonical_json(payload)) per protocol
@@ -365,13 +436,13 @@ type MerkleProofResponse struct {
 }
 
 // batchRow is the subset of evidence_batches columns needed for verification.
+// BINDING CARD-02 / up45: batch_root and is_legacy_merkle are dropped;
+// merkle_root is the ONLY integrity root.
 type batchRow struct {
-	BatchID         string
-	BatchRoot       string
-	MerkleRoot      string
-	IsLegacyMerkle  bool
-	Status          string
-	EventCount      int
+	BatchID    string
+	MerkleRoot string
+	Status     string
+	EventCount int
 }
 
 // eventRow is the subset of evidence_events columns needed for verification.
@@ -423,18 +494,13 @@ func (s *EvidenceService) VerifyBatchIntegrityWithChain(ctx context.Context, db 
 		})
 	}
 
-	// Legacy detection: is_legacy_merkle=1 OR merkle_root == "" OR merkle_root == batch_root.
-	report.IsLegacy = batch.IsLegacyMerkle || protocol.IsLegacyBatch(batch.MerkleRoot)
+	// Legacy detection (up45 dropped is_legacy_merkle): legacy = empty or
+	// legacy-format merkle root.
+	report.IsLegacy = protocol.IsLegacyBatch(batch.MerkleRoot)
 
-	// Recompute legacy batch_root (always — useful for legacy audit path).
-	if len(entries) > 0 {
-		ok, recomputed, vErr := protocol.VerifyBatch(entries, batch.BatchRoot)
-		if vErr != nil {
-			return nil, fmt.Errorf("evidencesvc: verify batch root: %w", vErr)
-		}
-		report.RecomputedBatchRoot = recomputed
-		report.OffChainLegacyOK = ok
-	}
+	// Legacy batch_root recompute removed: the batch_root column was dropped
+	// in up45 (BINDING CARD-02); merkle_root is the only integrity root and
+	// legacy audit continuity no longer has a separate concat-hash column.
 
 	if report.IsLegacy {
 		// Legacy batches: only verify batch_root (concat-hash). No Merkle proofs.
@@ -492,13 +558,15 @@ func (s *EvidenceService) VerifyBatchIntegrityWithChain(ctx context.Context, db 
 		} else {
 			report.OnChainChecked = true
 			report.OnChainMerkleRoot = onChainRoot
-			// New batches compare against merkle_root; legacy batches compare
-			// against batch_root (the chain holds the concat-hash for them).
+			// Compare against merkle_root (batch_root dropped in up45).
+			// Legacy batches (empty/legacy merkle root) cannot be compared
+			// on-chain anymore → match is UNKNOWN (false), never assumed.
 			expectedOnChain := batch.MerkleRoot
 			if report.IsLegacy {
-				expectedOnChain = batch.BatchRoot
+				report.OnChainRootMatch = false
+			} else {
+				report.OnChainRootMatch = (onChainRoot == expectedOnChain)
 			}
-			report.OnChainRootMatch = (onChainRoot == expectedOnChain)
 		}
 	}
 
@@ -512,7 +580,7 @@ func (s *EvidenceService) GetMerkleProof(ctx context.Context, db *sql.DB, batchI
 	if err != nil {
 		return nil, err
 	}
-	if batch.IsLegacyMerkle || protocol.IsLegacyBatch(batch.MerkleRoot) {
+	if protocol.IsLegacyBatch(batch.MerkleRoot) {
 		return nil, fmt.Errorf("evidencesvc: legacy batch %s has no merkle proof", batchID)
 	}
 	ev, err := loadSingleEventRow(ctx, db, batchID, evidenceID)
@@ -557,12 +625,11 @@ func (s *EvidenceService) VerifyEventProof(ctx context.Context, db *sql.DB, batc
 func loadBatchRow(ctx context.Context, db *sql.DB, batchID string) (*batchRow, error) {
 	var b batchRow
 	var merkleRoot sql.NullString
-	var isLegacy int
 	err := db.QueryRowContext(ctx, `
-		SELECT batch_id, COALESCE(batch_root, ''), COALESCE(merkle_root, ''),
-		       COALESCE(is_legacy_merkle, 0), COALESCE(status, ''), COALESCE(event_count, 0)
+		SELECT batch_id, COALESCE(merkle_root, ''),
+		       COALESCE(status, ''), COALESCE(event_count, 0)
 		FROM evidence_batches WHERE batch_id = ?
-	`, batchID).Scan(&b.BatchID, &b.BatchRoot, &merkleRoot, &isLegacy, &b.Status, &b.EventCount)
+	`, batchID).Scan(&b.BatchID, &merkleRoot, &b.Status, &b.EventCount)
 	if err != nil {
 		if err == sql.ErrNoRows {
 			return nil, fmt.Errorf("evidencesvc: batch %s not found", batchID)
@@ -570,7 +637,6 @@ func loadBatchRow(ctx context.Context, db *sql.DB, batchID string) (*batchRow, e
 		return nil, fmt.Errorf("evidencesvc: load batch: %w", err)
 	}
 	b.MerkleRoot = merkleRoot.String
-	b.IsLegacyMerkle = isLegacy == 1
 	return &b, nil
 }
 

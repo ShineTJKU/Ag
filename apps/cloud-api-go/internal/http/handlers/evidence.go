@@ -3,20 +3,22 @@ package handlers
 import (
 	"bytes"
 	"context"
+	"crypto/rand"
+	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"log/slog"
 	"net/http"
 
 	"github.com/go-chi/chi/v5"
 
+	"aegisdrive/cloud-api-go/internal/application/evidencesvc"
 	"aegisdrive/cloud-api-go/internal/application/operationssvc"
 	"aegisdrive/cloud-api-go/internal/application/otainstalltaskssvc"
 	"aegisdrive/cloud-api-go/internal/domain/evidence"
 	"aegisdrive/cloud-api-go/internal/http/middleware"
 	"aegisdrive/cloud-api-go/internal/http/response"
-	"crypto/rand"
-	"encoding/hex"
 )
 
 // PostEvidenceEvent receives an evidence event from a C++ Gateway.
@@ -109,6 +111,13 @@ func (h *Handlers) PostEvidenceEvent(w http.ResponseWriter, r *http.Request) {
 	ev.OperationID = operationID
 	evidenceID, err := h.EvidenceService.PostEvent(r.Context(), h.DB, &ev)
 	if err != nil {
+		// BINDING CARD-02 STRICT: caller-supplied canonical fields are
+		// rejected (400), not silently overwritten.
+		var csf *evidencesvc.CallerSuppliedFieldError
+		if errors.As(err, &csf) {
+			response.Error(w, r, http.StatusBadRequest, "VALIDATION_ERROR", "caller supplied canonical field: "+csf.Field)
+			return
+		}
 		response.Error(w, r, http.StatusInternalServerError, "INTERNAL_ERROR", "failed to post evidence event: "+err.Error())
 		return
 	}
