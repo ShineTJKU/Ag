@@ -119,6 +119,10 @@ var migrations = []Migration{
 	{Version: 100, Name: "add_operator_audit_actor_columns", Up: up100},
 	{Version: 101, Name: "thread_operation_id_dk_v2x", Up: up101},
 	{Version: 102, Name: "create_governance_authorization_grants", Up: up102},
+	// BACKEND-BUGFIX-WAVE-A A06: 109 = revoked_tokens persistence.
+	// Ids 103-108 are RESERVED for the external KERI workline (kb branches) and
+	// must not be defined/reused here.
+	{Version: 109, Name: "create_revoked_tokens_persistence", Up: up109},
 }
 
 // RunMigrations executes all pending migrations in order.

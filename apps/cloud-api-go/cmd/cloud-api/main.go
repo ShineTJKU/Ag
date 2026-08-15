@@ -30,6 +30,7 @@ import (
 	"aegisdrive/cloud-api-go/internal/domain/evidence"
 	apphttp "aegisdrive/cloud-api-go/internal/http"
 	"aegisdrive/cloud-api-go/internal/http/handlers"
+	"aegisdrive/cloud-api-go/internal/http/middleware"
 	"aegisdrive/cloud-api-go/internal/infrastructure/besu"
 	"aegisdrive/cloud-api-go/internal/infrastructure/migrations"
 	"aegisdrive/cloud-api-go/internal/infrastructure/minio"
@@ -72,6 +73,10 @@ func main() {
 		log.Fatalf("bootstrap admin: %v", err)
 	}
 	slog.Info("migrations applied")
+
+	// BACKEND-BUGFIX-WAVE-A A06: JWT revocation is durable — the revoked_tokens
+	// table (migration 109) must exist before the store is wired.
+	middleware.InitTokenRevocationStore(db)
 
 	// ---- MinIO ----
 	var storage *minio.Storage
