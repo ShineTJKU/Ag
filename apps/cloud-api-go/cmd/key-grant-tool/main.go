@@ -17,7 +17,7 @@ import (
 	"time"
 
 	"aegisdrive/cloud-api-go/internal/infrastructure/crypto"
-	"aegisdrive/cloud-api-go/internal/protocol"
+	"aegisdrive/protocol"
 )
 
 func main() {
@@ -96,3 +96,4 @@ func cryptoRand(b []byte) {
 		b[i] = h[i]
 	}
 }
+

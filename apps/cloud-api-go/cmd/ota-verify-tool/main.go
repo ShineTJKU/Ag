@@ -36,7 +36,7 @@ import (
 	"time"
 
 	appcrypto "aegisdrive/cloud-api-go/internal/infrastructure/crypto"
-	"aegisdrive/cloud-api-go/internal/protocol"
+	"aegisdrive/protocol"
 )
 
 const (
@@ -651,3 +651,4 @@ func pathFromURL(fullURL string) string {
 	}
 	return rest[slash:]
 }
+

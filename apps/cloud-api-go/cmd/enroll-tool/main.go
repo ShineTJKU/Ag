@@ -11,7 +11,7 @@ import (
 	"fmt"
 	"os"
 
-	"aegisdrive/cloud-api-go/internal/protocol"
+	"aegisdrive/protocol"
 )
 
 type enrollRequest struct {
@@ -89,3 +89,4 @@ func main() {
 	fmt.Fprintln(os.Stderr, "SIGNING_BASE:", signingBase)
 	fmt.Fprintln(os.Stderr, "SIGNATURE:", signature)
 }
+

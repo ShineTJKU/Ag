@@ -28,7 +28,7 @@ import (
 	"time"
 
 	"aegisdrive/cloud-api-go/internal/infrastructure/crypto"
-	"aegisdrive/cloud-api-go/internal/protocol"
+	"aegisdrive/protocol"
 )
 
 const baseURL = "http://localhost:8000"
@@ -238,3 +238,4 @@ func die(msg string) {
 // Silence unused import (x509/pem are referenced for future SPKI path).
 var _ = x509.MarshalPKIXPublicKey
 var _ = pem.EncodeToMemory
+

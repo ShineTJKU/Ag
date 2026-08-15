@@ -26,7 +26,7 @@ import (
 
 	"aegisdrive/cloud-api-go/internal/gatewaysigrig"
 	appcrypto "aegisdrive/cloud-api-go/internal/infrastructure/crypto"
-	"aegisdrive/cloud-api-go/internal/protocol"
+	"aegisdrive/protocol"
 )
 
 // fixedPrivHex is a fixed 64-hex P-256 private scalar used only for
@@ -157,3 +157,4 @@ func runGolden() error {
 	}
 	return nil
 }
+
