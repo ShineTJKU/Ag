@@ -25,6 +25,8 @@ import (
 	"errors"
 	"fmt"
 	"time"
+
+	"aegisdrive/cloud-api-go/internal/application/otacampaignsvc"
 )
 
 // Service is the install task aggregator.
@@ -594,21 +596,27 @@ func (s *Service) ApplyAction(ctx context.Context, db *sql.DB, campaignID string
 }
 
 func (s *Service) applyCampaignStateTransition(ctx context.Context, db *sql.DB, campaignID string, req ActionRequest) (*ActionResponse, error) {
-	newStatus := map[string]string{
-		"START":  "RUNNING",
-		"PAUSE":  "PAUSED",
-		"RESUME": "RUNNING",
-	}[req.Action]
-	if newStatus == "" {
+	// CARD-04 / P3-03: campaign lifecycle through the canonical transition
+	// service (single transition owner). No direct status writes; /actions
+	// START and /start both go through otacampaignsvc.Transition.
+	var action otacampaignsvc.CampaignAction
+	switch req.Action {
+	case "START":
+		action = otacampaignsvc.ActionStart
+	case "PAUSE":
+		action = otacampaignsvc.ActionPause
+	case "RESUME":
+		action = otacampaignsvc.ActionResume
+	default:
 		return nil, fmt.Errorf("%w: invalid transition", ErrValidation)
 	}
-	_, err := db.ExecContext(ctx, `UPDATE ota_campaigns SET status = ? WHERE campaign_id = ?`, newStatus, campaignID)
+	target, err := otacampaignsvc.Transition(ctx, db, campaignID, action, otacampaignsvc.AuthGranted)
 	if err != nil {
-		return nil, fmt.Errorf("update campaign: %w", err)
+		return nil, err
 	}
 	s.writeAudit(ctx, db, "campaign."+lowerString(req.Action), campaignID, req.Reason)
 	return &ActionResponse{
-		CampaignID: campaignID, Action: req.Action, Status: newStatus, Reason: req.Reason,
+		CampaignID: campaignID, Action: req.Action, Status: string(target), Reason: req.Reason,
 	}, nil
 }
 
@@ -616,10 +624,11 @@ func (s *Service) applyRevoke(ctx context.Context, db *sql.DB, campaignID string
 	if req.Reason == "" {
 		return nil, fmt.Errorf("%w: REVOKE requires a non-empty reason", ErrValidation)
 	}
-	// Update campaign.
-	_, err := db.ExecContext(ctx, `UPDATE ota_campaigns SET status = 'REVOKED', completed_at = NOW() WHERE campaign_id = ?`, campaignID)
-	if err != nil {
-		return nil, fmt.Errorf("revoke campaign: %w", err)
+	// CARD-04 / P3-03: campaign lifecycle through the single transition
+	// service (REVOKE maps to the canonical CANCELLED terminal).
+	target, terr := otacampaignsvc.Transition(ctx, db, campaignID, otacampaignsvc.ActionCancel, otacampaignsvc.AuthGranted)
+	if terr != nil {
+		return nil, terr
 	}
 	// Mark all non-terminal tasks as REVOKED.
 	res, err := db.ExecContext(ctx, `
@@ -633,10 +642,13 @@ func (s *Service) applyRevoke(ctx context.Context, db *sql.DB, campaignID string
 			return nil, fmt.Errorf("revoke tasks: %w", err)
 		}
 	}
-	affected, _ := res.RowsAffected()
+	affected, raErr := res.RowsAffected()
+	if raErr != nil {
+		return nil, fmt.Errorf("revoke tasks rows affected: %w", raErr)
+	}
 	s.writeAudit(ctx, db, "campaign.revoke", campaignID, req.Reason)
 	return &ActionResponse{
-		CampaignID: campaignID, Action: "REVOKE", Status: "REVOKED", Affected: int(affected), Reason: req.Reason,
+		CampaignID: campaignID, Action: req.Action, Status: string(target), Affected: int(affected), Reason: req.Reason,
 	}, nil
 }
 
@@ -713,13 +725,15 @@ func (s *Service) applyClose(ctx context.Context, db *sql.DB, campaignID string,
 	if nonTerminal > 0 {
 		return nil, fmt.Errorf("%w: %d tasks are not in terminal state", ErrConflict, nonTerminal)
 	}
-	_, err = db.ExecContext(ctx, `UPDATE ota_campaigns SET status = 'CLOSED', completed_at = NOW() WHERE campaign_id = ?`, campaignID)
-	if err != nil {
-		return nil, fmt.Errorf("close campaign: %w", err)
+	// CARD-04 / P3-03: CLOSE maps to the canonical COMPLETED terminal through
+	// the single transition service.
+	target, terr := otacampaignsvc.Transition(ctx, db, campaignID, otacampaignsvc.ActionComplete, otacampaignsvc.AuthGranted)
+	if terr != nil {
+		return nil, terr
 	}
 	s.writeAudit(ctx, db, "campaign.close", campaignID, req.Reason)
 	return &ActionResponse{
-		CampaignID: campaignID, Action: "CLOSE", Status: "CLOSED", Reason: req.Reason,
+		CampaignID: campaignID, Action: "CLOSE", Status: string(target), Reason: req.Reason,
 	}, nil
 }
 

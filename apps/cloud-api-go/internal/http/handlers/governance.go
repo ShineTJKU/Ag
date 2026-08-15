@@ -348,47 +348,48 @@ func (h *Handlers) RevokeEntity(w http.ResponseWriter, r *http.Request) {
 	}
 	defer func() { _ = tx.Rollback() }()
 
-	// Try revoking as vehicle first.
-	result, err := tx.ExecContext(r.Context(), `
-		UPDATE vehicles SET status = 'REVOKED' WHERE vehicle_id = ? AND status != 'REVOKED'
-	`, entityID)
-	if err != nil {
-		response.Error(w, r, http.StatusInternalServerError, "INTERNAL_ERROR", "failed to revoke vehicle: "+err.Error())
-		return
-	}
-	rows, raErr := result.RowsAffected()
-	if raErr != nil {
-		response.Error(w, r, http.StatusInternalServerError, "INTERNAL_ERROR", "failed to read revoke result: "+raErr.Error())
+	// OWNER DEC-06: RevokeEntity MUST NOT decommission the vehicle.
+	// VehicleRegistrationState (REGISTERED/SUSPENDED/DECOMMISSIONED) is an
+	// independent dimension — REGISTERED != REVOKED. Only an explicit
+	// DecommissionVehicle action moves REGISTERED/SUSPENDED → DECOMMISSIONED.
+	// This revoke affects the governance dimensions only:
+	//   - vehicle entity → its GatewayBindingState rows → REVOKED
+	//   - gateway entity → gateways.status → REVOKED
+	// GovernanceSubjectStatus.REVOKED → EffectiveAuthority DENY/BLOCKED (via
+	// the binding/gateway revocation the authority gate consumes).
+	var vehExists, gwExists int
+	_ = tx.QueryRowContext(r.Context(), `SELECT COUNT(*) FROM vehicles WHERE vehicle_id = ?`, entityID).Scan(&vehExists)
+	_ = tx.QueryRowContext(r.Context(), `SELECT COUNT(*) FROM gateways WHERE gateway_id = ?`, entityID).Scan(&gwExists)
+	if vehExists == 0 && gwExists == 0 {
+		response.Error(w, r, http.StatusNotFound, "NOT_FOUND", "entity not found")
 		return
 	}
 
-	if rows == 0 {
-		// Try gateway.
-		result, err = tx.ExecContext(r.Context(), `
+	if vehExists > 0 {
+		result, err := tx.ExecContext(r.Context(), `
+			UPDATE vehicle_gateway_bindings SET status = 'REVOKED', revoked_at = NOW(), updated_at = NOW()
+			WHERE vehicle_id = ? AND status NOT IN ('REVOKED')
+		`, entityID)
+		if err != nil {
+			response.Error(w, r, http.StatusInternalServerError, "INTERNAL_ERROR", "failed to revoke vehicle bindings: "+err.Error())
+			return
+		}
+		if _, raErr := result.RowsAffected(); raErr != nil {
+			response.Error(w, r, http.StatusInternalServerError, "INTERNAL_ERROR", "failed to read revoke result: "+raErr.Error())
+			return
+		}
+	} else {
+		result, err := tx.ExecContext(r.Context(), `
 			UPDATE gateways SET status = 'REVOKED' WHERE gateway_id = ? AND status != 'REVOKED'
 		`, entityID)
 		if err != nil {
 			response.Error(w, r, http.StatusInternalServerError, "INTERNAL_ERROR", "failed to revoke gateway: "+err.Error())
 			return
 		}
-		rows, raErr = result.RowsAffected()
-		if raErr != nil {
+		if _, raErr := result.RowsAffected(); raErr != nil {
 			response.Error(w, r, http.StatusInternalServerError, "INTERNAL_ERROR", "failed to read revoke result: "+raErr.Error())
 			return
 		}
-	}
-
-	if rows == 0 {
-		// CARD-12/15: distinguish NOT_FOUND vs STATE_CONFLICT.
-		var vehExists, gwExists int
-		_ = h.DB.QueryRowContext(r.Context(), `SELECT COUNT(*) FROM vehicles WHERE vehicle_id = ?`, entityID).Scan(&vehExists)
-		_ = h.DB.QueryRowContext(r.Context(), `SELECT COUNT(*) FROM gateways WHERE gateway_id = ?`, entityID).Scan(&gwExists)
-		if vehExists == 0 && gwExists == 0 {
-			response.Error(w, r, http.StatusNotFound, "NOT_FOUND", "entity not found")
-		} else {
-			response.Error(w, r, http.StatusConflict, "STATE_CONFLICT", "entity is not in a revocable state (already revoked)")
-		}
-		return
 	}
 
 	// Write audit log (REQUESTED; chain outcome appended below).
