@@ -14,7 +14,6 @@ import (
 	"crypto/ecdsa"
 	"crypto/elliptic"
 	"crypto/rand"
-	"crypto/sha256"
 	"crypto/x509"
 	"encoding/base64"
 	"encoding/hex"
@@ -63,8 +62,11 @@ func main() {
 	// Step 4: enroll gateway with PoP
 	nonce := randHex(16)
 	popBase := protocol.ProofOfPossessionSigningBase(vehicleID, gatewayID, fingerprint, token, nonce)
-	popHash := sha256.Sum256([]byte(popBase))
-	derSig, err := ecdsa.SignASN1(rand.Reader, priv, popHash[:])
+	// P0-6: the PoP signature MUST be low-S normalized — the production
+	// GatewaySignature verifier rejects high-S (s > n/2) unconditionally.
+	// Raw ecdsa.SignASN1 emits high-S ~50% of the time; crypto.SignGatewaySignature
+	// normalizes before DER-encoding (P4 gate fix, 2026-08-15).
+	derSigHex, err := crypto.SignGatewaySignature(priv, popBase)
 	if err != nil {
 		die("sign PoP: " + err.Error())
 	}
@@ -75,7 +77,7 @@ func main() {
 		"public_key":                    pubKeyStr,
 		"public_key_fingerprint":        fingerprint,
 		"nonce":                         nonce,
-		"proof_of_possession_signature": hex.EncodeToString(derSig),
+		"proof_of_possession_signature": derSigHex,
 		"software_version":              "evidence-submit-tool",
 	}
 	enrollResp := postJSON(baseURL+"/api/v1/gateways/enroll", enrollBody, "")
