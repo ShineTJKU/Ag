@@ -123,6 +123,7 @@ var migrations = []Migration{
 	// Ids 103-108 are RESERVED for the external KERI workline (kb branches) and
 	// must not be defined/reused here.
 	{Version: 109, Name: "create_revoked_tokens_persistence", Up: up109},
+	{Version: 110, Name: "backend_runtime_convergence_v1_reconciliation", Up: up110},
 }
 
 // RunMigrations executes all pending migrations in order.

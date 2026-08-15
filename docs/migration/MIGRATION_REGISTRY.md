@@ -82,11 +82,20 @@ status:         CANONICAL | RESERVED | LEGACY_PROVENANCE | FORWARD_RECONCILIATIO
    差异后 forward-only 补齐（不重写任何历史迁移）
 ```
 
+### 已分配版本
+
+| version | owner | checksum | commit | dependencies | status |
+|---|---|---|---|---|---|
+| **110** | BACKEND / MIGRATION_GOVERNANCE | （待应用后回填） | 待回填 | 1..109 | CANONICAL（apply 后）；实现已提交（up110.go） |
+
 ## 5. 当前待办（P0）
 
 ```text
-- [ ] 110 起 reconciliation 设计：目标 schema 快照（由 BINDING 矩阵对象 + 当前主线 1..102 schema 汇总）
-- [ ] live DB 复测（schema_migrations 实际版本）→ 与主线 1..102 比对 → 差异清单
-- [ ] Wave-A 合入（含 109 revoked_tokens）后登记为 CANONICAL
+- [x] 110 起 reconciliation 设计：目标 schema = 主线 1..109（up110.go 已实现：
+      evidence_batches 镜像列 drop-if-exists、up83/up102/up109 幂等复用、offline_dk_leases
+      规范列 ensure；legacy-extra 表（tgr_anchor_outbox/trust_epoch/policy_rules/controlstate-*）
+      一律保留不删，登记 LEGACY_EXTRA）
+- [ ] live DB 复测（schema_migrations 实际版本）→ 与主线 1..109 比对 → 差异清单（待真实环境）
+- [x] Wave-A 合入（含 109 revoked_tokens）→ 已合入集成线（0048246c）
 - [ ] registry 机器可读化（MIGRATION_REGISTRY.json，version/owner/checksum/commit/dependencies）
 ```
