@@ -314,6 +314,47 @@ cloud-api / cloud-workers → import packages/protocol
 
 ---
 
+## §2.1 Owner Decision Addendum — 2026-08-15（RATIFIED，OPEN OWNER DECISIONS = 0）
+
+### DEC-06 RevokeEntity 吊销语义（不自动退役）
+
+```text
+GovernanceSubjectStatus.REVOKED → EffectiveAuthority = DENY/BLOCKED
+VehicleRegistrationState 保持原状态（REGISTERED != REVOKED）
+只有显式动作 DecommissionVehicle 才能：REGISTERED/SUSPENDED → DECOMMISSIONED
+RevokeEntity MUST NOT silently decommission vehicle
+被吊销 gateway binding → GatewayBindingState → REVOKED
+被吊销 capability/authorization → 只影响对应授权维度
+```
+
+### DEC-07 GatewayBindingState 采用 BOUND（binding namespace 内淘汰 ACTIVE）
+
+```text
+GatewayBindingState = UNBOUND / PENDING / BOUND / FAILED / REVOKED / UNKNOWN
+迁移规则：legacy binding ACTIVE → BOUND（仅限 binding namespace，禁止全仓 ACTIVE→BOUND，
+          如 chain_registration_status.ACTIVE 仍可合法）
+实施：1 新代码停止写 binding ACTIVE；2 read adapter 临时兼容 ACTIVE→BOUND；
+      3 migration（up113）转换现存行；4 DB CHECK 用新 enum；
+      5 compatibility window 结束后删除 ACTIVE alias；6 negative test 拒绝新写 ACTIVE
+```
+
+### DEC-08 纯 event 合约 ANCHORED = Event Finality Proof（不虚构 readback）
+
+```text
+ANCHORED iff: ChainInstance identity + contract addr != 0 + eth_getCode != 0x +
+  tx.to == expected contract + receipt.status success + block > 0 +
+  receipt/block 属于当前 chain instance + log.address == expected contract +
+  event signature/topic == expected canonical event + ABI decode succeeds +
+  decoded payload 绑定 EXACT evidence_id/batch_id + anchored_digest/merkle_root +
+  满足 required finality policy
+event-only/stateless 合约：满足以上即 ANCHORED，不强求不存在的 contract state readback
+真实 ABI 无 digest/batch root/evidence identity → 不得硬判 ANCHORED →
+  ANCHOR_PENDING / BLOCKED + 合约兼容整改
+「确认真实 ABI」= IMPLEMENTATION VERIFICATION（P4），不再是 Owner 语义 blocker
+```
+
+---
+
 ## §3 治理对象矩阵（BINDING；字段 17 列）
 
 列定义：OBJECT | NAMESPACE | AUTHORITY | OWNER | CANONICAL_WRITER | TRANSITION_OWNER | STORAGE_OWNER |
