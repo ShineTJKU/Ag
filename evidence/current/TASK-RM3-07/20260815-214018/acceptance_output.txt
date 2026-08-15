@@ -1,0 +1,19 @@
+=== TASK-RM3-07 acceptance run (20260815-214018) ===
+ENV: branch=feature/backend-runtime-convergence-v1
+--- go build ./... ---
+exit=0
+--- go vet ---
+exit=0
+--- digitalkeyopssvc tests ---
+ok  	aegisdrive/cloud-api-go/internal/application/digitalkeyopssvc	0.348s
+exit=0
+--- DK truth guard tests ---
+=== RUN   TestNoDuplicateEvidenceTruthInDK
+--- PASS: TestNoDuplicateEvidenceTruthInDK (0.00s)
+=== RUN   TestDKAuthzRevokeClassifiesNotFoundVsStateConflict
+--- PASS: TestDKAuthzRevokeClassifiesNotFoundVsStateConflict (0.00s)
+PASS
+ok  	aegisdrive/cloud-api-go/internal/http/handlers	0.863s
+exit=0
+--- residual scan ---
+chain_confirmed_true=False  plus30d=False

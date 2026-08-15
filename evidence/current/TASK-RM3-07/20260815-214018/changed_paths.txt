@@ -1,0 +1,4 @@
+apps/cloud-api-go/internal/application/digitalkeyopssvc/service.go
+apps/cloud-api-go/internal/application/digitalkeyopssvc/card12_guard_test.go
+apps/cloud-api-go/internal/http/handlers/digital_key_authorizations.go
+apps/cloud-api-go/internal/http/handlers/dk_truth_guard_test.go
