@@ -1,0 +1,14 @@
+=== TASK-P3-03 acceptance run (20260815-220505) ===
+--- build ---
+exit=0
+--- vet ---
+exit=0
+--- ota svc tests ---
+ok  	aegisdrive/cloud-api-go/internal/application/otacampaignsvc	0.384s
+ok  	aegisdrive/cloud-api-go/internal/application/otainstalltaskssvc	0.402s
+exit=0
+--- handlers tests ---
+ok  	aegisdrive/cloud-api-go/internal/http/handlers	0.892s
+exit=0
+--- residual scan ---
+campaign_direct_write=False  vehicle_revoked_write=False
