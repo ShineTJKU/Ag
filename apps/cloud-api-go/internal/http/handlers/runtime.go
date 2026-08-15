@@ -759,40 +759,73 @@ func (h *Handlers) DigitalKeyStatus(w http.ResponseWriter, r *http.Request) {
 	// authority tables (digital_key_grants / digital_key_authorizations /
 	// offline_dk_leases) — NEVER the parasitic ota_key_grants (OTA rows are
 	// OTA truth, not DK truth).
-	grants := queryMaps(r.Context(), h.DB, `
+	grants, err := queryMaps(r.Context(), h.DB, `
 		SELECT grant_id, request_id, vehicle_id, gateway_id, status, valid_from, valid_until,
 		       revoked_at, revoke_reason, evidence_id, anchor_status
 		FROM digital_key_grants ORDER BY created_at DESC LIMIT 100
 	`)
-	bindings := queryMaps(r.Context(), h.DB, `
+	if err != nil {
+		response.Error(w, r, http.StatusInternalServerError, "INTERNAL_ERROR", "failed to query digital_key_grants: "+err.Error())
+		return
+	}
+	bindings, err := queryMaps(r.Context(), h.DB, `
 		SELECT id, vehicle_id, gateway_id, bound_at
 		FROM vehicle_gateway_bindings ORDER BY bound_at DESC LIMIT 100
 	`)
-	revocations := queryMaps(r.Context(), h.DB, `
+	if err != nil {
+		response.Error(w, r, http.StatusInternalServerError, "INTERNAL_ERROR", "failed to query vehicle_gateway_bindings: "+err.Error())
+		return
+	}
+	revocations, err := queryMaps(r.Context(), h.DB, `
 		SELECT action, target_type, target_id, reason, created_at
 		FROM operator_audit_logs
 		WHERE LOWER(action) LIKE '%revok%' OR LOWER(action) LIKE '%authorization%'
 		ORDER BY created_at DESC LIMIT 100
 	`)
+	if err != nil {
+		response.Error(w, r, http.StatusInternalServerError, "INTERNAL_ERROR", "failed to query operator_audit_logs: "+err.Error())
+		return
+	}
 	// Offline DK lease truth joins the aggregate (issued leases are DK
-	// capability, not OTA grants).
-	leases := queryMaps(r.Context(), h.DB, `
-		SELECT lease_id, vehicle_id, gateway_id, status, valid_from, valid_until, issued_at, reconciled_at
+	// capability, not OTA grants). BACKEND-BUGFIX-WAVE-A A01: column names
+	// match the up90 schema (validity_start/validity_end, created_at/
+	// updated_at) — offline_dk_leases has no valid_from/valid_until/
+	// issued_at/reconciled_at columns.
+	leases, err := queryMaps(r.Context(), h.DB, `
+		SELECT lease_id, vehicle_id, gateway_id, status, validity_start, validity_end, created_at, updated_at
 		FROM offline_dk_leases ORDER BY created_at DESC LIMIT 100
 	`)
+	if err != nil {
+		response.Error(w, r, http.StatusInternalServerError, "INTERNAL_ERROR", "failed to query offline_dk_leases: "+err.Error())
+		return
+	}
 
+	// BACKEND-BUGFIX-WAVE-A A01 (DK-F11): summary counts must match DB truth.
+	// authorized = ACTIVE grants not revoked and not yet expired; revoked =
+	// status REVOKED or revoked_at set; expired = status EXPIRED or an ACTIVE
+	// grant past valid_until. Each grant falls into exactly one bucket.
+	authorized := 0
 	expired := 0
 	revoked := 0
 	for _, grant := range grants {
-		if v, ok := grant["status"].(string); ok && v == "REVOKED" {
+		grantStatus, _ := grant["status"].(string)
+		if grantStatus == "REVOKED" {
 			revoked++
+			continue
 		}
 		if v, ok := grant["revoked_at"].(time.Time); ok && !v.IsZero() {
 			revoked++
+			continue
 		}
-		if expires, ok := grant["valid_until"].(time.Time); ok && time.Now().After(expires) {
+		if grantStatus == "EXPIRED" {
 			expired++
+			continue
 		}
+		if expires, ok := grant["valid_until"].(time.Time); ok && !expires.IsZero() && time.Now().After(expires) {
+			expired++
+			continue
+		}
+		authorized++
 	}
 
 	status := "EMPTY"
@@ -806,7 +839,7 @@ func (h *Handlers) DigitalKeyStatus(w http.ResponseWriter, r *http.Request) {
 		"leases":      leases,
 		"revocations": revocations,
 		"summary": map[string]interface{}{
-			"authorized": len(grants),
+			"authorized": authorized,
 			"revoked":    revoked,
 			"expired":    expired,
 			"bindings":   len(bindings),
@@ -865,16 +898,20 @@ func countRows(ctx context.Context, db *sql.DB, query string) int {
 	return n
 }
 
-func queryMaps(ctx context.Context, db *sql.DB, query string) []map[string]interface{} {
+// queryMaps executes a SELECT and returns the rows as maps keyed by column
+// name. BACKEND-BUGFIX-WAVE-A A01: errors are returned to the caller instead
+// of being swallowed into an empty result — a broken query must surface as a
+// 5xx, never as a silent 200 with missing data.
+func queryMaps(ctx context.Context, db *sql.DB, query string) ([]map[string]interface{}, error) {
 	rows, err := db.QueryContext(ctx, query)
 	if err != nil {
-		return []map[string]interface{}{}
+		return nil, fmt.Errorf("query failed: %w", err)
 	}
 	defer rows.Close()
 
 	cols, err := rows.Columns()
 	if err != nil {
-		return []map[string]interface{}{}
+		return nil, fmt.Errorf("read columns: %w", err)
 	}
 	out := []map[string]interface{}{}
 	for rows.Next() {
@@ -884,7 +921,7 @@ func queryMaps(ctx context.Context, db *sql.DB, query string) []map[string]inter
 			ptrs[i] = &values[i]
 		}
 		if err := rows.Scan(ptrs...); err != nil {
-			continue
+			return nil, fmt.Errorf("scan row: %w", err)
 		}
 		row := map[string]interface{}{}
 		for i, col := range cols {
@@ -897,7 +934,10 @@ func queryMaps(ctx context.Context, db *sql.DB, query string) []map[string]inter
 		}
 		out = append(out, row)
 	}
-	return out
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("iterate rows: %w", err)
+	}
+	return out, nil
 }
 
 func fileCheck(name, path string) map[string]interface{} {
