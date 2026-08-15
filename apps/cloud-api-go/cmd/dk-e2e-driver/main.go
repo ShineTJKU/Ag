@@ -23,7 +23,7 @@ import (
 	"aegisdrive/cloud-api-go/internal/authorization"
 )
 
-const baseURL = "http://127.0.0.1:8000"
+var baseURL = func() string { if v := os.Getenv("E2E_BASE_URL"); v != "" { return v }; return "http://127.0.0.1:8000" }()
 
 type savedKey struct {
 	VehicleID  string `json:"vehicle_id"`

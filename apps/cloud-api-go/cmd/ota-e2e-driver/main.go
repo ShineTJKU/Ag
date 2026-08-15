@@ -15,7 +15,7 @@ import (
 	"time"
 )
 
-const baseURL = "http://127.0.0.1:8000"
+var baseURL = func() string { if v := os.Getenv("E2E_BASE_URL"); v != "" { return v }; return "http://127.0.0.1:8000" }()
 
 func main() {
 	adminPass := os.Getenv("AEGIS_ADMIN_PASSWORD")

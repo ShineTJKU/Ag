@@ -32,7 +32,7 @@ import (
 	"aegisdrive/protocol"
 )
 
-const baseURL = "http://localhost:8000"
+var baseURL = func() string { if v := os.Getenv("E2E_BASE_URL"); v != "" { return v }; return "http://localhost:8000" }()
 
 // resumeKeyFile, when set via -resume-key, skips registration/enrollment and
 // submits evidence for an ALREADY-ACTIVE gateway (identity reached ACTIVE via
