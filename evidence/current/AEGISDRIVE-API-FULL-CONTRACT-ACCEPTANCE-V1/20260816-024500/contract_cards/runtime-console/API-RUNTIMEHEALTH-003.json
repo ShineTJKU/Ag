@@ -1,0 +1,60 @@
+{
+  "api_id": "API-RUNTIMEHEALTH-003",
+  "method": "GET",
+  "path": "/api/v1/system/health",
+  "service": "cloud-api-go",
+  "domain": "runtime-console",
+  "description": "Detailed system health: MySQL ping, MinIO bucket, Besu RPC, governance health, and schema_migrations count; overall healthy/degraded.",
+  "authentication": "NONE",
+  "authorization": "none",
+  "parameters": {
+    "path": [],
+    "query": [],
+    "headers": [],
+    "body": {
+      "fields": [],
+      "notes": "no parameters"
+    }
+  },
+  "preconditions": [
+    "h.DB, h.Storage, h.Config non-nil for full component coverage; missing pieces simply absent from components map"
+  ],
+  "state_transitions": [
+    "none (read-only)"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "data.status",
+      "data.components.database",
+      "data.components.governance",
+      "data.components.migrations.count",
+      "data.go_version",
+      "data.uptime"
+    ],
+    "notes": "status healthy|degraded when any component unhealthy; components: database, storage, chain, governance (buildGovernanceHealth with outboxWorker=nil), migrations (schema_migrations COUNT)"
+  },
+  "failure_status": [],
+  "reason_codes": [],
+  "db_reads": [
+    "MySQL: PingContext",
+    "schema_migrations: COUNT(*)"
+  ],
+  "db_writes": [],
+  "external_effects": [
+    "MinIO: BucketExists",
+    "Besu RPC: eth_blockNumber + net_version",
+    "governance health: eth_getCode contract verification"
+  ],
+  "evidence_effects": [],
+  "chain_effects": [
+    "reports chain block_number/chain_id from live RPC"
+  ],
+  "idempotency": "yes — GET; no state mutation",
+  "concurrency": "sequential component checks (no goroutines here, unlike /health); governance check runs its own parallel probes",
+  "audit_operation_id": "no",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "status=healthy; database/storage/chain healthy; governance outbox_worker=not_running (ANOMALY: buildGovernanceHealth called with nil outboxWorker here, while dedicated /health/governance reports running); migrations count=104; go_version go1.24.13; uptime 4m45s"
+  }
+}

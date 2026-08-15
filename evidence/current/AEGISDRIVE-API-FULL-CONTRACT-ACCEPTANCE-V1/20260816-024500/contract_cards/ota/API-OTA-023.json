@@ -1,0 +1,112 @@
+{
+  "api_id": "API-OTA-023",
+  "method": "POST",
+  "path": "/api/v1/ota/campaigns",
+  "service": "cloud-api-go",
+  "domain": "ota",
+  "description": "Create an OTA campaign (DRAFT row in ota_campaigns) and generate per-vehicle ota_install_tasks rows.",
+  "authentication": "JWT",
+  "authorization": "permission:ota:manage",
+  "parameters": {
+    "path": [],
+    "query": [],
+    "headers": [],
+    "body": {
+      "fields": [
+        {
+          "name": "name",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "firmware_id",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "release_id",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "strategy",
+          "type": "string",
+          "required": false,
+          "enum": [
+            "IMMEDIATE default"
+          ]
+        },
+        {
+          "name": "targets",
+          "type": "array",
+          "required": false,
+          "notes": "[{vehicle_id, gateway_id}] explicit targets"
+        }
+      ],
+      "notes": "release_id falls back to firmware_id; strategy defaults IMMEDIATE; target resolution from release metadata when no explicit targets"
+    }
+  },
+  "preconditions": [
+    "name required",
+    "release resolvable (firmware_releases row for target derivation)"
+  ],
+  "state_transitions": [
+    "ota_campaigns row INSERTED with status='DRAFT' (response reports 'CREATED' — see anomaly)",
+    "ota_install_tasks rows INSERTED (PENDING) per resolvable target with an active gateway binding"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "campaign_id",
+      "release_id",
+      "name",
+      "status",
+      "strategy",
+      "target_count",
+      "target_vehicles",
+      "completed_count",
+      "created_at",
+      "install_tasks_created",
+      "install_tasks_existing",
+      "install_tasks_failed"
+    ],
+    "notes": "response status is 'CREATED' but the DB row is 'DRAFT' and GET returns 'DRAFT' — response/DB mismatch"
+  },
+  "failure_status": [
+    {
+      "status": 400,
+      "codes": [
+        "VALIDATION_ERROR"
+      ],
+      "notes": "malformed JSON; name empty; failed to resolve campaign targets"
+    },
+    {
+      "status": 500,
+      "codes": [
+        "INTERNAL_ERROR"
+      ],
+      "notes": "ota_campaigns INSERT failure"
+    }
+  ],
+  "reason_codes": [],
+  "db_reads": [
+    "firmware_releases: target_model, target_vehicle (target derivation)",
+    "vehicles: vehicle_id by model or all",
+    "firmware_releases: version (target_version)",
+    "vehicles: current_version; vehicle_gateway_bindings: gateway_id (per target)"
+  ],
+  "db_writes": [
+    "ota_campaigns: INSERT (campaign_id=CAMP-<unix>, release_id, name, status='DRAFT', strategy, target_count, completed_count=0, failed_count=0, created_at)",
+    "ota_install_tasks: INSERT IGNORE per target (task_id, campaign_id, release_id, vehicle_id, gateway_id, current_version, target_version, phase=PENDING, status=PENDING, progress=0, created_at, updated_at)"
+  ],
+  "external_effects": [],
+  "evidence_effects": [],
+  "chain_effects": [],
+  "idempotency": "no — every call creates a new CAMP-<unix> id; task creation is INSERT IGNORE (unique uq_oit_task on campaign+vehicle+gateway)",
+  "concurrency": "task creation INSERT IGNORE makes re-runs safe per tuple",
+  "audit_operation_id": "no",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "POST /ota/campaigns (release ACC1-REL-001, no targets) -> 200 {status:'CREATED', target_count:0, install_tasks_created:0}; DB row status='DRAFT' and GET returns 'DRAFT'. With explicit targets [{ACC1-OTA1-VEH-001, ACC1-OTA1-GW-001}] -> install_tasks_created:1; GET /tasks returned 1 PENDING task."
+  }
+}

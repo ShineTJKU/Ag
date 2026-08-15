@@ -1,0 +1,123 @@
+{
+  "api_id": "API-EVIDENCE-009",
+  "method": "POST",
+  "path": "/api/v1/evidence/batch-anchor",
+  "service": "cloud-api-go",
+  "domain": "evidence",
+  "description": "Synchronous batch anchor (DEPRECATED manual fallback): builds a real RFC-6962 Merkle tree over the given (or all PENDING) events, creates an evidence batch, submits the audit to Besu and reports honest chain state",
+  "authentication": "JWT",
+  "authorization": "permission:evidence:write",
+  "parameters": {
+    "path": [],
+    "query": [],
+    "headers": [
+      {
+        "name": "Authorization",
+        "type": "Bearer <JWT>",
+        "required": true
+      }
+    ],
+    "body": {
+      "fields": [
+        {
+          "name": "evidence_ids",
+          "type": "array<string>",
+          "required": false,
+          "notes": "optional; empty/missing body auto-selects up to 200 PENDING events; explicit ids accepted for PENDING/UPLOADED/LOCAL_ONLY/BATCHED events"
+        }
+      ],
+      "notes": "body optional; empty body or {} means anchor all PENDING"
+    }
+  },
+  "preconditions": [
+    "valid JWT with evidence:write permission",
+    "at least one eligible evidence event (else 200 NO_EVENTS skip response)"
+  ],
+  "state_transitions": [
+    "evidence_batches: INSERT (batch_id=BATCH-<unix>, merkle_root, merkle_levels_json, event_count, first_event_id, last_event_id, status=BATCHED)",
+    "evidence_events: UPDATE anchor_status=BATCHED, batch_id, leaf_hash, merkle_index, merkle_proof WHERE anchor_status IN (PENDING,UPLOADED,LOCAL_ONLY,BATCHED)",
+    "chain submit via ChainRegistry.RecordAudit (AuthorizationAuditRegistry.recordAuthorizationAudit): success+status!=0x0+valid block -> batch+events ANCHORED; status 0x0 -> FAILED (RECEIPT_FAILED); receipt without block -> PENDING_RECEIPT; chain client nil -> CHAIN_UNAVAILABLE",
+    "evidence_batches: UPDATE status/tx_hash/block_number/anchor_error/anchored_at"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "data.batch_id",
+      "data.merkle_root",
+      "data.event_count",
+      "data.anchor_status",
+      "data.chain_submit_status",
+      "data.receipt_status",
+      "data.tx_hash",
+      "data.block_number",
+      "data.anchor_error",
+      "data.mock_mode",
+      "data.updated_at"
+    ],
+    "notes": "anchor_status honest: ANCHORED only when the on-chain receipt confirms (status!=0x0 AND valid block_number); otherwise FAILED / PENDING_RECEIPT / CHAIN_UNAVAILABLE. mock_mode always false. No-pending case: batch_id='' anchor_status=BATCHED receipt_status=NO_EVENTS message='no pending events to anchor'"
+  },
+  "failure_status": [
+    {
+      "status": 400,
+      "codes": [
+        "VALIDATION_ERROR"
+      ],
+      "notes": "invalid JSON body; or evidence_ids given but no matching evidence_events rows"
+    },
+    {
+      "status": 401,
+      "codes": [
+        "UNAUTHORIZED"
+      ],
+      "notes": "missing/invalid JWT"
+    },
+    {
+      "status": 403,
+      "codes": [
+        "FORBIDDEN"
+      ],
+      "notes": "JWT without evidence:write"
+    },
+    {
+      "status": 500,
+      "codes": [
+        "INTERNAL_ERROR"
+      ],
+      "notes": "pending query / event hash query / merkle build or proof / batch insert / event update / batch update failures"
+    }
+  ],
+  "reason_codes": [
+    "VALIDATION_ERROR",
+    "INTERNAL_ERROR",
+    "RECEIPT_FAILED",
+    "RECEIPT_WITHOUT_BLOCK_NUMBER",
+    "CHAIN_RETURNED_NIL_RECEIPT",
+    "CHAIN_CLIENT_NOT_CONFIGURED"
+  ],
+  "db_reads": [
+    "evidence_events: evidence_id WHERE anchor_status='PENDING' LIMIT 200 (auto-select)",
+    "evidence_events: evidence_id, COALESCE(current_hash/event_hash/evidence_id), COALESCE(seq,0) WHERE evidence_id IN (...) ORDER BY seq ASC, id ASC"
+  ],
+  "db_writes": [
+    "evidence_batches: INSERT (batch_id, merkle_root, merkle_levels_json, event_count, first_event_id, last_event_id, status=BATCHED)",
+    "evidence_events: UPDATE anchor_status=BATCHED, batch_id, leaf_hash, merkle_index, merkle_proof",
+    "evidence_batches: UPDATE status/tx_hash/block_number/anchor_error/anchored_at",
+    "evidence_events: UPDATE anchor_status/tx_hash/block_number WHERE batch_id=?"
+  ],
+  "external_effects": [
+    "Besu transaction via ChainRegistry.RecordAudit (real on-chain tx; observed mined at block 11447 but reverted status 0x0)"
+  ],
+  "evidence_effects": [
+    "events move UPLOADED -> BATCHED -> terminal anchor state; merkle leaf/proof persisted per event"
+  ],
+  "chain_effects": [
+    "AuthorizationAuditRegistry.recordAuthorizationAudit(auditID, subjectID, domain, action, result) on-chain; ANCHORED is only written after a real confirmed receipt"
+  ],
+  "idempotency": "no - each call creates a NEW BATCH-<unix> batch even for the same evidence_ids; events are re-batched only while in PENDING/UPLOADED/LOCAL_ONLY/BATCHED",
+  "concurrency": "no explicit locking; two concurrent calls with the same ids could both create batches (batch_id from unix seconds); event UPDATE guards anchor_status IN (...) reduce double-marking",
+  "audit_operation_id": "no - no operator_audit_logs write by this handler; on-chain audit id = AUDIT-BATCH-<batch_id>",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "batch-anchor of 2 UPLOADED fixture events returned batch_id=BATCH-1786819685, merkle_root=7493b055..., event_count=2, anchor_status=FAILED, chain_submit_status=TX_SUBMITTED, receipt_status=RECEIPT_FAILED, tx_hash=0x120faa4c... (real tx, mined at block 11447, reverted 0x0). DB confirmed batch row FAILED with anchor_error=RECEIPT_FAILED and per-event leaf_hash/merkle_index/merkle_proof written; events set to FAILED. Honest: API never fabricated ANCHORED. Empty body with no PENDING -> 200 NO_EVENTS skip; unknown evidence_ids -> 400 VALIDATION_ERROR; malformed JSON -> 400 VALIDATION_ERROR"
+  }
+}

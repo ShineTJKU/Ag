@@ -1,0 +1,116 @@
+{
+  "api_id": "API-OTA-018",
+  "method": "POST",
+  "path": "/api/v1/ota/ecus",
+  "service": "cloud-api-go",
+  "domain": "ota",
+  "description": "Register/update an ECU in the vehicle's on-field inventory (PK vehicle_id+ecu_id; upsert).",
+  "authentication": "JWT",
+  "authorization": "permission:ota:manage",
+  "parameters": {
+    "path": [],
+    "query": [],
+    "headers": [],
+    "body": {
+      "fields": [
+        {
+          "name": "vehicle_id",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "gateway_id",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "ecu_id",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "ecu_role",
+          "type": "string",
+          "required": true,
+          "enum": [
+            "ecu-adas",
+            "ecu-body",
+            "ecu-ivi"
+          ]
+        },
+        {
+          "name": "hardware_profile",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "current_version",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "required": false,
+          "enum": [
+            "ACTIVE",
+            "SUSPENDED",
+            "REVOKED",
+            "EXPIRED"
+          ]
+        }
+      ],
+      "notes": "status defaults to ACTIVE; hardware_profile stored as provided (column hardware_profile_sha256)"
+    }
+  },
+  "preconditions": [
+    "ecu_role in allow-list; status in allow-list"
+  ],
+  "state_transitions": [
+    "ota_vehicle_ecus row INSERTED or UPDATEd (gateway_id/ecu_role/hardware_profile_sha256/current_version/status)"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "vehicle_id",
+      "gateway_id",
+      "ecu_id",
+      "ecu_role",
+      "hardware_profile",
+      "current_version",
+      "status"
+    ],
+    "notes": "echo of normalized payload"
+  },
+  "failure_status": [
+    {
+      "status": 400,
+      "codes": [
+        "VALIDATION_ERROR"
+      ],
+      "notes": "malformed JSON; missing required fields; invalid ecu_role; invalid status"
+    },
+    {
+      "status": 500,
+      "codes": [
+        "INTERNAL_ERROR"
+      ],
+      "notes": "INSERT failure"
+    }
+  ],
+  "reason_codes": [],
+  "db_reads": [],
+  "db_writes": [
+    "ota_vehicle_ecus: INSERT ... ON DUPLICATE KEY UPDATE gateway_id/ecu_role/hardware_profile_sha256/current_version/status/updated_at"
+  ],
+  "external_effects": [],
+  "evidence_effects": [],
+  "chain_effects": [],
+  "idempotency": "yes — upsert on PK (vehicle_id, ecu_id)",
+  "concurrency": "MySQL upsert atomic",
+  "audit_operation_id": "no",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "POST /ota/ecus {vehicle_id:ACC1-VEH-001, gateway_id:ACC1-GW-001, ecu_id:ACC1-ECU-ADAS, ecu_role:ecu-adas, hardware_profile:HW-ADAS-V2, current_version:1.0.0, status:ACTIVE} -> 200 OK echo; invalid role ecu-radio -> 400 VALIDATION_ERROR."
+  }
+}

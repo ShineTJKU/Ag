@@ -1,0 +1,51 @@
+{
+  "api_id": "API-RUNTIMEHEALTH-013",
+  "method": "GET",
+  "path": "/api/v1/besu/client-version",
+  "service": "cloud-api-go",
+  "domain": "runtime-console",
+  "description": "Besu client version string from web3_clientVersion.",
+  "authentication": "NONE",
+  "authorization": "none",
+  "parameters": {
+    "path": [],
+    "query": [],
+    "headers": [],
+    "body": {
+      "fields": [],
+      "notes": "no parameters"
+    }
+  },
+  "preconditions": [
+    "ChainRegistry non-nil for live version"
+  ],
+  "state_transitions": [
+    "none (read-only)"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "data.version",
+      "data.connected"
+    ],
+    "notes": "version e.g. 'besu/v24.5.2/...'; RPC error → 200 {version:'unknown', connected:false, error}; registry nil → 200 {version:'disconnected', connected:false}"
+  },
+  "failure_status": [],
+  "reason_codes": [],
+  "db_reads": [],
+  "db_writes": [],
+  "external_effects": [
+    "Besu RPC: web3_clientVersion"
+  ],
+  "evidence_effects": [],
+  "chain_effects": [
+    "client version probe"
+  ],
+  "idempotency": "yes — GET",
+  "concurrency": "na",
+  "audit_operation_id": "no",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "connected=true version='besu/v24.5.2/linux-x86_64/openjdk-java-21'"
+  }
+}

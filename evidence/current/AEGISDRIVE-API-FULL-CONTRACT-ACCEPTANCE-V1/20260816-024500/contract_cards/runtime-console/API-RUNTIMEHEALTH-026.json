@@ -1,0 +1,103 @@
+{
+  "api_id": "API-RUNTIMEHEALTH-026",
+  "method": "GET",
+  "path": "/api/v1/system/ops/health-matrix",
+  "service": "cloud-api-go",
+  "domain": "runtime-console",
+  "description": "Aggregated system health matrix (infra + fleet + evidence + chain + OTA + DK + V2X + governance).",
+  "authentication": "JWT",
+  "authorization": "permission:governance:read",
+  "parameters": {
+    "path": [],
+    "query": [],
+    "headers": [],
+    "body": {
+      "fields": [],
+      "notes": "no parameters"
+    }
+  },
+  "preconditions": [
+    "Valid JWT with governance:read",
+    "healthmatrixsvc wired (else 501)"
+  ],
+  "state_transitions": [
+    "none (read-only aggregation); per-domain isolation — query failure sets domain status ERROR/NOT_CONFIGURED + diagnostic, overall stays 200"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "data.overall",
+      "data.generated_at",
+      "data.infrastructure",
+      "data.fleet",
+      "data.evidence",
+      "data.chain",
+      "data.ota",
+      "data.digital_key",
+      "data.v2x",
+      "data.governance",
+      "data.diagnostics"
+    ],
+    "notes": "overall OK|WARNING|ERROR; infrastructure {mysql,minio,besu,redis} ComponentHealth OK|ERROR|NOT_CONFIGURED|UNKNOWN; chain.reachable derives from chain_blocks cache (block_number>0), NOT live RPC; evidence.chain_connected is DERIVED from anchored_events_count>0 (never on-chain authority); MinIO/Redis always NOT_CONFIGURED (no client in service)"
+  },
+  "failure_status": [
+    {
+      "status": 501,
+      "codes": [
+        "NOT_IMPLEMENTED"
+      ],
+      "notes": "healthmatrixsvc not configured"
+    },
+    {
+      "status": 401,
+      "codes": [
+        "UNAUTHORIZED"
+      ],
+      "notes": "middleware"
+    },
+    {
+      "status": 403,
+      "codes": [
+        "FORBIDDEN"
+      ],
+      "notes": "missing governance:read"
+    }
+  ],
+  "reason_codes": [
+    "NOT_IMPLEMENTED"
+  ],
+  "db_reads": [
+    "vehicles: COUNT(*), COUNT(*) WHERE status='ACTIVE'",
+    "gateways: COUNT(*), COUNT(*) WHERE online_status='ONLINE'",
+    "evidence_events: COUNT(*), anchor_status ANCHORED/PENDING/FAILED counts, MAX(created_at) anchored",
+    "evidence_batches: COUNT(*), merkle_root latest",
+    "chain_blocks: MAX(block_number)",
+    "besu_validators: COUNT(*)",
+    "besu_pending_votes: COUNT(*)",
+    "firmware_releases: COUNT(*)",
+    "ota_campaigns: COUNT(*), COUNT(*) WHERE status='RUNNING'",
+    "digital_key_authorizations: COUNT(*), ACTIVE/REVOKED counts",
+    "v2x_events: COUNT(*) WHERE processed=0",
+    "v2x_reputation: COUNT(*)",
+    "governance_entities: COUNT(*)",
+    "besu_trusted_nodes: COUNT(*)"
+  ],
+  "db_writes": [],
+  "external_effects": [
+    "MySQL PingContext",
+    "Besu RPC reachability is only mirrored (Besu component marked OK without live probe; real check in Chain block uses DB cache)"
+  ],
+  "evidence_effects": [
+    "evidence health counts read"
+  ],
+  "chain_effects": [
+    "chain status derived from DB cache (chain_blocks), not live RPC"
+  ],
+  "idempotency": "yes — GET; no mutation",
+  "concurrency": "domain queries sequential in service; each query isolated",
+  "audit_operation_id": "no",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "overall=OK; mysql OK(1ms); minio/redis NOT_CONFIGURED; besu OK (mirrored); fleet OK count=3 active=0; evidence OK all 0; chain WARNING reachable=false latest_block=0 error='no chain blocks cached; besu reachability unknown from DB' (ANOMALY: Besu healthy per infra/health but chain WARNING because chain_blocks cache empty on fresh DB); ota/digital_key OK 0; v2x/governance NOT_CONFIGURED (v2x_events table query ok but tables absent?) — v2x NOT_CONFIGURED because v2x_events table exists but query returns count; governance NOT_CONFIGURED (governance_entities query error → NOT_CONFIGURED)"
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "api_id": "API-OPERATIONSAUDIT-003",
+  "method": "GET",
+  "path": "/api/v1/audit/aud-status",
+  "service": "cloud-api-go",
+  "domain": "runtime-console",
+  "description": "Authoritative AUD-01..AUD-16 acceptance status + release-gate summary (code-embedded STATIC_SNAPSHOT).",
+  "authentication": "JWT",
+  "authorization": "permission:audit:read",
+  "parameters": {
+    "path": [],
+    "query": [],
+    "headers": [],
+    "body": {
+      "fields": [],
+      "notes": "no parameters"
+    }
+  },
+  "preconditions": [
+    "Valid JWT with audit:read",
+    "audstatussvc wired (else 501)"
+  ],
+  "state_transitions": [
+    "none (read-only; table built at service construction from authoritativeAudTable())"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "data.overall",
+      "data.generated_at",
+      "data.source",
+      "data.summary",
+      "data.items",
+      "data.release_gate"
+    ],
+    "notes": "overall FULL_PASS|PARTIAL_PASS|FAIL; source=STATIC_SNAPSHOT; summary {closed,planned,partial,failed,total}; items[] {aud_id,title,status(CLOSED|PLANNED|PARTIAL|FAILED|SKIPPED|NOT_EXECUTED),severity,description,evidence_refs,last_verified_at,notes}; release_gate {git_metadata,release_tag,clean_snapshot,capacity_test,contracts_test,gateway_ctest,overall}; honesty: AUD-09/10/11 PLANNED, CapacityTest READY_FOR_LOADTEST, ContractsTest SKIPPED, GatewayCTest NOT_EXECUTED, git BROKEN → tag BLOCKED"
+  },
+  "failure_status": [
+    {
+      "status": 401,
+      "codes": [
+        "UNAUTHORIZED"
+      ],
+      "notes": "middleware"
+    },
+    {
+      "status": 403,
+      "codes": [
+        "FORBIDDEN"
+      ],
+      "notes": "missing audit:read"
+    },
+    {
+      "status": 501,
+      "codes": [
+        "NOT_IMPLEMENTED"
+      ],
+      "notes": "service nil"
+    }
+  ],
+  "reason_codes": [
+    "NOT_IMPLEMENTED"
+  ],
+  "db_reads": [],
+  "db_writes": [],
+  "external_effects": [],
+  "evidence_effects": [],
+  "chain_effects": [],
+  "idempotency": "yes — GET; static table (generated_at changes per call)",
+  "concurrency": "na — pure in-memory",
+  "audit_operation_id": "no",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "overall=PARTIAL_PASS source=STATIC_SNAPSHOT summary {closed:13, planned:3, partial:0, failed:0, total:16}; release_gate git_metadata=BROKEN release_tag=BLOCKED clean_snapshot=AVAILABLE capacity_test=READY_FOR_LOADTEST contracts_test=SKIPPED gateway_ctest=NOT_EXECUTED overall=PARTIAL_PASS"
+  }
+}

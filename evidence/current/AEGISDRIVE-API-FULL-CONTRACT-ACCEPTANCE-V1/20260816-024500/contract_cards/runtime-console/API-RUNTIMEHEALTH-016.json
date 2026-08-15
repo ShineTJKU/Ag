@@ -1,0 +1,52 @@
+{
+  "api_id": "API-RUNTIMEHEALTH-016",
+  "method": "GET",
+  "path": "/api/v1/besu/peers",
+  "service": "cloud-api-go",
+  "domain": "runtime-console",
+  "description": "Besu peer count with synthetic peer-N entries (ANOMALY vs CARD-06 honesty used in /chain/peers).",
+  "authentication": "NONE",
+  "authorization": "none",
+  "parameters": {
+    "path": [],
+    "query": [],
+    "headers": [],
+    "body": {
+      "fields": [],
+      "notes": "no parameters"
+    }
+  },
+  "preconditions": [
+    "ChainRegistry non-nil for connected=true path"
+  ],
+  "state_transitions": [
+    "none (read-only)"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "data.peer_count",
+      "data.peers",
+      "data.connected"
+    ],
+    "notes": "peers array of {id:'peer-N', status:'connected'} fabricated from count when RPC ok; registry nil → 200 [] (empty array, not object — shape inconsistency)"
+  },
+  "failure_status": [],
+  "reason_codes": [],
+  "db_reads": [],
+  "db_writes": [],
+  "external_effects": [
+    "Besu RPC: net_peerCount"
+  ],
+  "evidence_effects": [],
+  "chain_effects": [
+    "peer count read"
+  ],
+  "idempotency": "yes — GET",
+  "concurrency": "na",
+  "audit_operation_id": "no",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "peer_count=4 peers=[{id:peer-1,status:connected}..peer-4] connected=true — ANOMALY: fabricates peer-N ids (contradicts CARD-06 'never synthesize peer ids' applied to /chain/peers)"
+  }
+}

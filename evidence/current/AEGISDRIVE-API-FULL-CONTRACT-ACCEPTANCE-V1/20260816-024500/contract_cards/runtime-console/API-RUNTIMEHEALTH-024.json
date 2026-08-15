@@ -1,0 +1,74 @@
+{
+  "api_id": "API-RUNTIMEHEALTH-024",
+  "method": "GET",
+  "path": "/api/v1/runtime/matrix",
+  "service": "cloud-api-go",
+  "domain": "runtime-console",
+  "description": "Runtime service matrix with tiered probes, 5s background refresh, per-service circuit breakers.",
+  "authentication": "JWT",
+  "authorization": "permission:governance:read",
+  "parameters": {
+    "path": [],
+    "query": [],
+    "headers": [],
+    "body": {
+      "fields": [],
+      "notes": "no parameters"
+    }
+  },
+  "preconditions": [
+    "Valid JWT with governance:read",
+    "Background refresh auto-started on first call (bgOnce)"
+  ],
+  "state_transitions": [
+    "none (read-only aggregation); internal: circuit breaker per service kind — 3 consecutive failures opens circuit for 20 s cooldown (source='circuit_open'); snapshot refreshed every 5 s"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "data.status",
+      "data.profile",
+      "data.generated_at",
+      "data.cache_age_ms",
+      "data.services"
+    ],
+    "notes": "status PASS|DEGRADED|FAIL|CORE_PASS_RUNTIME_DEGRADED; services[] {name,kind,critical,status(PASS|FAIL|DEGRADED|NOT_STARTED|NOT_CONFIGURED|STALE),latency_ms,error,last_checked_at,stale,source(live|snapshot|circuit_open),http_status,details}; first call does bounded 1 s refresh; optional empty-URL services → NOT_CONFIGURED"
+  },
+  "failure_status": [
+    {
+      "status": 401,
+      "codes": [
+        "UNAUTHORIZED"
+      ],
+      "notes": "missing/invalid/revoked token (middleware)"
+    },
+    {
+      "status": 403,
+      "codes": [
+        "FORBIDDEN"
+      ],
+      "notes": "token lacks governance:read"
+    }
+  ],
+  "reason_codes": [],
+  "db_reads": [
+    "MySQL: PingContext (probeDatabaseNew)"
+  ],
+  "db_writes": [],
+  "external_effects": [
+    "MinIO: BucketExists",
+    "Besu RPC: eth_blockNumber + net_version",
+    "HTTP GET probes: Gateway/Signal Hub/Vehicle Twin/Simulator/Console Web /health endpoints"
+  ],
+  "evidence_effects": [],
+  "chain_effects": [
+    "Besu reachability probe"
+  ],
+  "idempotency": "yes — GET; snapshot-based, no mutation",
+  "concurrency": "probes run concurrently (per-def goroutines, tiered timeouts 1.5s/1s/0.5s); snapshot guarded by sync.RWMutex; circuit states guarded by mutex",
+  "audit_operation_id": "no",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "status=DEGRADED; Cloud API/MySQL/MinIO/Besu PASS(live); Gateway/Simulator/Signal Hub/Vehicle Twin DEGRADED source=circuit_open (services not running in acceptance stack); Console Web NOT_CONFIGURED(live); cache_age_ms ~998; profile=local; reports_dir=reports/GO_FINAL"
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "api_id": "API-EVIDENCE-008",
+  "method": "POST",
+  "path": "/api/v1/evidence/anchor",
+  "service": "cloud-api-go",
+  "domain": "evidence",
+  "description": "Synchronous single-event anchor (DEPRECATED and FAIL-CLOSED): always rejects with 410 ANCHORING_MOVED_TO_WORKER - the anchor worker is the only canonical writer of ANCHORED state",
+  "authentication": "JWT",
+  "authorization": "permission:evidence:write",
+  "parameters": {
+    "path": [],
+    "query": [],
+    "headers": [
+      {
+        "name": "Authorization",
+        "type": "Bearer <JWT>",
+        "required": true
+      }
+    ],
+    "body": {
+      "fields": [
+        {
+          "name": "evidence_id",
+          "type": "string",
+          "required": true,
+          "notes": "validated for presence only; handler never proceeds to anchor"
+        }
+      ],
+      "notes": "body decoded first; invalid JSON or missing evidence_id yields 400 before the deprecation rejection"
+    }
+  },
+  "preconditions": [
+    "valid JWT with evidence:write permission"
+  ],
+  "state_transitions": [
+    "none - the handler is disabled; no state change ever occurs (BINDING matrix 3.6 / CARD-01 single-writer rule)"
+  ],
+  "success_status": 410,
+  "success_body": {
+    "required_fields": [],
+    "notes": "never succeeds; always error envelope with code ANCHORING_MOVED_TO_WORKER"
+  },
+  "failure_status": [
+    {
+      "status": 400,
+      "codes": [
+        "VALIDATION_ERROR"
+      ],
+      "notes": "invalid JSON body or evidence_id missing (checked before deprecation rejection)"
+    },
+    {
+      "status": 401,
+      "codes": [
+        "UNAUTHORIZED"
+      ],
+      "notes": "missing/invalid JWT"
+    },
+    {
+      "status": 403,
+      "codes": [
+        "FORBIDDEN"
+      ],
+      "notes": "JWT without evidence:write"
+    },
+    {
+      "status": 410,
+      "codes": [
+        "ANCHORING_MOVED_TO_WORKER"
+      ],
+      "notes": "always returned for a well-formed request; message: 'sync evidence anchoring is disabled: use worker-based batch anchoring (BINDING matrix CARD-01)'"
+    }
+  ],
+  "reason_codes": [],
+  "db_reads": [],
+  "db_writes": [],
+  "external_effects": [
+    "none - fail-closed; no raw transactions are sent (zero-address fix preserved as defense-in-depth in sendBesuRawTransaction/parseTargetContractAddress)"
+  ],
+  "evidence_effects": [
+    "none"
+  ],
+  "chain_effects": [
+    "none"
+  ],
+  "idempotency": "na - always rejects",
+  "concurrency": "na",
+  "audit_operation_id": "no",
+  "verified_by_probe": {
+    "status": 410,
+    "notes": "POST with evidence_id=ACC1-NOPE returned 410 ANCHORING_MOVED_TO_WORKER with the documented message. No DB/chain side effects observed"
+  }
+}

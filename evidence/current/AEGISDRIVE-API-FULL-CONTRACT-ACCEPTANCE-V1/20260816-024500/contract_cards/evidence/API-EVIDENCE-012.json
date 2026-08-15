@@ -1,0 +1,119 @@
+{
+  "api_id": "API-EVIDENCE-012",
+  "method": "POST",
+  "path": "/api/v1/evidence/batches/{batchId}/verify-integrity",
+  "service": "cloud-api-go",
+  "domain": "evidence",
+  "description": "Verify a batch's off-chain integrity: recompute the RFC-6962 merkle_root from member events (seq ASC, id ASC leaf order), verify every stored per-event merkle proof, and return a BatchIntegrityReport",
+  "authentication": "JWT",
+  "authorization": "permission:evidence:read",
+  "parameters": {
+    "path": [
+      {
+        "name": "batchId",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "query": [],
+    "headers": [
+      {
+        "name": "Authorization",
+        "type": "Bearer <JWT>",
+        "required": true
+      }
+    ],
+    "body": {
+      "fields": [],
+      "notes": "body ignored"
+    }
+  },
+  "preconditions": [
+    "valid JWT with evidence:read permission",
+    "batch exists in evidence_batches"
+  ],
+  "state_transitions": [
+    "none (read-only verification); OnChainChecked=false because the handler holds no ChainBatchViewer (on-chain comparison only via service-layer VerifyBatchIntegrityWithChain)"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "data.batch_id",
+      "data.is_legacy",
+      "data.off_chain_merkle_ok",
+      "data.off_chain_legacy_ok",
+      "data.proofs_ok",
+      "data.on_chain_root_match",
+      "data.on_chain_checked",
+      "data.event_count",
+      "data.recomputed_merkle_root",
+      "data.recomputed_batch_root",
+      "data.on_chain_merkle_root",
+      "data.failed_events"
+    ],
+    "notes": "is_legacy=false (merkle_root non-empty) when the batch is merkle-enabled; off_chain_merkle_ok=true iff recomputed root == stored merkle_root; proofs_ok=true iff every member's stored leaf_hash matches recomputed leaf AND stored proof verifies against root; failed_events lists per-event failures"
+  },
+  "failure_status": [
+    {
+      "status": 400,
+      "codes": [
+        "VALIDATION_ERROR"
+      ],
+      "notes": "batchId empty (unreachable via chi routing)"
+    },
+    {
+      "status": 401,
+      "codes": [
+        "UNAUTHORIZED"
+      ],
+      "notes": "missing/invalid JWT"
+    },
+    {
+      "status": 403,
+      "codes": [
+        "FORBIDDEN"
+      ],
+      "notes": "JWT without evidence:read"
+    },
+    {
+      "status": 404,
+      "codes": [
+        "BATCH_NOT_FOUND"
+      ],
+      "notes": "batch_id not in evidence_batches"
+    },
+    {
+      "status": 409,
+      "codes": [
+        "MERKLE_NOT_ENABLED"
+      ],
+      "notes": "is_legacy=true (merkle_root empty) -> 'batch is not merkle-enabled; reset/rebatch required'"
+    }
+  ],
+  "reason_codes": [
+    "VALIDATION_ERROR",
+    "BATCH_NOT_FOUND",
+    "MERKLE_NOT_ENABLED"
+  ],
+  "db_reads": [
+    "evidence_batches: batch_id, merkle_root, status, event_count WHERE batch_id=?",
+    "evidence_events: evidence_id, COALESCE(current_hash/event_hash/evidence_id), seq, leaf_hash, merkle_index, merkle_proof WHERE batch_id=? ORDER BY seq ASC, id ASC"
+  ],
+  "db_writes": [],
+  "external_effects": [
+    "none (on-chain comparison skipped - handler has no chain client)"
+  ],
+  "evidence_effects": [
+    "none"
+  ],
+  "chain_effects": [
+    "none synchronous; on-chain root comparison is only possible via VerifyBatchIntegrityWithChain with an injected ChainBatchViewer"
+  ],
+  "idempotency": "na - read-only",
+  "concurrency": "na - read-only",
+  "audit_operation_id": "no",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "For BATCH-1786819685 (2 events) returned {is_legacy:false, off_chain_merkle_ok:true, proofs_ok:true, on_chain_checked:false, event_count:2, recomputed_merkle_root:7493b055... (== stored), failed_events:[]}. Recomputed root independently confirmed in Node (sha256(0x01||leaf1||leaf2)). Unknown batch -> 404 BATCH_NOT_FOUND. Legacy fixture batch (empty merkle_root) -> 409 MERKLE_NOT_ENABLED"
+  }
+}

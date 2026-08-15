@@ -1,0 +1,58 @@
+{
+  "api_id": "API-RUNTIMEHEALTH-023",
+  "method": "POST",
+  "path": "/api/v1/besu/permissioning/nodes/propose-remove",
+  "service": "cloud-api-go",
+  "domain": "runtime-console",
+  "description": "Propose removing a node from the Besu allowlist (STUB — no on-chain action performed).",
+  "authentication": "NONE",
+  "authorization": "none",
+  "parameters": {
+    "path": [],
+    "query": [],
+    "headers": [],
+    "body": {
+      "fields": [
+        {
+          "name": "enode",
+          "type": "string",
+          "required": false
+        }
+      ],
+      "notes": "decode failure → enode='unknown'"
+    }
+  },
+  "preconditions": [
+    "none"
+  ],
+  "state_transitions": [
+    "none — stub; no real removal proposal"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "data.status",
+      "data.enode",
+      "data.message"
+    ],
+    "notes": "{status:'proposed', enode:<echoed>, message:'node allowlist removal proposed (requires QBFT majority vote)'}"
+  },
+  "failure_status": [],
+  "reason_codes": [],
+  "db_reads": [],
+  "db_writes": [],
+  "external_effects": [
+    "none — stub response only"
+  ],
+  "evidence_effects": [],
+  "chain_effects": [
+    "none (ANOMALY: claims a proposal that does not exist)"
+  ],
+  "idempotency": "na — stateless echo stub",
+  "concurrency": "na",
+  "audit_operation_id": "no",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "body {enode:'enode://ACC1TEST'} → {status:'proposed', enode echoed, message:'node allowlist removal proposed (requires QBFT majority vote)'}"
+  }
+}

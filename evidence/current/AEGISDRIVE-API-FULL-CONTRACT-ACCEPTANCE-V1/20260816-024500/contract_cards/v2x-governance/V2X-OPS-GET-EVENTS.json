@@ -1,0 +1,93 @@
+{
+  "api_id": "V2X-OPS-GET-EVENTS",
+  "method": "GET",
+  "path": "/api/v1/v2x/ops/events",
+  "service": "cloud-api-go",
+  "domain": "v2x-governance",
+  "description": "List trust_events rows for domain=v2x (canonical V2X trust-state transition audit view)",
+  "authentication": "JWT",
+  "authorization": "permission:v2x:read",
+  "parameters": {
+    "path": [],
+    "query": [
+      {
+        "name": "subject_id",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "vehicle_id",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "gateway_id",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "limit",
+        "type": "integer",
+        "required": false
+      },
+      {
+        "name": "offset",
+        "type": "integer",
+        "required": false
+      }
+    ],
+    "headers": [],
+    "body": {
+      "fields": [],
+      "notes": "none"
+    }
+  },
+  "preconditions": [
+    "JWT with v2x:read",
+    "trust_events table (migration up42)"
+  ],
+  "state_transitions": [
+    "none (read-only)"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "data.total",
+      "data.limit",
+      "data.offset",
+      "data.items"
+    ],
+    "notes": "items: trust_event_id, subject_id, vehicle_id, gateway_id, domain, event_type, reason_code, score_before, score_after, service_status_before/after, evidence_id, created_at (UTC RFC3339 string); domain always v2x; limit clamp 1..500 default 100"
+  },
+  "failure_status": [
+    {
+      "status": 501,
+      "codes": [
+        "BACKEND_REQUIRED"
+      ],
+      "notes": "query error treated as trust_events table missing"
+    },
+    {
+      "status": 500,
+      "codes": [
+        "INTERNAL_ERROR"
+      ],
+      "notes": "scan error"
+    }
+  ],
+  "reason_codes": [],
+  "db_reads": [
+    "trust_events: paged rows WHERE domain='v2x' (+filters), COUNT(*) total"
+  ],
+  "db_writes": [],
+  "external_effects": [],
+  "evidence_effects": [],
+  "chain_effects": [],
+  "idempotency": "yes — read-only",
+  "concurrency": "none",
+  "audit_operation_id": "no",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "200 total:1 items with ACC1-TE-0001 (V2X domain); created_at rendered UTC RFC3339; empty before fixture → total:0 items:[]"
+  }
+}

@@ -1,0 +1,127 @@
+{
+  "service": "cloud-api-go",
+  "domain": "vehicle-gateway-auth",
+  "api_id": "API-GATEWAY-002",
+  "method": "GET",
+  "path": "/api/v1/gateways/{gateway_id}/profile",
+  "description": "Cloud-authoritative binding profile for a gateway; full profile (binding/identity lifecycle, active OTA + digital-key grants) only to a caller presenting a valid proof-of-possession request signature for that gateway, otherwise minimal public metadata.",
+  "authentication": "OPTIONAL_GATEWAY_SIGNATURE",
+  "authorization": "handler-self-check",
+  "parameters": {
+    "path": [
+      {
+        "name": "gateway_id",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "query": [],
+    "headers": [
+      {
+        "name": "X-Aegis-* (Vehicle-Id, Gateway-Id, Identity-Id, Timestamp, Nonce, Signature, Signature-Algorithm)",
+        "type": "string",
+        "required": false,
+        "notes": "any one header present triggers FULL mandatory GatewaySignature verification (fail-closed 401)"
+      }
+    ],
+    "body": {
+      "fields": [],
+      "notes": "no body"
+    }
+  },
+  "preconditions": [
+    "Gateway row exists (gateways LEFT JOIN gateway_identities)",
+    "For full profile: verified request signature with verified.GatewayID == requested gateway_id AND identity ACTIVE/BOUND/VERIFIED per middleware gates"
+  ],
+  "state_transitions": [
+    "None (read-only); signature failures write operator_audit_logs FAILURE rows"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "data.profile_version",
+      "data.gateway_id",
+      "data.vehicle_id",
+      "data.public_key",
+      "data.public_key_fingerprint",
+      "data.key_algorithm",
+      "data.software_version",
+      "data.authorization_status",
+      "data.active_grants",
+      "data.last_profile_sync_source"
+    ],
+    "notes": "Unauthenticated caller: authorization_status=AUTH_REQUIRED and NO binding_status/identity_status/bind_tx_hash/bind_block_number (minimal metadata only; EC public key/fingerprint/vehicle_id are public). Authorized (PoP for this gateway): adds binding_status, identity_status, key_identity_status, bind_tx_hash, bind_block_number; authorization_status NONE|ACTIVE|BOUND_NO_GRANTS (BOUND_NO_GRANTS only when binding_status==ACTIVE exactly — a BOUND binding yields NONE). active_grants from ota_key_grants (OTA_INSTALL) and digital_key_authorizations (DIGITAL_KEY, server-authoritative, ACTIVE+not revoked+not expired only)."
+  },
+  "failure_status": [
+    {
+      "status": 400,
+      "codes": [
+        "VALIDATION_ERROR"
+      ],
+      "notes": "gateway_id missing (route always supplies it)"
+    },
+    {
+      "status": 401,
+      "codes": [
+        "GATEWAY_SIGNATURE_MISSING",
+        "GATEWAY_SIGNATURE_ALGORITHM_UNSUPPORTED",
+        "GATEWAY_SIGNATURE_TIMESTAMP_INVALID",
+        "GATEWAY_SIGNATURE_TIMESTAMP_STALE",
+        "GATEWAY_SIGNATURE_NONCE_REPLAY",
+        "GATEWAY_SIGNATURE_UNKNOWN_GATEWAY",
+        "GATEWAY_SIGNATURE_LOOKUP_FAILED",
+        "GATEWAY_SIGNATURE_KEY_UNAVAILABLE",
+        "GATEWAY_SIGNATURE_KEY_REVOKED",
+        "GATEWAY_SIGNATURE_IDENTITY_NOT_ACTIVE",
+        "GATEWAY_SIGNATURE_BINDING_NOT_ACTIVE",
+        "GATEWAY_SIGNATURE_TRUST_NOT_VERIFIED",
+        "GATEWAY_SIGNATURE_REVOKED",
+        "GATEWAY_SIGNATURE_EXPIRED",
+        "GATEWAY_SIGNATURE_FINGERPRINT_MISMATCH",
+        "GATEWAY_SIGNATURE_KEY_INVALID",
+        "GATEWAY_SIGNATURE_INVALID",
+        "GATEWAY_SIGNATURE_BODY_READ_FAILED"
+      ],
+      "notes": "any partial/invalid X-Aegis signature attempt is fail-closed 401 (never downgraded to minimal read)"
+    },
+    {
+      "status": 404,
+      "codes": [
+        "GATEWAY_NOT_FOUND"
+      ],
+      "notes": "no gateways row"
+    },
+    {
+      "status": 500,
+      "codes": [
+        "INTERNAL_ERROR"
+      ],
+      "notes": "query failures"
+    }
+  ],
+  "reason_codes": [],
+  "db_reads": [
+    "gateways g LEFT JOIN gateway_identities gi: vehicle_id, public_key_pem, key_algorithm, software_version, status, key_status",
+    "vehicle_gateway_bindings: status, bind_tx_hash, bind_block_number (latest by updated_at/bound_at)",
+    "vehicles: model (only when profileAuthorized)",
+    "ota_key_grants: active non-revoked grants scoped vehicle/model/campaign",
+    "ota_campaigns + firmware_releases: campaign scope join",
+    "digital_key_authorizations: ACTIVE non-revoked non-expired for vehicle",
+    "offline_dk_leases: h.dkLeaseSuppressesGrant suppression check",
+    "nonce_records: INSERT (claim)"
+  ],
+  "db_writes": [
+    "nonce_records: INSERT on signed requests",
+    "operator_audit_logs: FAILURE on signature verification failures"
+  ],
+  "external_effects": [],
+  "evidence_effects": [],
+  "chain_effects": [],
+  "idempotency": "na — read-only; nonce claim gives replay protection",
+  "concurrency": "no locking; binding row picked by ORDER BY updated_at DESC, bound_at DESC LIMIT 1",
+  "audit_operation_id": "no",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "Unauthenticated GET -> 200 minimal (authorization_status=AUTH_REQUIRED, no binding_status/identity_status, active_grants=[]). Partial X-Aegis header -> 401 GATEWAY_SIGNATURE_MISSING. Valid ECDSA request signature (own enrolled gateway ACC1-gw102, empty-body hash e3b0...) -> 200 full profile: binding_status=BOUND, identity_status=ACTIVE, key_identity_status=ACTIVE, bind_block_number=11490, bind_tx_hash=null, authorization_status=NONE, active_grants=[]. NOTE: bind_tx_hash is null in the response even though the outbox row carries a real tx hash — vehicle_gateway_bindings.bind_tx_hash is never backfilled by the worker (only status + bind_block_number)."
+  }
+}

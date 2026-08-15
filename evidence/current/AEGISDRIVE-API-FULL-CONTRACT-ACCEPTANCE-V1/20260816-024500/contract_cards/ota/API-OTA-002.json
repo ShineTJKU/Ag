@@ -1,0 +1,110 @@
+{
+  "api_id": "API-OTA-002",
+  "method": "POST",
+  "path": "/api/v1/ota/suppliers/precheck-proposal",
+  "service": "cloud-api-go",
+  "domain": "ota",
+  "description": "RM2-07A release-proposal gate: a SUPPLIER identity presents a signed proposal; gate checks identity-type, signature (low-S ES256), supplier status and OTA-domain eligibility.",
+  "authentication": "NONE",
+  "authorization": "handler-self-check (authorityruntime.SupplierGate; detects admin JWT itself and DENYs IDENTITY_TYPE_MISMATCH)",
+  "parameters": {
+    "path": [],
+    "query": [],
+    "headers": [],
+    "body": {
+      "fields": [
+        {
+          "name": "supplier_id",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "identity_id",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "release_id",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "release_digest",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "proposal_public_key_pem",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "proposal_signature_hex",
+          "type": "string",
+          "required": false
+        }
+      ],
+      "notes": "strict low-S ES256 signature over canonical base 'AEGIS-OTA-PROPOSE\\nsupplier_id=...\\nidentity_id=...\\nrelease_id=...\\nrelease_digest=...'"
+    }
+  },
+  "preconditions": [
+    "supplier registered via POST /ota/suppliers with identity_id in SUPPLIER_ namespace",
+    "SUPPLIER OTA-domain eligibility_profiles row must exist (subject_type='SUPPLIER', domain='ota')"
+  ],
+  "state_transitions": [],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "allowed",
+      "reason_code",
+      "signature_valid",
+      "supplier_status",
+      "eligibility"
+    ],
+    "notes": "reason_code='ALLOWED' when gate passes"
+  },
+  "failure_status": [
+    {
+      "status": 400,
+      "codes": [
+        "VALIDATION_ERROR"
+      ],
+      "notes": "malformed JSON or missing supplier_id/identity_id/release_id/release_digest"
+    },
+    {
+      "status": 403,
+      "codes": [
+        "DENY"
+      ],
+      "notes": "reason IDENTITY_TYPE_MISMATCH (admin JWT session or unregistered supplier), AUTH_SIGNATURE_INVALID (bad/missing signature), ELIGIBILITY_REVOKED (supplier or eligibility not ACTIVE)"
+    },
+    {
+      "status": 503,
+      "codes": [
+        "BLOCKED"
+      ],
+      "notes": "reason DEPENDENCY_UNAVAILABLE when gate/db unavailable or eligibility adapter errors (e.g. no eligibility profile)"
+    }
+  ],
+  "reason_codes": [
+    "IDENTITY_TYPE_MISMATCH",
+    "AUTH_SIGNATURE_INVALID",
+    "ELIGIBILITY_REVOKED",
+    "DEPENDENCY_UNAVAILABLE"
+  ],
+  "db_reads": [
+    "ota_suppliers: status, eligibility_profile_id, organization_digest",
+    "eligibility_profiles: subject_type=SUPPLIER domain=ota status"
+  ],
+  "db_writes": [],
+  "external_effects": [],
+  "evidence_effects": [],
+  "chain_effects": [],
+  "idempotency": "yes — read-only gate (no writes)",
+  "concurrency": "na",
+  "audit_operation_id": "no",
+  "verified_by_probe": {
+    "status": 403,
+    "notes": "With admin JWT -> 403 DENY reason=IDENTITY_TYPE_MISMATCH (admin impersonation contract). Anonymous+unregistered supplier -> 403 DENY IDENTITY_TYPE_MISMATCH. Anonymous+registered supplier (ACC1-SUP-001, no signature) -> 503 BLOCKED reason=DEPENDENCY_UNAVAILABLE (no eligibility profile). Success path (ALLOWED) not reachable without a provisioned SUPPLIER eligibility profile + valid signature."
+  }
+}

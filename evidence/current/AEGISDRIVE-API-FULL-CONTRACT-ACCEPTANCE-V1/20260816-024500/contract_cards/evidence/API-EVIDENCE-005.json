@@ -1,0 +1,79 @@
+{
+  "api_id": "API-EVIDENCE-005",
+  "method": "GET",
+  "path": "/api/v1/evidence/batches",
+  "service": "cloud-api-go",
+  "domain": "evidence",
+  "description": "List evidence batches (most recent 200 by created_at DESC)",
+  "authentication": "JWT",
+  "authorization": "permission:evidence:read",
+  "parameters": {
+    "path": [],
+    "query": [],
+    "headers": [
+      {
+        "name": "Authorization",
+        "type": "Bearer <JWT>",
+        "required": true
+      }
+    ],
+    "body": {
+      "fields": [],
+      "notes": "no body"
+    }
+  },
+  "preconditions": [
+    "valid JWT with evidence:read permission"
+  ],
+  "state_transitions": [
+    "none (read-only)"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "data[].id",
+      "data[].batch_id",
+      "data[].event_count",
+      "data[].tx_hash",
+      "data[].block_number",
+      "data[].status",
+      "data[].created_at"
+    ],
+    "notes": "tx_hash defaults to '' and block_number to NULL when absent; status values observed: FAILED, PENDING_RECEIPT, BATCHED, ANCHORED"
+  },
+  "failure_status": [
+    {
+      "status": 401,
+      "codes": [
+        "UNAUTHORIZED"
+      ],
+      "notes": "missing/invalid JWT"
+    },
+    {
+      "status": 403,
+      "codes": [
+        "FORBIDDEN"
+      ],
+      "notes": "JWT without evidence:read"
+    }
+  ],
+  "reason_codes": [],
+  "db_reads": [
+    "evidence_batches: id, batch_id, event_count, tx_hash, block_number, status, created_at (ORDER BY created_at DESC LIMIT 200)"
+  ],
+  "db_writes": [],
+  "external_effects": [],
+  "evidence_effects": [
+    "none"
+  ],
+  "chain_effects": [
+    "none"
+  ],
+  "idempotency": "na - read-only",
+  "concurrency": "na - read-only",
+  "audit_operation_id": "no",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "Returned array with BATCH-1786819685 (status=FAILED, tx_hash=0x120faa4c..., event_count=2, block_number=null). ANOMALY: on DB query error the handler returns HTTP 200 with empty array, swallowing the error (no 500)"
+  }
+}

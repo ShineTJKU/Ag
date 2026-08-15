@@ -1,0 +1,53 @@
+{
+  "api_id": "API-RUNTIMEHEALTH-010",
+  "method": "GET",
+  "path": "/api/v1/chain/peers",
+  "service": "cloud-api-go",
+  "domain": "runtime-console",
+  "description": "Besu peer count; individual peer ids reported unavailable (never fabricated per CARD-06).",
+  "authentication": "NONE",
+  "authorization": "none",
+  "parameters": {
+    "path": [],
+    "query": [],
+    "headers": [],
+    "body": {
+      "fields": [],
+      "notes": "no parameters"
+    }
+  },
+  "preconditions": [
+    "ChainRegistry non-nil for connected=true path"
+  ],
+  "state_transitions": [
+    "none (read-only)"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "data.peer_count",
+      "data.peers",
+      "data.peers_available",
+      "data.connected"
+    ],
+    "notes": "peers=[] always; peer_ids=null; peers_available=false (client exposes only the count — ids are UNKNOWN, never synthesized); RPC error → peer_count=null + error"
+  },
+  "failure_status": [],
+  "reason_codes": [],
+  "db_reads": [],
+  "db_writes": [],
+  "external_effects": [
+    "Besu RPC: net_peerCount"
+  ],
+  "evidence_effects": [],
+  "chain_effects": [
+    "peer count from live RPC"
+  ],
+  "idempotency": "yes — GET; count varies with network state",
+  "concurrency": "na",
+  "audit_operation_id": "no",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "connected=true peer_count=4 peers=[] peers_available=false peer_ids=null — matches CARD-06 honesty (no fabricated ids)"
+  }
+}

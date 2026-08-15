@@ -1,0 +1,138 @@
+{
+  "service": "cloud-api-go",
+  "domain": "vehicle-gateway-auth",
+  "api_id": "API-GATEWAY-003",
+  "method": "POST",
+  "path": "/api/v1/gateways/heartbeat",
+  "description": "Gateway heartbeat: records last_seen_at and sets online_status=ONLINE; requires a verified ECDSA P-256 request signature whose identity matches the payload.",
+  "authentication": "GATEWAY_SIGNATURE",
+  "authorization": "handler-self-check",
+  "parameters": {
+    "path": [],
+    "query": [],
+    "headers": [
+      {
+        "name": "X-Aegis-Vehicle-Id, X-Aegis-Gateway-Id, X-Aegis-Timestamp, X-Aegis-Nonce, X-Aegis-Signature",
+        "type": "string",
+        "required": true,
+        "notes": "X-Aegis-Identity-Id and X-Aegis-Signature-Algorithm optional; signing base method|path|bodyHash|vehicle|gateway|identity|timestamp|nonce; ±5min freshness; nonce replay-protected; low-S mandatory"
+      }
+    ],
+    "body": {
+      "fields": [
+        {
+          "name": "gateway_id",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "vehicle_id",
+          "type": "string",
+          "required": false,
+          "notes": "must equal verified identity vehicle if present"
+        },
+        {
+          "name": "runtime_instance_id",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "public_key",
+          "type": "string",
+          "required": false,
+          "notes": "accepted but IGNORED — heartbeat is not a key-rotation surface"
+        },
+        {
+          "name": "public_key_fingerprint",
+          "type": "string",
+          "required": false,
+          "notes": "ignored"
+        }
+      ],
+      "notes": "gateway_id checked BEFORE the required-field check in code (empty payload gateway_id with a valid sig -> 403 GATEWAY_ID_MISMATCH)."
+    }
+  },
+  "preconditions": [
+    "gateway_identities row exists with key_status!=REVOKED, status=ACTIVE, binding_status IN (ACTIVE,BOUND), trust_status=VERIFIED, not revoked, not expired, fingerprint matches recomputed, valid nonce and timestamp"
+  ],
+  "state_transitions": [
+    "gateways.online_status -> ONLINE, gateways.last_seen_at -> now, gateways.runtime_instance_id -> payload (when supplied)"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "data.gateway_id",
+      "data.heartbeat"
+    ],
+    "notes": "heartbeat is RFC3339 timestamp"
+  },
+  "failure_status": [
+    {
+      "status": 400,
+      "codes": [
+        "VALIDATION_ERROR"
+      ],
+      "notes": "bad JSON"
+    },
+    {
+      "status": 401,
+      "codes": [
+        "UNAUTHORIZED",
+        "GATEWAY_SIGNATURE_MISSING",
+        "GATEWAY_SIGNATURE_ALGORITHM_UNSUPPORTED",
+        "GATEWAY_SIGNATURE_TIMESTAMP_INVALID",
+        "GATEWAY_SIGNATURE_TIMESTAMP_STALE",
+        "GATEWAY_SIGNATURE_NONCE_REPLAY",
+        "GATEWAY_SIGNATURE_UNKNOWN_GATEWAY",
+        "GATEWAY_SIGNATURE_LOOKUP_FAILED",
+        "GATEWAY_SIGNATURE_KEY_UNAVAILABLE",
+        "GATEWAY_SIGNATURE_KEY_REVOKED",
+        "GATEWAY_SIGNATURE_IDENTITY_NOT_ACTIVE",
+        "GATEWAY_SIGNATURE_BINDING_NOT_ACTIVE",
+        "GATEWAY_SIGNATURE_TRUST_NOT_VERIFIED",
+        "GATEWAY_SIGNATURE_REVOKED",
+        "GATEWAY_SIGNATURE_EXPIRED",
+        "GATEWAY_SIGNATURE_FINGERPRINT_MISMATCH",
+        "GATEWAY_SIGNATURE_KEY_INVALID",
+        "GATEWAY_SIGNATURE_INVALID",
+        "GATEWAY_SIGNATURE_BODY_READ_FAILED"
+      ],
+      "notes": "all middleware gates"
+    },
+    {
+      "status": 403,
+      "codes": [
+        "GATEWAY_ID_MISMATCH",
+        "VEHICLE_ID_MISMATCH"
+      ],
+      "notes": "payload identity != verified identity"
+    },
+    {
+      "status": 500,
+      "codes": [
+        "INTERNAL_ERROR"
+      ],
+      "notes": "UPDATE failure"
+    }
+  ],
+  "reason_codes": [],
+  "db_reads": [
+    "gateway_identities: public_key_pem, key_status, status, binding_status, trust_status, fingerprint, revoked_at, expires_at",
+    "nonce_records: unique insert"
+  ],
+  "db_writes": [
+    "gateways: last_seen_at, runtime_instance_id, online_status='ONLINE'",
+    "nonce_records: INSERT nonce_hash, gateway_id, action='request_signature', status='USED', expires_at",
+    "operator_audit_logs: FAILURE on signature verification failures"
+  ],
+  "external_effects": [],
+  "evidence_effects": [],
+  "chain_effects": [],
+  "idempotency": "no — each heartbeat overwrites last_seen_at/online_status; replay of the same request is blocked by nonce uniqueness (GATEWAY_SIGNATURE_NONCE_REPLAY)",
+  "concurrency": "nonce unique constraint serializes replay; no row locking on gateways UPDATE (last-writer-wins is fine)",
+  "audit_operation_id": "no",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "Valid signature -> 200 {\"gateway_id\":\"ACC1-gw102\",\"heartbeat\":RFC3339} (twice, fresh nonces). Payload gateway_id/vehicle_id mismatch -> 403 GATEWAY_ID_MISMATCH / VEHICLE_ID_MISMATCH. Missing/partial headers -> 401 GATEWAY_SIGNATURE_MISSING. Stale timestamp (-1h) -> 401 GATEWAY_SIGNATURE_TIMESTAMP_STALE. Reused nonce -> 401 GATEWAY_SIGNATURE_NONCE_REPLAY. Wrong algorithm -> 401 GATEWAY_SIGNATURE_ALGORITHM_UNSUPPORTED. Unknown gateway -> 401 GATEWAY_SIGNATURE_UNKNOWN_GATEWAY. DB showed online_status flipped to ONLINE and last_seen_at updated."
+  }
+}

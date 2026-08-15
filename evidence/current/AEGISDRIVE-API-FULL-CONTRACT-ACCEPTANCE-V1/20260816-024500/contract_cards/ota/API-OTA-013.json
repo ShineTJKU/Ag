@@ -1,0 +1,74 @@
+{
+  "api_id": "API-OTA-013",
+  "method": "DELETE",
+  "path": "/api/v1/ota/releases/{release_id}",
+  "service": "cloud-api-go",
+  "domain": "ota",
+  "description": "Delete a release and its DB rows (chunks, encryption metadata, release).",
+  "authentication": "JWT",
+  "authorization": "permission:ota:manage",
+  "parameters": {
+    "path": [
+      {
+        "name": "release_id",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "query": [],
+    "headers": [],
+    "body": {
+      "fields": [],
+      "notes": "no body"
+    }
+  },
+  "preconditions": [
+    "release exists (delete of missing release still returns success)"
+  ],
+  "state_transitions": [
+    "firmware_chunks / ota_encryption_metadata / firmware_releases rows DELETEd"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "release_id",
+      "status"
+    ],
+    "notes": "data={release_id, status:'deleted'} — returned even when the release did not exist"
+  },
+  "failure_status": [
+    {
+      "status": 400,
+      "codes": [
+        "VALIDATION_ERROR"
+      ],
+      "notes": "release_id param empty"
+    },
+    {
+      "status": 500,
+      "codes": [
+        "INTERNAL_ERROR"
+      ],
+      "notes": "any DELETE fails"
+    }
+  ],
+  "reason_codes": [],
+  "db_reads": [],
+  "db_writes": [
+    "firmware_chunks: DELETE WHERE release_id",
+    "ota_encryption_metadata: DELETE WHERE release_id",
+    "firmware_releases: DELETE WHERE release_id"
+  ],
+  "external_effects": [
+    "ANOMALY: MinIO objects (package.bin, manifest.json, checksums.json, chunks/*) are NOT deleted — storage leak"
+  ],
+  "evidence_effects": [],
+  "chain_effects": [],
+  "idempotency": "yes (effectively) — missing release returns 200 deleted",
+  "concurrency": "three sequential DELETEs (not in a tx); concurrent readers may see partial state",
+  "audit_operation_id": "no (no audit row written)",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "DELETE ACC1-REL-003 -> 200 OK {release_id:'ACC1-REL-003', status:'deleted'}; subsequent GET -> 404 NOT_FOUND. No operator_audit_logs row for the delete was observed."
+  }
+}

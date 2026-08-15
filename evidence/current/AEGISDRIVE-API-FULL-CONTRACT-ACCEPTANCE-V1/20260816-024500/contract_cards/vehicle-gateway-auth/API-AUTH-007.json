@@ -1,0 +1,110 @@
+{
+  "service": "cloud-api-go",
+  "domain": "vehicle-gateway-auth",
+  "api_id": "API-AUTH-007",
+  "method": "PATCH",
+  "path": "/api/v1/auth/users/{id}/status",
+  "description": "Enable/disable an operator user (ACTIVE | DISABLED).",
+  "authentication": "JWT",
+  "authorization": "permission:user:manage",
+  "parameters": {
+    "path": [
+      {
+        "name": "id",
+        "type": "int64",
+        "required": true
+      }
+    ],
+    "query": [],
+    "headers": [],
+    "body": {
+      "fields": [
+        {
+          "name": "status",
+          "type": "string",
+          "required": true,
+          "enum": [
+            "ACTIVE",
+            "DISABLED"
+          ]
+        }
+      ],
+      "notes": ""
+    }
+  },
+  "preconditions": [
+    "JWT with user:manage; user exists"
+  ],
+  "state_transitions": [
+    "users.status -> payload (ACTIVE|DISABLED)",
+    "operator_audit_logs: INSERT action enable_user|disable_user status=SUCCESS reason '<old> -> <new>' (inside tx)"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "data.id",
+      "data.username",
+      "data.display_name",
+      "data.email",
+      "data.phone",
+      "data.status",
+      "data.last_login_at",
+      "data.created_at"
+    ],
+    "notes": "updated user loaded back"
+  },
+  "failure_status": [
+    {
+      "status": 400,
+      "codes": [
+        "VALIDATION_ERROR"
+      ],
+      "notes": "non-numeric id / bad JSON / empty status / status not ACTIVE|DISABLED"
+    },
+    {
+      "status": 401,
+      "codes": [
+        "UNAUTHORIZED"
+      ]
+    },
+    {
+      "status": 403,
+      "codes": [
+        "FORBIDDEN"
+      ],
+      "notes": "lacks user:manage"
+    },
+    {
+      "status": 404,
+      "codes": [
+        "NOT_FOUND"
+      ],
+      "notes": "user id not found (loadUserByID or RowsAffected==0)"
+    },
+    {
+      "status": 500,
+      "codes": [
+        "INTERNAL_ERROR"
+      ],
+      "notes": "tx/update/audit/commit/load failures"
+    }
+  ],
+  "reason_codes": [],
+  "db_reads": [
+    "users: target row by id"
+  ],
+  "db_writes": [
+    "users: UPDATE status",
+    "operator_audit_logs: INSERT enable_user/disable_user SUCCESS"
+  ],
+  "external_effects": [],
+  "evidence_effects": [],
+  "chain_effects": [],
+  "idempotency": "no — status is overwritten; repeated PATCH with same value is a no-op write but still 200",
+  "concurrency": "tx around update+audit",
+  "audit_operation_id": "yes — operator_audit_logs action=enable_user/disable_user with actor + target id",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "ACC1-op1 (SQL-inserted user id 7): PATCH DISABLED -> 200 updated user status DISABLED; PATCH ACTIVE -> 200. Bad status 'BANANA' -> 400 VALIDATION_ERROR. Unknown id 99999 -> 404 NOT_FOUND. Non-numeric id -> 400 VALIDATION_ERROR 'invalid user id'."
+  }
+}

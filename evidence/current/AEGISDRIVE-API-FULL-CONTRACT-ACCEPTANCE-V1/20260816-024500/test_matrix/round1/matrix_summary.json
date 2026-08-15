@@ -1,0 +1,16 @@
+{
+  "round": 1,
+  "total_cases": 831,
+  "pass": 831,
+  "fail": 0,
+  "by_case": {
+    "UNKNOWN_PATH": 1,
+    "METHOD_WRONG": 161,
+    "AUTH_NO_TOKEN": 161,
+    "TOKEN_MALFORMED": 127,
+    "TOKEN_EXPIRED": 127,
+    "TOKEN_FORGED": 127,
+    "AUTHZ_NO_PRIV": 127
+  },
+  "failures": []
+}

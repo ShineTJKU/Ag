@@ -1,0 +1,51 @@
+{
+  "api_id": "API-RUNTIMEHEALTH-020",
+  "method": "GET",
+  "path": "/api/v1/besu/permissioning/accounts",
+  "service": "cloud-api-go",
+  "domain": "runtime-console",
+  "description": "On-chain account permissioning view; returns signer address as 'allowed'.",
+  "authentication": "NONE",
+  "authorization": "none",
+  "parameters": {
+    "path": [],
+    "query": [],
+    "headers": [],
+    "body": {
+      "fields": [],
+      "notes": "no parameters"
+    }
+  },
+  "preconditions": [
+    "ChainRegistry non-nil"
+  ],
+  "state_transitions": [
+    "none (read-only)"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "data[*].address",
+      "data[*].status"
+    ],
+    "notes": "array[1] {address: signer, status:'allowed'}; registry nil → 200 []"
+  },
+  "failure_status": [],
+  "reason_codes": [],
+  "db_reads": [],
+  "db_writes": [],
+  "external_effects": [
+    "none — signer address only"
+  ],
+  "evidence_effects": [],
+  "chain_effects": [
+    "no on-chain account query performed"
+  ],
+  "idempotency": "yes — GET",
+  "concurrency": "na",
+  "audit_operation_id": "no",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "array[1] {address:0xb415faf4139fa65032dff3482cfda7cabc42e15f, status:allowed}"
+  }
+}

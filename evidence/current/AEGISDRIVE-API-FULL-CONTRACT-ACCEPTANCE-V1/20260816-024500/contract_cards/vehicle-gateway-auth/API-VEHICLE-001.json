@@ -1,0 +1,100 @@
+{
+  "service": "cloud-api-go",
+  "domain": "vehicle-gateway-auth",
+  "api_id": "API-VEHICLE-001",
+  "method": "POST",
+  "path": "/api/v1/vehicles/register",
+  "description": "Register a new vehicle (VehicleRegistrationState REGISTERED) and mint a one-time gateway enrollment token for it.",
+  "authentication": "JWT",
+  "authorization": "none",
+  "parameters": {
+    "path": [],
+    "query": [],
+    "headers": [],
+    "body": {
+      "fields": [
+        {
+          "name": "vehicle_id",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "vin",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "model",
+          "type": "string",
+          "required": false
+        }
+      ],
+      "notes": "only vehicle_id is validated"
+    }
+  },
+  "preconditions": [
+    "authenticated JWT (no permission required — router has no RequirePermission on this route)"
+  ],
+  "state_transitions": [
+    "vehicles: INSERT status='REGISTERED' risk_level='LOW' ota_status='IDLE'",
+    "gateway_enrollment_tokens: INSERT status='ACTIVE' used=0 token_hash=sha256(plaintext) code_hash=token_hash token_prefix=first12 expires=now+24h"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "data.vehicle.vehicle_id",
+      "data.vehicle.status",
+      "data.enrollment_token_plaintext",
+      "data.enrollment_token_expires_at",
+      "data.enrollment_token_returned_once",
+      "data.chain_status"
+    ],
+    "notes": "chain_status=NOT_SUBMITTED; ANOMALY: data.vehicle.id is always 0 and data.vehicle.created_at is zero-time (0001-01-01T00:00:00Z) — the handler returns the in-memory struct without fetching the inserted row"
+  },
+  "failure_status": [
+    {
+      "status": 400,
+      "codes": [
+        "VALIDATION_ERROR"
+      ],
+      "notes": "bad JSON / empty vehicle_id"
+    },
+    {
+      "status": 401,
+      "codes": [
+        "UNAUTHORIZED"
+      ],
+      "notes": "missing/invalid token"
+    },
+    {
+      "status": 409,
+      "codes": [
+        "CONFLICT"
+      ],
+      "notes": "duplicate vehicle_id (MySQL 1062 on vehicles.vehicle_id unique key)"
+    },
+    {
+      "status": 500,
+      "codes": [
+        "INTERNAL_ERROR"
+      ],
+      "notes": "token generation/persist failures"
+    }
+  ],
+  "reason_codes": [],
+  "db_reads": [],
+  "db_writes": [
+    "vehicles: INSERT vehicle_id, vin, model, status, risk_level, ota_status, created_at",
+    "gateway_enrollment_tokens: INSERT vehicle_id, token_hash, code_hash, token_prefix, status, used, issued_at, expires_at"
+  ],
+  "external_effects": [],
+  "evidence_effects": [],
+  "chain_effects": [],
+  "idempotency": "no — two INSERTs NOT in a transaction (vehicle insert then token insert); duplicate -> 409; a token-insert failure after vehicle-insert leaves a vehicle without a token (partial state)",
+  "concurrency": "vehicles.vehicle_id UNIQUE backstop; no locking",
+  "audit_operation_id": "no",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "Registered ACC1-v001/v002/v003/v004/v005/v101/v102 -> 200 each with enrollment_token_plaintext + expires (24h) + vehicle.status=REGISTERED (vehicle.id=0, created_at year 1). Duplicate -> 409 CONFLICT. Missing vehicle_id -> 400. No token -> 401. ANOMALY: zero-permission user (no roles at all) successfully registered a vehicle (200) — the route has no RBAC permission, so ANY authenticated user can mint enrollment tokens for arbitrary vehicles."
+  }
+}

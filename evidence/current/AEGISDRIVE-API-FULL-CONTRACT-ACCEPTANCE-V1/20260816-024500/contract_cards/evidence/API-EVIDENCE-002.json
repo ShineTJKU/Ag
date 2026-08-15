@@ -1,0 +1,85 @@
+{
+  "api_id": "API-EVIDENCE-002",
+  "method": "GET",
+  "path": "/api/v1/evidence/status",
+  "service": "cloud-api-go",
+  "domain": "evidence",
+  "description": "Evidence domain summary: event counts by anchor state, batch count, last anchor time, and live chain connectivity",
+  "authentication": "JWT",
+  "authorization": "permission:evidence:read",
+  "parameters": {
+    "path": [],
+    "query": [],
+    "headers": [
+      {
+        "name": "Authorization",
+        "type": "Bearer <JWT>",
+        "required": true
+      }
+    ],
+    "body": {
+      "fields": [],
+      "notes": "no body"
+    }
+  },
+  "preconditions": [
+    "valid JWT with evidence:read permission"
+  ],
+  "state_transitions": [
+    "none (read-only)"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "data.total_events",
+      "data.pending_anchor",
+      "data.anchored",
+      "data.total_batches",
+      "data.last_anchor_time",
+      "data.chain_connected",
+      "data.chain_connected_status"
+    ],
+    "notes": "chain_connected is a live RPC observation (GetBlockByNumber latest), never hardcoded; chain_connected_status in {OBSERVED, UNAVAILABLE, NOT_CONFIGURED}"
+  },
+  "failure_status": [
+    {
+      "status": 401,
+      "codes": [
+        "UNAUTHORIZED"
+      ],
+      "notes": "missing/invalid JWT (middleware)"
+    },
+    {
+      "status": 403,
+      "codes": [
+        "FORBIDDEN"
+      ],
+      "notes": "JWT without evidence:read (middleware RequirePermission)"
+    }
+  ],
+  "reason_codes": [],
+  "db_reads": [
+    "evidence_events: COUNT(*) total",
+    "evidence_events: COUNT(*) WHERE anchor_status='PENDING'",
+    "evidence_events: COUNT(*) WHERE anchor_status='ANCHORED'",
+    "evidence_events: MAX(created_at) WHERE anchor_status='ANCHORED'",
+    "evidence_batches: COUNT(*) total"
+  ],
+  "db_writes": [],
+  "external_effects": [
+    "Besu RPC GetBlockByNumber('latest') for chain_connected observation"
+  ],
+  "evidence_effects": [
+    "none"
+  ],
+  "chain_effects": [
+    "none"
+  ],
+  "idempotency": "na - read-only",
+  "concurrency": "na - read-only; counts may be inconsistent across queries under concurrent writes",
+  "audit_operation_id": "no",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "Returned total_events=7, pending_anchor=0, anchored=0, total_batches=1, last_anchor_time='', chain_connected=true, chain_connected_status=OBSERVED (real Besu RPC)"
+  }
+}

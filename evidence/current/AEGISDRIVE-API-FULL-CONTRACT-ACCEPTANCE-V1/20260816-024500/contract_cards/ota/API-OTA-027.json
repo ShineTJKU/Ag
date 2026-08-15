@@ -1,0 +1,68 @@
+{
+  "api_id": "API-OTA-027",
+  "method": "POST",
+  "path": "/api/v1/ota/campaigns/{campaignId}/revoke",
+  "service": "cloud-api-go",
+  "domain": "ota",
+  "description": "Revoke a campaign (legacy endpoint: direct UPDATE to non-canonical status 'REVOKED').",
+  "authentication": "JWT",
+  "authorization": "permission:ota:manage",
+  "parameters": {
+    "path": [
+      {
+        "name": "campaignId",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "query": [],
+    "headers": [],
+    "body": {
+      "fields": [],
+      "notes": "no body"
+    }
+  },
+  "preconditions": [],
+  "state_transitions": [
+    "intended: ota_campaigns.status -> 'REVOKED', completed_at=NOW() — but 'REVOKED' VIOLATES the chk_ota_campaigns_status CHECK constraint (only DRAFT/READY/RUNNING/PAUSED/COMPLETED/FAILED/CANCELLED allowed), so the UPDATE fails and the route returns 500"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "campaign_id",
+      "status",
+      "completed_at"
+    ],
+    "notes": "intended status='REVOKED' — UNREACHABLE due to the constraint"
+  },
+  "failure_status": [
+    {
+      "status": 500,
+      "codes": [
+        "INTERNAL_ERROR"
+      ],
+      "notes": "ALWAYS — UPDATE status='REVOKED' violates chk_ota_campaigns_status (Check constraint 'chk_ota_campaigns_status' is violated)"
+    },
+    {
+      "status": 200,
+      "codes": [],
+      "notes": "success path is dead code on this schema"
+    }
+  ],
+  "reason_codes": [],
+  "db_reads": [],
+  "db_writes": [
+    "ota_campaigns: UPDATE status='REVOKED', completed_at=NOW() (FAILS — constraint violation)",
+    "operator_audit_logs: INSERT campaign.revoked (unreached)"
+  ],
+  "external_effects": [],
+  "evidence_effects": [],
+  "chain_effects": [],
+  "idempotency": "na — always fails",
+  "concurrency": "na",
+  "audit_operation_id": "no",
+  "verified_by_probe": {
+    "status": 500,
+    "notes": "POST revoke CAMP-1786819686 -> 500 INTERNAL_ERROR. ROOT CAUSE: ota_campaigns.status CHECK constraint chk_ota_campaigns_status admits only DRAFT/READY/RUNNING/PAUSED/COMPLETED/FAILED/CANCELLED; the handler writes 'REVOKED' which is not in the list. Correct revocation path: POST /actions {action:REVOKE, reason} which maps to canonical CANCELLED via otacampaignsvc.Transition (observed 200 CANCELLED)."
+  }
+}

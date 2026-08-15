@@ -1,0 +1,50 @@
+{
+  "api_id": "API-RUNTIMEHEALTH-018",
+  "method": "GET",
+  "path": "/api/v1/besu/pending-votes",
+  "service": "cloud-api-go",
+  "domain": "runtime-console",
+  "description": "QBFT pending votes map; {} when none.",
+  "authentication": "NONE",
+  "authorization": "none",
+  "parameters": {
+    "path": [],
+    "query": [],
+    "headers": [],
+    "body": {
+      "fields": [],
+      "notes": "no parameters"
+    }
+  },
+  "preconditions": [
+    "ChainRegistry non-nil"
+  ],
+  "state_transitions": [
+    "none (read-only)"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "data"
+    ],
+    "notes": "data is the raw votes object from eth_getQBFTPendingVotes; {} when empty; registry nil → 200 {}"
+  },
+  "failure_status": [],
+  "reason_codes": [],
+  "db_reads": [],
+  "db_writes": [],
+  "external_effects": [
+    "Besu RPC: eth_getQBFTPendingVotes"
+  ],
+  "evidence_effects": [],
+  "chain_effects": [
+    "pending votes read"
+  ],
+  "idempotency": "yes — GET",
+  "concurrency": "na",
+  "audit_operation_id": "no",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "data={} (no pending votes on acceptance chain)"
+  }
+}

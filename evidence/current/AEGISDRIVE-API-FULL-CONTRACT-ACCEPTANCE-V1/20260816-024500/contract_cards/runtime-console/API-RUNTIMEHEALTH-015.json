@@ -1,0 +1,58 @@
+{
+  "api_id": "API-RUNTIMEHEALTH-015",
+  "method": "GET",
+  "path": "/api/v1/besu/block/latest",
+  "service": "cloud-api-go",
+  "domain": "runtime-console",
+  "description": "Latest Besu block summary (same shape as /chain/block/latest).",
+  "authentication": "NONE",
+  "authorization": "none",
+  "parameters": {
+    "path": [],
+    "query": [],
+    "headers": [],
+    "body": {
+      "fields": [],
+      "notes": "no parameters"
+    }
+  },
+  "preconditions": [
+    "ChainRegistry non-nil for connected=true path"
+  ],
+  "state_transitions": [
+    "none (read-only)"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "data.number",
+      "data.hash",
+      "data.parent_hash",
+      "data.timestamp",
+      "data.tx_count",
+      "data.gas_used",
+      "data.gas_limit",
+      "data.miner",
+      "data.connected"
+    ],
+    "notes": "RPC error → 200 {connected:false, error}; registry nil → 200 {connected:false}"
+  },
+  "failure_status": [],
+  "reason_codes": [],
+  "db_reads": [],
+  "db_writes": [],
+  "external_effects": [
+    "Besu RPC: eth_getBlockByNumber('latest')"
+  ],
+  "evidence_effects": [],
+  "chain_effects": [
+    "head block read"
+  ],
+  "idempotency": "yes — GET (data advances with chain)",
+  "concurrency": "na",
+  "audit_operation_id": "no",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "connected=true number=11358 hash=0x7abebf... tx_count=0 gas_used=0 miner=0x9a35e311..."
+  }
+}

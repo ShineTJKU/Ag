@@ -1,0 +1,109 @@
+{
+  "api_id": "API-OTA-005",
+  "method": "GET",
+  "path": "/api/v1/ota/releases/{release_id}/chunks/{index}",
+  "service": "cloud-api-go",
+  "domain": "ota",
+  "description": "Gateway-facing chunk download: serve chunk {index} from MinIO as application/octet-stream.",
+  "authentication": "GATEWAY_SIGNATURE",
+  "authorization": "gateway-signed",
+  "parameters": {
+    "path": [
+      {
+        "name": "release_id",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "index",
+        "type": "int",
+        "required": true
+      }
+    ],
+    "query": [],
+    "headers": [
+      {
+        "name": "X-Aegis-Gateway-Id",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "X-Aegis-Vehicle-Id",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "X-Aegis-Timestamp",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "X-Aegis-Nonce",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "X-Aegis-Signature",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "body": {
+      "fields": [],
+      "notes": "no body"
+    }
+  },
+  "preconditions": [
+    "chunk object releases/{release_id}/chunks/%04d.bin exists in MinIO"
+  ],
+  "state_transitions": [],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "raw chunk bytes"
+    ],
+    "notes": "RAW octet-stream (Content-Type application/octet-stream, Content-Length set), NOT the envelope"
+  },
+  "failure_status": [
+    {
+      "status": 401,
+      "codes": [
+        "GATEWAY_SIGNATURE_MISSING",
+        "GATEWAY_SIGNATURE_ALGORITHM_UNSUPPORTED",
+        "GATEWAY_SIGNATURE_TIMESTAMP_INVALID",
+        "GATEWAY_SIGNATURE_TIMESTAMP_STALE",
+        "GATEWAY_SIGNATURE_NONCE_REPLAY"
+      ],
+      "notes": "middleware failures"
+    },
+    {
+      "status": 400,
+      "codes": [
+        "VALIDATION_ERROR"
+      ],
+      "notes": "invalid (non-numeric) chunk index"
+    },
+    {
+      "status": 404,
+      "codes": [
+        "NOT_FOUND"
+      ],
+      "notes": "chunk not found in MinIO"
+    }
+  ],
+  "reason_codes": [],
+  "db_reads": [],
+  "db_writes": [],
+  "external_effects": [
+    "MinIO GET releases/{release_id}/chunks/%04d.bin"
+  ],
+  "evidence_effects": [],
+  "chain_effects": [],
+  "idempotency": "yes — read-only GET (nonce replay protection on the signature)",
+  "concurrency": "nonce_records unique hash replay protection",
+  "audit_operation_id": "no",
+  "verified_by_probe": {
+    "status": 401,
+    "notes": "GET without gateway signature headers -> 401 GATEWAY_SIGNATURE_MISSING. Success path requires an enrolled signed gateway (not probeable with admin JWT)."
+  }
+}

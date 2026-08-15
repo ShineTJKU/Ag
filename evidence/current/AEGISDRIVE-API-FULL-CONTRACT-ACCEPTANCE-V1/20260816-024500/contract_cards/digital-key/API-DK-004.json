@@ -1,0 +1,140 @@
+{
+  "api_id": "API-DK-004",
+  "method": "POST",
+  "path": "/api/v1/digital-key/authorizations/{key_id}/revoke",
+  "service": "cloud-api-go",
+  "domain": "digital-key",
+  "description": "Soft-revoke a Digital Key authorization by key_id (soft delete; Gateway profile stops emitting the grant → subsequent digital-key/request calls denied).",
+  "authentication": "JWT",
+  "authorization": "permission:digital-key:revoke (JWT) AND RM2 typed authorization gate (ActionDKRevoke / DK_REVOKE envelope) — actor/resource resolved from the active authorization row",
+  "parameters": {
+    "path": [
+      {
+        "name": "key_id",
+        "type": "string",
+        "required": true,
+        "notes": "URL param; the active (revoked=0) row is resolved for the gate"
+      }
+    ],
+    "query": [],
+    "headers": [],
+    "body": {
+      "fields": [
+        {
+          "name": "reason",
+          "type": "string",
+          "required": false,
+          "notes": "persisted to revoked_reason"
+        },
+        {
+          "name": "authorization_envelope",
+          "type": "object",
+          "required": true,
+          "notes": "signed RM2 DK_REVOKE envelope; missing → fail-closed 503 BLOCKED"
+        }
+      ],
+      "notes": "body decode error is ignored (errors.As discarded); missing body is fine"
+    }
+  },
+  "preconditions": [
+    "Valid JWT with digital-key:revoke",
+    "An ACTIVE (revoked=0) digital_key_authorizations row for key_id — a revoked or missing row → 404 NOT_FOUND before the gate",
+    "Signed RM2 DK_REVOKE envelope passing the full AuthorityRuntime chain"
+  ],
+  "state_transitions": [
+    "UPDATE digital_key_authorizations SET status='REVOKED', revoked=1, revoked_at, revoked_reason, audit_event_id, updated_at WHERE key_id=? AND revoked=0",
+    "operator_audit_logs digital_key_authorization.revoked (same transaction)"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "data.key_id",
+      "data.status",
+      "data.revoked",
+      "data.revoked_at",
+      "data.audit_event_id"
+    ],
+    "notes": "status 'REVOKED', revoked true, revoked_reason echoes the client reason, audit_event_id = audit-dka-revoke-<unix>"
+  },
+  "failure_status": [
+    {
+      "status": 400,
+      "codes": [
+        "VALIDATION_ERROR"
+      ],
+      "notes": "empty key_id (code path; router always supplies param)"
+    },
+    {
+      "status": 404,
+      "codes": [
+        "NOT_FOUND"
+      ],
+      "notes": "no active (revoked=0) authorization row for key_id — ALSO returned when the key was already revoked (pre-resolve query) or when the UPDATE hits 0 rows and the row does not exist"
+    },
+    {
+      "status": 503,
+      "codes": [
+        "BLOCKED"
+      ],
+      "notes": "reason DEPENDENCY_UNAVAILABLE — envelope missing/malformed/unsigned, auth host unavailable, or gate resolve error"
+    },
+    {
+      "status": 403,
+      "codes": [
+        "DENY",
+        "FREEZE"
+      ],
+      "notes": "typed authorization deny/freeze"
+    },
+    {
+      "status": 409,
+      "codes": [
+        "STATE_CONFLICT"
+      ],
+      "notes": "UPDATE 0 rows but the row exists (only reachable via a concurrent revoke race between the pre-resolve and the UPDATE)"
+    },
+    {
+      "status": 500,
+      "codes": [
+        "INTERNAL_ERROR",
+        "AUDIT_WRITE_FAILED"
+      ],
+      "notes": "update/rows-affected/commit failure; audit failure aborts the revoke"
+    }
+  ],
+  "reason_codes": [
+    "VALIDATION_ERROR",
+    "NOT_FOUND",
+    "BLOCKED",
+    "DEPENDENCY_UNAVAILABLE",
+    "DENY",
+    "FREEZE",
+    "STATE_CONFLICT",
+    "INTERNAL_ERROR",
+    "AUDIT_WRITE_FAILED"
+  ],
+  "db_reads": [
+    "digital_key_authorizations: vehicle_id, gateway_id (WHERE key_id=? AND revoked=0 — gate actor/resource)",
+    "digital_key_authorizations: COUNT(*) (WHERE key_id=? — 409 classifier)"
+  ],
+  "db_writes": [
+    "digital_key_authorizations: status='REVOKED', revoked=1, revoked_at, revoked_reason, audit_event_id, updated_at (WHERE key_id=? AND revoked=0)",
+    "operator_audit_logs: action='digital_key_authorization.revoked', target_id=key_id, reason, request_path, actor fields"
+  ],
+  "external_effects": [
+    "AuthorizationHost persists decision/snapshot/nonce on the ALLOW path"
+  ],
+  "evidence_effects": [
+    "none"
+  ],
+  "chain_effects": [
+    "none"
+  ],
+  "idempotency": "yes-ish — guarded UPDATE WHERE revoked=0; a repeated revoke returns 404 (no active row) not a silent success; the soft-delete is not re-executed",
+  "concurrency": "UPDATE guarded on revoked=0; concurrent double-revoke → one wins, other sees 404 (pre-resolve) or 409 (race window)",
+  "audit_operation_id": "no",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "200 {key_id:ACC1-K1, status:REVOKED, revoked:true, revoked_at, revoked_reason, audit_event_id:audit-dka-revoke-1786819680}; DB status=REVOKED/revoked=1 + operator audit 'digital_key_authorization.revoked'. Second revoke of ACC1-K1 → 404 NOT_FOUND ('active digital key authorization not found') — the already-revoked case surfaces as 404, not 409."
+  }
+}

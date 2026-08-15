@@ -1,0 +1,216 @@
+{
+  "api_id": "API-OTA-004",
+  "method": "POST",
+  "path": "/api/v1/ota/releases/{release_id}/key-grant",
+  "service": "cloud-api-go",
+  "domain": "ota",
+  "description": "Gateway-facing key grant: verify gateway signature + binding + OTA access grant, then wrap the CEK for the gateway public key (RM2-04P typed authorization gate before the irreversible grant).",
+  "authentication": "GATEWAY_SIGNATURE",
+  "authorization": "gateway-signed (verified gateway identity must match payload vehicle/gateway/identity); plus AuthorizationHost typed auth (ActionOTAKeyGrant, ota domain)",
+  "parameters": {
+    "path": [
+      {
+        "name": "release_id",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "query": [],
+    "headers": [
+      {
+        "name": "X-Aegis-Gateway-Id",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "X-Aegis-Vehicle-Id",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "X-Aegis-Timestamp",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "X-Aegis-Nonce",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "X-Aegis-Signature",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "X-Aegis-Signature-Algorithm",
+        "type": "string",
+        "required": false
+      }
+    ],
+    "body": {
+      "fields": [
+        {
+          "name": "vehicle_id",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "gateway_id",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "identity_id",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "release_id",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "public_key",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "previous_public_key_fingerprint",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "authorization_envelope",
+          "type": "object",
+          "required": false
+        }
+      ],
+      "notes": "payload identity fields MUST match the middleware-verified identity"
+    }
+  },
+  "preconditions": [
+    "release PUBLISHED",
+    "vehicle not revoked",
+    "gateway not revoked",
+    "vehicle-gateway binding exists",
+    "ACTIVE non-expired non-revoked ota_access_grants row with scope=KEY_DECRYPT",
+    "gateway identity registered (public key or fingerprint)",
+    "typed authorization envelope ALLOW"
+  ],
+  "state_transitions": [],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "algorithm",
+      "key_grant_id",
+      "key_grant_status",
+      "key_delivery_mode",
+      "gateway_key_algorithm",
+      "gateway_wrap_algorithm",
+      "ephemeral_public_key_b64",
+      "wrapped_for_gateway_key_b64",
+      "gateway_wrap_nonce_hex",
+      "gateway_wrap_auth_tag_hex"
+    ],
+    "notes": "PLAINTEXT release shortcut: {key_decryption:NOT_APPLICABLE, message, algorithm:NONE}. iv_hex/auth_tag_hex added when encryption metadata present."
+  },
+  "failure_status": [
+    {
+      "status": 401,
+      "codes": [
+        "UNAUTHORIZED",
+        "GATEWAY_SIGNATURE_MISSING",
+        "GATEWAY_SIGNATURE_ALGORITHM_UNSUPPORTED",
+        "GATEWAY_SIGNATURE_TIMESTAMP_INVALID",
+        "GATEWAY_SIGNATURE_TIMESTAMP_STALE",
+        "GATEWAY_SIGNATURE_NONCE_REPLAY"
+      ],
+      "notes": "middleware failures"
+    },
+    {
+      "status": 400,
+      "codes": [
+        "VALIDATION_ERROR"
+      ],
+      "notes": "payload release_id mismatch with URL; vehicle_id/gateway_id empty; release not published; malformed body"
+    },
+    {
+      "status": 403,
+      "codes": [
+        "VEHICLE_ID_MISMATCH",
+        "GATEWAY_ID_MISMATCH",
+        "IDENTITY_MISMATCH",
+        "AUTH_REVOKED",
+        "AUTH_GATEWAY_MISMATCH",
+        "AUTH_EXPIRED",
+        "FORBIDDEN",
+        "GATEWAY_PUBLIC_KEY_REQUIRED",
+        "GATEWAY_PUBLIC_KEY_MISMATCH",
+        "KEY_GRANT_REVOKED"
+      ],
+      "notes": "identity/binding/grant/key failures"
+    },
+    {
+      "status": 404,
+      "codes": [
+        "NOT_FOUND"
+      ],
+      "notes": "release/vehicle/gateway not found; key grant service not-found errors"
+    },
+    {
+      "status": 503,
+      "codes": [
+        "BLOCKED"
+      ],
+      "notes": "typed authorization unavailable (reason DEPENDENCY_UNAVAILABLE)"
+    },
+    {
+      "status": 500,
+      "codes": [
+        "INTERNAL_ERROR",
+        "GATEWAY_KEY_WRAP_FAILED"
+      ],
+      "notes": "internal failures"
+    }
+  ],
+  "reason_codes": [
+    "VEHICLE_ID_MISMATCH",
+    "GATEWAY_ID_MISMATCH",
+    "IDENTITY_MISMATCH",
+    "AUTH_REVOKED",
+    "AUTH_GATEWAY_MISMATCH",
+    "AUTH_EXPIRED",
+    "GATEWAY_PUBLIC_KEY_REQUIRED",
+    "GATEWAY_PUBLIC_KEY_MISMATCH",
+    "KEY_GRANT_REVOKED",
+    "GATEWAY_KEY_WRAP_FAILED",
+    "DEPENDENCY_UNAVAILABLE"
+  ],
+  "db_reads": [
+    "firmware_releases: status",
+    "vehicles: status",
+    "gateways: status",
+    "vehicle_gateway_bindings: id",
+    "ota_access_grants: expires_at, revoked_at (scope=KEY_DECRYPT)",
+    "ota_encryption_metadata: encryption_mode, iv_hex, auth_tag_hex",
+    "gateway_identities: public_key_pem, key_algorithm, key_status",
+    "ota_key_wraps: wrap material (via keygrantsvc)",
+    "ota_access_grants/ota_key_grants: authorization (via keygrantsvc)"
+  ],
+  "db_writes": [
+    "gateway_identities: UPDATE public_key_pem/key_algorithm='ECDH_P256' on fingerprint upgrade",
+    "ota_key_grants: UPDATE used_at (keygrantsvc)",
+    "operator_audit_logs: INSERT key_grant.issued"
+  ],
+  "external_effects": [],
+  "evidence_effects": [],
+  "chain_effects": [],
+  "idempotency": "no — each successful call mints a key grant (audit row + used_at update); nonce-replay protection applies to the request signature",
+  "concurrency": "nonce_records unique nonce hash provides request replay protection; access-grant read is a point-in-time check",
+  "audit_operation_id": "no (operator audit key_grant.issued row written by keygrantsvc)",
+  "verified_by_probe": {
+    "status": 401,
+    "notes": "POST without gateway signature headers -> 401 GATEWAY_SIGNATURE_MISSING (middleware). Full success path requires an enrolled ECDSA P-256 gateway + KEY_DECRYPT-scoped access grant + typed authorization envelope. ANOMALY: the handler gate requires ota_access_grants.scope='KEY_DECRYPT', but no API route ever creates that scope (CreateAccessGrant/StartCampaign write scope='OTA_INSTALL'), so any key-grant call fails at the grant gate (403 AUTH_GATEWAY_MISMATCH) unless the row is provisioned directly; the check also runs BEFORE the plaintext NOT_APPLICABLE shortcut."
+  }
+}

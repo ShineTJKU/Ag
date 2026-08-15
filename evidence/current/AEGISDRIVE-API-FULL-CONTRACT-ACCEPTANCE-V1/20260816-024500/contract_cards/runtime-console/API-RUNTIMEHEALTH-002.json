@@ -1,0 +1,62 @@
+{
+  "api_id": "API-RUNTIMEHEALTH-002",
+  "method": "GET",
+  "path": "/health/governance",
+  "service": "cloud-api-go",
+  "domain": "runtime-console",
+  "description": "Governance-plane health: Besu RPC reachability, registry contract presence (eth_getCode), outbox worker liveness, signer role check.",
+  "authentication": "NONE",
+  "authorization": "none",
+  "parameters": {
+    "path": [],
+    "query": [],
+    "headers": [],
+    "body": {
+      "fields": [],
+      "notes": "no parameters"
+    }
+  },
+  "preconditions": [
+    "chainRegistry + outboxWorker injected at router build; nil registry reports degraded (CHAIN_REGISTRY_NOT_CONFIGURED)"
+  ],
+  "state_transitions": [
+    "none (read-only); contract verification via VerifyContracts (eth_getCode per contract)"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "data.status",
+      "data.chain_rpc",
+      "data.contracts",
+      "data.missing_contracts",
+      "data.outbox_worker",
+      "data.role_check"
+    ],
+    "notes": "status healthy|degraded; degraded adds last_error, missing_contract_list, role_check_errors; contracts 'deployed' or 'missing'; outbox_worker 'running'|'not_running'"
+  },
+  "failure_status": [],
+  "reason_codes": [
+    "CHAIN_REGISTRY_NOT_CONFIGURED",
+    "CHAIN_UNAVAILABLE",
+    "CHAIN_CONTRACT_UNAVAILABLE",
+    "ROLE_CHECK_FAILED"
+  ],
+  "db_reads": [],
+  "db_writes": [],
+  "external_effects": [
+    "Besu RPC: eth_blockNumber (2s timeout)",
+    "Besu RPC: eth_getCode per registry contract (VerifyContracts)",
+    "in-memory role check (RoleCheckFailed/GetRoleCheckErrors)"
+  ],
+  "evidence_effects": [],
+  "chain_effects": [
+    "reports contract deployment state from live eth_getCode probes"
+  ],
+  "idempotency": "yes — GET; no state mutation",
+  "concurrency": "3 parallel goroutines (chain_rpc / contracts / outbox) each 2s timeout",
+  "audit_operation_id": "no",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "status=healthy chain_rpc=healthy chain_rpc_latency_ms=1 contracts=deployed contracts_latency_ms=24 missing_contracts=0 outbox_worker=running outbox_latency_ms=0 role_check=ok"
+  }
+}

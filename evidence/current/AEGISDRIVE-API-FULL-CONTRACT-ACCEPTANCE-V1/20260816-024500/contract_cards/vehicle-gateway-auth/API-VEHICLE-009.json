@@ -1,0 +1,72 @@
+{
+  "service": "cloud-api-go",
+  "domain": "vehicle-gateway-auth",
+  "api_id": "API-VEHICLE-009",
+  "method": "GET",
+  "path": "/api/v1/fleet/security-stream",
+  "description": "Recent security events from evidence_events (top 50) with derived risk level and message.",
+  "authentication": "JWT",
+  "authorization": "permission:fleet:read",
+  "parameters": {
+    "path": [],
+    "query": [],
+    "headers": [],
+    "body": {
+      "fields": [],
+      "notes": "no body"
+    }
+  },
+  "preconditions": [
+    "JWT with fleet:read"
+  ],
+  "state_transitions": [
+    "None"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "data[].event_type",
+      "data[].vehicle_id",
+      "data[].gateway_id",
+      "data[].risk_level",
+      "data[].result",
+      "data[].message",
+      "data[].timestamp"
+    ],
+    "notes": "risk derived: HIGH for FAILED/REVERTED or event_type containing anomaly/attack/tamper/unauthorized; MEDIUM for verify/check/attest non-failed; else LOW"
+  },
+  "failure_status": [
+    {
+      "status": 401,
+      "codes": [
+        "UNAUTHORIZED"
+      ]
+    },
+    {
+      "status": 403,
+      "codes": [
+        "FORBIDDEN"
+      ]
+    },
+    {
+      "status": 200,
+      "codes": [],
+      "notes": "DB query failure degrades to 200 [] (silently swallowed)"
+    }
+  ],
+  "reason_codes": [],
+  "db_reads": [
+    "evidence_events: event_type, entity_id/vehicle_id, actor/gateway_id, anchor_status, current_hash, entity_type, created_at ORDER BY created_at DESC LIMIT 50"
+  ],
+  "db_writes": [],
+  "external_effects": [],
+  "evidence_effects": [],
+  "chain_effects": [],
+  "idempotency": "na",
+  "concurrency": "na",
+  "audit_operation_id": "no",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "200 with fixture event V2X_CANDIDATE_SUPPORTED (risk LOW, result UPLOADED). Execution-result evidence events (GATEWAY_EXECUTION_RESULT, anchor_status UPLOADED) also appear here as recent events."
+  }
+}

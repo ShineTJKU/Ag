@@ -1,0 +1,115 @@
+{
+  "api_id": "API-OPERATIONS-002",
+  "method": "GET",
+  "path": "/api/v1/operations/{operation_id}",
+  "service": "cloud-api-go",
+  "domain": "runtime-console",
+  "description": "P0-1 operation ledger: full operation row + reconstructed per-stage refs + P0-11 responsibility chain.",
+  "authentication": "JWT",
+  "authorization": "permission:governance:read",
+  "parameters": {
+    "path": [
+      {
+        "name": "operation_id",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "query": [],
+    "headers": [],
+    "body": {
+      "fields": [],
+      "notes": "operation_id is the canonical cross-service correlation key (header X-Aegis-Operation-Id at write time)"
+    }
+  },
+  "preconditions": [
+    "Valid JWT with governance:read",
+    "operationssvc wired (else 500 NOT_IMPLEMENTED)",
+    "operation row exists (else 404)"
+  ],
+  "state_transitions": [
+    "none on GET (read-only); the underlying ledger is a forward-only 16-state machine RECEIVED→...→COMPLETED (canonical/operationstate)"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "data.operation",
+      "data.stages",
+      "data.chain"
+    ],
+    "notes": "operation {operation_id,business_type,subject_id,status,created_at,terminal_at}; stages[] {evidence_count,evidence_ids,settlement_refs,transition_refs,audit_bundle_refs} — one StageRefs per present stage; chain = audit responsibility chain (AuditChain) resolved via GetAuditChain"
+  },
+  "failure_status": [
+    {
+      "status": 400,
+      "codes": [
+        "VALIDATION_ERROR"
+      ],
+      "notes": "operation_id empty"
+    },
+    {
+      "status": 404,
+      "codes": [
+        "NOT_FOUND"
+      ],
+      "notes": "operation_id not found"
+    },
+    {
+      "status": 500,
+      "codes": [
+        "NOT_IMPLEMENTED"
+      ],
+      "notes": "operations service not wired (note: HTTP 500 with code NOT_IMPLEMENTED)"
+    },
+    {
+      "status": 500,
+      "codes": [
+        "INTERNAL_ERROR"
+      ],
+      "notes": "load operation / rebuild audit chain failure"
+    },
+    {
+      "status": 401,
+      "codes": [
+        "UNAUTHORIZED"
+      ],
+      "notes": "middleware"
+    },
+    {
+      "status": 403,
+      "codes": [
+        "FORBIDDEN"
+      ],
+      "notes": "missing governance:read"
+    }
+  ],
+  "reason_codes": [
+    "VALIDATION_ERROR",
+    "NOT_FOUND",
+    "NOT_IMPLEMENTED",
+    "INTERNAL_ERROR"
+  ],
+  "db_reads": [
+    "operations: operation_id, business_type, subject_id, status, created_at, terminal_at",
+    "evidence_events: evidence_id WHERE operation_id = ?",
+    "settlement_record: settlement_id WHERE operation_id = ?",
+    "state_transition_requirement: requirement_id WHERE operation_id = ?",
+    "audit_reconstruction_bundle: bundle_id WHERE operation_id = ?",
+    "audit chain tables via GetAuditChain (see operationssvc/auditchain.go)"
+  ],
+  "db_writes": [],
+  "external_effects": [],
+  "evidence_effects": [
+    "evidence refs read"
+  ],
+  "chain_effects": [
+    "settlement/transition/audit-bundle refs read"
+  ],
+  "idempotency": "yes — GET",
+  "concurrency": "na — sequential reads",
+  "audit_operation_id": "no",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "unknown ACC1-OP-000 → 404 NOT_FOUND; real op 38f8fabb-0a02-4097-b6d5-11be97307cec → 200 {operation:{...status:RECEIVED, business_type:GOV_REVOKE_AUTHORIZATION, subject_id:binding-999999}, stages:[{evidence_count:0}], chain:{operation_id..., new_state:{operation_status:RECEIVED}}}"
+  }
+}

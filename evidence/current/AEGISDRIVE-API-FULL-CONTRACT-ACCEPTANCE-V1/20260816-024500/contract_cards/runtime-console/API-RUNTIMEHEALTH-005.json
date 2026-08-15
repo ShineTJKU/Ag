@@ -1,0 +1,60 @@
+{
+  "api_id": "API-RUNTIMEHEALTH-005",
+  "method": "GET",
+  "path": "/api/v1/storage/status",
+  "service": "cloud-api-go",
+  "domain": "runtime-console",
+  "description": "MinIO bucket existence check.",
+  "authentication": "NONE",
+  "authorization": "none",
+  "parameters": {
+    "path": [],
+    "query": [],
+    "headers": [],
+    "body": {
+      "fields": [],
+      "notes": "no parameters"
+    }
+  },
+  "preconditions": [
+    "h.Storage configured (nil Storage panics on BucketExists in this handler — see note)"
+  ],
+  "state_transitions": [
+    "none (read-only)"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "data.status",
+      "data.bucket",
+      "data.exists"
+    ],
+    "notes": "status='connected', exists=true when bucket present"
+  },
+  "failure_status": [
+    {
+      "status": 503,
+      "codes": [
+        "STORAGE_UNAVAILABLE"
+      ],
+      "notes": "BucketExists error OR bucket missing — 'storage check failed' / 'bucket does not exist: <bucket>'"
+    }
+  ],
+  "reason_codes": [
+    "STORAGE_UNAVAILABLE"
+  ],
+  "db_reads": [],
+  "db_writes": [],
+  "external_effects": [
+    "MinIO: BucketExists(bucket) against configured MinIO endpoint"
+  ],
+  "evidence_effects": [],
+  "chain_effects": [],
+  "idempotency": "yes — GET; no state mutation",
+  "concurrency": "na — single object-store call",
+  "audit_operation_id": "no",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "status=connected bucket=aegisdrive-ota exists=true"
+  }
+}

@@ -1,0 +1,175 @@
+{
+  "api_id": "API-OPERATIONSAUDIT-002",
+  "method": "GET",
+  "path": "/api/v1/audit/unified",
+  "service": "cloud-api-go",
+  "domain": "runtime-console",
+  "description": "Unified audit timeline across operator_audit_logs / evidence_events / trust_events / evidence_batches (anchor).",
+  "authentication": "JWT",
+  "authorization": "permission:audit:read",
+  "parameters": {
+    "path": [],
+    "query": [
+      {
+        "name": "domain",
+        "type": "string",
+        "required": false,
+        "enum": [
+          "all",
+          "ota",
+          "digital_key",
+          "v2x",
+          "governance",
+          "evidence",
+          "system",
+          "chain"
+        ]
+      },
+      {
+        "name": "source",
+        "type": "string",
+        "required": false,
+        "enum": [
+          "all",
+          "operator_audit",
+          "evidence_event",
+          "trust_event",
+          "anchor"
+        ]
+      },
+      {
+        "name": "status",
+        "type": "string",
+        "required": false,
+        "enum": [
+          "all",
+          "SUCCESS",
+          "FAILED",
+          "ANCHORED",
+          "PENDING_RECEIPT",
+          "PLANNED",
+          "SKIPPED",
+          "NOT_EXECUTED"
+        ]
+      },
+      {
+        "name": "entity_id",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "vehicle_id",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "gateway_id",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "evidence_id",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "from",
+        "type": "string (RFC3339)",
+        "required": false
+      },
+      {
+        "name": "to",
+        "type": "string (RFC3339)",
+        "required": false
+      },
+      {
+        "name": "limit",
+        "type": "integer",
+        "required": false
+      },
+      {
+        "name": "offset",
+        "type": "integer",
+        "required": false
+      }
+    ],
+    "headers": [],
+    "body": {
+      "fields": [],
+      "notes": "ANOMALY: with no source param the handler queries NO source (p.Source='' matches neither 'all' nor specific) → empty timeline + sources=null; docs say default all. Callers must pass source=all. from/to params are parsed but not applied to SQL."
+    }
+  },
+  "preconditions": [
+    "Valid JWT with audit:read",
+    "auditunifiedsvc wired (else 501)"
+  ],
+  "state_transitions": [
+    "none (read-only aggregation); per-source failure → that source status PARTIAL/ERROR/NOT_CONFIGURED, overall stays 200 unless every source fails"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "data.total",
+      "data.limit",
+      "data.offset",
+      "data.generated_at",
+      "data.entries",
+      "data.sources"
+    ],
+    "notes": "entries[] {id,source(operator_audit|evidence_event|trust_event|anchor),domain,action,actor,target_type,target_id,vehicle_id,gateway_id,status,status_reason,detail,evidence_id,batch_id,merkle_root,tx_hash,block_number,timestamp}; sources[] {source,status OK|EMPTY|PARTIAL|ERROR|NOT_CONFIGURED,count,error}; ANCHORED-without-tx/block downgraded to PENDING_RECEIPT; merkle_root only"
+  },
+  "failure_status": [
+    {
+      "status": 401,
+      "codes": [
+        "UNAUTHORIZED"
+      ],
+      "notes": "middleware"
+    },
+    {
+      "status": 403,
+      "codes": [
+        "FORBIDDEN"
+      ],
+      "notes": "missing audit:read"
+    },
+    {
+      "status": 501,
+      "codes": [
+        "NOT_IMPLEMENTED"
+      ],
+      "notes": "service nil"
+    },
+    {
+      "status": 500,
+      "codes": [
+        "INTERNAL_ERROR"
+      ],
+      "notes": "service error (e.g. db nil)"
+    }
+  ],
+  "reason_codes": [
+    "NOT_IMPLEMENTED"
+  ],
+  "db_reads": [
+    "operator_audit_logs: id, action, status, actor_username, target_type, target_id, reason, created_at (LIMIT 500)",
+    "evidence_events: evidence_id, event_type, anchor_status, vehicle_id, gateway_id, batch_id, created_at (LIMIT 500)",
+    "trust_events: trust_event_id, event_type, reason_code, domain, subject_id, vehicle_id, gateway_id, evidence_id, created_at (LIMIT 500)",
+    "evidence_batches: batch_id, status, merkle_root, tx_hash, block_number, created_at WHERE status IN (ANCHORED,PENDING_RECEIPT,TX_SUBMITTED) (LIMIT 200)"
+  ],
+  "db_writes": [],
+  "external_effects": [],
+  "evidence_effects": [
+    "reads evidence_events + evidence_batches anchor state"
+  ],
+  "chain_effects": [
+    "anchor entries carry tx_hash/block_number (downgraded honestly)"
+  ],
+  "idempotency": "yes — GET",
+  "concurrency": "na — sequential per-source queries",
+  "audit_operation_id": "no",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "no-param → {total:0, entries:[], sources:null} (ANOMALY confirmed); ?source=all → {total:40, sources:[operator_audit OK 40, evidence_event EMPTY 0, trust_event EMPTY 0, anchor EMPTY 0]}; ?source=operator_audit → total=40 sources len 1; ?domain=system&limit=3 (no source) → total 0"
+  }
+}

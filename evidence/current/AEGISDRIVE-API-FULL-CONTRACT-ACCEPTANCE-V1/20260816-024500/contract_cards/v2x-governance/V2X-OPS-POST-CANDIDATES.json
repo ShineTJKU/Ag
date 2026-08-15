@@ -1,0 +1,157 @@
+{
+  "api_id": "V2X-OPS-POST-CANDIDATES",
+  "method": "POST",
+  "path": "/api/v1/v2x/ops/candidates",
+  "service": "cloud-api-go",
+  "domain": "v2x-governance",
+  "description": "Ingest a V2X candidate into v2x_candidates; gated by RM2 typed authorization V2X_PUBLISH (fail-closed)",
+  "authentication": "JWT",
+  "authorization": "permission:v2x:manage",
+  "parameters": {
+    "path": [],
+    "query": [],
+    "headers": [],
+    "body": {
+      "fields": [
+        {
+          "name": "candidate_id",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "event_id",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "subject_id",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "vehicle_id",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "gateway_id",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "event_type",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "payload_hash",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "risk_level",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "threshold",
+          "type": "integer",
+          "required": false
+        },
+        {
+          "name": "expires_at",
+          "type": "string(RFC3339)",
+          "required": false
+        },
+        {
+          "name": "authorization_envelope",
+          "type": "object",
+          "required": false
+        }
+      ],
+      "notes": "service requires candidate_id+subject_id+event_type; threshold<=0 → 3; expires_at zero → now+60s; authorization_envelope is the signed RM2 envelope for V2X_PUBLISH (actor=gateway_id, resource=vehicle_id, domain v2x)"
+    }
+  },
+  "preconditions": [
+    "JWT with v2x:manage",
+    "typed authorization ALLOW for V2X_PUBLISH with valid signed RM2 envelope (KERI-valid identity + capability/eligibility)"
+  ],
+  "state_transitions": [
+    "v2x_candidates INSERT status=CANDIDATE_PENDING, support_count=0, node_count=0; evidence V2X_CANDIDATE_CREATED written"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "data.CandidateID"
+    ],
+    "notes": "CandidateDetail (PascalCase); INSERT IGNORE — duplicate candidate_id returns existing row (idempotent)"
+  },
+  "failure_status": [
+    {
+      "status": 503,
+      "codes": [
+        "BLOCKED"
+      ],
+      "notes": "typed authorization unavailable — nil/malformed envelope or authorization host failure (reason DEPENDENCY_UNAVAILABLE)"
+    },
+    {
+      "status": 403,
+      "codes": [
+        "DENY",
+        "FREEZE"
+      ],
+      "notes": "authorization decision denies (reason e.g. BINDING_INVALID, TRUST_BELOW_POLICY)"
+    },
+    {
+      "status": 400,
+      "codes": [
+        "VALIDATION_ERROR"
+      ],
+      "notes": "invalid body / missing required fields"
+    },
+    {
+      "status": 501,
+      "codes": [
+        "BACKEND_REQUIRED"
+      ],
+      "notes": "v2x ops service or candidate tables not configured"
+    },
+    {
+      "status": 500,
+      "codes": [
+        "INTERNAL_ERROR"
+      ],
+      "notes": "insert failure"
+    }
+  ],
+  "reason_codes": [
+    "DEPENDENCY_UNAVAILABLE",
+    "BINDING_INVALID",
+    "BINDING_STALE",
+    "TRUST_BELOW_POLICY",
+    "RISK_TOO_HIGH",
+    "POLICY_DENY",
+    "AUTH_SIGNATURE_INVALID"
+  ],
+  "db_reads": [
+    "v2x_candidates: candidate_id existence via INSERT IGNORE"
+  ],
+  "db_writes": [
+    "v2x_candidates: candidate_id, event_id, subject_id, vehicle_id, gateway_id, event_type, payload_hash, risk_level, status=CANDIDATE_PENDING, support_count=0, node_count=0, threshold, first_seen_at, last_seen_at, expires_at, created_at, updated_at",
+    "evidence_events: V2X_CANDIDATE_CREATED (via production EvidenceWriter)"
+  ],
+  "external_effects": [
+    "authorization_decisions persisted by AuthorityRuntime during gate"
+  ],
+  "evidence_effects": [
+    "evidence_events row V2X_CANDIDATE_CREATED"
+  ],
+  "chain_effects": [],
+  "idempotency": "yes — INSERT IGNORE keyed on candidate_id UNIQUE",
+  "concurrency": "insert is atomic; no FOR UPDATE needed for ingest",
+  "audit_operation_id": "no (operator audit not written by ingest; authorization decision keyed by envelope operation_id)",
+  "verified_by_probe": {
+    "status": 503,
+    "notes": "without authorization_envelope → 503 BLOCKED reason DEPENDENCY_UNAVAILABLE 'typed authorization is unavailable (fail-closed)'; no candidate row created. Success path (valid signed envelope) not probed live — requires full KERI identity + capability setup (covered by integration tests); code path read: gate runs BEFORE insert"
+  }
+}

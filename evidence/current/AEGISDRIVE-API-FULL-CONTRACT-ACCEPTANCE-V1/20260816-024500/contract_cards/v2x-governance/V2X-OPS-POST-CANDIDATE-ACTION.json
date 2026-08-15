@@ -1,0 +1,157 @@
+{
+  "api_id": "V2X-OPS-POST-CANDIDATE-ACTION",
+  "method": "POST",
+  "path": "/api/v1/v2x/ops/candidates/{candidate_id}/action",
+  "service": "cloud-api-go",
+  "domain": "v2x-governance",
+  "description": "Admin actions on a candidate: MARK_TRUSTED/MARK_REJECTED (RM2 V2X_CONFIRM-gated final decision), CLEAR_EXPIRED (confirm=true), MARK_RISK (audit only), EXPORT_EVIDENCE",
+  "authentication": "JWT",
+  "authorization": "permission:v2x:manage",
+  "parameters": {
+    "path": [
+      {
+        "name": "candidate_id",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "query": [],
+    "headers": [],
+    "body": {
+      "fields": [
+        {
+          "name": "action",
+          "type": "string",
+          "required": true,
+          "enum": [
+            "MARK_TRUSTED",
+            "MARK_REJECTED",
+            "CLEAR_EXPIRED",
+            "MARK_RISK",
+            "EXPORT_EVIDENCE"
+          ]
+        },
+        {
+          "name": "decision_reason",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "confirm",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "authorization_envelope",
+          "type": "object",
+          "required": false
+        }
+      ],
+      "notes": "MARK_TRUSTED/MARK_REJECTED require signed RM2 envelope for V2X_CONFIRM (actor=candidate.gateway_id, resource=candidate.vehicle_id, domain v2x); CLEAR_EXPIRED requires confirm=true; MARK_RISK/EXPORT_EVIDENCE are read-only-ish"
+    }
+  },
+  "preconditions": [
+    "JWT with v2x:manage",
+    "MARK_TRUSTED/MARK_REJECTED: candidate has gateway_id+vehicle_id; typed authorization ALLOW for V2X_CONFIRM"
+  ],
+  "state_transitions": [
+    "MARK_TRUSTED: v2x_candidates status THRESHOLD_REACHED/CANDIDATE_PENDING → TRUSTED, decision=TRUSTED, decision_reason, decided_at; trust_events V2X_CANDIDATE_TRUSTED (single semantic writer, best-effort); evidence V2X_CANDIDATE_TRUSTED written back to candidate.evidence_id; reputation +0.5 (idempotency_key v2x-candidate-{id}-TRUSTED); operation V2X_FINAL_DECISION → Authorized → Executed",
+    "MARK_REJECTED: → REJECTED; trust_events V2X_CANDIDATE_REJECTED; evidence; reputation -2.0 (or -15.0 for severe reason codes spoofing/replay/false_report/misbehavior); operation → Denied → Executed",
+    "CLEAR_EXPIRED: UPDATE v2x_candidates status=EXPIRED WHERE status IN (CANDIDATE_PENDING,THRESHOLD_REACHED) AND expires_at < NOW()",
+    "MARK_RISK: no DB mutation (returns detail + audit only — does NOT persist risk_level despite comment)",
+    "EXPORT_EVIDENCE: read-only, returns candidate.evidence_id + anchor_status"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "data"
+    ],
+    "notes": "MARK_TRUSTED/REJECTED/MARK_RISK → CandidateDetail (PascalCase); CLEAR_EXPIRED → {action, expired:n}; EXPORT_EVIDENCE → {candidate_id, evidence_id, anchor_status}"
+  },
+  "failure_status": [
+    {
+      "status": 400,
+      "codes": [
+        "VALIDATION_ERROR"
+      ],
+      "notes": "action not in enum; invalid JSON body"
+    },
+    {
+      "status": 400,
+      "codes": [
+        "CONFIRMATION_REQUIRED"
+      ],
+      "notes": "CLEAR_EXPIRED without confirm=true"
+    },
+    {
+      "status": 503,
+      "codes": [
+        "BLOCKED"
+      ],
+      "notes": "V2X_CONFIRM gate unavailable (no envelope / candidate unresolvable / authorization host down) reason DEPENDENCY_UNAVAILABLE"
+    },
+    {
+      "status": 403,
+      "codes": [
+        "DENY",
+        "FREEZE"
+      ],
+      "notes": "typed authorization denies"
+    },
+    {
+      "status": 409,
+      "codes": [
+        "CONFLICT"
+      ],
+      "notes": "candidate already decided / not in THRESHOLD_REACHED|CANDIDATE_PENDING (ErrConflict)"
+    },
+    {
+      "status": 404,
+      "codes": [
+        "NOT_FOUND"
+      ],
+      "notes": "candidate missing"
+    },
+    {
+      "status": 501,
+      "codes": [
+        "BACKEND_REQUIRED"
+      ]
+    },
+    {
+      "status": 500,
+      "codes": [
+        "INTERNAL_ERROR"
+      ]
+    }
+  ],
+  "reason_codes": [
+    "DEPENDENCY_UNAVAILABLE",
+    "POLICY_DENY",
+    "BINDING_INVALID",
+    "TRUST_BELOW_POLICY"
+  ],
+  "db_reads": [
+    "v2x_candidates: detail incl. gateway_id/vehicle_id/status/operation_id"
+  ],
+  "db_writes": [
+    "v2x_candidates: status, decision, decision_reason, decided_at, updated_at, evidence_id, operation_id",
+    "trust_events: V2X_CANDIDATE_TRUSTED/REJECTED (via trusteventsvc.Post — single semantic writer)",
+    "evidence_events: V2X_CANDIDATE_TRUSTED/REJECTED",
+    "entity_reputation + reputation_events: via reputationsvc.ApplyReputationEvent",
+    "operator_audit_logs: v2x.candidate.trusted/rejected/clear_expired/mark_risk",
+    "operations: V2X_FINAL_DECISION lifecycle"
+  ],
+  "external_effects": [],
+  "evidence_effects": [
+    "evidence_events rows for final decisions"
+  ],
+  "chain_effects": [],
+  "idempotency": "partial — re-decision returns 409 STATE_CONFLICT (already decided); CLEAR_EXPIRED idempotent (only touches non-terminal expired rows); reputation delta idempotent via idempotency_key; operation_id reused (bound once at first final decision)",
+  "concurrency": "EvaluateCandidate does NOT lock the row (read-then-update — concurrent decisions could race, last write wins); AddSupport uses FOR UPDATE",
+  "audit_operation_id": "yes — V2X_FINAL_DECISION operation created/persisted on first final decision, transitions Authorizing→(Authorized|Denied)→Executed",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "MARK_RISK → 200 detail + audit; EXPORT_EVIDENCE → 200 {candidate_id, evidence_id:'', anchor_status:''}; CLEAR_EXPIRED without confirm → 400 CONFIRMATION_REQUIRED; with confirm=true → 200 {action, expired:0}; MARK_TRUSTED without envelope → 503 BLOCKED DEPENDENCY_UNAVAILABLE (fail-closed); BOGUS action → 400 VALIDATION_ERROR with enum message"
+  }
+}

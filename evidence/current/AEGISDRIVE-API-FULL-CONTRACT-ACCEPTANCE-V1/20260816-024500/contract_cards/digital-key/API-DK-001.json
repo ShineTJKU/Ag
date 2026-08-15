@@ -1,0 +1,80 @@
+{
+  "api_id": "API-DK-001",
+  "method": "GET",
+  "path": "/api/v1/digital-key/status",
+  "service": "cloud-api-go",
+  "domain": "digital-key",
+  "description": "Digital Key domain status aggregate (grants/bindings/leases/revocations + summary counts) from the REAL DK authority tables (PRE-CPDL-DKSTATUS-10).",
+  "authentication": "JWT",
+  "authorization": "permission:digital-key:read",
+  "parameters": {
+    "path": [],
+    "query": [],
+    "headers": [],
+    "body": {
+      "fields": [],
+      "notes": "no body"
+    }
+  },
+  "preconditions": [
+    "Valid JWT with digital-key:read"
+  ],
+  "state_transitions": [
+    "none (read-only)"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "data.status",
+      "data.grants",
+      "data.bindings",
+      "data.leases",
+      "data.revocations",
+      "data.summary"
+    ],
+    "notes": "status EMPTY|PARTIAL; grants[] from digital_key_grants (grant_id, request_id, vehicle_id, gateway_id, status, valid_from, valid_until, revoked_at, revoke_reason, evidence_id, anchor_status) LIMIT 100; bindings[] from vehicle_gateway_bindings; leases[] from offline_dk_leases (lease_id, vehicle_id, gateway_id, status, validity_start, validity_end, created_at, updated_at); revocations[] from operator_audit_logs WHERE action LIKE '%revok%' OR '%authorization%'; summary{authorized,revoked,expired,bindings} — each grant in exactly one bucket (REVOKED/revoked_at set → revoked; EXPIRED/past valid_until → expired; else authorized)"
+  },
+  "failure_status": [
+    {
+      "status": 500,
+      "codes": [
+        "INTERNAL_ERROR"
+      ],
+      "notes": "any of the 4 SELECT queries fails (errors surfaced, never silent empty — Wave-A A01 DK-F11)"
+    },
+    {
+      "status": 401,
+      "codes": [
+        "UNAUTHORIZED"
+      ],
+      "notes": "missing/invalid JWT (middleware)"
+    },
+    {
+      "status": 403,
+      "codes": [
+        "FORBIDDEN"
+      ],
+      "notes": "missing digital-key:read (middleware)"
+    }
+  ],
+  "reason_codes": [
+    "INTERNAL_ERROR"
+  ],
+  "db_reads": [
+    "digital_key_grants: grant_id, request_id, vehicle_id, gateway_id, status, valid_from, valid_until, revoked_at, revoke_reason, evidence_id, anchor_status (ORDER BY created_at DESC LIMIT 100)",
+    "vehicle_gateway_bindings: id, vehicle_id, gateway_id, bound_at (ORDER BY bound_at DESC LIMIT 100)",
+    "operator_audit_logs: action, target_type, target_id, reason, created_at (WHERE action LIKE '%revok%' OR '%authorization%' LIMIT 100)",
+    "offline_dk_leases: lease_id, vehicle_id, gateway_id, status, validity_start, validity_end, created_at, updated_at (LIMIT 100)"
+  ],
+  "db_writes": [],
+  "external_effects": [],
+  "evidence_effects": [],
+  "chain_effects": [],
+  "idempotency": "yes — GET",
+  "concurrency": "na — independent paged reads (LIMIT 100 each)",
+  "audit_operation_id": "no",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "200 {status:PARTIAL, grants:[1 REVOKED grant from ACC1 fixture], leases:[1 REVOKED offline_dk_leases row], revocations:[10 operator_audit rows], bindings:[7], summary:{authorized:0,revoked:1,expired:0,bindings:7}}. Empty DB earlier returned status EMPTY with empty arrays."
+  }
+}

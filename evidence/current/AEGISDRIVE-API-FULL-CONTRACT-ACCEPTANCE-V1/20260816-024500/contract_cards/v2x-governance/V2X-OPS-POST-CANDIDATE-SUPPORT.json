@@ -1,0 +1,125 @@
+{
+  "api_id": "V2X-OPS-POST-CANDIDATE-SUPPORT",
+  "method": "POST",
+  "path": "/api/v1/v2x/ops/candidates/{candidate_id}/support",
+  "service": "cloud-api-go",
+  "domain": "v2x-governance",
+  "description": "Add a supporter vote to a candidate; single-transaction with FOR UPDATE; idempotent per source_id",
+  "authentication": "JWT",
+  "authorization": "permission:v2x:manage",
+  "parameters": {
+    "path": [
+      {
+        "name": "candidate_id",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "query": [],
+    "headers": [],
+    "body": {
+      "fields": [
+        {
+          "name": "source_id",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "vehicle_id",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "gateway_id",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "support_type",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "payload_hash",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "signature_status",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "reputation_snapshot",
+          "type": "number",
+          "required": false
+        }
+      ],
+      "notes": "service requires candidate_id + source_id; support_type e.g. WITNESS"
+    }
+  },
+  "preconditions": [
+    "JWT with v2x:manage",
+    "candidate exists"
+  ],
+  "state_transitions": [
+    "tx: SELECT candidate FOR UPDATE → INSERT IGNORE v2x_candidate_supports (UNIQUE candidate_id+source_id) → UPDATE v2x_candidates support_count+1, node_count=support_count, last_seen_at, status CANDIDATE_PENDING→THRESHOLD_REACHED when support_count>=threshold → COMMIT; then evidence V2X_CANDIDATE_SUPPORTED"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "data"
+    ],
+    "notes": "CandidateDetail (PascalCase) with incremented SupportCount; duplicate source_id → 200 with unchanged state (idempotent no-op)"
+  },
+  "failure_status": [
+    {
+      "status": 400,
+      "codes": [
+        "VALIDATION_ERROR"
+      ],
+      "notes": "missing candidate_id/source_id or invalid body"
+    },
+    {
+      "status": 404,
+      "codes": [
+        "NOT_FOUND"
+      ],
+      "notes": "candidate not found"
+    },
+    {
+      "status": 501,
+      "codes": [
+        "BACKEND_REQUIRED"
+      ]
+    },
+    {
+      "status": 500,
+      "codes": [
+        "INTERNAL_ERROR"
+      ],
+      "notes": "tx/insert/update failure"
+    }
+  ],
+  "reason_codes": [],
+  "db_reads": [
+    "v2x_candidates: status, subject_id, support_count, threshold, expires_at (FOR UPDATE)"
+  ],
+  "db_writes": [
+    "v2x_candidate_supports: support_id, candidate_id, source_id, vehicle_id, gateway_id, support_type, payload_hash, signature_status, reputation_snapshot, created_at (INSERT IGNORE)",
+    "v2x_candidates: support_count, node_count, last_seen_at, status, updated_at",
+    "evidence_events: V2X_CANDIDATE_SUPPORTED (post-commit)"
+  ],
+  "external_effects": [],
+  "evidence_effects": [
+    "evidence_events row V2X_CANDIDATE_SUPPORTED"
+  ],
+  "chain_effects": [],
+  "idempotency": "yes — UNIQUE(candidate_id, source_id) with INSERT IGNORE; duplicate returns current detail without increment",
+  "concurrency": "SELECT ... FOR UPDATE serializes concurrent supports on the same candidate (R6 non-atomic update addressed)",
+  "audit_operation_id": "no (support votes never create operations)",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "support from new source → 200 SupportCount 3→4; same source_id repeated → 200 SupportCount stays 4 (idempotent); ghost candidate → 404 NOT_FOUND"
+  }
+}

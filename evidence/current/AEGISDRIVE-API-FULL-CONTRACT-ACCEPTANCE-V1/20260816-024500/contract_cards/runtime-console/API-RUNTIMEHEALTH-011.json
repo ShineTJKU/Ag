@@ -1,0 +1,56 @@
+{
+  "api_id": "API-RUNTIMEHEALTH-011",
+  "method": "GET",
+  "path": "/api/v1/chain/metrics/summary",
+  "service": "cloud-api-go",
+  "domain": "runtime-console",
+  "description": "Chain metrics summary (avg block time, blocks, peers, validators, gas price); delegates to GetBesuMetricsSummary.",
+  "authentication": "NONE",
+  "authorization": "none",
+  "parameters": {
+    "path": [],
+    "query": [],
+    "headers": [],
+    "body": {
+      "fields": [],
+      "notes": "no parameters"
+    }
+  },
+  "preconditions": [
+    "ChainRegistry non-nil for connected=true path"
+  ],
+  "state_transitions": [
+    "none (read-only)"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "data.connected",
+      "data.avg_block_time",
+      "data.total_blocks",
+      "data.total_tx",
+      "data.peer_count",
+      "data.validator_count",
+      "data.avg_gas_price"
+    ],
+    "notes": "registry nil → 200 {connected:false}"
+  },
+  "failure_status": [],
+  "reason_codes": [],
+  "db_reads": [],
+  "db_writes": [],
+  "external_effects": [
+    "Besu RPC: eth_blockNumber, net_peerCount, eth_gasPrice, eth_getBlockByNumber (latest + up to 20 prior blocks), eth_getQBFTValidators"
+  ],
+  "evidence_effects": [],
+  "chain_effects": [
+    "aggregate chain metrics; avg_block_time from last ≤20 blocks, diffs >5min ignored; fallback default 2.0"
+  ],
+  "idempotency": "yes — GET; values drift with chain state",
+  "concurrency": "na — sequential RPC calls in handler",
+  "audit_operation_id": "no",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "connected=true avg_block_time=2 total_blocks=11389 total_tx=11389 (ANOMALY: total_tx mirrors total_blocks — block count mislabeled as tx count) peer_count=4 validator_count=4 avg_gas_price=7"
+  }
+}

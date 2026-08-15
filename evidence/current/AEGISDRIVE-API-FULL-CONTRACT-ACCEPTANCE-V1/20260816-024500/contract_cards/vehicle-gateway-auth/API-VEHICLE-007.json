@@ -1,0 +1,79 @@
+{
+  "service": "cloud-api-go",
+  "domain": "vehicle-gateway-auth",
+  "api_id": "API-VEHICLE-007",
+  "method": "GET",
+  "path": "/api/v1/fleet/status",
+  "description": "Aggregated fleet status: totals, availability derived from bindings, OTA success rate.",
+  "authentication": "JWT",
+  "authorization": "permission:fleet:read",
+  "parameters": {
+    "path": [],
+    "query": [],
+    "headers": [],
+    "body": {
+      "fields": [],
+      "notes": "no body"
+    }
+  },
+  "preconditions": [
+    "JWT with fleet:read"
+  ],
+  "state_transitions": [
+    "None"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "data.total_vehicles",
+      "data.online_vehicles",
+      "data.offline_vehicles",
+      "data.total_gateways",
+      "data.online_gateways",
+      "data.high_risk_vehicles",
+      "data.ota_pending",
+      "data.ota_received",
+      "data.ota_success_rate",
+      "data.status"
+    ],
+    "notes": "BINDING CARD-03: online_vehicles = COUNT(DISTINCT vehicle_id) FROM vehicle_gateway_bindings WHERE status IN ('BOUND','ACTIVE') — availability derived from the binding lifecycle, NOT from vehicles.status. ota_success_rate=100.0 when no attempts; status always OPERATIONAL"
+  },
+  "failure_status": [
+    {
+      "status": 401,
+      "codes": [
+        "UNAUTHORIZED"
+      ]
+    },
+    {
+      "status": 403,
+      "codes": [
+        "FORBIDDEN"
+      ]
+    },
+    {
+      "status": 500,
+      "codes": [
+        "INTERNAL_ERROR"
+      ],
+      "notes": "count query failures (errors ignored -> zeroed fields)"
+    }
+  ],
+  "reason_codes": [],
+  "db_reads": [
+    "vehicles: COUNT(*), COUNT(risk_level='HIGH'), COUNT(ota_status='PENDING'), COUNT('RECEIVED'), COUNT(ota_status IN RECEIVED,COMPLETED), COUNT(ota_status='FAILED')",
+    "vehicle_gateway_bindings: COUNT(DISTINCT vehicle_id) status IN (BOUND,ACTIVE)",
+    "gateways: COUNT(*), COUNT(online_status='ONLINE')"
+  ],
+  "db_writes": [],
+  "external_effects": [],
+  "evidence_effects": [],
+  "chain_effects": [],
+  "idempotency": "na",
+  "concurrency": "na",
+  "audit_operation_id": "no",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "200 {\"total_vehicles\":11,\"online_vehicles\":2,\"offline_vehicles\":9,\"total_gateways\":6,\"online_gateways\":1,\"high_risk_vehicles\":0,\"ota_pending\":0,\"ota_received\":0,\"ota_success_rate\":100,\"status\":\"OPERATIONAL\"}. online_vehicles 2 = distinct bound vehicles — semantics match the code (binding-derived availability)."
+  }
+}

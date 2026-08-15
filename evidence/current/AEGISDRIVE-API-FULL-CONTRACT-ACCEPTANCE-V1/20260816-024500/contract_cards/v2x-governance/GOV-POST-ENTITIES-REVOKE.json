@@ -1,0 +1,99 @@
+{
+  "api_id": "GOV-POST-ENTITIES-REVOKE",
+  "method": "POST",
+  "path": "/api/v1/governance/entities/{id}/revoke",
+  "service": "cloud-api-go",
+  "domain": "v2x-governance",
+  "description": "Revoke a governance entity: vehicle → its gateway bindings REVOKED (vehicle NOT decommissioned); gateway → gateways.status REVOKED; on-chain revoke",
+  "authentication": "JWT",
+  "authorization": "permission:governance:write",
+  "parameters": {
+    "path": [
+      {
+        "name": "id",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "query": [],
+    "headers": [],
+    "body": {
+      "fields": [
+        {
+          "name": "reason",
+          "type": "string",
+          "required": false
+        }
+      ],
+      "notes": "default 'manual revocation'"
+    }
+  },
+  "preconditions": [
+    "JWT with governance:write",
+    "entity exists in vehicles or gateways",
+    "operation ledger available when wired"
+  ],
+  "state_transitions": [
+    "operation GOV_REVOKE_ENTITY created → tx: vehicle branch UPDATE vehicle_gateway_bindings status=REVOKED, revoked_at, updated_at (WHERE status NOT IN ('REVOKED')) OR gateway branch UPDATE gateways status=REVOKED + audit entity.revoked REQUESTED → COMMIT → on-chain RevokeEntity → MarkChainResult; OWNER DEC-06: vehicles.status is NEVER changed (REGISTERED≠REVOKED; decommission only via DecommissionVehicle)"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "data.entity_id",
+      "data.status",
+      "data.on_chain_status",
+      "data.tx_hash"
+    ],
+    "notes": "status='revoked'; on_chain_status ∈ skipped|failed|reverted|anchored (chain failure is non-fatal)"
+  },
+  "failure_status": [
+    {
+      "status": 400,
+      "codes": [
+        "VALIDATION_ERROR"
+      ],
+      "notes": "empty id"
+    },
+    {
+      "status": 404,
+      "codes": [
+        "NOT_FOUND"
+      ],
+      "notes": "entity not found in vehicles AND gateways"
+    },
+    {
+      "status": 500,
+      "codes": [
+        "INTERNAL_ERROR",
+        "AUDIT_WRITE_FAILED",
+        "OPERATION_LEDGER_FAILED"
+      ],
+      "notes": "tx/commit/audit/operation failures"
+    }
+  ],
+  "reason_codes": [],
+  "db_reads": [
+    "vehicles: COUNT(*) WHERE vehicle_id",
+    "gateways: COUNT(*) WHERE gateway_id"
+  ],
+  "db_writes": [
+    "vehicle_gateway_bindings: status=REVOKED, revoked_at, updated_at (vehicle branch)",
+    "gateways: status=REVOKED (gateway branch)",
+    "operator_audit_logs: entity.revoked (REQUESTED → SUCCEEDED/FAILED with on_chain suffix)",
+    "operations: GOV_REVOKE_ENTITY"
+  ],
+  "external_effects": [
+    "Besu EntityIdentityRegistry.revokeEntity tx"
+  ],
+  "evidence_effects": [],
+  "chain_effects": [
+    "on-chain entity revoke"
+  ],
+  "idempotency": "no — second revoke returns 200 again (still 'revoked'; binding UPDATE matches 0 rows and is silent; chain revoke re-attempted)",
+  "concurrency": "single tx; chain out of band",
+  "audit_operation_id": "yes — GOV_REVOKE_ENTITY operation + operator_audit_logs row",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "vehicle ACC1-VEH-0001 revoke → 200 status revoked on_chain_status='reverted'; vehicles.status stayed ACTIVE (DEC-06 confirmed — no auto-decommission); binding 900001 became REVOKED; second revoke → 200 again (idempotent-ish, chain reverted); gateway ACC1-GW-0001 revoke → 200 (gateways.status REVOKED); ghost → 404; ANOMALY: audit request_path hardcoded '/api/v1/governance/revoke' (actual route /api/v1/governance/entities/{id}/revoke)"
+  }
+}

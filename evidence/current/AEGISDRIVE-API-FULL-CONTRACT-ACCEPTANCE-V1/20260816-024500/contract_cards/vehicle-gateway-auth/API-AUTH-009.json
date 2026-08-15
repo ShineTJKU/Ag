@@ -1,0 +1,70 @@
+{
+  "service": "cloud-api-go",
+  "domain": "vehicle-gateway-auth",
+  "api_id": "API-AUTH-009",
+  "method": "GET",
+  "path": "/api/v1/auth/permissions",
+  "description": "Lists all permission codes (RBAC metadata) — user:manage required since A04.",
+  "authentication": "JWT",
+  "authorization": "permission:user:manage",
+  "parameters": {
+    "path": [],
+    "query": [],
+    "headers": [],
+    "body": {
+      "fields": [],
+      "notes": "no body"
+    }
+  },
+  "preconditions": [
+    "JWT with user:manage"
+  ],
+  "state_transitions": [
+    "None"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "data[].id",
+      "data[].permission_code",
+      "data[].description"
+    ],
+    "notes": "description = COALESCE(scope,''); ordered by id ASC"
+  },
+  "failure_status": [
+    {
+      "status": 401,
+      "codes": [
+        "UNAUTHORIZED"
+      ]
+    },
+    {
+      "status": 403,
+      "codes": [
+        "FORBIDDEN"
+      ],
+      "notes": "lacks user:manage"
+    },
+    {
+      "status": 500,
+      "codes": [
+        "INTERNAL_ERROR"
+      ]
+    }
+  ],
+  "reason_codes": [],
+  "db_reads": [
+    "permissions: id, permission_code, COALESCE(scope,'') ORDER BY id"
+  ],
+  "db_writes": [],
+  "external_effects": [],
+  "evidence_effects": [],
+  "chain_effects": [],
+  "idempotency": "na",
+  "concurrency": "na",
+  "audit_operation_id": "no",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "admin -> 200 with 23 permission rows (ota:upload ... v2x:read). Zero-permission user -> 403 FORBIDDEN."
+  }
+}

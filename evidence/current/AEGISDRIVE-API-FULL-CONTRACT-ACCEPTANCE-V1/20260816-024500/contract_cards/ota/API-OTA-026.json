@@ -1,0 +1,62 @@
+{
+  "api_id": "API-OTA-026",
+  "method": "POST",
+  "path": "/api/v1/ota/campaigns/{campaignId}/pause",
+  "service": "cloud-api-go",
+  "domain": "ota",
+  "description": "Pause a campaign (legacy endpoint: DIRECT status UPDATE, bypassing the canonical otacampaignsvc.Transition).",
+  "authentication": "JWT",
+  "authorization": "permission:ota:manage",
+  "parameters": {
+    "path": [
+      {
+        "name": "campaignId",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "query": [],
+    "headers": [],
+    "body": {
+      "fields": [],
+      "notes": "no body"
+    }
+  },
+  "preconditions": [],
+  "state_transitions": [
+    "ota_campaigns.status -> 'PAUSED' via direct UPDATE (works from ANY state, incl. DRAFT); operator audit campaign.paused"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "campaign_id",
+      "status"
+    ],
+    "notes": "status='PAUSED'"
+  },
+  "failure_status": [
+    {
+      "status": 500,
+      "codes": [
+        "INTERNAL_ERROR"
+      ],
+      "notes": "UPDATE failure (e.g. check constraint violation)"
+    }
+  ],
+  "reason_codes": [],
+  "db_reads": [],
+  "db_writes": [
+    "ota_campaigns: UPDATE status='PAUSED' WHERE campaign_id (direct — no state validation)",
+    "operator_audit_logs: INSERT campaign.paused"
+  ],
+  "external_effects": [],
+  "evidence_effects": [],
+  "chain_effects": [],
+  "idempotency": "yes (effectively) — unconditional UPDATE",
+  "concurrency": "na",
+  "audit_operation_id": "no",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "POST pause CAMP-1786819686 (RUNNING) -> 200 {status:PAUSED}; GET confirmed PAUSED. ANOMALY: the handler writes status directly instead of going through otacampaignsvc.Transition — contradicts BINDING CARD-04 'single transition owner' (the /actions PAUSE endpoint DOES use Transition; this legacy endpoint does not)."
+  }
+}

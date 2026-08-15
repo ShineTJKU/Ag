@@ -1,0 +1,85 @@
+{
+  "api_id": "API-DK-003",
+  "method": "GET",
+  "path": "/api/v1/digital-key/authorizations",
+  "service": "cloud-api-go",
+  "domain": "digital-key",
+  "description": "List server-authoritative Digital Key authorizations, optionally filtered by vehicle_id / status.",
+  "authentication": "JWT",
+  "authorization": "permission:digital-key:read",
+  "parameters": {
+    "path": [],
+    "query": [
+      {
+        "name": "vehicle_id",
+        "type": "string",
+        "required": false,
+        "notes": "exact match filter"
+      },
+      {
+        "name": "status",
+        "type": "string",
+        "required": false,
+        "notes": "exact match filter (e.g. ACTIVE, REVOKED)"
+      }
+    ],
+    "headers": [],
+    "body": {
+      "fields": [],
+      "notes": "no body"
+    }
+  },
+  "preconditions": [
+    "Valid JWT with digital-key:read"
+  ],
+  "state_transitions": [
+    "none (read-only)"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "data"
+    ],
+    "notes": "data is a JSON ARRAY (not {items}); each entry {authorization_id, key_id, subject_id, vehicle_id, gateway_id, status, scopes(string[] parsed from comma-joined), revoked(bool), created_at, updated_at} + optional valid_from/valid_until/revoked_at/revoked_reason (RFC3339) when set. ORDER BY created_at DESC LIMIT 200. Scan errors are silently skipped (continue)."
+  },
+  "failure_status": [
+    {
+      "status": 500,
+      "codes": [
+        "INTERNAL_ERROR"
+      ],
+      "notes": "query failure"
+    },
+    {
+      "status": 401,
+      "codes": [
+        "UNAUTHORIZED"
+      ],
+      "notes": "middleware"
+    },
+    {
+      "status": 403,
+      "codes": [
+        "FORBIDDEN"
+      ],
+      "notes": "missing digital-key:read"
+    }
+  ],
+  "reason_codes": [
+    "INTERNAL_ERROR"
+  ],
+  "db_reads": [
+    "digital_key_authorizations: authorization_id, key_id, subject_id, vehicle_id, gateway_id, status, scopes, valid_from, valid_until, revoked, revoked_at, revoked_reason, created_at, updated_at (WHERE vehicle_id=? / status=?; ORDER BY created_at DESC LIMIT 200)"
+  ],
+  "db_writes": [],
+  "external_effects": [],
+  "evidence_effects": [],
+  "chain_effects": [],
+  "idempotency": "yes — GET",
+  "concurrency": "na — single read",
+  "audit_operation_id": "no",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "200 array with ACC1-K1 {status:REVOKED, revoked:true} and ACC1-K2 {status:ACTIVE, revoked:false}; ?vehicle_id=ACC1-V1 returns both; ?status=ACTIVE returned 1 row (pre-create). Empty DB earlier returned []."
+  }
+}

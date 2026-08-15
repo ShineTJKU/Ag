@@ -1,0 +1,66 @@
+{
+  "api_id": "API-OPERATIONS-003",
+  "method": "GET",
+  "path": "/api/v1/reports/runs",
+  "service": "cloud-api-go",
+  "domain": "runtime-console",
+  "description": "Test-run summaries derived from reports/test-runs/**/summary.json files.",
+  "authentication": "JWT",
+  "authorization": "permission:audit:read",
+  "parameters": {
+    "path": [],
+    "query": [],
+    "headers": [],
+    "body": {
+      "fields": [],
+      "notes": "no parameters"
+    }
+  },
+  "preconditions": [
+    "Valid JWT with audit:read",
+    "test-run directories with summary.json exist on the process filesystem"
+  ],
+  "state_transitions": [
+    "none (read-only filesystem scan)"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "data.status",
+      "data.runs",
+      "data.source_dirs"
+    ],
+    "notes": "status EMPTY|PASS|FAIL|PARTIAL derived from runs; runs[] {name,status,checks,passed,failed,partial,skipped,report_path,evidence_path}; scans reports/test-runs + ReportsDir variants; missing dirs silently skipped"
+  },
+  "failure_status": [
+    {
+      "status": 401,
+      "codes": [
+        "UNAUTHORIZED"
+      ],
+      "notes": "middleware"
+    },
+    {
+      "status": 403,
+      "codes": [
+        "FORBIDDEN"
+      ],
+      "notes": "missing audit:read"
+    }
+  ],
+  "reason_codes": [],
+  "db_reads": [],
+  "db_writes": [],
+  "external_effects": [
+    "filesystem: read reports/test-runs/<run>/summary.json (+ summary.md / evidence_records.json paths in output)"
+  ],
+  "evidence_effects": [],
+  "chain_effects": [],
+  "idempotency": "yes — GET",
+  "concurrency": "na",
+  "audit_operation_id": "no",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "status=EMPTY runs=[] source_dirs=[] — no reports/test-runs directory inside the acceptance container (ANOMALY: endpoint effectively empty in this deployment)"
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "service": "cloud-api-go",
+  "domain": "vehicle-gateway-auth",
+  "api_id": "API-VEHICLE-003",
+  "method": "GET",
+  "path": "/api/v1/fleet/gateways",
+  "description": "List all enrolled gateways ordered by created_at DESC.",
+  "authentication": "JWT",
+  "authorization": "permission:fleet:read",
+  "parameters": {
+    "path": [],
+    "query": [],
+    "headers": [],
+    "body": {
+      "fields": [],
+      "notes": "no body"
+    }
+  },
+  "preconditions": [
+    "JWT with fleet:read"
+  ],
+  "state_transitions": [
+    "None"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "data[].id",
+      "data[].gateway_id",
+      "data[].vehicle_id",
+      "data[].ip_address",
+      "data[].online_status",
+      "data[].trust_status",
+      "data[].software_version",
+      "data[].risk_level",
+      "data[].last_seen_at",
+      "data[].enrollment_token",
+      "data[].runtime_status",
+      "data[].runtime_instance_id",
+      "data[].status",
+      "data[].created_at",
+      "data[].updated_at"
+    ],
+    "notes": "exposes enrollment_token column — empty/NULL in current data but would leak the column value if ever populated; no status filter (REVOKED gateways included)"
+  },
+  "failure_status": [
+    {
+      "status": 401,
+      "codes": [
+        "UNAUTHORIZED"
+      ]
+    },
+    {
+      "status": 403,
+      "codes": [
+        "FORBIDDEN"
+      ]
+    },
+    {
+      "status": 500,
+      "codes": [
+        "INTERNAL_ERROR"
+      ]
+    }
+  ],
+  "reason_codes": [],
+  "db_reads": [
+    "gateways: id, gateway_id, vehicle_id, ip_address, online_status, trust_status, software_version, risk_level, last_seen_at, enrollment_token, runtime_status, runtime_instance_id, status, created_at, updated_at ORDER BY created_at DESC"
+  ],
+  "db_writes": [],
+  "external_effects": [],
+  "evidence_effects": [],
+  "chain_effects": [],
+  "idempotency": "na",
+  "concurrency": "na",
+  "audit_operation_id": "no",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "200 with 6 gateways incl ACC1-gw102 (status ACTIVE, trust VERIFIED, online ONLINE after heartbeat) and ACC1-GW-0001 (status REVOKED — shows all statuses are listed). enrollment_token field present but empty string."
+  }
+}

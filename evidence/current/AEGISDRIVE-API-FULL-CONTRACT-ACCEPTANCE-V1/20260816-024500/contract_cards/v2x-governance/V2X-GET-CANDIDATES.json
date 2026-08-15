@@ -1,0 +1,74 @@
+{
+  "api_id": "V2X-GET-CANDIDATES",
+  "method": "GET",
+  "path": "/api/v1/v2x/candidates",
+  "service": "cloud-api-go",
+  "domain": "v2x-governance",
+  "description": "List V2X candidate pool derived from evidence_events (v2x/hazard event types) with cleared_at in-memory filter",
+  "authentication": "JWT",
+  "authorization": "permission:v2x:read",
+  "parameters": {
+    "path": [],
+    "query": [],
+    "headers": [],
+    "body": {
+      "fields": [],
+      "notes": "none"
+    }
+  },
+  "preconditions": [
+    "JWT with v2x:read",
+    "evidence_events table readable"
+  ],
+  "state_transitions": [
+    "none (read-only)",
+    "reads package-level v2xClearedAt marker set by POST /v2x/candidates/clear"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "data.status",
+      "data.candidates",
+      "data.support_count",
+      "data.node_count",
+      "data.threshold",
+      "data.cleared_at"
+    ],
+    "notes": "status=EMPTY|PARTIAL; candidates null when never cleared, [] after a clear; node_count = gateway count (min 3); candidate fields candidate_id/event_type/support_count/node_count/threshold/status/sources/last_seen_at"
+  },
+  "failure_status": [
+    {
+      "status": 500,
+      "codes": [
+        "V2X_QUERY_FAILED"
+      ],
+      "notes": "evidence_events query failed"
+    },
+    {
+      "status": 500,
+      "codes": [
+        "V2X_SCAN_FAILED"
+      ],
+      "notes": "row scan failed"
+    }
+  ],
+  "reason_codes": [
+    "V2X_QUERY_FAILED",
+    "V2X_SCAN_FAILED"
+  ],
+  "db_reads": [
+    "evidence_events: evidence_id, event_type, data, payload_json, created_at (WHERE LOWER(event_type) LIKE '%v2x%' OR '%hazard%' ORDER BY created_at DESC LIMIT 50)",
+    "gateways: COUNT(*)"
+  ],
+  "db_writes": [],
+  "external_effects": [],
+  "evidence_effects": [],
+  "chain_effects": [],
+  "idempotency": "yes — read-only GET",
+  "concurrency": "reads v2xClearedAt under package mutex v2xMu; no locks on DB",
+  "audit_operation_id": "no",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "200 EMPTY candidates:null (fresh DB, no clear yet); after POST /v2x/candidates/clear → candidates:[] cleared_at set; ANOMALY: with evidence_events row (v2x_hazard_event + candidate_state support_count=3/threshold=3) created AFTER the clear, list still returned EMPTY — cleared_at filter compares UTC-stored clearedAt against MySQL DATETIME interpreted with loc=Local (production DSN config.go loc=Local) → 8h skew filters out ALL candidates after a clear until process restart"
+  }
+}

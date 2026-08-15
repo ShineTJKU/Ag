@@ -1,0 +1,61 @@
+{
+  "api_id": "GOV-GET-IDENTITIES",
+  "method": "GET",
+  "path": "/api/v1/governance/identities",
+  "service": "cloud-api-go",
+  "domain": "v2x-governance",
+  "description": "List identities (vehicles + gateways) with DID identifiers and verified flag",
+  "authentication": "JWT",
+  "authorization": "permission:identity:read",
+  "parameters": {
+    "path": [],
+    "query": [],
+    "headers": [],
+    "body": {
+      "fields": [],
+      "notes": "none"
+    }
+  },
+  "preconditions": [
+    "JWT with identity:read"
+  ],
+  "state_transitions": [
+    "none (read-only)"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "data[*].entity_id",
+      "data[*].entity_type",
+      "data[*].identifier",
+      "data[*].verified",
+      "data[*].status"
+    ],
+    "notes": "identifier did:aegis:vehicle:<id> / did:aegis:gateway:<id>; verified = (vehicle status==ACTIVE) or (gateway trust_status==TRUSTED)"
+  },
+  "failure_status": [
+    {
+      "status": 500,
+      "codes": [
+        "INTERNAL_ERROR"
+      ],
+      "notes": "not emitted — query errors silently ignored → empty 200"
+    }
+  ],
+  "reason_codes": [],
+  "db_reads": [
+    "vehicles: vehicle_id, model, status, created_at",
+    "gateways: gateway_id, trust_status, status, enrolled_at"
+  ],
+  "db_writes": [],
+  "external_effects": [],
+  "evidence_effects": [],
+  "chain_effects": [],
+  "idempotency": "yes — read-only",
+  "concurrency": "none",
+  "audit_operation_id": "no",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "200 with ACC1-VEH-001 (verified:false, status REGISTERED) and ACC1-GW-0001 (verified:true, trust_status TRUSTED) — verified flag is derived per code"
+  }
+}

@@ -1,0 +1,113 @@
+{
+  "api_id": "GOV-POST-PUBLISHERS-AUTHORIZE",
+  "method": "POST",
+  "path": "/api/v1/governance/publishers/authorize",
+  "service": "cloud-api-go",
+  "domain": "v2x-governance",
+  "description": "Authorize a publisher entity: preconditions (ACTIVE + chain-confirmed binding BOUND/ACTIVE) then persist governance_authorization_grants PENDING_CHAIN + outbox anchor",
+  "authentication": "JWT",
+  "authorization": "permission:governance:write",
+  "parameters": {
+    "path": [],
+    "query": [],
+    "headers": [],
+    "body": {
+      "fields": [
+        {
+          "name": "entity_id",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "domain",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "notes": "entity checked in vehicles then gateways; binding status must be BOUND or ACTIVE (OWNER DEC-07 compat window) with bind_block_number > 0"
+    }
+  },
+  "preconditions": [
+    "JWT with governance:write",
+    "entity exists (vehicles or gateways)",
+    "entity status ACTIVE",
+    "binding BOUND/ACTIVE with bind_block_number > 0",
+    "operation ledger available when wired"
+  ],
+  "state_transitions": [
+    "operation GOV_AUTHORIZE_PUBLISHER created → tx: INSERT governance_authorization_grants (subject_type 'publisher', state PENDING_CHAIN, chain_status PENDING, granted_by JWT user, granted_at now, expires_at now+1y, operation_id) + audit publisher.authorized REQUESTED + outbox SubjectAuthorization enqueue (same tx) → COMMIT → outbox worker anchors → grant state ACTIVE / chain_status ANCHORED (real receipt, never fabricated)"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "data.grant_id",
+      "data.entity_id",
+      "data.domain",
+      "data.granted_at",
+      "data.expires_at",
+      "data.status",
+      "data.chain_status",
+      "data.operation_id"
+    ],
+    "notes": "grant_id GOV-PUB-<8 hex>; status PENDING_CHAIN, chain_status PENDING at request time"
+  },
+  "failure_status": [
+    {
+      "status": 400,
+      "codes": [
+        "VALIDATION_ERROR"
+      ],
+      "notes": "invalid body / missing entity_id or domain"
+    },
+    {
+      "status": 404,
+      "codes": [
+        "ENTITY_NOT_FOUND"
+      ],
+      "notes": "entity not found"
+    },
+    {
+      "status": 409,
+      "codes": [
+        "STATE_CONFLICT"
+      ],
+      "notes": "entity status != ACTIVE / no BOUND-ACTIVE binding / binding chain confirmation pending (block_number<=0)"
+    },
+    {
+      "status": 500,
+      "codes": [
+        "INTERNAL_ERROR",
+        "OPERATION_LEDGER_FAILED",
+        "GRANT_PERSIST_FAILED",
+        "AUDIT_WRITE_FAILED",
+        "OUTBOX_ENQUEUE_FAILED"
+      ],
+      "notes": "tx/ledger/persist/audit/outbox failures"
+    }
+  ],
+  "reason_codes": [],
+  "db_reads": [
+    "vehicles: status + LEFT JOIN vehicle_gateway_bindings (BOUND/ACTIVE) bind status + bind_block_number",
+    "gateways: same for gateway entities"
+  ],
+  "db_writes": [
+    "governance_authorization_grants: grant_id, subject_type, subject_id, domain, state=PENDING_CHAIN, chain_status=PENDING, granted_by, granted_at, expires_at, operation_id",
+    "operator_audit_logs: publisher.authorized",
+    "governance_anchor_outbox: SubjectAuthorization (payload_hash + payload_json)",
+    "operations: GOV_AUTHORIZE_PUBLISHER"
+  ],
+  "external_effects": [
+    "outbox worker → Besu SubjectAuthorization GrantAccess tx → ANCHORED (observed block 11406)"
+  ],
+  "evidence_effects": [],
+  "chain_effects": [
+    "on-chain authorization grant"
+  ],
+  "idempotency": "no — each call creates a new grant_id (no dedup)",
+  "concurrency": "grant INSERT is independent; outbox worker processes asynchronously",
+  "audit_operation_id": "yes — GOV_AUTHORIZE_PUBLISHER operation + operator_audit_logs row",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "200 PENDING_CHAIN with operation_id; outbox worker anchored within ~12s → grant ACTIVE/ANCHORED block 11406 (GET /authorizations/GOV-PUB-6ada1bba confirmed); missing entity → 404 ENTITY_NOT_FOUND; missing domain → 400; ANOMALY: grant row chain_tx_hash stays NULL after anchoring (worker writes chain_status+block_number only) — API then reports ANCHORED with empty chain_tx_hash"
+  }
+}

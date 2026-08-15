@@ -1,0 +1,138 @@
+{
+  "api_id": "API-OTA-003",
+  "method": "POST",
+  "path": "/api/v1/ota/oem/approve",
+  "service": "cloud-api-go",
+  "domain": "ota",
+  "description": "RM2-07B OEM approval gate: an OEM_APPROVER presents a signed approval; gate checks identity-type, release-match, replay, signature and eligibility, then records the approval atomically.",
+  "authentication": "NONE",
+  "authorization": "handler-self-check (authorityruntime.OEMApprovalGate; detects admin JWT itself and DENYs IDENTITY_TYPE_MISMATCH)",
+  "parameters": {
+    "path": [],
+    "query": [],
+    "headers": [],
+    "body": {
+      "fields": [
+        {
+          "name": "oem_approver_id",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "identity_id",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "release_id",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "release_digest",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "supplier_id",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "policy_version",
+          "type": "int",
+          "required": true
+        },
+        {
+          "name": "approval_id",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "approval_public_key_pem",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "approval_signature_hex",
+          "type": "string",
+          "required": false
+        }
+      ],
+      "notes": "low-S ES256 signature over 'AEGIS-OTA-APPROVE\\noem_approver_id=...\\nidentity_id=...\\nrelease_id=...\\nrelease_digest=...\\nsupplier_id=...\\npolicy_version=...'"
+    }
+  },
+  "preconditions": [
+    "approver registered via POST /ota/oem/approvers (identity_id OEM_APPROVER_ namespace)",
+    "matching release proposal (supplier_id + release_digest) exists via POST /ota/oem/release-proposals",
+    "OEM_APPROVER OTA-domain eligibility profile ACTIVE"
+  ],
+  "state_transitions": [
+    "ota_release_proposals.status OPEN -> APPROVED (same tx)",
+    "ota_release_approvals row INSERTED (decision=APPROVED)"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "allowed",
+      "reason_code",
+      "signature_valid",
+      "oem_status",
+      "eligibility",
+      "approval_id",
+      "policy_version"
+    ],
+    "notes": "reason_code='APPROVED'"
+  },
+  "failure_status": [
+    {
+      "status": 400,
+      "codes": [
+        "VALIDATION_ERROR"
+      ],
+      "notes": "malformed JSON or missing required fields / policy_version <= 0"
+    },
+    {
+      "status": 403,
+      "codes": [
+        "DENY"
+      ],
+      "notes": "reasons IDENTITY_TYPE_MISMATCH / AUTH_SIGNATURE_INVALID / ELIGIBILITY_REVOKED / RELEASE_MISMATCH / REPLAY_DETECTED"
+    },
+    {
+      "status": 503,
+      "codes": [
+        "BLOCKED"
+      ],
+      "notes": "reason DEPENDENCY_UNAVAILABLE"
+    }
+  ],
+  "reason_codes": [
+    "IDENTITY_TYPE_MISMATCH",
+    "AUTH_SIGNATURE_INVALID",
+    "ELIGIBILITY_REVOKED",
+    "RELEASE_MISMATCH",
+    "REPLAY_DETECTED",
+    "DEPENDENCY_UNAVAILABLE"
+  ],
+  "db_reads": [
+    "ota_approvers: status, eligibility_profile_id, organization_digest",
+    "ota_release_proposals: supplier_id, release_digest, status",
+    "ota_release_approvals: decision (replay guard)",
+    "eligibility_profiles: subject_type=OEM_APPROVER domain=ota"
+  ],
+  "db_writes": [
+    "ota_release_approvals: INSERT approval_id, release_id, supplier_id, release_digest, policy_version, oem_approver_id, identity_id, decision, approval_replay_guard (atomic)",
+    "ota_release_proposals: UPDATE status='APPROVED' (same tx)"
+  ],
+  "external_effects": [],
+  "evidence_effects": [],
+  "chain_effects": [],
+  "idempotency": "no — replay guard: same (release_digest, supplier_id, policy_version) already approved -> 403 REPLAY_DETECTED; DB UNIQUE(release_digest,supplier_id,policy_version) is the atomic guard",
+  "concurrency": "UNIQUE index on ota_release_approvals(release_digest,supplier_id,policy_version) + INSERT inside a tx; duplicate-key (1062) mapped to REPLAY_DETECTED",
+  "audit_operation_id": "no",
+  "verified_by_probe": {
+    "status": 403,
+    "notes": "With admin JWT -> 403 DENY IDENTITY_TYPE_MISMATCH. Registered approver (ACC1-OEM-001) without signature -> 403 DENY AUTH_SIGNATURE_INVALID. Wrong release (ACC1-REL-999, no matching proposal) -> 403 DENY RELEASE_MISMATCH. Success path requires a valid low-S signature + ACTIVE eligibility profile."
+  }
+}

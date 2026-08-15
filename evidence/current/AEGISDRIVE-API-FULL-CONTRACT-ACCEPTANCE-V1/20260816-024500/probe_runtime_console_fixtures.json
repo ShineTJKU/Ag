@@ -1,0 +1,225 @@
+{
+  "register vehicle": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "ok": true,
+      "code": "OK",
+      "message": "ok",
+      "correlation_id": "",
+      "data": {
+        "chain_status": "NOT_SUBMITTED",
+        "enrollment_token_expires_at": "2026-08-16T18:45:40Z",
+        "enrollment_token_plaintext": "2398791e651bd2841409bfedd9dd69ae9263bdc18a558c9d",
+        "enrollment_token_returned_once": true,
+        "vehicle": {
+          "id": 0,
+          "vehicle_id": "ACC1-VEH-001",
+          "vin": "ACC1VIN0000000000001",
+          "model": "ACC1-MODEL",
+          "status": "REGISTERED",
+          "created_at": "0001-01-01T00:00:00Z"
+        }
+      },
+      "request_id": "b0da56230d2ae242",
+      "timestamp": "2026-08-15T18:45:40Z"
+    }
+  },
+  "panorama real vehicle": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "ok": true,
+      "code": "OK",
+      "message": "ok",
+      "correlation_id": "",
+      "data": {
+        "entity_id": "ACC1-VEH-001",
+        "entity_type": "vehicle",
+        "generated_at": "2026-08-15T18:45:40Z",
+        "summary": {
+          "overall_status": "OK",
+          "has_anchored_evidence": false,
+          "pending_evidence_count": 0,
+          "risk_level": "HIGH"
+        },
+        "chains": {
+          "ota": {
+            "status": "OK",
+            "status_reason": "vehicle OTA state loaded",
+            "last_event_at": null,
+            "evidence_id": null,
+            "anchor_status": null,
+            "tx_hash": null,
+            "block_number": null,
+            "current_version": "",
+            "target_version": "",
+            "latest_release_id": "",
+            "latest_campaign_id": "",
+            "install_status": "IDLE",
+            "install_error": ""
+          },
+          "digital_key": {
+            "status": "OK",
+            "status_reason": "digital key authorizations loaded",
+            "last_event_at": null,
+            "evidence_id": null,
+            "anchor_status": null,
+            "tx_hash": null,
+            "block_number": null,
+            "active_authorizations": 0,
+            "revoked_authorizations": 0,
+            "expired_authorizations": 0,
+            "latest_grant_id": "",
+            "latest_revoke_event_id": ""
+          },
+          "v2x": {
+            "status": "NOT_CONFIGURED",
+            "status_reason": "no V2X data",
+            "last_event_at": null,
+            "evidence_id": null,
+            "anchor_status": null,
+            "tx_hash": null,
+            "block_number": null,
+            "reputation_score": 0,
+            "candidate_count": 0,
+            "confirmed_count": 0,
+            "rejected_count": 0,
+            "latest_reason_code": ""
+          },
+          "evidence": {
+            "status": "NOT_CONFIGURED",
+            "status_reason": "no evidence events for entity",
+            "last_event_at": null,
+            "evidence_id": null,
+            "anchor_status": null,
+            "tx_hash": null,
+            "block_number": null,
+            "total_events": 0,
+            "anchored_events": 0,
+            "pending_events": 0,
+            "failed_events": 0,
+            "latest_batch_id": "",
+            "latest_merkle_root": "",
+            "off_chain_merkle_ok": false,
+            "proofs_ok": false,
+            "on_chain_checked": false,
+            "on_chain_root_match": false
+          },
+          "governance": {
+            "status": "OK",
+            "status_reason": "vehicle governance loaded",
+            "last_event_at": null,
+            "evidence_id": null,
+            "anchor_status": null,
+            "tx_hash": null,
+            "block_number": null,
+            "identity_status": "REGISTERED",
+            "trust_status": "",
+            "authorization_status": "REGISTERED",
+            "revoked": false,
+            "pending_receipt_count": 0
+          }
+        },
+        "recent_events": null,
+        "diagnostics": null
+      },
+      "request_id": "866e196f7a571192",
+      "timestamp": "2026-08-15T18:45:40Z"
+    }
+  },
+  "console vehicle": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "ok": true,
+      "code": "OK",
+      "message": "ok",
+      "correlation_id": "",
+      "data": {
+        "authority": "AGGREGATED",
+        "binding": {
+          "authority": "AUTHORITATIVE",
+          "block_number": 0,
+          "gateway_id": "",
+          "status": ""
+        },
+        "freshness": "LIVE",
+        "governance_grants": {
+          "active": 0,
+          "authority": "AUTHORITATIVE",
+          "pending": 0,
+          "source": "governance_authorization_grants (TASK-09)"
+        },
+        "identity": {
+          "authority": "UNKNOWN",
+          "availability": "UNAVAILABLE",
+          "source": "no real subject->AID mapping for this vehicle"
+        },
+        "operations_summary": {
+          "authority": "AUTHORITATIVE",
+          "evidence": 0,
+          "operations": 0,
+          "source": "operations / evidence_events"
+        },
+        "vehicle": {
+          "authority": "AUTHORITATIVE",
+          "model": "ACC1-MODEL",
+          "owner": "",
+          "source": "vehicles",
+          "status": "REGISTERED"
+        },
+        "vehicle_id": "ACC1-VEH-001"
+      },
+      "request_id": "9cff9ffdc2f013a2",
+      "timestamp": "2026-08-15T18:45:40Z"
+    }
+  },
+  "console vehicle activity": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "ok": true,
+      "code": "OK",
+      "message": "ok",
+      "correlation_id": "",
+      "data": {
+        "activity": [],
+        "authority": "AUTHORITATIVE",
+        "freshness": "LIVE",
+        "mainline": "operation_id",
+        "vehicle_id": "ACC1-VEH-001"
+      },
+      "request_id": "1e19458bb404182c",
+      "timestamp": "2026-08-15T18:45:40Z"
+    }
+  },
+  "v2 control with event+sig": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "ok": false,
+      "code": "KERI_REJECTED",
+      "message": "INVALID_AID",
+      "correlation_id": "",
+      "request_id": "8f6445c2bac4af3d",
+      "timestamp": "2026-08-15T18:45:40Z"
+    }
+  },
+  "v2 control subject mismatch": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "ok": false,
+      "code": "SUBJECT_AID_MISMATCH",
+      "message": "no trusted aid<->subject mapping exists; subject_id must equal the aid (or be omitted)",
+      "correlation_id": "",
+      "request_id": "89b67405251d0b75",
+      "timestamp": "2026-08-15T18:45:40Z"
+    }
+  },
+  "v2 control malformed json": {
+    "status": 400,
+    "raw": "{\"success\":false,\"ok\":false,\"code\":\"VALIDATION_ERROR\",\"message\":\"invalid JSON body: invalid character 'n' looking for beginning of object key string\",\"correlation_id\":\"\",\"request_id\":\"04d23a6c22a4463a"
+  }
+}

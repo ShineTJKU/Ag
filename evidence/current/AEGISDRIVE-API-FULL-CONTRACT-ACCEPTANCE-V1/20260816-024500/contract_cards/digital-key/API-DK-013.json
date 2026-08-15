@@ -1,0 +1,159 @@
+{
+  "api_id": "API-DK-013",
+  "method": "POST",
+  "path": "/api/v1/digital-key/ops/grants/{grant_id}/revoke",
+  "service": "cloud-api-go",
+  "domain": "digital-key",
+  "description": "Soft-revoke a Digital Key grant (hard DELETE prohibited); writes revoke evidence + a DK_REVOKE operation + strict operator audit.",
+  "authentication": "JWT",
+  "authorization": "permission:digital-key:revoke (JWT) AND RM2 typed authorization gate (ActionDKRevoke / DK_REVOKE envelope) — actor/resource resolved from the grant row",
+  "parameters": {
+    "path": [
+      {
+        "name": "grant_id",
+        "type": "string",
+        "required": true,
+        "notes": "must resolve gateway/vehicle for the gate"
+      }
+    ],
+    "query": [],
+    "headers": [],
+    "body": {
+      "fields": [
+        {
+          "name": "revoked_by",
+          "type": "string",
+          "required": true,
+          "notes": "service-required"
+        },
+        {
+          "name": "reason",
+          "type": "string",
+          "required": true,
+          "notes": "handler-required non-empty ('revoke requires a non-empty reason (soft delete)')"
+        },
+        {
+          "name": "authorization_envelope",
+          "type": "object",
+          "required": true,
+          "notes": "signed RM2 DK_REVOKE envelope with a UNIQUE operation_id/nonce (a consumed envelope → 403 DENY nonce-replay); missing → 503 BLOCKED"
+        }
+      ],
+      "notes": "Revoke is a NEW governed action with its own operations row (DK_REVOKE, stable operation_id from the start)."
+    }
+  },
+  "preconditions": [
+    "Valid JWT with digital-key:revoke",
+    "Signed RM2 DK_REVOKE envelope passing the AuthorityRuntime (fresh nonce — replay of a used envelope is DENIED)",
+    "grant row resolvable (gateway/vehicle) and in ACTIVE state"
+  ],
+  "state_transitions": [
+    "digital_key_grants: status ACTIVE→REVOKED, revoked_at, revoked_by, revoke_reason, updated_at (WHERE grant_id=? AND status='ACTIVE')",
+    "evidence_events: DIGITAL_KEY_GRANT_REVOKED (via service; failure FAILS the revoke)",
+    "operations: DK_REVOKE row created RECEIVED (created by the handler; NOTE: not advanced beyond RECEIVED)",
+    "operator_audit_logs digital_key.grant.revoked (STRICT — audit failure fails the request)"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "data.grant_id",
+      "data.status",
+      "data.revoked_at",
+      "data.revoked_by",
+      "data.revoke_reason"
+    ],
+    "notes": "GrantDetail with status REVOKED, revoked_at/by/reason populated"
+  },
+  "failure_status": [
+    {
+      "status": 400,
+      "codes": [
+        "VALIDATION_ERROR"
+      ],
+      "notes": "invalid body JSON; empty grant_id; empty reason ('revoke requires a non-empty reason (soft delete)'); service: missing revoked_by"
+    },
+    {
+      "status": 404,
+      "codes": [
+        "NOT_FOUND"
+      ],
+      "notes": "grant_id does not exist (ErrNotFound — checked before the gate)"
+    },
+    {
+      "status": 503,
+      "codes": [
+        "BLOCKED"
+      ],
+      "notes": "reason DEPENDENCY_UNAVAILABLE — envelope missing, auth host unavailable, grant detail read error (non-not-found), grant gateway/vehicle unresolvable"
+    },
+    {
+      "status": 403,
+      "codes": [
+        "DENY",
+        "FREEZE"
+      ],
+      "notes": "typed authorization deny/freeze — including NONCE_REPLAY when the envelope was already consumed"
+    },
+    {
+      "status": 409,
+      "codes": [
+        "CONFLICT"
+      ],
+      "notes": "grant exists but not ACTIVE (e.g. already REVOKED) — STATE_CONFLICT classifier"
+    },
+    {
+      "status": 500,
+      "codes": [
+        "INTERNAL_ERROR",
+        "AUDIT_WRITE_FAILED"
+      ],
+      "notes": "operation create/revoke/evidence failure; strict audit failure after the revoke"
+    },
+    {
+      "status": 501,
+      "codes": [
+        "BACKEND_REQUIRED"
+      ],
+      "notes": "service not configured"
+    }
+  ],
+  "reason_codes": [
+    "VALIDATION_ERROR",
+    "NOT_FOUND",
+    "BLOCKED",
+    "DEPENDENCY_UNAVAILABLE",
+    "DENY",
+    "FREEZE",
+    "CONFLICT",
+    "STATE_CONFLICT",
+    "INTERNAL_ERROR",
+    "AUDIT_WRITE_FAILED",
+    "BACKEND_REQUIRED"
+  ],
+  "db_reads": [
+    "digital_key_grants: single row by grant_id (gate actor/resource + status)",
+    "digital_key_requests: operation_id by grant's request_id (evidence threading)"
+  ],
+  "db_writes": [
+    "digital_key_grants: status='REVOKED', revoked_at, revoked_by, revoke_reason, updated_at (WHERE grant_id=? AND status='ACTIVE')",
+    "evidence_events: DIGITAL_KEY_GRANT_REVOKED (hash-chained, operation_id from request thread)",
+    "operations: operation_id, business_type='DK_REVOKE', subject_id=vehicle_id, status='RECEIVED'",
+    "operator_audit_logs: action='digital_key.grant.revoked' (strict)"
+  ],
+  "external_effects": [
+    "AuthorizationHost decision/snapshot/nonce persistence on ALLOW (each revoke consumes a fresh nonce)"
+  ],
+  "evidence_effects": [
+    "DIGITAL_KEY_GRANT_REVOKED evidence event"
+  ],
+  "chain_effects": [
+    "none (evidence anchored later by worker)"
+  ],
+  "idempotency": "no — guarded UPDATE (WHERE status='ACTIVE'); a second revoke of the same grant → 409 CONFLICT STATE_CONFLICT; the nonce store also makes a reused envelope fail",
+  "concurrency": "status-guarded UPDATE prevents double-revoke; nonce store prevents envelope replay",
+  "audit_operation_id": "yes — the handler creates a fresh DK_REVOKE operations row (operation_id threaded into evidence), but the row is left at RECEIVED (never advanced) — anomaly",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "200 fresh-envelope revoke → {grant_id:DKG-1786819680530710200-4a1a0fb1, status:REVOKED, revoked_by:ACC1-USER1, revoke_reason}; DB grant REVOKED + evidence DIGITAL_KEY_GRANT_REVOKED (seq 8) + operator audit digital_key.grant.revoked. Reusing the already-consumed revoke envelope → 403 DENY (nonce replay). Missing grant → 404 NOT_FOUND (before the gate)."
+  }
+}

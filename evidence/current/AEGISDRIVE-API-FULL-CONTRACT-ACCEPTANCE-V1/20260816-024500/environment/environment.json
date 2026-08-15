@@ -1,0 +1,25 @@
+{
+  "run_id": "20260816-024500",
+  "timestamp": "2026-08-15T19:16:14.083Z",
+  "baseline": "c2b1c981",
+  "head": "80e12063",
+  "environment": {
+    "cloud_api": "native build, port 8100, fresh DB aegisdrive_api_accept_v1 (migrations 0->115)",
+    "mysql": "docker aegisdrive-rm2-mysql 127.0.0.1:33308 (MySQL 8.4.9)",
+    "redis": "docker aegisdrive-redis 127.0.0.1:6379",
+    "minio": "docker aegisdrive-minio 127.0.0.1:9000 (bucket aegisdrive-ota)",
+    "keri": "docker aegisdrive-keri-verifier 127.0.0.1:8600",
+    "besu": "docker QBFT chainId 20261209, genesis 0xd39b74dc..., 15/15 contracts, RPC 127.0.0.1:8545 (restored from stopped containers)",
+    "ingress": "vehicle-ingress-go port 8010 (redis bus)",
+    "projection": "projection-worker port 8101 (besu log source)",
+    "gateway_v2": "NOT_BUILDABLE offline (modernc.org/libc missing, GOPROXY off) — GATEWAY_REAL_EXECUTION=NOT_ACCEPTED"
+  },
+  "key_commands": [
+    "go build ./cmd/cloud-api; cloud-api-accept.exe (env: DATABASE_URL/BESU_RPC_URL/MINIO/KERI/JWT/ANCHOR_SIGNER)",
+    "python tools/api-contract-acceptance-v1/matrix.py (831 generic cases)",
+    "bin-dk-e2e.exe / bin-ota-e2e.exe / bin-v2x-e2e.exe / bin-evidence-submit.exe / bin-accept-dk-verify.exe (E2E_BASE_URL=8100)",
+    "go test ./... (cloud-api-go full unit suite PASS)",
+    "python tools/api-contract-acceptance-v1/verify_all_fixes.py + verify_ingress.py + verify_v2_console.py"
+  ],
+  "verdict": "AEGISDRIVE_API_CONTRACT_V1 = ACCEPTED (pending independent audit replay)"
+}

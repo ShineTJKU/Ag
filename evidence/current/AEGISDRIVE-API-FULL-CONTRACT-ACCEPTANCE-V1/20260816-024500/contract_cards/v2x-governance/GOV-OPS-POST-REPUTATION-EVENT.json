@@ -1,0 +1,128 @@
+{
+  "api_id": "GOV-OPS-POST-REPUTATION-EVENT",
+  "method": "POST",
+  "path": "/api/v1/governance/ops/reputation/{subject_id}/event",
+  "service": "cloud-api-go",
+  "domain": "v2x-governance",
+  "description": "Manually apply a reputation score delta (single-transaction, FOR UPDATE, idempotency_key required)",
+  "authentication": "JWT",
+  "authorization": "permission:governance:write",
+  "parameters": {
+    "path": [
+      {
+        "name": "subject_id",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "query": [],
+    "headers": [],
+    "body": {
+      "fields": [
+        {
+          "name": "subject_type",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "domain",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "event_type",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "score_delta",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "reason_code",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "source_event_id",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "idempotency_key",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "notes": "idempotency_key REQUIRED (prevents double-deduction on retry); service requires subject_id/subject_type/domain non-empty"
+    }
+  },
+  "preconditions": [
+    "JWT with governance:write",
+    "idempotency_key provided",
+    "reputation service wired"
+  ],
+  "state_transitions": [
+    "tx: SELECT entity_reputation FOR UPDATE (or INSERT default row score 50 / NEUTRAL / ACTIVE_WITH_MONITORING / MEDIUM / version 0) → check idempotency_key in reputation_events → INSERT reputation_events (score_before/delta/after, trust/service before/after, reason_code, source_event_id, idempotency_key) → UPDATE entity_reputation (score clamped 0..100, trust_level, service_status, positive/negative count, last_event_id, last_reason_code, version+1 — risk_level NOT updated) → INSERT evidence_events best-effort (REPUTATION_EVENT_APPLIED) → COMMIT; operator audit governance.reputation.event_applied"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "data.state",
+      "data.event"
+    ],
+    "notes": "state/event PascalCase; duplicate idempotency_key → 200 with state only and event:null (idempotent, no score change)"
+  },
+  "failure_status": [
+    {
+      "status": 400,
+      "codes": [
+        "VALIDATION_ERROR"
+      ],
+      "notes": "invalid body / idempotency_key required / missing subject fields"
+    },
+    {
+      "status": 501,
+      "codes": [
+        "BACKEND_REQUIRED"
+      ]
+    },
+    {
+      "status": 404,
+      "codes": [
+        "NOT_FOUND"
+      ],
+      "notes": "not applicable on apply (row auto-created)"
+    },
+    {
+      "status": 500,
+      "codes": [
+        "INTERNAL_ERROR"
+      ]
+    }
+  ],
+  "reason_codes": [],
+  "db_reads": [
+    "entity_reputation: full state (FOR UPDATE)",
+    "reputation_events: idempotency_key lookup"
+  ],
+  "db_writes": [
+    "entity_reputation: score, trust_level, service_status, positive_count, negative_count, last_event_id, last_reason_code, last_updated_at, version (or INSERT default)",
+    "reputation_events: full event row (UNIQUE idempotency_key)",
+    "evidence_events: REPUTATION_EVENT_APPLIED (best-effort)",
+    "operator_audit_logs: governance.reputation.event_applied"
+  ],
+  "external_effects": [],
+  "evidence_effects": [
+    "evidence_events row REPUTATION_EVENT_APPLIED"
+  ],
+  "chain_effects": [],
+  "idempotency": "yes — UNIQUE idempotency_key; duplicate returns existing state, no double-deduction",
+  "concurrency": "SELECT ... FOR UPDATE serializes concurrent applies per subject",
+  "audit_operation_id": "no (operator audit row only)",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "apply -12.5 spoofing → 200 score 50→37.5 SUSPICIOUS/LIMITED; same idempotency_key again → 200 event:null state unchanged (version still 1); +5 with new key → 200 42.5; missing idempotency_key → 400; ANOMALY: entity_reputation.risk_level never updated (stays MEDIUM); ANOMALY: PascalCase response fields"
+  }
+}

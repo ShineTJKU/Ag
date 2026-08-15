@@ -1,0 +1,168 @@
+{
+  "api_id": "API-DK-010",
+  "method": "POST",
+  "path": "/api/v1/digital-key/ops/requests/{request_id}/decision",
+  "service": "cloud-api-go",
+  "domain": "digital-key",
+  "description": "Decide a Digital Key ops request (APPROVE|REJECT); APPROVE auto-runs the risk check, transitions the request and auto-creates the grant (same operation thread).",
+  "authentication": "JWT",
+  "authorization": "permission:digital-key:operate (JWT) AND RM2 typed authorization gate (ActionDKUnlock / DK_UNLOCK envelope) — actor/resource resolved from the request row",
+  "parameters": {
+    "path": [
+      {
+        "name": "request_id",
+        "type": "string",
+        "required": true,
+        "notes": "must resolve gateway/vehicle for the gate; unresolvable → 503 BLOCKED"
+      }
+    ],
+    "query": [],
+    "headers": [],
+    "body": {
+      "fields": [
+        {
+          "name": "decision",
+          "type": "string",
+          "required": true,
+          "enum": [
+            "APPROVE",
+            "REJECT"
+          ]
+        },
+        {
+          "name": "decided_by",
+          "type": "string",
+          "required": true,
+          "notes": "service-required"
+        },
+        {
+          "name": "decision_reason",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "authorization_envelope",
+          "type": "object",
+          "required": true,
+          "notes": "signed RM2 DK_UNLOCK envelope; missing → 503 BLOCKED"
+        }
+      ],
+      "notes": "For a REQUEST_CREATED request the handler first runs the server-side risk check (LOW, server_precheck_passed) → PENDING_APPROVAL, then the decision applies."
+    }
+  },
+  "preconditions": [
+    "Valid JWT with digital-key:operate",
+    "Signed RM2 DK_UNLOCK envelope passing the AuthorityRuntime",
+    "request row resolvable (gateway/vehicle) and in REQUEST_CREATED or PENDING_APPROVAL state for the decision to apply"
+  ],
+  "state_transitions": [
+    "digital_key_requests: risk_level/risk_reasons set + status REQUEST_CREATED→PENDING_APPROVAL (risk check, only when REQUEST_CREATED)",
+    "digital_key_requests: status PENDING_APPROVAL→APPROVED (decision=APPROVE, decided_by, decided_at) or →REJECTED (terminal)",
+    "APPROVE → digital_key_grants INSERT (grant_id DKG-<unixnano>-<shortHash(request)>, status ACTIVE, scopes from request, valid_from=request.valid_from or now, valid_until=request.valid_until)",
+    "digital_key_requests: status APPROVED→GRANT_CREATED + grant_id set",
+    "evidence_events: DIGITAL_KEY_REQUEST_APPROVED | DIGITAL_KEY_REQUEST_REJECTED | DIGITAL_KEY_GRANT_CREATED",
+    "operations: DK_ONLINE_AUTH thread AUTHORIZING → AUTHORIZED (approve) | DENIED (reject) → EXECUTING → EXECUTED (grant created)",
+    "operator_audit_logs digital_key.request.decided (STRICT — audit failure fails the request)"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "data.request",
+      "data.grant"
+    ],
+    "notes": "APPROVE+grant: {request:{status:APPROVED,...}, grant:{GrantDetail ACTIVE}}; REJECT: {request:{status:REJECTED}, grant:null}; APPROVE with grant-creation failure (non-fatal): {request, grant:null, grant_error:'...'} with 200"
+  },
+  "failure_status": [
+    {
+      "status": 400,
+      "codes": [
+        "VALIDATION_ERROR"
+      ],
+      "notes": "invalid body JSON; empty request_id; decision not APPROVE|REJECT; decided_by empty"
+    },
+    {
+      "status": 409,
+      "codes": [
+        "CONFLICT"
+      ],
+      "notes": "request exists but not in PENDING_APPROVAL — message includes actual state (e.g. 'request ACC1-REQ1 is in state GRANT_CREATED, expected PENDING_APPROVAL (STATE_CONFLICT)'); also request-not-APPROVED / grant-already-exists on auto-create"
+    },
+    {
+      "status": 404,
+      "codes": [
+        "NOT_FOUND"
+      ],
+      "notes": "request_id missing"
+    },
+    {
+      "status": 503,
+      "codes": [
+        "BLOCKED"
+      ],
+      "notes": "reason DEPENDENCY_UNAVAILABLE — envelope missing, auth host unavailable, or request gateway/vehicle unresolvable"
+    },
+    {
+      "status": 403,
+      "codes": [
+        "DENY",
+        "FREEZE"
+      ],
+      "notes": "typed authorization deny/freeze"
+    },
+    {
+      "status": 500,
+      "codes": [
+        "INTERNAL_ERROR",
+        "AUDIT_WRITE_FAILED"
+      ],
+      "notes": "risk check/decide/evidence failure; strict audit failure after the decision returns AUDIT_WRITE_FAILED (decision recorded but audit failed)"
+    },
+    {
+      "status": 501,
+      "codes": [
+        "BACKEND_REQUIRED"
+      ],
+      "notes": "service not configured"
+    }
+  ],
+  "reason_codes": [
+    "VALIDATION_ERROR",
+    "CONFLICT",
+    "STATE_CONFLICT",
+    "NOT_FOUND",
+    "BLOCKED",
+    "DEPENDENCY_UNAVAILABLE",
+    "DENY",
+    "FREEZE",
+    "INTERNAL_ERROR",
+    "AUDIT_WRITE_FAILED",
+    "BACKEND_REQUIRED"
+  ],
+  "db_reads": [
+    "digital_key_requests: single row by request_id (gate actor/resource + current status + operation_id)",
+    "digital_key_requests: post-update read-back (RequestDetail)"
+  ],
+  "db_writes": [
+    "digital_key_requests: risk_level, risk_reasons, status(REQUEST_CREATED→PENDING_APPROVAL); status(PENDING_APPROVAL→APPROVED/REJECTED), decision, decision_reason, decided_by, decided_at, updated_at; status→GRANT_CREATED + grant_id",
+    "digital_key_grants: grant_id, request_id, vehicle_id, gateway_id, holder_id, device_id, scopes(JSON), status('ACTIVE'), valid_from, valid_until, created_at, updated_at",
+    "evidence_events: DIGITAL_KEY_REQUEST_APPROVED/REJECTED, DIGITAL_KEY_GRANT_CREATED",
+    "operations: status transitions AUTHORIZING→AUTHORIZED|DENIED→EXECUTING→EXECUTED (CAS per transition)",
+    "operator_audit_logs: action='digital_key.request.decided' (strict)"
+  ],
+  "external_effects": [
+    "AuthorizationHost decision/snapshot/nonce persistence on ALLOW"
+  ],
+  "evidence_effects": [
+    "DIGITAL_KEY_REQUEST_APPROVED/REJECTED + DIGITAL_KEY_GRANT_CREATED evidence events on the canonical chain with operation_id"
+  ],
+  "chain_effects": [
+    "none (evidence anchored later by worker)"
+  ],
+  "idempotency": "no — the guarded UPDATE (WHERE status='PENDING_APPROVAL') makes a second decision a 409 STATE_CONFLICT; the auto-grant guard (request APPROVED + no grant) prevents double grants",
+  "concurrency": "status-guarded UPDATEs; grant creation guarded by request status + grant_id presence (a concurrent double-approve cannot create two grants)",
+  "audit_operation_id": "yes — operation transitions ride the request's operation_id (DK_ONLINE_AUTH thread)",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "200 APPROVE on ACC1-REQ1 → {request:{status:APPROVED,risk_level:LOW}, grant:{grant_id:DKG-1786819680530710200-4a1a0fb1,status:ACTIVE}}; DB: request GRANT_CREATED+grant_id, evidence chain DIGITAL_KEY_REQUEST_CREATED(5)→APPROVED(6)→GRANT_CREATED(7), operations DK_ONLINE_AUTH EXECUTED, audit digital_key.request.decided. Second decision on ACC1-REQ1 → 409 CONFLICT 'in state GRANT_CREATED, expected PENDING_APPROVAL (STATE_CONFLICT)'."
+  }
+}

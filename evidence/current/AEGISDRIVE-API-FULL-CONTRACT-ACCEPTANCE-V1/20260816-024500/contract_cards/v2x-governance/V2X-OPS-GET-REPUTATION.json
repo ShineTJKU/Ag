@@ -1,0 +1,84 @@
+{
+  "api_id": "V2X-OPS-GET-REPUTATION",
+  "method": "GET",
+  "path": "/api/v1/v2x/ops/reputation/{subject_id}",
+  "service": "cloud-api-go",
+  "domain": "v2x-governance",
+  "description": "V2X business-entity reputation for one subject (v2x_reputation first, entity_reputation fallback); explicitly NOT blockchain node rating",
+  "authentication": "JWT",
+  "authorization": "permission:v2x:read",
+  "parameters": {
+    "path": [
+      {
+        "name": "subject_id",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "query": [],
+    "headers": [],
+    "body": {
+      "fields": [],
+      "notes": "none"
+    }
+  },
+  "preconditions": [
+    "JWT with v2x:read"
+  ],
+  "state_transitions": [
+    "none (read-only)"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "data.subject_id",
+      "data.source"
+    ],
+    "notes": "source=v2x_reputation: score, level, service_status, event_count, consecutive_rejected, last_event_at, updated_at, chain_node_reputation:false; source=entity_reputation: score, trust_level, service_status, risk_level, positive_count, negative_count, last_event_id, last_reason_code, last_updated_at, version"
+  },
+  "failure_status": [
+    {
+      "status": 400,
+      "codes": [
+        "VALIDATION_ERROR"
+      ],
+      "notes": "empty subject_id"
+    },
+    {
+      "status": 404,
+      "codes": [
+        "NOT_FOUND"
+      ],
+      "notes": "subject not found in either table"
+    },
+    {
+      "status": 501,
+      "codes": [
+        "BACKEND_REQUIRED"
+      ],
+      "notes": "v2x_reputation table missing and no reputation svc"
+    },
+    {
+      "status": 500,
+      "codes": [
+        "INTERNAL_ERROR"
+      ]
+    }
+  ],
+  "reason_codes": [],
+  "db_reads": [
+    "v2x_reputation: score, level, service_status, event_count, consecutive_rejected, last_update",
+    "entity_reputation: full state (fallback)"
+  ],
+  "db_writes": [],
+  "external_effects": [],
+  "evidence_effects": [],
+  "chain_effects": [],
+  "idempotency": "yes — read-only",
+  "concurrency": "none",
+  "audit_operation_id": "no",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "ACC1-V2XSRC-0001 → 200 source=v2x_reputation (score 62.5, chain_node_reputation:false); ACC1-GOVSUB-0001 → 200 source=entity_reputation (fallback verified); ghost → 404 'subject_id not found in v2x_reputation or entity_reputation'"
+  }
+}

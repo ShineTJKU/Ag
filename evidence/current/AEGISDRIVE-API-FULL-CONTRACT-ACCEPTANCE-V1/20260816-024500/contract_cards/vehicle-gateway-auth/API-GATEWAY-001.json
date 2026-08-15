@@ -1,0 +1,189 @@
+{
+  "service": "cloud-api-go",
+  "domain": "vehicle-gateway-auth",
+  "api_id": "API-GATEWAY-001",
+  "method": "POST",
+  "path": "/api/v1/gateways/enroll",
+  "description": "Enroll a gateway to a registered vehicle using an enrollment token plus ECDSA proof-of-possession; binding starts PENDING and is promoted to BOUND/ACTIVE only by the outbox anchor worker after a real Besu receipt.",
+  "authentication": "SELF_AUTH(PoP)",
+  "authorization": "handler-self-check",
+  "parameters": {
+    "path": [],
+    "query": [],
+    "headers": [],
+    "body": {
+      "fields": [
+        {
+          "name": "enrollment_token",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "gateway_id",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "public_key_fingerprint",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "public_key_pem",
+          "type": "string",
+          "required": false,
+          "notes": "preferred identity key (PEM SPKI P-256); at least one of public_key_pem/public_key required"
+        },
+        {
+          "name": "public_key",
+          "type": "string",
+          "required": false,
+          "notes": "legacy fallback for public_key_pem"
+        },
+        {
+          "name": "nonce",
+          "type": "string",
+          "required": false,
+          "notes": "REQUIRED when a public key is supplied (PoP signing base component)"
+        },
+        {
+          "name": "proof_of_possession_signature",
+          "type": "string",
+          "required": false,
+          "notes": "REQUIRED when a public key is supplied; hex DER low-S ECDSA P-256 over vehicle_id|gateway_id|public_key_fingerprint|pairing_token|nonce"
+        },
+        {
+          "name": "software_version",
+          "type": "string",
+          "required": false
+        }
+      ],
+      "notes": "Fail-closed: no public key -> PUBLIC_KEY_REQUIRED (FINGERPRINT_ONLY legacy path removed)."
+    }
+  },
+  "preconditions": [
+    "Vehicle exists (gateway_enrollment_tokens row for the vehicle with the plaintext token)",
+    "Enrollment token ACTIVE, unused, unexpired, unrevoked",
+    "gateway_id not already in gateways",
+    "Vehicle has no existing active/pending binding (check is on status IN ('ACTIVE','PENDING_RECEIPT'))",
+    "Public key/fingerprint not already bound to another gateway (key_status IN ACTIVE/PENDING_CHAIN)"
+  ],
+  "state_transitions": [
+    "gateway_enrollment_tokens.status ACTIVE -> USED (used=1, used_at, gateway_id) inside the tx",
+    "gateways: INSERT (status=PENDING, online_status=OFFLINE, trust_status=VERIFIED)",
+    "gateway_identities: INSERT (key_status/status/binding_status=PENDING, trust_status=VERIFIED, chain_registration_status=PENDING_CHAIN_REGISTRATION)",
+    "vehicle_gateway_bindings: INSERT (status=PENDING, bind_tx_hash=NULL, bind_block_number=NULL)",
+    "vehicles.gateway_id = new gateway_id (VehicleRegistrationState dimension untouched; vehicles.status stays REGISTERED)",
+    "governance_anchor_outbox: INSERT SubjectGatewayIdentity (payload identity_record_id backfilled) -> worker anchors on Besu -> binding BOUND + bind_block_number (BOUND only via writeback, never fabricated)",
+    "operator_audit_logs: FAILURE rows for PoP/fingerprint/conflict rejections"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "data.gateway_id",
+      "data.vehicle_id",
+      "data.public_key_fingerprint",
+      "data.public_key",
+      "data.key_algorithm",
+      "data.binding_status",
+      "data.bind_tx_hash",
+      "data.bind_block_number",
+      "data.enrolled_at",
+      "data.chain_status",
+      "data.proof_of_possession",
+      "data.trust_status"
+    ],
+    "notes": "binding_status=PENDING (or UNKNOWN when ChainRegistry nil), chain_status=PENDING_CHAIN, bind_tx_hash/bind_block_number null; never ACTIVE/BOUND at enroll time."
+  },
+  "failure_status": [
+    {
+      "status": 400,
+      "codes": [
+        "VALIDATION_ERROR",
+        "PUBLIC_KEY_REQUIRED",
+        "PUBLIC_KEY_INVALID",
+        "PROOF_OF_POSSESSION_REQUIRED"
+      ],
+      "notes": "bad JSON/missing required fields; no public key; unparseable key; missing nonce or PoP signature"
+    },
+    {
+      "status": 401,
+      "codes": [
+        "TOKEN_INVALID"
+      ],
+      "notes": "token hash not found (looked up by token_hash OR code_hash)"
+    },
+    {
+      "status": 403,
+      "codes": [
+        "TOKEN_REVOKED",
+        "proof_of_possession_failed"
+      ],
+      "notes": "revoked token; PoP signature verification failed (code is lowercase snake_case, not uppercase)"
+    },
+    {
+      "status": 409,
+      "codes": [
+        "TOKEN_ALREADY_USED",
+        "PUBLIC_KEY_CONFLICT",
+        "FINGERPRINT_CONFLICT",
+        "GATEWAY_ID_CONFLICT",
+        "BINDING_ALREADY_ACTIVE"
+      ],
+      "notes": "single-use token; key bound elsewhere (PEM and fingerprint checks); gateway_id exists (pre-check and insert); vehicle already has ACTIVE/PENDING_RECEIPT binding"
+    },
+    {
+      "status": 410,
+      "codes": [
+        "TOKEN_EXPIRED"
+      ],
+      "notes": "expires_at passed"
+    },
+    {
+      "status": 422,
+      "codes": [
+        "FINGERPRINT_MISMATCH"
+      ],
+      "notes": "declared fingerprint != server-recomputed fingerprint"
+    },
+    {
+      "status": 500,
+      "codes": [
+        "INTERNAL_ERROR"
+      ],
+      "notes": "tx/query failures"
+    }
+  ],
+  "reason_codes": [],
+  "db_reads": [
+    "gateway_enrollment_tokens: id, vehicle_id, status, used_at, revoked_at, expires_at (FOR UPDATE)",
+    "gateway_identities: public_key_pem, public_key_fingerprint, key_status conflict counts",
+    "gateways: gateway_id count",
+    "vehicle_gateway_bindings: vehicle active binding count",
+    "governance_anchor_outbox: (write only)"
+  ],
+  "db_writes": [
+    "gateway_enrollment_tokens: used, used_at, status, gateway_id",
+    "gateways: INSERT gateway_id, vehicle_id, status, online_status, trust_status, software_version, risk_level, created_at + UPDATE status/trust/online/last_seen_at",
+    "gateway_identities: INSERT public_key_pem, public_key_fingerprint, key_algorithm, key_status, status, binding_status, trust_status, fingerprint, chain_registration_status",
+    "vehicle_gateway_bindings: INSERT vehicle_id, gateway_id, status, bind_tx_hash, bind_block_number, bound_at",
+    "vehicles: UPDATE gateway_id",
+    "governance_anchor_outbox: INSERT (subject_type GATEWAY_IDENTITY, payload_json with identity_record_id backfill)",
+    "operator_audit_logs: INSERT on PoP/fingerprint failures"
+  ],
+  "external_effects": [
+    "governance_anchor_outbox row consumed by outbox worker -> Besu eth_sendRawTransaction -> receipt writeback (BOUND + block_number)",
+    "operator_audit_logs security entries"
+  ],
+  "evidence_effects": [],
+  "chain_effects": [
+    "SubjectGatewayIdentity anchor on Besu (observed: real tx_hash 0xd210..., block 11445 for ACC1-gw001; 11490 for ACC1-gw102)"
+  ],
+  "idempotency": "no — enrollment token is single-use (status USED inside tx); retry -> 409 TOKEN_ALREADY_USED; gateway_id unique -> 409 GATEWAY_ID_CONFLICT",
+  "concurrency": "token row SELECT ... FOR UPDATE inside one tx serializes double-spend; unique keys (token_hash, gateway_id) as backstop; outbox enqueue inside the same tx (atomicity)",
+  "audit_operation_id": "no — audit rows are operator_audit_logs with action gateway_enroll_* (FAILURE only); success has no audit row",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "Full PoP flow verified: generated P-256 key, fingerprint=sha256(SPKI DER), signed vehicle|gateway|fp|token|nonce, POST returned 200 with binding_status=PENDING, proof_of_possession=true, trust_status=VERIFIED; outbox worker anchored within ~20s -> binding BOUND, block_number 11490. All failure codes verified live: 422 FINGERPRINT_MISMATCH, 400 PROOF_OF_POSSESSION_REQUIRED, 403 proof_of_possession_failed, 401 TOKEN_INVALID, 409 TOKEN_ALREADY_USED, 409 GATEWAY_ID_CONFLICT, 410 TOKEN_EXPIRED (SQL-inserted past expiry), 403 TOKEN_REVOKED (SQL-inserted), 400 PUBLIC_KEY_INVALID/PUBLIC_KEY_REQUIRED/VALIDATION_ERROR. ANOMALY: BINDING_ALREADY_ACTIVE gate checks status IN ('ACTIVE','PENDING_RECEIPT') but the GatewayBindingState vocabulary writes BOUND/PENDING — vehicle ACC1-VEH-SIG01 with a BOUND binding successfully enrolled a second gateway (ACC1-gw-ACT01, 200), so one-vehicle-one-active-binding is NOT enforced."
+  }
+}

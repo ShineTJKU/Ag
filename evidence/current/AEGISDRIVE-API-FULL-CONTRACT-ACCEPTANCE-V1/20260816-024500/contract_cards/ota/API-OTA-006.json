@@ -1,0 +1,133 @@
+{
+  "api_id": "API-OTA-006",
+  "method": "POST",
+  "path": "/api/v1/ota/releases/upload",
+  "service": "cloud-api-go",
+  "domain": "ota",
+  "description": "Upload an OTA firmware release: multipart file -> SHA-256/Merkle chunking -> MinIO objects -> MySQL rows (optional AES-256-GCM encryption with CEK wrap).",
+  "authentication": "JWT",
+  "authorization": "permission:ota:upload",
+  "parameters": {
+    "path": [],
+    "query": [],
+    "headers": [],
+    "body": {
+      "fields": [
+        {
+          "name": "release_id",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "version",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "publisher",
+          "type": "string",
+          "required": true,
+          "enum": [
+            "OTA_PUBLISHER_* prefix mandatory"
+          ]
+        },
+        {
+          "name": "target_model",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "target_vehicle",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "min_upgrade_version",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "encryption_mode",
+          "type": "string",
+          "required": false,
+          "enum": [
+            "aes-256-gcm"
+          ]
+        },
+        {
+          "name": "file",
+          "type": "file (multipart)",
+          "required": true
+        }
+      ],
+      "notes": "multipart/form-data; max upload size = OTAMaxUploadMB (default 512 MB); allowed suffixes .bin/.img/.zip/.tar/.tar.gz"
+    }
+  },
+  "preconditions": [
+    "release_id unique (not already in firmware_releases)",
+    "publisher starts with OTA_PUBLISHER_",
+    "file suffix allowed, size <= OTAMaxUploadMB (default 512MB)"
+  ],
+  "state_transitions": [
+    "firmware_releases row INSERTED with status='UPLOADED'"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "release",
+      "chunk_count",
+      "encryption_mode"
+    ],
+    "notes": "data={release:{...FirmwareRelease}, chunk_count, encryption_mode:'PLAINTEXT'} or {release, chunk_count, encryption_metadata:{...}} when aes-256-gcm"
+  },
+  "failure_status": [
+    {
+      "status": 400,
+      "codes": [
+        "VALIDATION_ERROR"
+      ],
+      "notes": "multipart parse failure; missing release_id/version/publisher; publisher prefix; missing file; bad suffix; file too large"
+    },
+    {
+      "status": 409,
+      "codes": [
+        "CONFLICT"
+      ],
+      "notes": "release_id already exists"
+    },
+    {
+      "status": 500,
+      "codes": [
+        "INTERNAL_ERROR"
+      ],
+      "notes": "uniqueness check / file read / service upload failure"
+    }
+  ],
+  "reason_codes": [],
+  "db_reads": [
+    "firmware_releases: release_id (uniqueness check)"
+  ],
+  "db_writes": [
+    "firmware_releases: INSERT (release metadata, status UPLOADED)",
+    "firmware_chunks: INSERT per chunk",
+    "ota_encryption_metadata: INSERT (when aes-256-gcm)",
+    "ota_key_wraps: INSERT CEK wrap (authoritative, fatal on failure)",
+    "ota_key_grants: INSERT legacy dual-write (non-fatal)",
+    "operator_audit_logs: INSERT release.uploaded (inside tx)"
+  ],
+  "external_effects": [
+    "MinIO PUT releases/{id}/package.bin",
+    "MinIO PUT releases/{id}/manifest.json",
+    "MinIO PUT releases/{id}/checksums.json",
+    "MinIO PUT releases/{id}/chunks/%04d.bin per chunk"
+  ],
+  "evidence_effects": [],
+  "chain_effects": [],
+  "idempotency": "no — duplicate release_id returns 409 CONFLICT",
+  "concurrency": "uniqueness check then INSERT (TOCTOU race possible between check and insert on concurrent uploads of the same release_id)",
+  "audit_operation_id": "no (operator audit release.uploaded written by otasvc; no audit_operation_id column usage)",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "Multipart upload of 36-byte file ACC1-REL-001 -> 200 OK data={release:{...status UPLOADED, chunk_count:1, package_hash, merkle_root, storage_backend:minio}, chunk_count:1, encryption_mode:PLAINTEXT}. Duplicate upload -> 409 CONFLICT 'release_id already exists'. publisher not OTA_PUBLISHER_ -> 400 VALIDATION_ERROR. DB row + firmware_chunks row + MinIO objects confirmed."
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "api_id": "API-OTA-009",
+  "method": "GET",
+  "path": "/api/v1/ota/releases/{release_id}/chunks",
+  "service": "cloud-api-go",
+  "domain": "ota",
+  "description": "List chunk metadata (index/hash/size) for a release.",
+  "authentication": "JWT",
+  "authorization": "permission:ota:read",
+  "parameters": {
+    "path": [
+      {
+        "name": "release_id",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "query": [],
+    "headers": [],
+    "body": {
+      "fields": [],
+      "notes": "no body"
+    }
+  },
+  "preconditions": [],
+  "state_transitions": [],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "data[].chunk_index",
+      "data[].chunk_hash",
+      "data[].size"
+    ],
+    "notes": "data is an array of {chunk_index, chunk_hash, size}; empty array when no chunks"
+  },
+  "failure_status": [
+    {
+      "status": 500,
+      "codes": [
+        "INTERNAL_ERROR"
+      ],
+      "notes": "query/scan/iterate failure"
+    }
+  ],
+  "reason_codes": [],
+  "db_reads": [
+    "firmware_chunks: chunk_index, chunk_hash, chunk_size WHERE release_id ORDER BY chunk_index"
+  ],
+  "db_writes": [],
+  "external_effects": [],
+  "evidence_effects": [],
+  "chain_effects": [],
+  "idempotency": "yes — read-only",
+  "concurrency": "na",
+  "audit_operation_id": "no",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "GET /ota/releases/ACC1-REL-001/chunks -> 200 OK data=[{chunk_index:0, chunk_hash:<sha256>, size:36}]."
+  }
+}

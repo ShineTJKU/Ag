@@ -1,0 +1,72 @@
+{
+  "service": "cloud-api-go",
+  "domain": "vehicle-gateway-auth",
+  "api_id": "API-VEHICLE-005",
+  "method": "GET",
+  "path": "/api/v1/fleet/live-status",
+  "description": "Live vehicle/gateway status lists (vehicle registration state + gateway online state).",
+  "authentication": "JWT",
+  "authorization": "permission:fleet:read",
+  "parameters": {
+    "path": [],
+    "query": [],
+    "headers": [],
+    "body": {
+      "fields": [],
+      "notes": "no body"
+    }
+  },
+  "preconditions": [
+    "JWT with fleet:read"
+  ],
+  "state_transitions": [
+    "None"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "data.vehicles[].vehicle_id",
+      "data.vehicles[].status",
+      "data.gateways[].gateway_id",
+      "data.gateways[].status"
+    ],
+    "notes": "vehicles optionally vin/model; gateways optionally last_heartbeat (RFC3339) from last_seen_at"
+  },
+  "failure_status": [
+    {
+      "status": 401,
+      "codes": [
+        "UNAUTHORIZED"
+      ]
+    },
+    {
+      "status": 403,
+      "codes": [
+        "FORBIDDEN"
+      ]
+    },
+    {
+      "status": 500,
+      "codes": [
+        "INTERNAL_ERROR"
+      ],
+      "notes": "query failures"
+    }
+  ],
+  "reason_codes": [],
+  "db_reads": [
+    "vehicles: vehicle_id, status, vin, model ORDER BY vehicle_id",
+    "gateways: gateway_id, status, last_seen_at ORDER BY gateway_id"
+  ],
+  "db_writes": [],
+  "external_effects": [],
+  "evidence_effects": [],
+  "chain_effects": [],
+  "idempotency": "na",
+  "concurrency": "na",
+  "audit_operation_id": "no",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "200 with vehicles[] (ACC1-v001 REGISTERED with vin/model) and gateways[] (ACC1-GW-0001 status REVOKED with last_heartbeat; ACC1-gw102 status ACTIVE)."
+  }
+}

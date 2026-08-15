@@ -1,0 +1,61 @@
+{
+  "api_id": "GOV-GET-TRUST-VIEW",
+  "method": "GET",
+  "path": "/api/v1/governance/trust-view",
+  "service": "cloud-api-go",
+  "domain": "v2x-governance",
+  "description": "Compute trust view (reputation/trust_level/risk_penalty) from gateway and vehicle risk levels",
+  "authentication": "JWT",
+  "authorization": "permission:governance:read",
+  "parameters": {
+    "path": [],
+    "query": [],
+    "headers": [],
+    "body": {
+      "fields": [],
+      "notes": "none"
+    }
+  },
+  "preconditions": [
+    "JWT with governance:read"
+  ],
+  "state_transitions": [
+    "none (read-only)"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "data[*].entity_id",
+      "data[*].reputation",
+      "data[*].trust_level",
+      "data[*].risk_penalty",
+      "data[*].last_updated"
+    ],
+    "notes": "reputation base 50 +30 TRUSTED +10 ONLINE ±risk (LOW+10/MEDIUM-10/HIGH-30) clamped 0..100; trust_level TRUSTED>=80/NEUTRAL>=50/SUSPICIOUS>=20/BLOCKED; vehicle trust_status derived from status==ACTIVE, online forced ONLINE"
+  },
+  "failure_status": [
+    {
+      "status": 500,
+      "codes": [
+        "INTERNAL_ERROR"
+      ],
+      "notes": "not emitted — query errors silently ignored"
+    }
+  ],
+  "reason_codes": [],
+  "db_reads": [
+    "gateways: gateway_id, trust_status, risk_level, online_status, last_seen_at",
+    "vehicles: vehicle_id, risk_level, status"
+  ],
+  "db_writes": [],
+  "external_effects": [],
+  "evidence_effects": [],
+  "chain_effects": [],
+  "idempotency": "yes — read-only",
+  "concurrency": "none",
+  "audit_operation_id": "no",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "200 with ACC1-VEH-0001 (reputation 100, TRUSTED — ACTIVE + TRUSTED + ONLINE + LOW) and ACC1-VEH-001 (70, NEUTRAL — REGISTERED vehicle gets trustStatus UNTRUSTED + LOW=+10)"
+  }
+}

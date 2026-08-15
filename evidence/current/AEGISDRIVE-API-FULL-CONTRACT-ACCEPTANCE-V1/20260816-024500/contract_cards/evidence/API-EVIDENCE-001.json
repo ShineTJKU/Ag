@@ -1,0 +1,286 @@
+{
+  "api_id": "API-EVIDENCE-001",
+  "method": "POST",
+  "path": "/api/v1/evidence/events",
+  "service": "cloud-api-go",
+  "domain": "evidence",
+  "description": "Gateway-signed evidence event ingress; single canonical writer (EvidenceService.PostEvent) appends to the hash chain",
+  "authentication": "GATEWAY_SIGNATURE",
+  "authorization": "none (ECDSA P-256 request signature verified by middleware; handler binds body identity to verified identity)",
+  "parameters": {
+    "path": [],
+    "query": [],
+    "headers": [
+      {
+        "name": "X-Aegis-Vehicle-Id",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "X-Aegis-Gateway-Id",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "X-Aegis-Timestamp",
+        "type": "string (unix seconds)",
+        "required": true
+      },
+      {
+        "name": "X-Aegis-Nonce",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "X-Aegis-Signature",
+        "type": "string (hex ASN.1 DER, low-S)",
+        "required": true
+      },
+      {
+        "name": "X-Aegis-Signature-Algorithm",
+        "type": "string",
+        "required": false,
+        "enum": [
+          "ECDSA-P256-SHA256"
+        ]
+      },
+      {
+        "name": "X-Aegis-Identity-Id",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "X-Aegis-Operation-Id",
+        "type": "string (64 lowercase hex)",
+        "required": false
+      }
+    ],
+    "body": {
+      "fields": [
+        {
+          "name": "event_type",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "data",
+          "type": "string (JSON-encoded)",
+          "required": false,
+          "notes": "defaults to canonicalized raw body JSON when empty"
+        },
+        {
+          "name": "entity_type",
+          "type": "string",
+          "required": false,
+          "notes": "used as operations business_type when present"
+        },
+        {
+          "name": "entity_id",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "vehicle_id",
+          "type": "string",
+          "required": false,
+          "notes": "must equal verified identity or be empty (stamped server-side)"
+        },
+        {
+          "name": "gateway_id",
+          "type": "string",
+          "required": false,
+          "notes": "must equal verified identity or be empty (stamped server-side)"
+        },
+        {
+          "name": "actor",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "producer_id",
+          "type": "string",
+          "required": false,
+          "notes": "enables idempotency together with idempotency_key"
+        },
+        {
+          "name": "idempotency_key",
+          "type": "string",
+          "required": false,
+          "notes": "enables idempotency together with producer_id"
+        },
+        {
+          "name": "seq",
+          "type": "integer",
+          "required": false,
+          "notes": "REJECTED (CallerSuppliedFieldError -> 400) - server-authoritative"
+        },
+        {
+          "name": "current_hash",
+          "type": "string",
+          "required": false,
+          "notes": "REJECTED (CallerSuppliedFieldError -> 400)"
+        },
+        {
+          "name": "previous_hash",
+          "type": "string",
+          "required": false,
+          "notes": "REJECTED (CallerSuppliedFieldError -> 400)"
+        },
+        {
+          "name": "anchor_status",
+          "type": "string",
+          "required": false,
+          "notes": "REJECTED (CallerSuppliedFieldError -> 400)"
+        },
+        {
+          "name": "evidence_id",
+          "type": "string",
+          "required": false,
+          "notes": "REJECTED (CallerSuppliedFieldError -> 400)"
+        }
+      ],
+      "notes": "server-authoritative fields (evidence_id/seq/prev_hash/payload_hash/event_hash/anchor_status) are always server-generated; callers supplying them get HTTP 400"
+    }
+  },
+  "preconditions": [
+    "gateway enrolled in gateway_identities with key_status=ACTIVE, status=ACTIVE, binding_status=ACTIVE|BOUND, trust_status=VERIFIED",
+    "public key fingerprint matches recomputed fingerprint; revoked_at IS NULL; expires_at NULL or future",
+    "X-Aegis-Timestamp within +/-5 minutes of server clock",
+    "X-Aegis-Nonce not previously used (nonce_records unique insert)",
+    "ECDSA P-256 signature (low-S) over method|path|sha256(body)|vehicle|gateway|identity|timestamp|nonce"
+  ],
+  "state_transitions": [
+    "evidence_events: new row inserted with anchor_status=UPLOADED, seq=head+1, previous_hash=head.current_hash ('-' for genesis), payload_hash=sha256(canonical_json(data)), event_hash=7-field (protocol) or legacy 6-field formula",
+    "operations: row created REQUESTED (or reused from X-Aegis-Operation-Id), then advanced to EVIDENCED",
+    "operator_audit_logs: action=evidence.event.created appended",
+    "OTA_INSTALL_RESULT domain=OTA with decision ALLOW|SUCCESS: ota_install_tasks updated (non-fatal); if reason_code=INSTALL_OK + simulator_result=INSTALLED + ACTIVE binding, vehicles.ota_status=INSTALLED and current_version=release_id"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "data.evidence_id"
+    ],
+    "notes": "evidence_id is a fresh UUID (or deterministic uuid5 when producer_id+idempotency_key supplied)"
+  },
+  "failure_status": [
+    {
+      "status": 400,
+      "codes": [
+        "VALIDATION_ERROR"
+      ],
+      "notes": "malformed JSON; event_type missing; caller supplied canonical field (seq/current_hash/previous_hash/anchor_status/evidence_id)"
+    },
+    {
+      "status": 400,
+      "codes": [
+        "INVALID_OPERATION_ID"
+      ],
+      "notes": "X-Aegis-Operation-Id present but not 64 lowercase hex chars"
+    },
+    {
+      "status": 401,
+      "codes": [
+        "GATEWAY_SIGNATURE_MISSING",
+        "GATEWAY_SIGNATURE_ALGORITHM_UNSUPPORTED",
+        "GATEWAY_SIGNATURE_TIMESTAMP_INVALID",
+        "GATEWAY_SIGNATURE_TIMESTAMP_STALE",
+        "GATEWAY_SIGNATURE_NONCE_REPLAY",
+        "GATEWAY_SIGNATURE_UNKNOWN_GATEWAY",
+        "GATEWAY_SIGNATURE_LOOKUP_FAILED",
+        "GATEWAY_SIGNATURE_KEY_UNAVAILABLE",
+        "GATEWAY_SIGNATURE_KEY_REVOKED",
+        "GATEWAY_SIGNATURE_IDENTITY_NOT_ACTIVE",
+        "GATEWAY_SIGNATURE_BINDING_NOT_ACTIVE",
+        "GATEWAY_SIGNATURE_TRUST_NOT_VERIFIED",
+        "GATEWAY_SIGNATURE_REVOKED",
+        "GATEWAY_SIGNATURE_EXPIRED",
+        "GATEWAY_SIGNATURE_KEY_INVALID",
+        "GATEWAY_SIGNATURE_FINGERPRINT_MISMATCH",
+        "GATEWAY_SIGNATURE_BODY_READ_FAILED",
+        "GATEWAY_SIGNATURE_INVALID"
+      ],
+      "notes": "middleware rejects; every failure also appends operator_audit_logs gateway_signature_verify FAILURE row"
+    },
+    {
+      "status": 403,
+      "codes": [
+        "VEHICLE_ID_MISMATCH",
+        "GATEWAY_ID_MISMATCH"
+      ],
+      "notes": "body identity differs from middleware-verified identity"
+    },
+    {
+      "status": 409,
+      "codes": [
+        "EVIDENCE_SIDE_EFFECT_REJECTED"
+      ],
+      "notes": "OTA_INSTALL_RESULT ALLOW/SUCCESS but evidence insufficient, binding not ACTIVE, or vehicle update failed"
+    },
+    {
+      "status": 500,
+      "codes": [
+        "INTERNAL",
+        "INTERNAL_ERROR"
+      ],
+      "notes": "operation_id generation/creation failure or PostEvent failure"
+    }
+  ],
+  "reason_codes": [
+    "GATEWAY_SIGNATURE_MISSING",
+    "GATEWAY_SIGNATURE_ALGORITHM_UNSUPPORTED",
+    "GATEWAY_SIGNATURE_TIMESTAMP_INVALID",
+    "GATEWAY_SIGNATURE_TIMESTAMP_STALE",
+    "GATEWAY_SIGNATURE_NONCE_REPLAY",
+    "GATEWAY_SIGNATURE_UNKNOWN_GATEWAY",
+    "GATEWAY_SIGNATURE_LOOKUP_FAILED",
+    "GATEWAY_SIGNATURE_KEY_UNAVAILABLE",
+    "GATEWAY_SIGNATURE_KEY_REVOKED",
+    "GATEWAY_SIGNATURE_IDENTITY_NOT_ACTIVE",
+    "GATEWAY_SIGNATURE_BINDING_NOT_ACTIVE",
+    "GATEWAY_SIGNATURE_TRUST_NOT_VERIFIED",
+    "GATEWAY_SIGNATURE_REVOKED",
+    "GATEWAY_SIGNATURE_EXPIRED",
+    "GATEWAY_SIGNATURE_KEY_INVALID",
+    "GATEWAY_SIGNATURE_FINGERPRINT_MISMATCH",
+    "GATEWAY_SIGNATURE_BODY_READ_FAILED",
+    "GATEWAY_SIGNATURE_INVALID",
+    "VALIDATION_ERROR",
+    "INVALID_OPERATION_ID",
+    "VEHICLE_ID_MISMATCH",
+    "GATEWAY_ID_MISMATCH",
+    "EVIDENCE_SIDE_EFFECT_REJECTED",
+    "INTERNAL",
+    "INTERNAL_ERROR"
+  ],
+  "db_reads": [
+    "gateway_identities: public_key_pem, key_status, status, binding_status, trust_status, fingerprint, revoked_at, expires_at",
+    "evidence_events: head row (current_hash, seq) FOR UPDATE (chain head lock)",
+    "operations: existing row check (idempotent operation creation)",
+    "vehicle_gateway_bindings: status (OTA install side effect only)",
+    "ota_install_tasks / vehicles (OTA install side effect only)"
+  ],
+  "db_writes": [
+    "evidence_events: INSERT (event_id, seq, event_type, subject_id, risk_level=HIGH, event_hash, prev_event_hash, payload_json, anchor_status=UPLOADED, evidence_id, entity_type, entity_id, actor, data, previous_hash, current_hash, timestamp, vehicle_id, gateway_id, operation_id)",
+    "operations: INSERT status=REQUESTED then UPDATE status=EVIDENCED",
+    "operator_audit_logs: INSERT evidence.event.created",
+    "nonce_records: INSERT (nonce_hash, gateway_id, action=request_signature, status=USED)",
+    "ota_install_tasks: UPDATE from gateway install result (non-fatal, OTA only)",
+    "vehicles: UPDATE ota_status/current_version (OTA install success only)"
+  ],
+  "external_effects": [
+    "none synchronous - anchoring is worker-based (evidence-worker/anchor-worker pipeline)"
+  ],
+  "evidence_effects": [
+    "appends one row to the global evidence hash chain; chain head advanced"
+  ],
+  "chain_effects": [
+    "UPLOADED events are later claimed by evidence-worker into batches and anchored by anchor-worker to Besu AuthorizationAuditRegistry/AnchorRegistry"
+  ],
+  "idempotency": "yes - when producer_id+idempotency_key both present, evidence_id=uuid5(SHA256(producer|key)); an already-inserted id short-circuits to the existing row (safe no-op). NOTE: operator_audit_logs row is still appended on every retry (observed 2 audit rows for 1 event)",
+  "concurrency": "process-local evidenceWriteMu + single transaction with head-row SELECT ... FOR UPDATE serializes seq allocation and prev_hash binding across processes",
+  "audit_operation_id": "yes - operator_audit_logs (evidence.event.created) and operations ledger threaded via operation_id; gateway signature failures also audited",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "Valid ECDSA-signed request (fixture gateway ACC1-GW-SIG01) returned evidence_id 8ea2aa56-f2d2-4c3c-819a-c9055de45964; DB row seq=2, anchor_status=UPLOADED, server-generated prev/current hash. Idempotent replay returned identical id 14f0c977-3202-5da4-84c1-80fb511880ba with only 1 row. caller-supplied seq/anchor_status -> 400 'caller supplied canonical field'; vehicle mismatch -> 403 VEHICLE_ID_MISMATCH; no signature -> 401 GATEWAY_SIGNATURE_MISSING; bad X-Aegis-Operation-Id -> 400 INVALID_OPERATION_ID"
+  }
+}

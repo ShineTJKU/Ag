@@ -1,0 +1,136 @@
+{
+  "NOAUTH /api/v1/runtime/matrix": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "code": "UNAUTHORIZED",
+      "message": "missing authorization header"
+    },
+    "raw": "{\"success\":false,\"code\":\"UNAUTHORIZED\",\"message\":\"missing authorization header\"}\n"
+  },
+  "NOAUTH /api/v1/audit/aud-status": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "code": "UNAUTHORIZED",
+      "message": "missing authorization header"
+    },
+    "raw": "{\"success\":false,\"code\":\"UNAUTHORIZED\",\"message\":\"missing authorization header\"}\n"
+  },
+  "NOAUTH /api/v1/system/ops/health-matrix": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "code": "UNAUTHORIZED",
+      "message": "missing authorization header"
+    },
+    "raw": "{\"success\":false,\"code\":\"UNAUTHORIZED\",\"message\":\"missing authorization header\"}\n"
+  },
+  "NOAUTH /api/v2/control/events": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "code": "UNAUTHORIZED",
+      "message": "missing authorization header"
+    },
+    "raw": "{\"success\":false,\"code\":\"UNAUTHORIZED\",\"message\":\"missing authorization header\"}\n"
+  },
+  "NOAUTH /console/vehicles": {
+    "status": 401,
+    "body": {
+      "success": false,
+      "code": "UNAUTHORIZED",
+      "message": "missing authorization header"
+    },
+    "raw": "{\"success\":false,\"code\":\"UNAUTHORIZED\",\"message\":\"missing authorization header\"}\n"
+  },
+  "besu propose-add with enode": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "ok": true,
+      "code": "OK",
+      "message": "ok",
+      "correlation_id": "",
+      "data": {
+        "enode": "enode://ACC1TEST",
+        "message": "node allowlist update proposed (requires QBFT majority vote)",
+        "status": "proposed"
+      },
+      "request_id": "1bd2161d2a02f9a0",
+      "timestamp": "2026-08-15T18:45:22Z"
+    },
+    "raw": "{\"success\":true,\"ok\":true,\"code\":\"OK\",\"message\":\"ok\",\"correlation_id\":\"\",\"data\":{\"enode\":\"enode://ACC1TEST\",\"message\":\"node allowlist update proposed (requires QBFT majority vote)\",\"status\":\"proposed\"},\"request_id\":\"1bd2161d2a02f9a0\",\"timestamp\":\"2026-08-15T18:45:22Z\"}\n"
+  },
+  "besu propose-remove with enode": {
+    "status": 200,
+    "body": {
+      "success": true,
+      "ok": true,
+      "code": "OK",
+      "message": "ok",
+      "correlation_id": "",
+      "data": {
+        "enode": "enode://ACC1TEST",
+        "message": "node allowlist removal proposed (requires QBFT majority vote)",
+        "status": "proposed"
+      },
+      "request_id": "79ae40ef35deb49e",
+      "timestamp": "2026-08-15T18:45:22Z"
+    },
+    "raw": "{\"success\":true,\"ok\":true,\"code\":\"OK\",\"message\":\"ok\",\"correlation_id\":\"\",\"data\":{\"enode\":\"enode://ACC1TEST\",\"message\":\"node allowlist removal proposed (requires QBFT majority vote)\",\"status\":\"proposed\"},\"request_id\":\"79ae40ef35deb49e\",\"timestamp\":\"2026-08-15T18:45:22Z\"}\n"
+  },
+  "v2 control empty body": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "ok": false,
+      "code": "KERI_EVENT_MATERIAL_REQUIRED",
+      "message": "control event requires the complete KERI event material (event + signatures); the legacy flattened body is not accepted",
+      "correlation_id": "",
+      "request_id": "ae460774d67cdc73",
+      "timestamp": "2026-08-15T18:45:22Z"
+    },
+    "raw": "{\"success\":false,\"ok\":false,\"code\":\"KERI_EVENT_MATERIAL_REQUIRED\",\"message\":\"control event requires the complete KERI event material (event + signatures); the legacy flattened body is not accepted\",\"correlation_id\":\"\",\"request_id\":\"ae460774d67cdc73\",\"timestamp\":\"2026-08-15T18:45:22Z\"}\n"
+  },
+  "v2 control event no sigs": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "ok": false,
+      "code": "KERI_EVENT_MATERIAL_REQUIRED",
+      "message": "control event requires indexed signatures",
+      "correlation_id": "",
+      "request_id": "e4db0cad0739440e",
+      "timestamp": "2026-08-15T18:45:22Z"
+    },
+    "raw": "{\"success\":false,\"ok\":false,\"code\":\"KERI_EVENT_MATERIAL_REQUIRED\",\"message\":\"control event requires indexed signatures\",\"correlation_id\":\"\",\"request_id\":\"e4db0cad0739440e\",\"timestamp\":\"2026-08-15T18:45:22Z\"}\n"
+  },
+  "reports/latest detail": {
+    "status": 500,
+    "body": {
+      "success": false,
+      "ok": false,
+      "code": "REPORT_DIR_ERROR",
+      "message": "failed to read reports directory \"reports/GO_FINAL\": open reports/GO_FINAL: The system cannot find the path specified.",
+      "correlation_id": "",
+      "request_id": "8cb111d2aa9f9502",
+      "timestamp": "2026-08-15T18:45:22Z"
+    },
+    "raw": "{\"success\":false,\"ok\":false,\"code\":\"REPORT_DIR_ERROR\",\"message\":\"failed to read reports directory \\\"reports/GO_FINAL\\\": open reports/GO_FINAL: The system cannot find the path specified.\",\"correlation_id\":\"\",\"request_id\":\"8cb111d2aa9f9502\",\"timestamp\":\"2026-08-15T18:45:22Z\"}\n"
+  },
+  "db_tx_hashes": "",
+  "reports/files README.md": {
+    "status": 404,
+    "body": {
+      "success": false,
+      "ok": false,
+      "code": "REPORT_FILE_NOT_FOUND",
+      "message": "report file \"README.md\" not found in \"reports/GO_FINAL\"",
+      "correlation_id": "",
+      "request_id": "705fb3aee57c0ea6",
+      "timestamp": "2026-08-15T18:45:23Z"
+    },
+    "raw": "{\"success\":false,\"ok\":false,\"code\":\"REPORT_FILE_NOT_FOUND\",\"message\":\"report file \\\"README.md\\\" not found in \\\"reports/GO_FINAL\\\"\",\"correlation_id\":\"\",\"request_id\":\"705fb3aee57c0ea6\",\"timestamp\":\"2026-08-15T18:45:23Z\"}\n"
+  }
+}

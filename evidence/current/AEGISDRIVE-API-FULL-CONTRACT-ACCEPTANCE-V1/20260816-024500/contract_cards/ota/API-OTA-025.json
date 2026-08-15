@@ -1,0 +1,93 @@
+{
+  "api_id": "API-OTA-025",
+  "method": "POST",
+  "path": "/api/v1/ota/campaigns/{campaignId}/start",
+  "service": "cloud-api-go",
+  "domain": "ota",
+  "description": "Start a campaign: resolve targets, idempotently create OTA_INSTALL access grants, then DRAFT->READY->RUNNING via otacampaignsvc.Transition (canonical state machine).",
+  "authentication": "JWT",
+  "authorization": "permission:ota:manage",
+  "parameters": {
+    "path": [
+      {
+        "name": "campaignId",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "query": [],
+    "headers": [],
+    "body": {
+      "fields": [],
+      "notes": "no body"
+    }
+  },
+  "preconditions": [
+    "campaign exists"
+  ],
+  "state_transitions": [
+    "ota_campaigns.status DRAFT -> READY (ActionPublish) -> RUNNING (ActionStart, AuthGranted); if zero grants could be created -> FAILED (ActionFail); ota_access_grants rows INSERTED per target with active binding"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "campaign_id",
+      "release_id",
+      "status",
+      "started_at",
+      "target_count",
+      "grant_created_count",
+      "grant_existing_count",
+      "grant_failed_count"
+    ],
+    "notes": "status RUNNING (or FAILED when all grants failed); failed_vehicles list"
+  },
+  "failure_status": [
+    {
+      "status": 404,
+      "codes": [
+        "NOT_FOUND"
+      ],
+      "notes": "campaign not found"
+    },
+    {
+      "status": 409,
+      "codes": [
+        "CAMPAIGN_STATE"
+      ],
+      "notes": "transition failures (e.g. re-starting a RUNNING campaign fails at the PUBLISH step)"
+    },
+    {
+      "status": 500,
+      "codes": [
+        "INTERNAL_ERROR"
+      ],
+      "notes": "target resolution failure"
+    }
+  ],
+  "reason_codes": [
+    "CAMPAIGN_STATE"
+  ],
+  "db_reads": [
+    "ota_campaigns: release_id",
+    "firmware_releases: target_model/target_vehicle",
+    "vehicles: by model",
+    "vehicle_gateway_bindings: gateway_id (BOUND/ACTIVE)"
+  ],
+  "db_writes": [
+    "ota_access_grants: INSERT IGNORE per target (grant_id=AG-<campaign>-<vehicle>-<date>, scope=OTA_INSTALL, status=ACTIVE, expires 30d, idempotency_key=startcampaign:...)",
+    "ota_key_grants: INSERT IGNORE legacy dual-write (non-fatal)",
+    "ota_campaigns: status via otacampaignsvc.Transition (started_at set when RUNNING)",
+    "operator_audit_logs: INSERT access_grant.created per new grant + campaign.started"
+  ],
+  "external_effects": [],
+  "evidence_effects": [],
+  "chain_effects": [],
+  "idempotency": "partial — otacampaignsvc.Transition treats re-PUBLISH from READY and re-START from RUNNING as no-ops, but the handler ALWAYS publishes first, so a second /start on a RUNNING campaign fails at PUBLISH -> 409 CAMPAIGN_STATE (observed). Grant creation is idempotent via INSERT IGNORE + uq_oag_scope.",
+  "concurrency": "uq_oag_scope UNIQUE(campaign_id, release_id, vehicle_id, gateway_id, scope) prevents duplicate grants on concurrent starts",
+  "audit_operation_id": "no (operator_audit_logs rows written by handler)",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "POST start CAMP-1786819686 (DRAFT, no targets) -> 200 {status:RUNNING, grant_created_count:0, target_count:0}; second start -> 409 CAMPAIGN_STATE 'failed to publish campaign'. POST start on non-existent -> 404 NOT_FOUND. DRAFT campaign with a task (CAMP-1786819752) -> 200 RUNNING."
+  }
+}

@@ -1,0 +1,93 @@
+{
+  "api_id": "GOV-GET-TRUST-EVENTS",
+  "method": "GET",
+  "path": "/api/v1/governance/trust-events",
+  "service": "cloud-api-go",
+  "domain": "v2x-governance",
+  "description": "Paginated trust_events audit log (canonical trust-state transition source; read-only)",
+  "authentication": "JWT",
+  "authorization": "permission:audit:read",
+  "parameters": {
+    "path": [],
+    "query": [
+      {
+        "name": "domain",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "subject_id",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "vehicle_id",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "gateway_id",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "limit",
+        "type": "integer",
+        "required": false
+      },
+      {
+        "name": "offset",
+        "type": "integer",
+        "required": false
+      }
+    ],
+    "headers": [],
+    "body": {
+      "fields": [],
+      "notes": "none"
+    }
+  },
+  "preconditions": [
+    "JWT with audit:read",
+    "trust_events table (migration up42)"
+  ],
+  "state_transitions": [
+    "none (read-only)"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "data.items",
+      "data.total",
+      "data.limit",
+      "data.offset"
+    ],
+    "notes": "item: trust_event_id, subject_id, vehicle_id, gateway_id, domain, event_type, reason_code, score_before, score_after, service_status_before/after, evidence_id, created_at; limit 1..500 default 100; count query reuses filters"
+  },
+  "failure_status": [
+    {
+      "status": 500,
+      "codes": [
+        "INTERNAL_ERROR"
+      ],
+      "notes": "query/scan failure (ErrorDetail reason DB_QUERY_FAILED)"
+    }
+  ],
+  "reason_codes": [
+    "DB_QUERY_FAILED"
+  ],
+  "db_reads": [
+    "trust_events: paged rows + COUNT(*) with optional domain/subject_id/vehicle_id/gateway_id filters"
+  ],
+  "db_writes": [],
+  "external_effects": [],
+  "evidence_effects": [],
+  "chain_effects": [],
+  "idempotency": "yes — read-only",
+  "concurrency": "none",
+  "audit_operation_id": "no",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "200 items+total (2 fixture rows); ?domain=V2X filter → 1 row; trust_events is written ONLY via the single semantic writer (trusteventsvc.Post → shared packages/trustevents); API never INSERTs into it (CARD-13 single semantic writer honored)"
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "service": "cloud-api-go",
+  "domain": "vehicle-gateway-auth",
+  "api_id": "API-AUTH-003",
+  "method": "GET",
+  "path": "/api/v1/auth/me",
+  "description": "Returns the authenticated user's profile from the JWT username plus permissions from the token claims.",
+  "authentication": "JWT",
+  "authorization": "none",
+  "parameters": {
+    "path": [],
+    "query": [],
+    "headers": [],
+    "body": {
+      "fields": [],
+      "notes": "no body"
+    }
+  },
+  "preconditions": [
+    "valid Bearer token; users row still exists for claims.Username"
+  ],
+  "state_transitions": [
+    "None"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "data.id",
+      "data.username",
+      "data.display_name",
+      "data.email",
+      "data.phone",
+      "data.status",
+      "data.permissions"
+    ],
+    "notes": "permissions come from the JWT claims (stale vs DB if roles changed after login); user row re-read from DB"
+  },
+  "failure_status": [
+    {
+      "status": 401,
+      "codes": [
+        "UNAUTHORIZED"
+      ],
+      "notes": "missing/invalid/expired/revoked token"
+    },
+    {
+      "status": 500,
+      "codes": [
+        "INTERNAL_ERROR"
+      ],
+      "notes": "user row query failure (e.g., user deleted after token issued)"
+    }
+  ],
+  "reason_codes": [],
+  "db_reads": [
+    "users: id, username, password_hash, display_name, email, phone, status, last_login_at, created_at (by username)"
+  ],
+  "db_writes": [],
+  "external_effects": [],
+  "evidence_effects": [],
+  "chain_effects": [],
+  "idempotency": "na — read-only",
+  "concurrency": "na",
+  "audit_operation_id": "no",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "admin -> 200 with id/username/display_name/email(null)/phone(null)/status/permissions(23). No token -> 401 'missing authorization header'. Zero-permission user -> 200 with \"permissions\":null. Token without jti still passes Auth middleware (no revocation check effective)."
+  }
+}

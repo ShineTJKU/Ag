@@ -1,0 +1,103 @@
+{
+  "service": "cloud-api-go",
+  "domain": "vehicle-gateway-auth",
+  "api_id": "API-AUTH-008",
+  "method": "DELETE",
+  "path": "/api/v1/auth/users/{id}",
+  "description": "Permanently delete a user and its role assignments; self-deletion is refused.",
+  "authentication": "JWT",
+  "authorization": "permission:user:manage",
+  "parameters": {
+    "path": [
+      {
+        "name": "id",
+        "type": "int64",
+        "required": true
+      }
+    ],
+    "query": [],
+    "headers": [],
+    "body": {
+      "fields": [],
+      "notes": "no body"
+    }
+  },
+  "preconditions": [
+    "JWT with user:manage; target user exists; target != current authenticated user"
+  ],
+  "state_transitions": [
+    "user_roles: DELETE for user_id",
+    "users: DELETE by id",
+    "operator_audit_logs: INSERT action='delete_user' status='SUCCESS' reason=target username (inside tx)"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "data.message",
+      "data.user_id"
+    ],
+    "notes": "{\"message\":\"user deleted\",\"user_id\":N}"
+  },
+  "failure_status": [
+    {
+      "status": 400,
+      "codes": [
+        "VALIDATION_ERROR"
+      ],
+      "notes": "non-numeric id"
+    },
+    {
+      "status": 401,
+      "codes": [
+        "UNAUTHORIZED"
+      ]
+    },
+    {
+      "status": 403,
+      "codes": [
+        "FORBIDDEN"
+      ],
+      "notes": "lacks user:manage"
+    },
+    {
+      "status": 404,
+      "codes": [
+        "NOT_FOUND"
+      ],
+      "notes": "user not found (loadUserByID or RowsAffected==0)"
+    },
+    {
+      "status": 409,
+      "codes": [
+        "CONFLICT"
+      ],
+      "notes": "cannot delete the current authenticated user (claims.Username == target.Username)"
+    },
+    {
+      "status": 500,
+      "codes": [
+        "INTERNAL_ERROR"
+      ],
+      "notes": "tx failures"
+    }
+  ],
+  "reason_codes": [],
+  "db_reads": [
+    "users: target row by id"
+  ],
+  "db_writes": [
+    "user_roles: DELETE by user_id",
+    "users: DELETE by id",
+    "operator_audit_logs: INSERT delete_user/SUCCESS"
+  ],
+  "external_effects": [],
+  "evidence_effects": [],
+  "chain_effects": [],
+  "idempotency": "no — second delete -> 404 NOT_FOUND",
+  "concurrency": "tx around deletes+audit",
+  "audit_operation_id": "yes — operator_audit_logs action='delete_user' with actor + target username",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "DELETE ACC1-op1 (id 7) -> 200 {\"message\":\"user deleted\",\"user_id\":7}; repeat -> 404; unknown id -> 404; non-numeric id -> 400; DELETE self (admin id 1) -> 409 CONFLICT 'cannot delete the current authenticated user'."
+  }
+}

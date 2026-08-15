@@ -1,0 +1,105 @@
+{
+  "api_id": "API-OTA-030",
+  "method": "GET",
+  "path": "/api/v1/ota/campaigns/{campaignId}/tasks",
+  "service": "cloud-api-go",
+  "domain": "ota",
+  "description": "List paged install tasks for a campaign with filters and status summary (ANCHORED honesty enforced in the projection).",
+  "authentication": "JWT",
+  "authorization": "permission:ota:read",
+  "parameters": {
+    "path": [
+      {
+        "name": "campaignId",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "query": [
+      {
+        "name": "limit",
+        "type": "int",
+        "required": false,
+        "notes": "default 50, max 500"
+      },
+      {
+        "name": "offset",
+        "type": "int",
+        "required": false,
+        "notes": "default 0"
+      },
+      {
+        "name": "status",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "phase",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "vehicle_id",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "gateway_id",
+        "type": "string",
+        "required": false
+      }
+    ],
+    "headers": [],
+    "body": {
+      "fields": [],
+      "notes": "no body"
+    }
+  },
+  "preconditions": [
+    "campaign_id required"
+  ],
+  "state_transitions": [],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "campaign_id",
+      "total",
+      "limit",
+      "offset",
+      "summary",
+      "items[]"
+    ],
+    "notes": "TaskItem: task_id, campaign_id, release_id, vehicle_id, gateway_id, current_version, target_version, phase, status, progress, reason_code, error_message, evidence_id, batch_id, merkle_root, anchor_status, tx_hash, block_number, updated_at; ANCHORED with empty tx_hash or block_number<=0 downgraded to PENDING_RECEIPT"
+  },
+  "failure_status": [
+    {
+      "status": 500,
+      "codes": [
+        "INTERNAL_ERROR"
+      ],
+      "notes": "query/scan failures; campaign_id empty in service"
+    },
+    {
+      "status": 501,
+      "codes": [
+        "NOT_IMPLEMENTED"
+      ],
+      "notes": "ota_install_tasks table missing (BACKEND_REQUIRED, migration up46)"
+    }
+  ],
+  "reason_codes": [],
+  "db_reads": [
+    "ota_install_tasks: COUNT + GROUP BY status + page rows (filters status/phase/vehicle_id/gateway_id, ORDER BY created_at ASC LIMIT/OFFSET)"
+  ],
+  "db_writes": [],
+  "external_effects": [],
+  "evidence_effects": [],
+  "chain_effects": [],
+  "idempotency": "yes — read-only",
+  "concurrency": "na",
+  "audit_operation_id": "no",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "GET tasks CAMP-1786819752 -> 200 {total:1, limit:50, offset:0, summary:{pending:1,...}, items:[{task_id:TASK-CAMP-..., status:PENDING, phase:PENDING, progress:0,...}]}; filtered ?status=PENDING&limit=5&offset=0 returned the task. CAMP-1786819686 (no tasks) -> total:0, items:[]."
+  }
+}

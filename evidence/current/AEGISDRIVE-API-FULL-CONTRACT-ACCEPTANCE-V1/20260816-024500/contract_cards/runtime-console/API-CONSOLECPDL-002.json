@@ -1,0 +1,111 @@
+{
+  "api_id": "API-CONSOLECPDL-002",
+  "method": "GET",
+  "path": "/console/vehicles/{id}",
+  "service": "cloud-api-go",
+  "domain": "runtime-console",
+  "description": "Vehicle360: vehicle + binding + KERI identity projection + governance grants + ops summary (CPDL truth envelope).",
+  "authentication": "JWT",
+  "authorization": "permission:governance:read",
+  "parameters": {
+    "path": [
+      {
+        "name": "id",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "query": [],
+    "headers": [],
+    "body": {
+      "fields": [],
+      "notes": "id = vehicle_id"
+    }
+  },
+  "preconditions": [
+    "Valid JWT with governance:read",
+    "vehicle row exists (else 404)"
+  ],
+  "state_transitions": [
+    "none (read-only)"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "data.vehicle_id",
+      "data.vehicle",
+      "data.binding",
+      "data.identity",
+      "data.governance_grants",
+      "data.operations_summary",
+      "data.authority",
+      "data.freshness"
+    ],
+    "notes": "vehicle/binding/governance_grants/operations_summary authority=AUTHORITATIVE; identity block: authority=UNKNOWN + availability=UNAVAILABLE when no control_states row for subject (BINDING CARD-05 — control_states is DERIVED cache, never AUTHORITATIVE; freshness CURRENT|STALE|UNKNOWN from verified_at within 24h window; effective_authority always UNKNOWN here)"
+  },
+  "failure_status": [
+    {
+      "status": 400,
+      "codes": [
+        "VALIDATION_ERROR"
+      ],
+      "notes": "id empty"
+    },
+    {
+      "status": 404,
+      "codes": [
+        "NOT_FOUND"
+      ],
+      "notes": "vehicle not found"
+    },
+    {
+      "status": 500,
+      "codes": [
+        "INTERNAL_ERROR"
+      ],
+      "notes": "vehicle load failure"
+    },
+    {
+      "status": 401,
+      "codes": [
+        "UNAUTHORIZED"
+      ],
+      "notes": "middleware"
+    },
+    {
+      "status": 403,
+      "codes": [
+        "FORBIDDEN"
+      ],
+      "notes": "missing governance:read"
+    }
+  ],
+  "reason_codes": [
+    "VALIDATION_ERROR",
+    "NOT_FOUND",
+    "INTERNAL_ERROR"
+  ],
+  "db_reads": [
+    "vehicles: model, owner, status",
+    "vehicle_gateway_bindings: gateway_id, status, bind_block_number (latest BOUND/ACTIVE)",
+    "control_states: sequence_number, latest_event_digest, status, verified_at, verification_source (LIMIT 1)",
+    "governance_authorization_grants: COUNT(*) ACTIVE / PENDING_CHAIN",
+    "operations: COUNT(*) by subject_id",
+    "evidence_events: COUNT(*) by vehicle_id"
+  ],
+  "db_writes": [],
+  "external_effects": [],
+  "evidence_effects": [
+    "evidence count read"
+  ],
+  "chain_effects": [
+    "binding block_number read"
+  ],
+  "idempotency": "yes — GET",
+  "concurrency": "na",
+  "audit_operation_id": "no",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "unknown ACC1-VEH-000 → 404 NOT_FOUND; ACC1-VEH-001 → 200 with vehicle{model:ACC1-MODEL,status:REGISTERED,authority:AUTHORITATIVE}, binding{gateway_id:'',status:'',block_number:0}, identity{authority:UNKNOWN,availability:UNAVAILABLE,source:'no real subject->AID mapping for this vehicle'} (no control_states row), governance_grants{active:0,pending:0}, operations_summary{operations:0,evidence:0}, authority:AGGREGATED freshness:LIVE"
+  }
+}

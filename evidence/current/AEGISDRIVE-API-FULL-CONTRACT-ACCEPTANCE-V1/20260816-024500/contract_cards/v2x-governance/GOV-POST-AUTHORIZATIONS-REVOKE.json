@@ -1,0 +1,104 @@
+{
+  "api_id": "GOV-POST-AUTHORIZATIONS-REVOKE",
+  "method": "POST",
+  "path": "/api/v1/governance/authorizations/{id}/revoke",
+  "service": "cloud-api-go",
+  "domain": "v2x-governance",
+  "description": "Revoke an authorization by id: numeric id → vehicle_gateway_bindings soft-revoke; else ota_key_grants revoke; (user branch unreachable)",
+  "authentication": "JWT",
+  "authorization": "permission:binding:revoke",
+  "parameters": {
+    "path": [
+      {
+        "name": "id",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "query": [
+      {
+        "name": "reason",
+        "type": "string",
+        "required": false
+      }
+    ],
+    "headers": [],
+    "body": {
+      "fields": [],
+      "notes": "reason via query param, default 'operator_revoked'"
+    }
+  },
+  "preconditions": [
+    "JWT with binding:revoke"
+  ],
+  "state_transitions": [
+    "numeric binding id: operation GOV_REVOKE_AUTHORIZATION → tx UPDATE vehicle_gateway_bindings status=REVOKED, revoked_at, revoked_reason, updated_at (WHERE status != 'REVOKED') + audit authorization.revoked (binding) + UPDATE binding.audit_event_id → COMMIT → on-chain RevokeEntity(authID) → MarkChainResult",
+    "key grant id: UPDATE ota_key_grants SET revoked=1, status='revoked' WHERE key_grant_id=? AND status='active' + audit (grant) → COMMIT → on-chain revoke",
+    "user id branch: UPDATE users SET status='REVOKED' — UNREACHABLE dead code (see anomaly)"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "data.authorization_id",
+      "data.status"
+    ],
+    "notes": "status='revoked'; on_chain_status present for binding/grant branches"
+  },
+  "failure_status": [
+    {
+      "status": 400,
+      "codes": [
+        "VALIDATION_ERROR"
+      ],
+      "notes": "empty id"
+    },
+    {
+      "status": 404,
+      "codes": [
+        "NOT_FOUND"
+      ],
+      "notes": "binding not found / key grant not found / authorization not found (final fallthrough)"
+    },
+    {
+      "status": 409,
+      "codes": [
+        "STATE_CONFLICT"
+      ],
+      "notes": "binding or key grant already revoked (exists but not revocable)"
+    },
+    {
+      "status": 500,
+      "codes": [
+        "INTERNAL_ERROR",
+        "AUDIT_WRITE_FAILED",
+        "OPERATION_LEDGER_FAILED"
+      ],
+      "notes": "tx/audit/operation failures"
+    }
+  ],
+  "reason_codes": [],
+  "db_reads": [
+    "vehicle_gateway_bindings: COUNT(*) WHERE id (existence disambiguation)",
+    "ota_key_grants: COUNT(*) WHERE key_grant_id"
+  ],
+  "db_writes": [
+    "vehicle_gateway_bindings: status=REVOKED, revoked_at, revoked_reason, updated_at, audit_event_id",
+    "ota_key_grants: revoked=1, status='revoked', updated_at",
+    "operator_audit_logs: authorization.revoked (binding/grant)",
+    "operations: GOV_REVOKE_AUTHORIZATION (binding branch)"
+  ],
+  "external_effects": [
+    "Besu RevokeEntity tx per revoke"
+  ],
+  "evidence_effects": [],
+  "chain_effects": [
+    "on-chain revoke anchor"
+  ],
+  "idempotency": "no — second revoke → 409 STATE_CONFLICT (already revoked)",
+  "concurrency": "UPDATE guarded by status != 'REVOKED' predicate; rows affected disambiguates 404 vs 409",
+  "audit_operation_id": "yes — GOV_REVOKE_AUTHORIZATION operation + operator_audit_logs row (binding branch)",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "binding 900003 → 200 revoked (on_chain reverted); repeat → 409 STATE_CONFLICT; ghost numeric 900004 hit another subagent's binding (200) — ghost nonexistent id verified earlier as 404 'binding not found'; key grant ACC1-KG-0001 → 200 revoked then 409; user id 9 → 404 'key grant not found' (user branch unreachable — ANOMALY: dead code after key-grant branch returns on both rows==0 and rows>0); governance grant GOV-PUB-6ada1bba → 404 'key grant not found' (ANOMALY: governance_authorization_grants are NOT revocable via this endpoint); non-numeric id → 404 'key grant not found'"
+  }
+}

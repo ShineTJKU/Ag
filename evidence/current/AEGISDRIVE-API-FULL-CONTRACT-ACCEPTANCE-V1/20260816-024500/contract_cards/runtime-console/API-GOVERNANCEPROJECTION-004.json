@@ -1,0 +1,99 @@
+{
+  "api_id": "API-GOVERNANCEPROJECTION-004",
+  "method": "GET",
+  "path": "/api/v2/subjects/{id}/capabilities",
+  "service": "cloud-api-go",
+  "domain": "runtime-console",
+  "description": "Projected capability epochs (OTA/DK/V2X) + capability status for a subject.",
+  "authentication": "JWT",
+  "authorization": "permission:governance:read",
+  "parameters": {
+    "path": [
+      {
+        "name": "id",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "query": [],
+    "headers": [],
+    "body": {
+      "fields": [],
+      "notes": "id = subject id"
+    }
+  },
+  "preconditions": [
+    "Valid JWT with governance:read",
+    "projection row exists (else 404)"
+  ],
+  "state_transitions": [
+    "none (read-only projection)"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "data.subject_id",
+      "data.capability_ota",
+      "data.capability_dk",
+      "data.capability_v2x",
+      "data.capability_status"
+    ],
+    "notes": "epoch values are projected (derived); capability_status e.g. PENDING"
+  },
+  "failure_status": [
+    {
+      "status": 400,
+      "codes": [
+        "VALIDATION_ERROR"
+      ],
+      "notes": "id empty"
+    },
+    {
+      "status": 404,
+      "codes": [
+        "NOT_FOUND"
+      ],
+      "notes": "no capability projection for subject"
+    },
+    {
+      "status": 500,
+      "codes": [
+        "INTERNAL_ERROR"
+      ],
+      "notes": "query error"
+    },
+    {
+      "status": 401,
+      "codes": [
+        "UNAUTHORIZED"
+      ],
+      "notes": "middleware"
+    },
+    {
+      "status": 403,
+      "codes": [
+        "FORBIDDEN"
+      ],
+      "notes": "missing governance:read"
+    }
+  ],
+  "reason_codes": [
+    "VALIDATION_ERROR",
+    "NOT_FOUND",
+    "INTERNAL_ERROR"
+  ],
+  "db_reads": [
+    "governance_subject_projection: capability_ota_epoch, capability_dk_epoch, capability_v2x_epoch, capability_status"
+  ],
+  "db_writes": [],
+  "external_effects": [],
+  "evidence_effects": [],
+  "chain_effects": [],
+  "idempotency": "yes — GET",
+  "concurrency": "na",
+  "audit_operation_id": "no",
+  "verified_by_probe": {
+    "status": 404,
+    "notes": "ACC1-SUBJ-000 → 404 NOT_FOUND (no projection row)"
+  }
+}

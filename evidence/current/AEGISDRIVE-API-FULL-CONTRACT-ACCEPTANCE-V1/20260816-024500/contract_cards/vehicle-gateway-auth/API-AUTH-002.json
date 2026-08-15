@@ -1,0 +1,57 @@
+{
+  "service": "cloud-api-go",
+  "domain": "vehicle-gateway-auth",
+  "api_id": "API-AUTH-002",
+  "method": "POST",
+  "path": "/api/v1/auth/logout",
+  "description": "Claims to invalidate the current JWT by adding its JTI to the revocation list; in practice revocation is ineffective because tokens carry no jti.",
+  "authentication": "JWT",
+  "authorization": "none",
+  "parameters": {
+    "path": [],
+    "query": [],
+    "headers": [],
+    "body": {
+      "fields": [],
+      "notes": "no body"
+    }
+  },
+  "preconditions": [
+    "valid Bearer token"
+  ],
+  "state_transitions": [
+    "revoked_tokens: INSERT (jti or composite username:exp) + in-memory cache; no DB state change on the user"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "data.message",
+      "data.revoked"
+    ],
+    "notes": "{\"message\":\"logged out\",\"revoked\":true}"
+  },
+  "failure_status": [
+    {
+      "status": 401,
+      "codes": [
+        "UNAUTHORIZED"
+      ],
+      "notes": "missing/invalid/revoked token"
+    }
+  ],
+  "reason_codes": [],
+  "db_reads": [],
+  "db_writes": [
+    "revoked_tokens: INSERT (jti, expires_at) ON DUPLICATE KEY UPDATE (durable store via InitTokenRevocationStore)"
+  ],
+  "external_effects": [],
+  "evidence_effects": [],
+  "chain_effects": [],
+  "idempotency": "na — revocation keyed by token identity",
+  "concurrency": "in-memory map write-through + DB upsert",
+  "audit_operation_id": "no",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "POST -> 200 {\"message\":\"logged out\",\"revoked\":true}; revoked_tokens row written with composite key 'admin:20260817...'. ANOMALY/BUG: the SAME token still returned 200 on GET /auth/me after logout. Root cause: authsvc.generateToken mints jwt.MapClaims WITHOUT jti, so middleware.Auth checks IsTokenRevoked(claims.ID) where claims.ID is always '' -> not revoked; Logout stores the composite 'username:expires' key that is never queried. Verified revoked_tokens contains 'admin:20260817024519' style rows while the middleware never reads them. JWT revocation is ineffective (also means tokens are not killable on compromise)."
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "api_id": "API-RUNTIMEHEALTH-009",
+  "method": "GET",
+  "path": "/api/v1/chain/tx/{txHash}",
+  "service": "cloud-api-go",
+  "domain": "runtime-console",
+  "description": "Transaction detail by hash (status success/reverted/pending or not_found).",
+  "authentication": "NONE",
+  "authorization": "none",
+  "parameters": {
+    "path": [
+      {
+        "name": "txHash",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "query": [],
+    "headers": [],
+    "body": {
+      "fields": [],
+      "notes": "txHash: 0x-prefixed 64-hex tx hash"
+    }
+  },
+  "preconditions": [
+    "ChainRegistry non-nil for full detail path"
+  ],
+  "state_transitions": [
+    "none (read-only)"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "data.hash",
+      "data.connected"
+    ],
+    "notes": "found tx → hash, block_number, from, to, value, gas, gas_used, gas_price, nonce, input, status (success|reverted|pending), connected=true; missing tx → 200 {hash, status:'not_found', error}; registry nil → 200 {hash, connected:false}"
+  },
+  "failure_status": [
+    {
+      "status": 200,
+      "codes": [],
+      "notes": "REST anomaly: a missing transaction returns HTTP 200 with data.status='not_found' rather than 404 — never an HTTP error path"
+    }
+  ],
+  "reason_codes": [],
+  "db_reads": [],
+  "db_writes": [],
+  "external_effects": [
+    "Besu RPC: eth_getTransactionByHash (GetTransactionDetail)"
+  ],
+  "evidence_effects": [],
+  "chain_effects": [
+    "tx lookup on chain"
+  ],
+  "idempotency": "yes — GET; same hash returns same tx state",
+  "concurrency": "na",
+  "audit_operation_id": "no",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "0x0000...0 → {hash, status:'not_found', error:'transaction not found'}; non-hex 'notahexhash' → 200 {status:'not_found', error:'rpc error -32602: Invalid params'}; success path not reachable on acceptance (chain has tx_count=0, no anchored tx_hash in evidence_batches)"
+  }
+}

@@ -1,0 +1,117 @@
+{
+  "api_id": "GOV-POST-ENTITIES-REGISTER",
+  "method": "POST",
+  "path": "/api/v1/governance/entities/register",
+  "service": "cloud-api-go",
+  "domain": "v2x-governance",
+  "description": "Register a governance entity (vehicle→WAITING_GATEWAY / gateway→PENDING_CHAIN) with same-transaction audit and optional on-chain EntityIdentityRegistry registration",
+  "authentication": "JWT",
+  "authorization": "permission:governance:write",
+  "parameters": {
+    "path": [],
+    "query": [],
+    "headers": [],
+    "body": {
+      "fields": [
+        {
+          "name": "entity_type",
+          "type": "string",
+          "required": true,
+          "enum": [
+            "vehicle",
+            "gateway"
+          ]
+        },
+        {
+          "name": "entity_id",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "public_key",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "details",
+          "type": "string",
+          "required": false
+        }
+      ],
+      "notes": "public_key empty → on_chain skipped; non-empty → NormalizePublicKey (64-hex fingerprint as publicKeyHash + SPKI PEM) then chain registerEntity with permissions 'ota,vehicle' (vehicle) or 'ota,governance,anchor' (gateway), trust 50, key version 1, valid 1y"
+    }
+  },
+  "preconditions": [
+    "JWT with governance:write",
+    "entity_type in enum",
+    "entity_id not already registered"
+  ],
+  "state_transitions": [
+    "tx: INSERT vehicles(WAITING_GATEWAY)/gateways(PENDING_CHAIN) + operator_audit_logs entity.registered REQUESTED (same tx, PRE-CPDL-AUDIT-04) → COMMIT → on-chain registerEntity → MarkChainResult SUCCEEDED (anchored) / FAILED (skipped/failed/reverted/contracts missing)"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "data.entity_type",
+      "data.entity_id",
+      "data.status",
+      "data.on_chain_status",
+      "data.tx_hash"
+    ],
+    "notes": "status='registered'; on_chain_status ∈ skipped|failed|reverted|anchored"
+  },
+  "failure_status": [
+    {
+      "status": 400,
+      "codes": [
+        "VALIDATION_ERROR"
+      ],
+      "notes": "invalid body / missing entity_type or entity_id / bad entity_type"
+    },
+    {
+      "status": 409,
+      "codes": [
+        "CONFLICT"
+      ],
+      "notes": "duplicate entity_id (vehicles/gateways PK)"
+    },
+    {
+      "status": 500,
+      "codes": [
+        "INTERNAL_ERROR",
+        "AUDIT_WRITE_FAILED"
+      ],
+      "notes": "tx/commit/audit failures; entity not registered when audit row fails"
+    },
+    {
+      "status": 503,
+      "codes": [
+        "CHAIN_CONTRACT_UNAVAILABLE"
+      ],
+      "notes": "no governance contracts deployed (entity row + REQUESTED audit committed; audit marked FAILED)"
+    }
+  ],
+  "reason_codes": [],
+  "db_reads": [
+    "chain contract availability via ChainRegistry.VerifyContracts"
+  ],
+  "db_writes": [
+    "vehicles: vehicle_id, status=WAITING_GATEWAY, registered_at, created_at",
+    "gateways: gateway_id, status=PENDING_CHAIN, enrolled_at, created_at",
+    "operator_audit_logs: entity.registered (REQUESTED → SUCCEEDED/FAILED with on_chain suffix + tx)"
+  ],
+  "external_effects": [
+    "Besu EntityIdentityRegistry.registerEntity tx when public_key valid + contracts deployed"
+  ],
+  "evidence_effects": [],
+  "chain_effects": [
+    "on-chain entity identity registered (permissions, trust score, key version)"
+  ],
+  "idempotency": "no — duplicate entity_id → 409 CONFLICT",
+  "concurrency": "INSERT relies on PK; chain registration is after-commit best effort",
+  "audit_operation_id": "yes — operator_audit_logs row (entity.registered) with chain result marking",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "vehicle + gateway registered 200 on_chain_status='skipped' (no public_key); invalid type → 400; missing fields → 400; duplicate ACC1-VEH-0001 → 409 CONFLICT (1062 dup entry); ANOMALIES: audit row request_path hardcoded '/api/v1/governance/register' (actual route /api/v1/governance/entities/register); audit status marked FAILED with reason ' on_chain=skipped' even though registration succeeded (skipped treated as FAILED)"
+  }
+}

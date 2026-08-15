@@ -1,0 +1,95 @@
+{
+  "service": "cloud-api-go",
+  "domain": "vehicle-gateway-auth",
+  "api_id": "API-AUTH-001",
+  "method": "POST",
+  "path": "/api/v1/auth/login",
+  "description": "Authenticate an operator with username/password and mint a 24h HS256 JWT carrying username + permissions.",
+  "authentication": "NONE",
+  "authorization": "none",
+  "parameters": {
+    "path": [],
+    "query": [],
+    "headers": [],
+    "body": {
+      "fields": [
+        {
+          "name": "username",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "password",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "notes": "bcrypt compare in authsvc.Login"
+    }
+  },
+  "preconditions": [
+    "users row exists for username with valid bcrypt password_hash"
+  ],
+  "state_transitions": [
+    "users.last_login_at -> now (best-effort, failure ignored)",
+    "operator_audit_logs: INSERT action='login' status='SUCCESS' actor=user"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "data.access_token",
+      "data.token_type",
+      "data.user.id",
+      "data.user.username",
+      "data.user.display_name",
+      "data.user.email",
+      "data.user.phone",
+      "data.user.status",
+      "data.user.last_login_at",
+      "data.user.permissions"
+    ],
+    "notes": "token_type=bearer; token exp=iat+24h; permissions resolved via permissions JOIN role_permissions JOIN user_roles"
+  },
+  "failure_status": [
+    {
+      "status": 400,
+      "codes": [
+        "VALIDATION_ERROR"
+      ],
+      "notes": "bad JSON / missing username or password"
+    },
+    {
+      "status": 401,
+      "codes": [
+        "UNAUTHORIZED"
+      ],
+      "notes": "invalid credentials; message 'authsvc: invalid username or password' (unknown user: 'authsvc: login: authsvc: invalid username or password' double prefix)"
+    },
+    {
+      "status": 500,
+      "codes": [
+        "INTERNAL_ERROR"
+      ],
+      "notes": "permissions query failure"
+    }
+  ],
+  "reason_codes": [],
+  "db_reads": [
+    "users: id, username, password_hash, display_name, email, phone, status, last_login_at, created_at (by username)",
+    "permissions p JOIN role_permissions rp JOIN user_roles ur: permission_code by user_id"
+  ],
+  "db_writes": [
+    "users: last_login_at",
+    "operator_audit_logs: INSERT login/SUCCESS"
+  ],
+  "external_effects": [],
+  "evidence_effects": [],
+  "chain_effects": [],
+  "idempotency": "no — each successful login mints a new token and bumps last_login_at",
+  "concurrency": "na",
+  "audit_operation_id": "yes — operator_audit_logs action='login' status='SUCCESS' actor_id/actor_username set",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "admin login -> 200 with access_token (23 permissions), token claims {sub:'1',username:'admin',permissions,iat,exp} and NO jti. Wrong password / unknown user -> 401 UNAUTHORIZED; empty fields -> 400 VALIDATION_ERROR; malformed JSON -> 400. ANOMALIES: (1) DISABLED user still receives a valid token — authsvc.Login has NO status gate (verified: PATCH status DISABLED then login -> 200 token issued); (2) route inventory marks login as GATEWAY_SIGNATURE but the router registers /auth/login with NO middleware (anonymous login works) — inventory/routing discrepancy."
+  }
+}

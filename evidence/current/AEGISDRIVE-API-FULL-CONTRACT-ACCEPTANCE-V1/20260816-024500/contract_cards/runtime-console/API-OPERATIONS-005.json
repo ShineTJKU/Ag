@@ -1,0 +1,85 @@
+{
+  "api_id": "API-OPERATIONS-005",
+  "method": "GET",
+  "path": "/api/v1/reports/files/{filename}",
+  "service": "cloud-api-go",
+  "domain": "runtime-console",
+  "description": "Raw markdown content of a report file (basename-sanitized, .md only).",
+  "authentication": "JWT",
+  "authorization": "permission:audit:read",
+  "parameters": {
+    "path": [
+      {
+        "name": "filename",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "query": [],
+    "headers": [],
+    "body": {
+      "fields": [],
+      "notes": "filename is basename-sanitized via filepath.Base; must end with .md"
+    }
+  },
+  "preconditions": [
+    "Valid JWT with audit:read",
+    "file exists under ReportsDir"
+  ],
+  "state_transitions": [
+    "none (read-only file read)"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [],
+    "notes": "raw file bytes with Content-Type text/markdown; charset=utf-8 (NOT the standard JSON envelope — raw markdown body)"
+  },
+  "failure_status": [
+    {
+      "status": 400,
+      "codes": [
+        "INVALID_FILENAME"
+      ],
+      "notes": "basename is '.'/'..' or does not end with .md (path traversal blocked)"
+    },
+    {
+      "status": 404,
+      "codes": [
+        "REPORT_FILE_NOT_FOUND"
+      ],
+      "notes": "os.ReadFile fails"
+    },
+    {
+      "status": 401,
+      "codes": [
+        "UNAUTHORIZED"
+      ],
+      "notes": "middleware"
+    },
+    {
+      "status": 403,
+      "codes": [
+        "FORBIDDEN"
+      ],
+      "notes": "missing audit:read"
+    }
+  ],
+  "reason_codes": [
+    "INVALID_FILENAME",
+    "REPORT_FILE_NOT_FOUND"
+  ],
+  "db_reads": [],
+  "db_writes": [],
+  "external_effects": [
+    "filesystem: os.ReadFile(filepath.Join(ReportsDir, basename))"
+  ],
+  "evidence_effects": [],
+  "chain_effects": [],
+  "idempotency": "yes — GET",
+  "concurrency": "na",
+  "audit_operation_id": "no",
+  "verified_by_probe": {
+    "status": 404,
+    "notes": "__nonexistent__.md → 404 REPORT_FILE_NOT_FOUND 'report file \"__nonexistent__.md\" not found in \"reports/GO_FINAL\"'; README.md → 404 too (dir absent in container); INVALID_FILENAME path (non-.md / traversal) verified from code"
+  }
+}

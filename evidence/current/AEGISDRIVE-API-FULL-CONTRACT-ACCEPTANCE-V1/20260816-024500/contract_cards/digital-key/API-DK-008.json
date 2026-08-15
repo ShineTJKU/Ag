@@ -1,0 +1,169 @@
+{
+  "api_id": "API-DK-008",
+  "method": "POST",
+  "path": "/api/v1/digital-key/ops/requests",
+  "service": "cloud-api-go",
+  "domain": "digital-key",
+  "description": "Create a Digital Key control request (digital_key_requests, status REQUEST_CREATED) — the entry of the DK online-authorization operation thread (PRE-CPDL-OPTHREAD-06).",
+  "authentication": "JWT",
+  "authorization": "permission:digital-key:operate (JWT) AND RM2 typed authorization gate (ActionDKControl / DK_CONTROL envelope)",
+  "parameters": {
+    "path": [],
+    "query": [],
+    "headers": [],
+    "body": {
+      "fields": [
+        {
+          "name": "request_id",
+          "type": "string",
+          "required": true,
+          "notes": "service-required; UNIQUE(request_id)"
+        },
+        {
+          "name": "vehicle_id",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "gateway_id",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "requester_id",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "device_id",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "requested_scopes",
+          "type": "string[]",
+          "required": true,
+          "notes": "non-empty; stored as JSON"
+        },
+        {
+          "name": "valid_from",
+          "type": "string",
+          "required": false,
+          "notes": "RFC3339 (time.Time)"
+        },
+        {
+          "name": "valid_until",
+          "type": "string",
+          "required": true,
+          "notes": "RFC3339; zero time rejected"
+        },
+        {
+          "name": "reason",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "authorization_envelope",
+          "type": "object",
+          "required": true,
+          "notes": "signed RM2 DK_CONTROL envelope; missing → 503 BLOCKED"
+        }
+      ],
+      "notes": "risk_level starts 'UNKNOWN' (server-authoritative, client cannot self-report)."
+    }
+  },
+  "preconditions": [
+    "Valid JWT with digital-key:operate",
+    "Signed RM2 DK_CONTROL envelope passing the AuthorityRuntime",
+    "OperationSvc wired → creates operations row (business_type DK_ONLINE_AUTH, status RECEIVED) with a fresh uuid operation_id threaded onto the request"
+  ],
+  "state_transitions": [
+    "INSERT digital_key_requests status='REQUEST_CREATED', risk_level='UNKNOWN'",
+    "evidence_events DIGITAL_KEY_REQUEST_CREATED (hash-chained; write failure FAILS the request — fail-closed)",
+    "operations row DK_ONLINE_AUTH (RECEIVED) when OperationSvc wired",
+    "operator_audit_logs digital_key.request.created (best-effort)"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "data.request_id",
+      "data.vehicle_id",
+      "data.gateway_id",
+      "data.requester_id",
+      "data.status",
+      "data.risk_level",
+      "data.valid_until"
+    ],
+    "notes": "RequestDetail as in API-DK-007; status REQUEST_CREATED; operation_id present when OperationSvc wired"
+  },
+  "failure_status": [
+    {
+      "status": 400,
+      "codes": [
+        "VALIDATION_ERROR"
+      ],
+      "notes": "invalid body JSON; service validation: request_id/vehicle_id/gateway_id/requester_id required, valid_until required (zero rejected), requested_scopes non-empty"
+    },
+    {
+      "status": 503,
+      "codes": [
+        "BLOCKED"
+      ],
+      "notes": "reason DEPENDENCY_UNAVAILABLE — envelope missing/malformed/unsigned or auth host unavailable"
+    },
+    {
+      "status": 403,
+      "codes": [
+        "DENY",
+        "FREEZE"
+      ],
+      "notes": "typed authorization deny/freeze"
+    },
+    {
+      "status": 500,
+      "codes": [
+        "INTERNAL_ERROR"
+      ],
+      "notes": "OperationSvc.Create failure, request INSERT failure (incl. duplicate request_id — NOT mapped to 409), evidence write failure (request not created without its evidence), list/get read-back failure"
+    },
+    {
+      "status": 501,
+      "codes": [
+        "BACKEND_REQUIRED"
+      ],
+      "notes": "DigitalKeyOpsSvc not configured"
+    }
+  ],
+  "reason_codes": [
+    "VALIDATION_ERROR",
+    "BLOCKED",
+    "DEPENDENCY_UNAVAILABLE",
+    "DENY",
+    "FREEZE",
+    "INTERNAL_ERROR",
+    "BACKEND_REQUIRED"
+  ],
+  "db_reads": [],
+  "db_writes": [
+    "digital_key_requests: request_id, vehicle_id, gateway_id, requester_id, device_id, requested_scopes(JSON), valid_from, valid_until, reason, risk_level('UNKNOWN'), status('REQUEST_CREATED'), operation_id, created_at, updated_at",
+    "evidence_events: DIGITAL_KEY_REQUEST_CREATED (via evidencesvc.PostEvent; payload_hash/prev/event hash/seq, operation_id)",
+    "operations: operation_id, business_type='DK_ONLINE_AUTH', subject_id=vehicle_id, status='RECEIVED'",
+    "operator_audit_logs: action='digital_key.request.created', target_type='request', target_id=request_id"
+  ],
+  "external_effects": [
+    "AuthorizationHost decision/snapshot/nonce persistence on ALLOW"
+  ],
+  "evidence_effects": [
+    "DIGITAL_KEY_REQUEST_CREATED evidence event; evidence_id NOT persisted onto the request row by this endpoint (read back as '')"
+  ],
+  "chain_effects": [
+    "none (evidence anchored later by the evidence worker)"
+  ],
+  "idempotency": "no — duplicate request_id → MySQL duplicate key → 500 INTERNAL_ERROR (no idempotency key)",
+  "concurrency": "UNIQUE(request_id) serializes; evidence chain head serialized by evidencesvc head-lock",
+  "audit_operation_id": "yes — operations.operation_id threaded onto the request (PRE-CPDL-OPTHREAD-06 canonical thread)",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "200 {request_id:ACC1-REQ1, status:REQUEST_CREATED, risk_level:UNKNOWN, operation_id:f296a0e5-9b58-4a17-8b78-a162795410c4}; DB request row + evidence DIGITAL_KEY_REQUEST_CREATED (seq 5) + operations DK_ONLINE_AUTH RECEIVED. Missing requested_scopes → 400 VALIDATION_ERROR 'requested_scopes required (non-empty)'. Without envelope → 503 BLOCKED."
+  }
+}

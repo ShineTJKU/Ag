@@ -1,0 +1,183 @@
+{
+  "service": "cloud-api-go",
+  "domain": "vehicle-gateway-auth",
+  "api_id": "API-GATEWAY-004",
+  "method": "POST",
+  "path": "/api/v1/gateway/execution-result",
+  "description": "Gateway-v2 execution-result ingress (RM2-INT-GWV2 a2): persists a signed GatewayExecutionResult envelope as a GATEWAY_EXECUTION_RESULT evidence event and advances the operation ledger to EVIDENCED.",
+  "authentication": "GATEWAY_SIGNATURE",
+  "authorization": "handler-self-check",
+  "parameters": {
+    "path": [],
+    "query": [],
+    "headers": [
+      {
+        "name": "X-Aegis-*",
+        "type": "string",
+        "required": true,
+        "notes": "same as heartbeat"
+      }
+    ],
+    "body": {
+      "fields": [
+        {
+          "name": "operation_id",
+          "type": "string",
+          "required": true,
+          "notes": "64 lowercase hex chars (canonical authorization id), passed through verbatim"
+        },
+        {
+          "name": "domain",
+          "type": "string",
+          "required": true,
+          "enum": [
+            "OTA",
+            "DIGITAL_KEY",
+            "V2X"
+          ],
+          "notes": "else 422 UNSUPPORTED_DOMAIN"
+        },
+        {
+          "name": "state",
+          "type": "string",
+          "required": true,
+          "enum": [
+            "EXECUTED",
+            "FAILED"
+          ],
+          "notes": "terminal states only"
+        },
+        {
+          "name": "execution_provider",
+          "type": "string",
+          "required": true,
+          "notes": "must be SIMULATED (no real ECU provider in this image)"
+        },
+        {
+          "name": "gateway_id",
+          "type": "string",
+          "required": false,
+          "notes": "must match verified identity when present; stamped from verified identity otherwise"
+        },
+        {
+          "name": "vehicle_id",
+          "type": "string",
+          "required": false,
+          "notes": "must match verified identity when present; stamped otherwise"
+        },
+        {
+          "name": "execution_outcome",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "execution_evidence",
+          "type": "object",
+          "required": false
+        },
+        {
+          "name": "authority_snapshot_digest",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "executed_at",
+          "type": "string",
+          "required": false
+        }
+      ],
+      "notes": "fail-closed envelope validation before any write."
+    }
+  },
+  "preconditions": [
+    "verified gateway identity (identity ACTIVE/BOUND/VERIFIED)"
+  ],
+  "state_transitions": [
+    "operations: INSERT (business_type=domain, subject_id=vehicle_id, status=RECEIVED) ON DUPLICATE KEY no-op",
+    "operations.status RECEIVED -> EVIDENCED via idempotent CAS (only from RECEIVED/AUTHORIZING/AUTHORIZED/DENIED/EXECUTING/EXECUTED; later states no-op)",
+    "evidence_events: INSERT GATEWAY_EXECUTION_RESULT (anchor_status=UPLOADED, risk_level=HIGH, seq/hash chain allocated)"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "data.evidence_id",
+      "data.operation_id",
+      "data.state"
+    ],
+    "notes": "state always EVIDENCED on success"
+  },
+  "failure_status": [
+    {
+      "status": 400,
+      "codes": [
+        "VALIDATION_ERROR",
+        "INVALID_OPERATION_ID"
+      ],
+      "notes": "malformed body / missing operation_id (reason=malformed_body); operation_id not 64 lowercase hex (reason=malformed_operation_id)"
+    },
+    {
+      "status": 401,
+      "codes": [
+        "UNAUTHENTICATED",
+        "GATEWAY_SIGNATURE_*"
+      ],
+      "notes": "missing verified identity or any signature gate failure"
+    },
+    {
+      "status": 403,
+      "codes": [
+        "GATEWAY_ID_MISMATCH",
+        "VEHICLE_ID_MISMATCH"
+      ],
+      "notes": "body identity != verified identity (reasons body_gateway_id_mismatch / body_vehicle_id_mismatch)"
+    },
+    {
+      "status": 422,
+      "codes": [
+        "UNSUPPORTED_DOMAIN",
+        "INVALID_TERMINAL_STATE",
+        "UNEXPECTED_EXECUTION_PROVIDER"
+      ],
+      "notes": "domain not in allow-list; state not EXECUTED/FAILED; provider != SIMULATED"
+    },
+    {
+      "status": 500,
+      "codes": [
+        "INTERNAL_ERROR"
+      ],
+      "notes": "operations insert or evidence PostEvent failure"
+    }
+  ],
+  "reason_codes": [
+    "malformed_body",
+    "malformed_operation_id",
+    "unsupported_domain",
+    "invalid_state",
+    "provider_must_be_simulated",
+    "body_gateway_id_mismatch",
+    "body_vehicle_id_mismatch",
+    "missing_verified_identity"
+  ],
+  "db_reads": [
+    "operations: current status (advance guard)",
+    "nonce_records: unique insert"
+  ],
+  "db_writes": [
+    "operations: INSERT RECEIVED + UPDATE EVIDENCED (CAS)",
+    "evidence_events: INSERT (event_id, seq, event_type GATEWAY_EXECUTION_RESULT, subject_id=operation_id, entity_type=domain, entity_id=operation_id, actor=gateway_id, data=serialized envelope, vehicle_id, gateway_id, operation_id, anchor_status=UPLOADED, risk_level=HIGH)",
+    "nonce_records: INSERT",
+    "operator_audit_logs: FAILURE on signature failures"
+  ],
+  "external_effects": [],
+  "evidence_effects": [
+    "evidence_events row with event_type=GATEWAY_EXECUTION_RESULT, entity_id=operation_id, actor=gateway_id, anchor_status=UPLOADED (observed evidence_id de677dab..., payload contains state/domain/executed_at/...)"
+  ],
+  "chain_effects": [],
+  "idempotency": "partial — operations INSERT is ON DUPLICATE KEY (idempotent) and the EVIDENCED advance is CAS/idempotent; BUT PostEvent has no ProducerID/IdempotencyKey so a retried POST creates a SECOND evidence event (no dedup on the evidence side)",
+  "concurrency": "evidence head-row lock + FOR UPDATE serializes seq allocation in PostEvent; operation advance uses WHERE status=? CAS",
+  "audit_operation_id": "no",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "Valid envelope -> 200 {\"evidence_id\":uuid,\"operation_id\":64hex,\"state\":\"EVIDENCED\"}; evidence_events row created (anchor_status=UPLOADED, risk HIGH); operations row EVIDENCED. Verified 400 VALIDATION_ERROR (no op id), 400 INVALID_OPERATION_ID (bad hex), 422 UNSUPPORTED_DOMAIN (TELEMETRY), 422 INVALID_TERMINAL_STATE (RUNNING), 422 UNEXPECTED_EXECUTION_PROVIDER (REAL_ECU), 403 GATEWAY_ID_MISMATCH (body gateway differs). Missing signature -> 401 GATEWAY_SIGNATURE_MISSING."
+  }
+}

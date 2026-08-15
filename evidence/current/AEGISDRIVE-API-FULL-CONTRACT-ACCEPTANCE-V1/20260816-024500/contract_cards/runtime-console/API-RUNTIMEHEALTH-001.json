@@ -1,0 +1,61 @@
+{
+  "api_id": "API-RUNTIMEHEALTH-001",
+  "method": "GET",
+  "path": "/health",
+  "service": "cloud-api-go",
+  "domain": "runtime-console",
+  "description": "Light dependency health probe for MySQL, MinIO, and Besu with independent 2s timeouts, cached 3s.",
+  "authentication": "NONE",
+  "authorization": "none",
+  "parameters": {
+    "path": [],
+    "query": [],
+    "headers": [],
+    "body": {
+      "fields": [],
+      "notes": "no parameters"
+    }
+  },
+  "preconditions": [
+    "No auth required",
+    "h.DB / h.Storage / h.Config wired (nil DB/Storage reported degraded, not failed)"
+  ],
+  "state_transitions": [
+    "none (read-only); response cached in-memory for 3 s via healthCacheMu"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "data.status",
+      "data.service_name",
+      "data.project",
+      "data.platform",
+      "data.chain_network",
+      "data.components.database.status",
+      "data.components.storage.status",
+      "data.components.chain.status"
+    ],
+    "notes": "status is 'healthy' or 'degraded' (never HTTP-fails on a degraded dependency); each component carries status/latency_ms and error when degraded"
+  },
+  "failure_status": [],
+  "reason_codes": [],
+  "db_reads": [
+    "MySQL: PingContext (no table read)"
+  ],
+  "db_writes": [],
+  "external_effects": [
+    "MinIO: BucketExists check on configured bucket",
+    "Besu RPC: eth_blockNumber + net_version via callBesuRPC"
+  ],
+  "evidence_effects": [],
+  "chain_effects": [
+    "Besu RPC read: block_number + chain_id reported in components.chain"
+  ],
+  "idempotency": "yes — GET; result cached 3 s so concurrent/rapid calls return the same snapshot",
+  "concurrency": "probes run concurrently in goroutines (3) each with independent 2 s timeout; cache guarded by healthCacheMu",
+  "audit_operation_id": "no",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "status=healthy; database healthy (0ms), storage healthy bucket=aegisdrive-ota, chain healthy block_number=0x2c5e chain_id=20261209 rpc=http://127.0.0.1:8545; chain_network 'AegisDrive Besu CloudChain Local Network'"
+  }
+}

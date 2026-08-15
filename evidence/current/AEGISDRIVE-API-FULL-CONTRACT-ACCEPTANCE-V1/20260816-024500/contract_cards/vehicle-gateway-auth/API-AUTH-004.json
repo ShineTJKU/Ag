@@ -1,0 +1,73 @@
+{
+  "service": "cloud-api-go",
+  "domain": "vehicle-gateway-auth",
+  "api_id": "API-AUTH-004",
+  "method": "GET",
+  "path": "/api/v1/auth/roles",
+  "description": "Lists all RBAC roles (role_code, role_name, status).",
+  "authentication": "JWT",
+  "authorization": "permission:user:manage",
+  "parameters": {
+    "path": [],
+    "query": [],
+    "headers": [],
+    "body": {
+      "fields": [],
+      "notes": "no body"
+    }
+  },
+  "preconditions": [
+    "JWT with user:manage"
+  ],
+  "state_transitions": [
+    "None"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "data[].id",
+      "data[].role_code",
+      "data[].role_name",
+      "data[].status"
+    ],
+    "notes": "ordered by id ASC"
+  },
+  "failure_status": [
+    {
+      "status": 401,
+      "codes": [
+        "UNAUTHORIZED"
+      ],
+      "notes": "no/invalid token"
+    },
+    {
+      "status": 403,
+      "codes": [
+        "FORBIDDEN"
+      ],
+      "notes": "token lacks user:manage"
+    },
+    {
+      "status": 500,
+      "codes": [
+        "INTERNAL_ERROR"
+      ],
+      "notes": "query/scan/iterate failure"
+    }
+  ],
+  "reason_codes": [],
+  "db_reads": [
+    "roles: id, role_code, role_name, status ORDER BY id"
+  ],
+  "db_writes": [],
+  "external_effects": [],
+  "evidence_effects": [],
+  "chain_effects": [],
+  "idempotency": "na",
+  "concurrency": "na",
+  "audit_operation_id": "no",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "admin -> 200 [{id:1,role_code:'admin',role_name:'Administrator',status:'ACTIVE'}]. Zero-permission user -> 403 FORBIDDEN. No token -> 401."
+  }
+}

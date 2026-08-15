@@ -1,0 +1,52 @@
+{
+  "api_id": "API-RUNTIMEHEALTH-007",
+  "method": "GET",
+  "path": "/api/v1/chain/contracts",
+  "service": "cloud-api-go",
+  "domain": "runtime-console",
+  "description": "Registry contract deployment facts: address/name per ContractNames with live eth_getCode verification.",
+  "authentication": "NONE",
+  "authorization": "none",
+  "parameters": {
+    "path": [],
+    "query": [],
+    "headers": [],
+    "body": {
+      "fields": [],
+      "notes": "no parameters"
+    }
+  },
+  "preconditions": [
+    "none; registry nil → all code_verified=UNKNOWN"
+  ],
+  "state_transitions": [
+    "none (read-only)"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "data[*].address",
+      "data[*].name",
+      "data[*].code_verified"
+    ],
+    "notes": "10 contracts; code_verified true|false|UNKNOWN from eth_getCode (empty/0x/0x0 → false, RPC error → UNKNOWN); version='UNKNOWN', deployed_at=null, chain_id=null by design (CARD-06: never hardcoded)"
+  },
+  "failure_status": [],
+  "reason_codes": [],
+  "db_reads": [],
+  "db_writes": [],
+  "external_effects": [
+    "Besu RPC: eth_getCode per contract address (10 calls)"
+  ],
+  "evidence_effects": [],
+  "chain_effects": [
+    "live code presence probe for each registry contract"
+  ],
+  "idempotency": "yes — GET; no state mutation",
+  "concurrency": "na — sequential per-contract probes",
+  "audit_operation_id": "no",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "array[10]; all code_verified=true (e.g. OtaAccessGrantRegistry 0xb564..., EntityIdentityRegistry 0xcc91...); version=UNKNOWN deployed_at=null chain_id=null"
+  }
+}

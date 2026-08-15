@@ -1,0 +1,79 @@
+{
+  "api_id": "API-OTA-012",
+  "method": "POST",
+  "path": "/api/v1/ota/releases/{release_id}/anchor",
+  "service": "cloud-api-go",
+  "domain": "ota",
+  "description": "Anchor a release on-chain (chain_anchors row + Besu FirmwareReleaseRegistry.ReleaseFirmware) and return anchor status/tx.",
+  "authentication": "JWT",
+  "authorization": "permission:ota:anchor",
+  "parameters": {
+    "path": [
+      {
+        "name": "release_id",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "query": [],
+    "headers": [],
+    "body": {
+      "fields": [],
+      "notes": "no body"
+    }
+  },
+  "preconditions": [
+    "release exists"
+  ],
+  "state_transitions": [
+    "firmware_releases.status -> ANCHORED (on valid receipt) or PENDING_RECEIPT (tx mined without block number); chain_anchors.anchor_status pending -> ANCHORED/PENDING_RECEIPT; on FAILED branch NO db update is made"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "release",
+      "anchor_status",
+      "tx_hash"
+    ],
+    "notes": "data={release, anchor_status: ANCHORED|PENDING_RECEIPT|FAILED|CHAIN_UNAVAILABLE, tx_hash, block_number?}"
+  },
+  "failure_status": [
+    {
+      "status": 400,
+      "codes": [
+        "VALIDATION_ERROR"
+      ],
+      "notes": "release_id param empty"
+    },
+    {
+      "status": 500,
+      "codes": [
+        "INTERNAL_ERROR"
+      ],
+      "notes": "service GetRelease failure; chain_anchors INSERT failure"
+    }
+  ],
+  "reason_codes": [],
+  "db_reads": [
+    "firmware_releases: full row via GetRelease",
+    "users: id by username"
+  ],
+  "db_writes": [
+    "chain_anchors: INSERT (anchor_type=release, anchor_status=pending, request_payload_hash=package_hash)",
+    "chain_anchors: UPDATE anchor_status=ANCHORED/PENDING_RECEIPT + tx_hash/block_number (only in success branches)",
+    "firmware_releases: UPDATE status='ANCHORED'/'PENDING_RECEIPT' (only in success branches)",
+    "operator_audit_logs: INSERT release.anchored"
+  ],
+  "external_effects": [],
+  "evidence_effects": [],
+  "chain_effects": [
+    "Besu FirmwareReleaseRegistry.ReleaseFirmware(release_id, version, publisher, manifest_hash, package_hash, merkle_root, package_size, chunk_size, chunk_count, metadata_uri, min_install_ver) transaction; receipt.Status 0x1 -> ANCHORED, 0x0 -> FAILED; chain error -> CHAIN_UNAVAILABLE"
+  ],
+  "idempotency": "no — repeated anchor re-submits the on-chain tx; no guard against double anchoring",
+  "concurrency": "na",
+  "audit_operation_id": "no",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "POST anchor ACC1-REL-001 -> 200 OK data={anchor_status:FAILED, tx_hash:0x20c1...ae, block_number:null, release:{status:PUBLISHED}} — the Besu tx was submitted but reverted (receipt 0x0). ANOMALY: in the FAILED branch the handler does NOT update chain_anchors (row stays anchor_status='pending', tx_hash NULL) nor firmware_releases (stays PUBLISHED), while the response reports FAILED with a tx_hash — response and DB disagree."
+  }
+}

@@ -1,0 +1,107 @@
+{
+  "api_id": "API-EVIDENCE-010",
+  "method": "POST",
+  "path": "/api/v1/evidence/recover-pending",
+  "service": "cloud-api-go",
+  "domain": "evidence",
+  "description": "Manual admin recovery (DEPRECATED): reconciles PENDING_RECEIPT batches against the chain, then batches and re-submits all PENDING evidence to Besu via RecordAudit",
+  "authentication": "JWT",
+  "authorization": "permission:evidence:write",
+  "parameters": {
+    "path": [],
+    "query": [],
+    "headers": [
+      {
+        "name": "Authorization",
+        "type": "Bearer <JWT>",
+        "required": true
+      }
+    ],
+    "body": {
+      "fields": [],
+      "notes": "no body required/used"
+    }
+  },
+  "preconditions": [
+    "valid JWT with evidence:write permission"
+  ],
+  "state_transitions": [
+    "recoverPendingReceipts: PENDING_RECEIPT batches with tx_hash are polled via getTransactionReceipt; >1h old no-receipt -> FAILED (PENDING_RECEIPT_TIMEOUT); status 0x0 -> FAILED (RECEIPT_FAILED); confirmed -> batch+events ANCHORED with block_number",
+    "if PENDING evidence exists: INSERT evidence_batches (batch_id=RECOVER-<unix>, event_count, status=BATCHED); UPDATE evidence_events SET anchor_status=BATCHED, batch_id WHERE anchor_status='PENDING'",
+    "chain submit RecordAudit(auditID=AUDIT-RECOVER-<batch>, subjectID, evidence, recover_pending, recovered): success+block -> ANCHORED/PASS; 0x0 -> FAILED; no block -> PENDING_RECEIPT; chain nil -> CHAIN_UNAVAILABLE",
+    "evidence_batches + evidence_events updated to final anchor status/tx_hash/block_number"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "data.recovered_events",
+      "data.uploaded_events",
+      "data.batched_events",
+      "data.submitted_batches",
+      "data.anchored_batches",
+      "data.pending_receipt_batches",
+      "data.failed_batches",
+      "data.skipped_reason",
+      "data.overall_status",
+      "data.recovered_at"
+    ],
+    "notes": "no-pending case: recovered_events=0 skipped_reason=NO_PENDING_EVENTS, overall_status in {PASS, PARTIAL, PENDING_RECEIPT} depending on polled receipts; with pending events overall_status in {PASS, PARTIAL, PENDING_RECEIPT} and chain_status/tx_hash/block_number included"
+  },
+  "failure_status": [
+    {
+      "status": 401,
+      "codes": [
+        "UNAUTHORIZED"
+      ],
+      "notes": "missing/invalid JWT"
+    },
+    {
+      "status": 403,
+      "codes": [
+        "FORBIDDEN"
+      ],
+      "notes": "JWT without evidence:write"
+    },
+    {
+      "status": 500,
+      "codes": [
+        "INTERNAL_ERROR"
+      ],
+      "notes": "pending query failure / recovery batch insert / update failures"
+    }
+  ],
+  "reason_codes": [
+    "NO_PENDING_EVENTS",
+    "PENDING_RECEIPT_TIMEOUT",
+    "RECEIPT_FAILED",
+    "CHAIN_CLIENT_NOT_CONFIGURED"
+  ],
+  "db_reads": [
+    "evidence_batches: batch_id, tx_hash, created_at WHERE status='PENDING_RECEIPT' AND tx_hash IS NOT NULL AND tx_hash != '' LIMIT 100",
+    "evidence_events: evidence_id WHERE anchor_status='PENDING' LIMIT 200"
+  ],
+  "db_writes": [
+    "evidence_batches: UPDATE status=FAILED anchor_error=PENDING_RECEIPT_TIMEOUT / FAILED RECEIPT_FAILED / ANCHORED block_number anchored_at (per polled batch)",
+    "evidence_events: UPDATE anchor_status=FAILED / ANCHORED per polled batch",
+    "evidence_batches: INSERT RECOVER-<unix> (status=BATCHED)",
+    "evidence_events: UPDATE anchor_status=BATCHED, batch_id WHERE anchor_status='PENDING'",
+    "evidence_batches: UPDATE status/tx_hash/block_number WHERE batch_id",
+    "evidence_events: UPDATE anchor_status/tx_hash/block_number WHERE batch_id"
+  ],
+  "external_effects": [
+    "Besu RPC getTransactionReceipt polling + RecordAudit transaction submission (real chain effects; observed tx 0x562eecac... submitted but not yet mined -> PENDING_RECEIPT)"
+  ],
+  "evidence_effects": [
+    "PENDING events move to BATCHED then terminal anchor state; PENDING_RECEIPT batches reconciled"
+  ],
+  "chain_effects": [
+    "AuthorizationAuditRegistry.recordAuthorizationAudit on-chain"
+  ],
+  "idempotency": "partial - PENDING_RECEIPT reconciliation is idempotent (confirmed -> ANCHORED); but PENDING events moved to a NEW RECOVER-<unix> batch on each call (not keyed); a second call sees no PENDING left",
+  "concurrency": "no explicit locking; RECOVER-<unix> batch id can collide within the same second",
+  "audit_operation_id": "no - no operator_audit_logs write by this handler",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "With a PENDING fixture event: created RECOVER-1786819742 batch, event moved to PENDING_RECEIPT, tx 0x562eecac... submitted (chain lookup later reported not_found -> honest PENDING_RECEIPT, not fabricated ANCHORED). Second call with no PENDING events -> 200 recovered_events=0 skipped_reason=NO_PENDING_EVENTS overall_status=PENDING_RECEIPT (from the outstanding polled batch). Fixture rows cleaned up after probe"
+  }
+}

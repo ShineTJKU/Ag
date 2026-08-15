@@ -1,0 +1,94 @@
+{
+  "api_id": "GOV-OPS-POST-REPUTATION-CHECKPOINT",
+  "method": "POST",
+  "path": "/api/v1/governance/ops/reputation/{subject_id}/checkpoint",
+  "service": "cloud-api-go",
+  "domain": "v2x-governance",
+  "description": "Create a reputation checkpoint snapshot (anchor_status PENDING_ANCHOR; chain checkpoint NOT_CONFIGURED)",
+  "authentication": "JWT",
+  "authorization": "permission:governance:write",
+  "parameters": {
+    "path": [
+      {
+        "name": "subject_id",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "query": [],
+    "headers": [],
+    "body": {
+      "fields": [],
+      "notes": "none"
+    }
+  },
+  "preconditions": [
+    "JWT with governance:write",
+    "subject has an entity_reputation row (GetReputation must succeed)"
+  ],
+  "state_transitions": [
+    "INSERT reputation_checkpoints (checkpoint_id RCP-<nano>-<hash>, subject_id, score, trust_level, service_status, event_count, anchor_status=PENDING_ANCHOR, created_at) + operator audit governance.reputation.checkpoint; on-chain anchor is asynchronous/not configured"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "data.checkpoint_id",
+      "data.subject_id",
+      "data.score",
+      "data.trust_level",
+      "data.service_status",
+      "data.event_count",
+      "data.anchor_status",
+      "data.chain_checkpoint_status",
+      "data.evidence_anchor_status"
+    ],
+    "notes": "anchor_status PENDING_ANCHOR; chain_checkpoint_status NOT_CONFIGURED; on_chain_checked/on_chain_root_match false"
+  },
+  "failure_status": [
+    {
+      "status": 400,
+      "codes": [
+        "VALIDATION_ERROR"
+      ],
+      "notes": "empty subject_id"
+    },
+    {
+      "status": 404,
+      "codes": [
+        "NOT_FOUND"
+      ],
+      "notes": "subject has no reputation row"
+    },
+    {
+      "status": 501,
+      "codes": [
+        "BACKEND_REQUIRED"
+      ]
+    },
+    {
+      "status": 500,
+      "codes": [
+        "INTERNAL_ERROR"
+      ]
+    }
+  ],
+  "reason_codes": [],
+  "db_reads": [
+    "entity_reputation: state",
+    "reputation_events: COUNT(*) for event_count"
+  ],
+  "db_writes": [
+    "reputation_checkpoints: checkpoint_id, subject_id, score, trust_level, service_status, event_count, anchor_status=PENDING_ANCHOR, created_at",
+    "operator_audit_logs: governance.reputation.checkpoint"
+  ],
+  "external_effects": [],
+  "evidence_effects": [],
+  "chain_effects": [],
+  "idempotency": "no — each call creates a new checkpoint",
+  "concurrency": "none",
+  "audit_operation_id": "no (operator audit row only)",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "200 RCP-1786819687195498500-9b04ee48 with event_count 2, anchor_status PENDING_ANCHOR; ANOMALY: response created_at is zero-value 0001-01-01T00:00:00Z (CreateCheckpoint does not populate CreatedAt in the returned struct; GET by id returns the real timestamp)"
+  }
+}

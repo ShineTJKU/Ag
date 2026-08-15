@@ -1,0 +1,107 @@
+{
+  "api_id": "API-DK-009",
+  "method": "GET",
+  "path": "/api/v1/digital-key/ops/requests/{request_id}",
+  "service": "cloud-api-go",
+  "domain": "digital-key",
+  "description": "Get one Digital Key ops request detail (with ANCHORED honesty projection).",
+  "authentication": "JWT",
+  "authorization": "permission:digital-key:read",
+  "parameters": {
+    "path": [
+      {
+        "name": "request_id",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "query": [],
+    "headers": [],
+    "body": {
+      "fields": [],
+      "notes": "no body"
+    }
+  },
+  "preconditions": [
+    "Valid JWT with digital-key:read",
+    "request exists in digital_key_requests"
+  ],
+  "state_transitions": [
+    "none (read-only)"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "data.request_id",
+      "data.vehicle_id",
+      "data.gateway_id",
+      "data.requester_id",
+      "data.status"
+    ],
+    "notes": "Full RequestDetail (request_id, operation_id, vehicle_id, gateway_id, requester_id, device_id, requested_scopes_json, valid_from, valid_until, reason, risk_level, status, decision, decision_reason, decided_by, decided_at, grant_id, evidence_id, anchor_status, tx_hash, block_number, created_at, updated_at). ANCHORED honesty: ANCHORED without tx_hash/block_number → PENDING_RECEIPT."
+  },
+  "failure_status": [
+    {
+      "status": 404,
+      "codes": [
+        "NOT_FOUND"
+      ],
+      "notes": "request_id does not exist (ErrNotFound)"
+    },
+    {
+      "status": 400,
+      "codes": [
+        "VALIDATION_ERROR"
+      ],
+      "notes": "empty request_id (code path; router always supplies)"
+    },
+    {
+      "status": 501,
+      "codes": [
+        "BACKEND_REQUIRED"
+      ],
+      "notes": "service not configured"
+    },
+    {
+      "status": 500,
+      "codes": [
+        "INTERNAL_ERROR"
+      ],
+      "notes": "query/scan failure"
+    },
+    {
+      "status": 401,
+      "codes": [
+        "UNAUTHORIZED"
+      ],
+      "notes": "middleware"
+    },
+    {
+      "status": 403,
+      "codes": [
+        "FORBIDDEN"
+      ],
+      "notes": "missing digital-key:read"
+    }
+  ],
+  "reason_codes": [
+    "NOT_FOUND",
+    "VALIDATION_ERROR",
+    "BACKEND_REQUIRED",
+    "INTERNAL_ERROR"
+  ],
+  "db_reads": [
+    "digital_key_requests: single row by request_id (all RequestDetail columns)"
+  ],
+  "db_writes": [],
+  "external_effects": [],
+  "evidence_effects": [],
+  "chain_effects": [],
+  "idempotency": "yes — GET",
+  "concurrency": "na — single row read",
+  "audit_operation_id": "no",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "200 for ACC1-REQ1 {status:GRANT_CREATED, grant_id:DKG-1786819680530710200-4a1a0fb1, risk_level:LOW} after the decision flow. Missing request ACC1-missing → 404 {code:NOT_FOUND}."
+  }
+}

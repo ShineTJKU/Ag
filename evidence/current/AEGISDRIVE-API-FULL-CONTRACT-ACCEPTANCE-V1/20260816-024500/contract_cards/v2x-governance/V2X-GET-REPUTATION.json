@@ -1,0 +1,76 @@
+{
+  "api_id": "V2X-GET-REPUTATION",
+  "method": "GET",
+  "path": "/api/v1/v2x/reputation",
+  "service": "cloud-api-go",
+  "domain": "v2x-governance",
+  "description": "List v2x_reputation table (server-authoritative V2X business entity reputation, NOT blockchain node ratings), riskiest first",
+  "authentication": "JWT",
+  "authorization": "permission:v2x:read",
+  "parameters": {
+    "path": [],
+    "query": [
+      {
+        "name": "status",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "min_score",
+        "type": "number",
+        "required": false
+      },
+      {
+        "name": "limit",
+        "type": "integer",
+        "required": false
+      }
+    ],
+    "headers": [],
+    "body": {
+      "fields": [],
+      "notes": "none"
+    }
+  },
+  "preconditions": [
+    "JWT with v2x:read",
+    "v2x_reputation table exists (migration up33)"
+  ],
+  "state_transitions": [
+    "none (read-only)"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "data.items",
+      "data.count"
+    ],
+    "notes": "item: entity_id, score, level, service_status, identity_status, event_count, consecutive_rejected, last_event_at, updated_at; sorted score ASC, entity_id ASC; limit default 100 max 500; status filter exact match on service_status"
+  },
+  "failure_status": [
+    {
+      "status": 500,
+      "codes": [
+        "INTERNAL_ERROR"
+      ],
+      "notes": "query/scan failure with reason DB_QUERY_FAILED via ErrorDetail"
+    }
+  ],
+  "reason_codes": [
+    "DB_QUERY_FAILED"
+  ],
+  "db_reads": [
+    "v2x_reputation: entity_id, score, level, service_status, identity_status, event_count, consecutive_rejected, last_update"
+  ],
+  "db_writes": [],
+  "external_effects": [],
+  "evidence_effects": [],
+  "chain_effects": [],
+  "idempotency": "yes — read-only",
+  "concurrency": "none",
+  "audit_operation_id": "no",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "200 items with ACC1-V2XSRC-0001 (score 62.5, NEUTRAL, ACTIVE_WITH_MONITORING, consecutive_rejected 1); ?status=ACTIVE_WITH_MONITORING filter works; empty DB → items:[] count:0"
+  }
+}

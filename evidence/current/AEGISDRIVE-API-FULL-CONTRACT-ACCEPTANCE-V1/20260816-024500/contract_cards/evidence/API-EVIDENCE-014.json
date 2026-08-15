@@ -1,0 +1,103 @@
+{
+  "api_id": "API-EVIDENCE-014",
+  "method": "POST",
+  "path": "/api/v1/evidence/batches/{batchId}/events/{evidenceId}/verify-proof",
+  "service": "cloud-api-go",
+  "domain": "evidence",
+  "description": "Locally verify a single event's stored Merkle proof against the batch's stored merkle_root (protocol.VerifyMerkleProof, RFC-6962 domain-separated)",
+  "authentication": "JWT",
+  "authorization": "permission:evidence:read",
+  "parameters": {
+    "path": [
+      {
+        "name": "batchId",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "evidenceId",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "query": [],
+    "headers": [
+      {
+        "name": "Authorization",
+        "type": "Bearer <JWT>",
+        "required": true
+      }
+    ],
+    "body": {
+      "fields": [],
+      "notes": "body ignored"
+    }
+  },
+  "preconditions": [
+    "valid JWT with evidence:read permission",
+    "batch merkle-enabled, event has stored proof (same preconditions as merkle-proof)"
+  ],
+  "state_transitions": [
+    "none (read-only verification)"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "data.verified"
+    ],
+    "notes": "verified=true iff sha256 chain over leaf_hash + siblings equals merkle_root; any invalid hex input yields false"
+  },
+  "failure_status": [
+    {
+      "status": 400,
+      "codes": [
+        "VALIDATION_ERROR"
+      ],
+      "notes": "batchId/evidenceId empty (unreachable via chi routing)"
+    },
+    {
+      "status": 401,
+      "codes": [
+        "UNAUTHORIZED"
+      ],
+      "notes": "missing/invalid JWT"
+    },
+    {
+      "status": 403,
+      "codes": [
+        "FORBIDDEN"
+      ],
+      "notes": "JWT without evidence:read"
+    },
+    {
+      "status": 404,
+      "codes": [
+        "MERKLE_PROOF_NOT_FOUND"
+      ],
+      "notes": "batch not found / event not in batch / no stored proof / ANOMALY: legacy batches return 404 (same matcher gap as merkle-proof, documented 409 not honored)"
+    }
+  ],
+  "reason_codes": [
+    "VALIDATION_ERROR",
+    "MERKLE_PROOF_NOT_FOUND",
+    "MERKLE_NOT_ENABLED"
+  ],
+  "db_reads": [
+    "evidence_batches: batch row; evidence_events: single event merkle columns (via GetMerkleProof)"
+  ],
+  "db_writes": [],
+  "external_effects": [],
+  "evidence_effects": [
+    "none"
+  ],
+  "chain_effects": [
+    "none"
+  ],
+  "idempotency": "na - read-only",
+  "concurrency": "na - read-only",
+  "audit_operation_id": "no",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "Both events verified true for BATCH-1786819685 ({verified:true}). Independent Node recomputation of leaf hashes and root matched the stored proof values, confirming cryptographic correctness. Unknown batch -> 404 MERKLE_PROOF_NOT_FOUND; legacy batch -> 404 MERKLE_PROOF_NOT_FOUND (observed)"
+  }
+}

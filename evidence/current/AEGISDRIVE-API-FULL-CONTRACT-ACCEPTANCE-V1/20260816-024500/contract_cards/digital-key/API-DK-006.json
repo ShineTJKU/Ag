@@ -1,0 +1,160 @@
+{
+  "api_id": "API-DK-006",
+  "method": "POST",
+  "path": "/api/v1/digital-key/offline-lease/reconcile",
+  "service": "cloud-api-go",
+  "domain": "digital-key",
+  "description": "RM2-08H reconnect reconciliation surface: settle a gateway-returned batch of offline slots (dual receipts) into offline_dk_use_slots, bridge outcomes into the Evidence chain and persist an OFFLINE_DK settlement (PENDING_CHAIN, never fabricated SETTLED).",
+  "authentication": "JWT",
+  "authorization": "permission:digital-key:operate (JWT) AND RM2 typed authorization gate (ActionDKReconcile / DK_RECONCILE envelope) — actor=lease-bound gateway, resource=lease-bound vehicle",
+  "parameters": {
+    "path": [],
+    "query": [],
+    "headers": [],
+    "body": {
+      "fields": [
+        {
+          "name": "lease_id",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "operation_id",
+          "type": "string",
+          "required": false,
+          "notes": "optional; registers an operations row (OFFLINE_DK_RECONCILE, RECEIVED→EVIDENCED) and threads evidence/settlement"
+        },
+        {
+          "name": "slots",
+          "type": "array",
+          "required": true,
+          "notes": "non-empty; each {slot_id, sequence_no, counter_value, requested_action, device_receipt{...,signature_hex}, gateway_receipt{...,receipt_digest}}"
+        },
+        {
+          "name": "device_receipt",
+          "type": "object",
+          "required": true,
+          "notes": "{receipt_id, device_id, lease_id, vehicle_id, gateway_id, action, sequence_no, counter, status, verified_at_unix, signature_hex(hex DER low-S)}"
+        },
+        {
+          "name": "gateway_receipt",
+          "type": "object",
+          "required": true,
+          "notes": "{receipt_id, gateway_id, lease_id, device_id, vehicle_id, action, sequence_no, counter, allow, status, verified_at_unix, receipt_digest(sha256 hex of canonical)}"
+        },
+        {
+          "name": "authorization_envelope",
+          "type": "object",
+          "required": true,
+          "notes": "signed RM2 DK_RECONCILE envelope; missing → 503 BLOCKED"
+        }
+      ],
+      "notes": "Body decoder uses DisallowUnknownFields — any unknown field → 400 VALIDATION_ERROR. The device public key is resolved from the LEASE-FROZEN snapshot (digest-guarded), never from the client."
+    }
+  },
+  "preconditions": [
+    "Valid JWT with digital-key:operate",
+    "Signed RM2 DK_RECONCILE envelope passing the AuthorityRuntime",
+    "lease_id resolves to an offline_dk_leases row (binding for the gate)",
+    "For a slot to be RECONCILED: lease ACTIVE, dual receipts present, device signature valid against the frozen key snapshot, gateway digest recomputes, facts agree, counter not superseded"
+  ],
+  "state_transitions": [
+    "offline_dk_use_slots INSERT/UPDATE status RECONCILED (budget credited) or INVALID (DISPUTED seed; never credited)",
+    "offline_dk_leases remaining_use_count decremented; EXHAUSTED when 0; REVOKED when the batch has any INVALID (fail-closed transition)",
+    "operations: OFFline_DK_RECONCILE row created RECEIVED, advanced to EVIDENCED (idempotent CAS)",
+    "settlement_record upsert (settlement_id ODK-<sha256[:16]> bounded to lease_id): state PENDING_CHAIN / result PENDING, decision RECONCILED|DISPUTED",
+    "transition_requirements insert on dispute: SUSPEND_OFFLINE_DK_LEASE, status PENDING (idempotent)",
+    "evidence_events per slot: OFFLINE_DK_RECONCILE_OK | OFFLINE_DK_RECONCILE_INVALID via EvidenceService.PostEvent"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "data.lease_id",
+      "data.reconciled",
+      "data.invalid",
+      "data.lease_status",
+      "data.remaining_uses",
+      "data.disputed",
+      "data.chain_finality",
+      "data.settlement",
+      "data.slots"
+    ],
+    "notes": "chain_finality always 'PENDING_CHAIN' (honest — real chain confirmation attaches later via the settlement-feedback worker); disputed = invalid>0; slots[] {slot_id, sequence_no, counter, reason, detail}; evidence[] (when bridged) and evidence_error/settlement_error fields appear on non-fatal partial failures. NOTE: data.lease_status is the pre-transition read-back (stale when the batch flips the lease to REVOKED — see anomaly)."
+  },
+  "failure_status": [
+    {
+      "status": 400,
+      "codes": [
+        "VALIDATION_ERROR"
+      ],
+      "notes": "invalid body (incl. unknown fields), missing lease_id, empty slots"
+    },
+    {
+      "status": 503,
+      "codes": [
+        "BLOCKED"
+      ],
+      "notes": "reason DEPENDENCY_UNAVAILABLE — lease binding lookup failure, envelope missing, operations ledger insert failure"
+    },
+    {
+      "status": 403,
+      "codes": [
+        "DENY",
+        "FREEZE"
+      ],
+      "notes": "typed authorization deny/freeze"
+    },
+    {
+      "status": 409,
+      "codes": [
+        "RECONCILE_FAILED"
+      ],
+      "notes": "reason DEPENDENCY_UNAVAILABLE — reconciler hard failure (e.g. DB tx error)"
+    }
+  ],
+  "reason_codes": [
+    "VALIDATION_ERROR",
+    "BLOCKED",
+    "DEPENDENCY_UNAVAILABLE",
+    "DENY",
+    "FREEZE",
+    "RECONCILE_FAILED",
+    "RECONCILED_MATCHED",
+    "INVALID_RECEIPT_FACTS_CONFLICT",
+    "INVALID_DEVICE_RECEIPT_BAD",
+    "INVALID_GATEWAY_RECEIPT_BAD",
+    "INVALID_DEVICE_KEY_UNRESOLVED",
+    "INVALID_SLOT_REJECTED",
+    "INVALID_RECEIPT_MISSING"
+  ],
+  "db_reads": [
+    "offline_dk_leases: lease_id, device_id, vehicle_id, gateway_id, status, remaining_use_count (binding + reconcile load)",
+    "offline_dk_leases: device_public_key_snapshot, device_public_key_digest (key resolution, digest-guarded)",
+    "offline_dk_use_slots: MAX(counter_value) per lease (rollback guard)",
+    "operations: status (EVIDENCED advance pre-state)"
+  ],
+  "db_writes": [
+    "offline_dk_use_slots: slot_id, lease_id, sequence_no, counter_value, requested_action, device_receipt, gateway_receipt, used_at, status (RECONCILED|INVALID; UNIQUE lease+seq / lease+counter)",
+    "offline_dk_leases: remaining_use_count, status (EXHAUSTED | REVOKED)",
+    "operations: operation_id, business_type='OFFLINE_DK_RECONCILE', subject_id=lease_id, status RECEIVED→EVIDENCED (CAS)",
+    "settlement_record: settlement_id, settlement_type='OFFLINE_DK', operation_id, state, result, policy_version, anchor_block_number, submitter_id, subject_id, decision, reason_code, authority_version, created_at (ON DUPLICATE KEY UPDATE state, result)",
+    "transition_requirements: requirement_id='ODK-DISPUTE-<lease>', settlement_id, target_subject, target_domain='OFFLINE_DK', transition_type='SUSPEND_OFFLINE_DK_LEASE', payload_json, status='PENDING' (dispute only)",
+    "evidence_events: OFFLINE_DK_RECONCILE_OK / OFFLINE_DK_RECONCILE_INVALID (hash-chained, with operation_id)"
+  ],
+  "external_effects": [
+    "AuthorizationHost decision/snapshot/nonce persistence on ALLOW"
+  ],
+  "evidence_effects": [
+    "One canonical evidence_events row per slot (OFFLINE_DK_RECONCILE_OK for RECONCILED_MATCHED, OFFLINE_DK_RECONCILE_INVALID otherwise) with operation_id link; EvidenceService.PostEvent failures are non-fatal to the response (surfaced as evidence_error) but block the EVIDENCED advance"
+  ],
+  "chain_effects": [
+    "settlement stays PENDING_CHAIN until the shared settlement-feedback worker re-verifies real chain finality (ANCHOR_FINALIZED outbox → SETTLED)"
+  ],
+  "idempotency": "yes-ish — operations insert ON DUPLICATE KEY UPDATE no-op; EVIDENCED advance is a CAS no-op on re-delivery; slot UNIQUE(lease_id,sequence_no)/UNIQUE(lease_id,counter_value) reject double-credit (a resubmitted identical slot converges via ON DUPLICATE KEY UPDATE status=status); a batch on a non-ACTIVE lease is rejected whole",
+  "concurrency": "slot-level UNIQUE guards + counter-supersede check prevent double-credit/rollback; reconcile tx is atomic (all-or-nothing batch)",
+  "audit_operation_id": "no operator audit row; the operations ledger row (operation_id) is the audit thread",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "Valid slot (device receipt signed with the frozen key, gateway digest correct) → 200 {reconciled:1, invalid:0, disputed:false, lease_status:ACTIVE, remaining_uses:2, chain_finality:PENDING_CHAIN, settlement:{state:PENDING_CHAIN,decision:RECONCILED}, evidence:[13bdd069-...], slots:[RECONCILED_MATCHED]}; DB slot RECONCILED, lease remaining 2, operations EVIDENCED, evidence OFFLINE_DK_RECONCILE_OK. Tampered device receipt (counter changed after signing) → 200 {invalid:1, disputed:true, reason INVALID_DEVICE_RECEIPT_BAD}; DB lease flipped REVOKED + transition_requirements SUSPEND_OFFLINE_DK_LEASE + evidence OFFLINE_DK_RECONCILE_INVALID. Reconcile on the REVOKED lease → 200 all slots INVALID_SLOT_REJECTED 'lease not ACTIVE'. ANOMALY: in the disputed batch the response lease_status said ACTIVE while the DB row was set REVOKED in the same request (stale pre-transition read-back); settlement_record decision/reason_code are not refreshed on duplicate settlement_id (kept from first batch)."
+  }
+}

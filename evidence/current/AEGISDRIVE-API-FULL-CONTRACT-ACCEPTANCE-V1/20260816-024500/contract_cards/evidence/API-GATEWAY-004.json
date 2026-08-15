@@ -1,0 +1,232 @@
+{
+  "api_id": "API-GATEWAY-004",
+  "method": "POST",
+  "path": "/api/v1/gateway/execution-result",
+  "service": "cloud-api-go",
+  "domain": "evidence",
+  "description": "Gateway-v2 execution result ingress (RM2-INT-GWV2 a2): persists a proof-carrying GatewayExecutionResult as a GATEWAY_EXECUTION_RESULT evidence event and advances the operation ledger to EVIDENCED",
+  "authentication": "GATEWAY_SIGNATURE",
+  "authorization": "none (gateway ECDSA signature; identity bound from middleware-verified context)",
+  "parameters": {
+    "path": [],
+    "query": [],
+    "headers": [
+      {
+        "name": "X-Aegis-Vehicle-Id",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "X-Aegis-Gateway-Id",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "X-Aegis-Timestamp",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "X-Aegis-Nonce",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "X-Aegis-Signature",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "X-Aegis-Signature-Algorithm",
+        "type": "string",
+        "required": false,
+        "enum": [
+          "ECDSA-P256-SHA256"
+        ]
+      },
+      {
+        "name": "X-Aegis-Identity-Id",
+        "type": "string",
+        "required": false
+      }
+    ],
+    "body": {
+      "fields": [
+        {
+          "name": "operation_id",
+          "type": "string (64 lowercase hex)",
+          "required": true,
+          "notes": "passed through verbatim from original authorization; never regenerated"
+        },
+        {
+          "name": "domain",
+          "type": "string",
+          "required": true,
+          "enum": [
+            "OTA",
+            "DIGITAL_KEY",
+            "V2X"
+          ]
+        },
+        {
+          "name": "state",
+          "type": "string",
+          "required": true,
+          "enum": [
+            "EXECUTED",
+            "FAILED"
+          ]
+        },
+        {
+          "name": "execution_provider",
+          "type": "string",
+          "required": true,
+          "enum": [
+            "SIMULATED"
+          ],
+          "notes": "no real ECU provider wired in this image"
+        },
+        {
+          "name": "gateway_id",
+          "type": "string",
+          "required": false,
+          "notes": "must equal verified identity or be empty (stamped)"
+        },
+        {
+          "name": "vehicle_id",
+          "type": "string",
+          "required": false,
+          "notes": "must equal verified identity or be empty (stamped)"
+        },
+        {
+          "name": "execution_outcome",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "execution_evidence",
+          "type": "object",
+          "required": false
+        },
+        {
+          "name": "authority_snapshot_digest",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "executed_at",
+          "type": "string (RFC3339)",
+          "required": false
+        }
+      ],
+      "notes": "fail-closed envelope validation; the full envelope (minus identity, which is threaded into evidence columns) is serialized as the evidence payload"
+    }
+  },
+  "preconditions": [
+    "same gateway signature middleware gates as API-EVIDENCE-001 (enrolled ACTIVE/BOUND/VERIFIED gateway, fresh timestamp, unique nonce)",
+    "operation_id must decode to exactly 32 bytes of hex",
+    "domain in {OTA, DIGITAL_KEY, V2X}; state in {EXECUTED, FAILED}; execution_provider == SIMULATED"
+  ],
+  "state_transitions": [
+    "operations: INSERT ... VALUES (operation_id, domain, vehicle_id, 'RECEIVED', NOW(), NULL) ON DUPLICATE KEY UPDATE operation_id=operation_id (idempotent registration with DB-valid 16-state start state)",
+    "evidence_events: INSERT GATEWAY_EXECUTION_RESULT event (entity_type=domain, entity_id=operation_id, actor=gateway_id, data=serialized envelope, anchor_status=UPLOADED) via PostEvent",
+    "operations: status advanced RECEIVED -> EVIDENCED via advanceOfflineDKOperationEVIDENCED (CAS, monotone, idempotent)"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "data.evidence_id",
+      "data.operation_id",
+      "data.state"
+    ],
+    "notes": "state is always 'EVIDENCED'"
+  },
+  "failure_status": [
+    {
+      "status": 400,
+      "codes": [
+        "VALIDATION_ERROR"
+      ],
+      "notes": "malformed body or operation_id missing (reason=malformed_body)"
+    },
+    {
+      "status": 400,
+      "codes": [
+        "INVALID_OPERATION_ID"
+      ],
+      "notes": "operation_id not 64 lowercase hex chars (reason=malformed_operation_id)"
+    },
+    {
+      "status": 401,
+      "codes": [
+        "GATEWAY_SIGNATURE_*"
+      ],
+      "notes": "signature middleware rejects unsigned/badly-signed requests"
+    },
+    {
+      "status": 401,
+      "codes": [
+        "UNAUTHENTICATED"
+      ],
+      "notes": "VerifiedGatewayFromContext missing (middleware did not run)"
+    },
+    {
+      "status": 403,
+      "codes": [
+        "GATEWAY_ID_MISMATCH",
+        "VEHICLE_ID_MISMATCH"
+      ],
+      "notes": "body identity differs from verified identity"
+    },
+    {
+      "status": 422,
+      "codes": [
+        "UNSUPPORTED_DOMAIN",
+        "INVALID_TERMINAL_STATE",
+        "UNEXPECTED_EXECUTION_PROVIDER"
+      ],
+      "notes": "envelope fails fail-closed validation"
+    },
+    {
+      "status": 500,
+      "codes": [
+        "INTERNAL_ERROR"
+      ],
+      "notes": "operations insert or evidence PostEvent failure"
+    }
+  ],
+  "reason_codes": [
+    "malformed_body",
+    "malformed_operation_id",
+    "unsupported_domain",
+    "invalid_state",
+    "provider_must_be_simulated",
+    "missing_verified_identity",
+    "body_gateway_id_mismatch",
+    "body_vehicle_id_mismatch"
+  ],
+  "db_reads": [
+    "operations: status read in advanceOfflineDKOperationEVIDENCED (CAS pre-state check)"
+  ],
+  "db_writes": [
+    "operations: INSERT RECEIVED (idempotent) then UPDATE status=EVIDENCED (WHERE status=current)",
+    "evidence_events: INSERT GATEWAY_EXECUTION_RESULT row (anchor_status=UPLOADED, seq/prev/current hash server-generated by PostEvent)",
+    "operator_audit_logs: signature failure rows from middleware (on rejected requests only)"
+  ],
+  "external_effects": [
+    "none synchronous - upload/anchor/settlement/transition remain AegisTrust worker pipeline (A+ boundary, no-copy)"
+  ],
+  "evidence_effects": [
+    "appends one evidence event to the hash chain (event_type=GATEWAY_EXECUTION_RESULT, entity_id=operation_id)"
+  ],
+  "chain_effects": [
+    "UPLOADED evidence enters the worker batch+anchor pipeline"
+  ],
+  "idempotency": "yes - operations registration is ON DUPLICATE KEY UPDATE (safe no-op on retry); advance-to-EVIDENCED is CAS-guarded and monotone (already-EVIDENCED or later is a no-op). Evidence event itself is NOT idempotency-key deduped (producer_id/idempotency_key not set by this handler)",
+  "concurrency": "advanceOfflineDKOperationEVIDENCED uses WHERE status=? CAS so a concurrent advance is never double-applied; PostEvent head-row FOR UPDATE serializes chain writes",
+  "audit_operation_id": "yes - operations ledger (RECEIVED -> EVIDENCED); no direct operator_audit_logs write on success",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "Signed request with 64-hex operation_id 985cd94a... returned {evidence_id: 6c6bd939-b7fa-48be-9514-cd20900173d0, operation_id, state: EVIDENCED}; DB confirmed operations RECEIVED->EVIDENCED and GATEWAY_EXECUTION_RESULT event seq=4 anchor_status=UPLOADED. Unsigned -> 401 GATEWAY_SIGNATURE_MISSING. bad domain/state/provider -> 422 UNSUPPORTED_DOMAIN / INVALID_TERMINAL_STATE / UNEXPECTED_EXECUTION_PROVIDER. malformed op id -> 400 INVALID_OPERATION_ID; missing operation_id -> 400 VALIDATION_ERROR (reason=malformed_body)"
+  }
+}

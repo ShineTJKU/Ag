@@ -1,0 +1,70 @@
+{
+  "service": "cloud-api-go",
+  "domain": "vehicle-gateway-auth",
+  "api_id": "API-VEHICLE-008",
+  "method": "GET",
+  "path": "/api/v1/fleet/ota-distribution",
+  "description": "OTA version distribution grouped by vehicles.current_version (falls back to firmware_releases when no vehicle has a version).",
+  "authentication": "JWT",
+  "authorization": "permission:fleet:read",
+  "parameters": {
+    "path": [],
+    "query": [],
+    "headers": [],
+    "body": {
+      "fields": [],
+      "notes": "no body"
+    }
+  },
+  "preconditions": [
+    "JWT with fleet:read"
+  ],
+  "state_transitions": [
+    "None"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "data[].version",
+      "data[].count",
+      "data[].percentage",
+      "data[].status"
+    ],
+    "notes": "status current|available|outdated; version 'unknown' when current_version empty; percentages over vehicles with a version"
+  },
+  "failure_status": [
+    {
+      "status": 401,
+      "codes": [
+        "UNAUTHORIZED"
+      ]
+    },
+    {
+      "status": 403,
+      "codes": [
+        "FORBIDDEN"
+      ]
+    },
+    {
+      "status": 200,
+      "codes": [],
+      "notes": "DB query failure degrades to 200 [] (silently swallowed, not an error)"
+    }
+  ],
+  "reason_codes": [],
+  "db_reads": [
+    "vehicles: current_version grouped (LIMIT 20)",
+    "firmware_releases: version, created_at (fallback when no vehicles), latest version"
+  ],
+  "db_writes": [],
+  "external_effects": [],
+  "evidence_effects": [],
+  "chain_effects": [],
+  "idempotency": "na",
+  "concurrency": "na",
+  "audit_operation_id": "no",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "200 [{\"version\":\"unknown\",\"count\":4,\"percentage\":100,\"status\":\"outdated\"}] — no vehicles carry current_version in this DB, grouped into 'unknown'."
+  }
+}

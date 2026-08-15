@@ -1,0 +1,73 @@
+{
+  "api_id": "API-OPERATIONS-004",
+  "method": "GET",
+  "path": "/api/v1/reports/latest",
+  "service": "cloud-api-go",
+  "domain": "runtime-console",
+  "description": "Report metadata parsed from *.md files in the configured ReportsDir (default reports/GO_FINAL).",
+  "authentication": "JWT",
+  "authorization": "permission:audit:read",
+  "parameters": {
+    "path": [],
+    "query": [],
+    "headers": [],
+    "body": {
+      "fields": [],
+      "notes": "no parameters; ReportsDir from config, defaults to 'reports/GO_FINAL'"
+    }
+  },
+  "preconditions": [
+    "Valid JWT with audit:read",
+    "ReportsDir directory exists and is readable"
+  ],
+  "state_transitions": [
+    "none (read-only filesystem scan)"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "data.reports"
+    ],
+    "notes": "reports[] {name,report_id,release_id,verdict,status,date,tx_hash,block_number,checks,passed} parsed from first 200 lines of each .md (regex on **Report ID:**, **Release:**, verdict, status, date, tx_hash, block_number, GO-FINAL/GO-CLOUD check table rows)"
+  },
+  "failure_status": [
+    {
+      "status": 500,
+      "codes": [
+        "REPORT_DIR_ERROR"
+      ],
+      "notes": "os.ReadDir(ReportsDir) fails — dir missing/unreadable"
+    },
+    {
+      "status": 401,
+      "codes": [
+        "UNAUTHORIZED"
+      ],
+      "notes": "middleware"
+    },
+    {
+      "status": 403,
+      "codes": [
+        "FORBIDDEN"
+      ],
+      "notes": "missing audit:read"
+    }
+  ],
+  "reason_codes": [
+    "REPORT_DIR_ERROR"
+  ],
+  "db_reads": [],
+  "db_writes": [],
+  "external_effects": [
+    "filesystem: os.ReadDir + per-file parse of ReportsDir"
+  ],
+  "evidence_effects": [],
+  "chain_effects": [],
+  "idempotency": "yes — GET",
+  "concurrency": "na",
+  "audit_operation_id": "no",
+  "verified_by_probe": {
+    "status": 500,
+    "notes": "500 REPORT_DIR_ERROR 'failed to read reports directory \"reports/GO_FINAL\": open reports/GO_FINAL: The system cannot find the path specified.' — ANOMALY: on the acceptance container the default reports dir does not exist, so this endpoint always 500s (success path unverifiable)"
+  }
+}

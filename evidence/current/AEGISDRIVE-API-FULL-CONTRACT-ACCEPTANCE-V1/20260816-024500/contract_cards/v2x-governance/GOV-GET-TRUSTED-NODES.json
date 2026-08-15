@@ -1,0 +1,59 @@
+{
+  "api_id": "GOV-GET-TRUSTED-NODES",
+  "method": "GET",
+  "path": "/api/v1/governance/trusted-nodes",
+  "service": "cloud-api-go",
+  "domain": "v2x-governance",
+  "description": "List gateways with trust_status=TRUSTED (trusted gateway nodes)",
+  "authentication": "JWT",
+  "authorization": "permission:governance:read",
+  "parameters": {
+    "path": [],
+    "query": [],
+    "headers": [],
+    "body": {
+      "fields": [],
+      "notes": "none"
+    }
+  },
+  "preconditions": [
+    "JWT with governance:read"
+  ],
+  "state_transitions": [
+    "none (read-only)"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "data[*].node_id",
+      "data[*].node_type",
+      "data[*].status",
+      "data[*].trust_status"
+    ],
+    "notes": "also endpoint, software_version, last_seen_at; WHERE trust_status='TRUSTED' ORDER BY gateway_id"
+  },
+  "failure_status": [
+    {
+      "status": 500,
+      "codes": [
+        "INTERNAL_ERROR"
+      ],
+      "notes": "query failure"
+    }
+  ],
+  "reason_codes": [],
+  "db_reads": [
+    "gateways: gateway_id, ip_address, online_status, trust_status, software_version, last_seen_at WHERE trust_status='TRUSTED'"
+  ],
+  "db_writes": [],
+  "external_effects": [],
+  "evidence_effects": [],
+  "chain_effects": [],
+  "idempotency": "yes — read-only",
+  "concurrency": "none",
+  "audit_operation_id": "no",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "ANOMALY: TRUSTED gateway with NULL ip_address/online_status/last_seen_at silently omitted (scan error → continue, no error surfaced); after filling columns → 200 with node ACC1-GW-0001; before → 200 []"
+  }
+}

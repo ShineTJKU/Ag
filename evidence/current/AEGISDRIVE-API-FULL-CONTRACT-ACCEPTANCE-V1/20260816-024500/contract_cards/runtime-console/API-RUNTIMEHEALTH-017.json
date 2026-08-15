@@ -1,0 +1,51 @@
+{
+  "api_id": "API-RUNTIMEHEALTH-017",
+  "method": "GET",
+  "path": "/api/v1/besu/validators",
+  "service": "cloud-api-go",
+  "domain": "runtime-console",
+  "description": "QBFT validator list for latest block.",
+  "authentication": "NONE",
+  "authorization": "none",
+  "parameters": {
+    "path": [],
+    "query": [],
+    "headers": [],
+    "body": {
+      "fields": [],
+      "notes": "no parameters"
+    }
+  },
+  "preconditions": [
+    "ChainRegistry non-nil; QBFT validator RPC supported"
+  ],
+  "state_transitions": [
+    "none (read-only)"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "data[*].address",
+      "data[*].status"
+    ],
+    "notes": "array of {address, status:'active'}; on RPC error → 200 empty array; registry nil → 200 empty array"
+  },
+  "failure_status": [],
+  "reason_codes": [],
+  "db_reads": [],
+  "db_writes": [],
+  "external_effects": [
+    "Besu RPC: eth_getQBFTValidators('latest')"
+  ],
+  "evidence_effects": [],
+  "chain_effects": [
+    "validator set read"
+  ],
+  "idempotency": "yes — GET",
+  "concurrency": "na",
+  "audit_operation_id": "no",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "array[4] validators all status=active (0x068b8248..., 0x254501a4..., 0x9a35e311..., 0xba94b1a2...)"
+  }
+}

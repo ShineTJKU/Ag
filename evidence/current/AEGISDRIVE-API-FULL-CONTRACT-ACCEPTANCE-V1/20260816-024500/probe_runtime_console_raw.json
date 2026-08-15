@@ -1,0 +1,1587 @@
+{
+  "/health": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "success": true,
+      "ok": true,
+      "code": "OK",
+      "message": "ok",
+      "correlation_id": "",
+      "data": {
+        "chain_network": "AegisDrive Besu CloudChain Local Network",
+        "components": {
+          "chain": {
+            "block_number": "0x2c5e",
+            "chain_id": "20261209",
+            "latency_ms": 4,
+            "rpc_url": "http://127.0.0.1:8545",
+            "status": "healthy"
+          },
+          "database": {
+            "latency_ms": 0,
+            "status": "healthy"
+          },
+          "storage": {
+            "bucket": "aegisdrive-ota",
+            "latency_ms": 1,
+            "status": "healthy"
+          }
+        },
+        "platform": "Blockchain-Anchored Vehicle Security Platform",
+        "project": "AegisDrive",
+        "service_name": "AegisDrive Go Cloud API",
+        "status": "healthy"
+      },
+      "request_id": "1478f8c32870a2a9",
+      "timestamp": "2026-08-15T18:45:09Z"
+    },
+    "raw": "{\"success\":true,\"ok\":true,\"code\":\"OK\",\"message\":\"ok\",\"correlation_id\":\"\",\"data\":{\"chain_network\":\"AegisDrive Besu CloudChain Local Network\",\"components\":{\"chain\":{\"block_number\":\"0x2c5e\",\"chain_id\":\"20261209\",\"latency_ms\":4,\"rpc_url\":\"http://127.0.0.1:8545\",\"status\":\"healthy\"},\"database\":{\"latency_ms\":0,\"status\":\"healthy\"},\"storage\":{\"bucket\":\"aegisdrive-ota\",\"latency_ms\":1,\"status\":\"healthy\"}},\"p"
+  },
+  "/health/governance": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "success": true,
+      "ok": true,
+      "code": "OK",
+      "message": "ok",
+      "correlation_id": "",
+      "data": {
+        "chain_rpc": "healthy",
+        "chain_rpc_latency_ms": 1,
+        "contracts": "deployed",
+        "contracts_latency_ms": 24,
+        "missing_contracts": 0,
+        "outbox_latency_ms": 0,
+        "outbox_worker": "running",
+        "role_check": "ok",
+        "status": "healthy"
+      },
+      "request_id": "edd357e1bd8fb6ed",
+      "timestamp": "2026-08-15T18:45:09Z"
+    },
+    "raw": "{\"success\":true,\"ok\":true,\"code\":\"OK\",\"message\":\"ok\",\"correlation_id\":\"\",\"data\":{\"chain_rpc\":\"healthy\",\"chain_rpc_latency_ms\":1,\"contracts\":\"deployed\",\"contracts_latency_ms\":24,\"missing_contracts\":0,\"outbox_latency_ms\":0,\"outbox_worker\":\"running\",\"role_check\":\"ok\",\"status\":\"healthy\"},\"request_id\":\"edd357e1bd8fb6ed\",\"timestamp\":\"2026-08-15T18:45:09Z\"}\n"
+  },
+  "/api/v1/system/health": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "success": true,
+      "ok": true,
+      "code": "OK",
+      "message": "ok",
+      "correlation_id": "",
+      "data": {
+        "chain_network": "AegisDrive Besu CloudChain Local Network",
+        "components": {
+          "chain": {
+            "block_number": "0x2c5e",
+            "chain_id": "20261209",
+            "latency_ms": 4,
+            "rpc_url": "http://127.0.0.1:8545",
+            "status": "healthy"
+          },
+          "database": {
+            "latency_ms": 0,
+            "status": "healthy"
+          },
+          "governance": {
+            "chain_rpc": "healthy",
+            "chain_rpc_latency_ms": 1,
+            "contracts": "deployed",
+            "contracts_latency_ms": 22,
+            "missing_contracts": 0,
+            "outbox_latency_ms": 0,
+            "outbox_worker": "not_running",
+            "role_check": "ok",
+            "status": "healthy"
+          },
+          "migrations": {
+            "count": 104,
+            "status": "healthy"
+          },
+          "storage": {
+            "bucket": "aegisdrive-ota",
+            "latency_ms": 1,
+            "status": "healthy"
+          }
+        },
+        "go_version": "go1.24.13",
+        "platform": "Blockchain-Anchored Vehicle Security Platform",
+        "project": "AegisDrive",
+        "service_name": "AegisDrive Go Cloud API",
+        "status": "healthy",
+        "uptime": "4m45.8021301s"
+      },
+      "request_id": "8ef4f82da025b429",
+      "timestamp": "2026-08-15T18:45:09Z"
+    },
+    "raw": "{\"success\":true,\"ok\":true,\"code\":\"OK\",\"message\":\"ok\",\"correlation_id\":\"\",\"data\":{\"chain_network\":\"AegisDrive Besu CloudChain Local Network\",\"components\":{\"chain\":{\"block_number\":\"0x2c5e\",\"chain_id\":\"20261209\",\"latency_ms\":4,\"rpc_url\":\"http://127.0.0.1:8545\",\"status\":\"healthy\"},\"database\":{\"latency_ms\":0,\"status\":\"healthy\"},\"governance\":{\"chain_rpc\":\"healthy\",\"chain_rpc_latency_ms\":1,\"contracts\":\"d"
+  },
+  "/api/v1/database/status": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "success": true,
+      "ok": true,
+      "code": "OK",
+      "message": "ok",
+      "correlation_id": "",
+      "data": {
+        "result": 1,
+        "status": "connected"
+      },
+      "request_id": "6503a3fd5193ee26",
+      "timestamp": "2026-08-15T18:45:09Z"
+    },
+    "raw": "{\"success\":true,\"ok\":true,\"code\":\"OK\",\"message\":\"ok\",\"correlation_id\":\"\",\"data\":{\"result\":1,\"status\":\"connected\"},\"request_id\":\"6503a3fd5193ee26\",\"timestamp\":\"2026-08-15T18:45:09Z\"}\n"
+  },
+  "/api/v1/storage/status": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "success": true,
+      "ok": true,
+      "code": "OK",
+      "message": "ok",
+      "correlation_id": "",
+      "data": {
+        "bucket": "aegisdrive-ota",
+        "exists": true,
+        "status": "connected"
+      },
+      "request_id": "4c03908a80d773ff",
+      "timestamp": "2026-08-15T18:45:09Z"
+    },
+    "raw": "{\"success\":true,\"ok\":true,\"code\":\"OK\",\"message\":\"ok\",\"correlation_id\":\"\",\"data\":{\"bucket\":\"aegisdrive-ota\",\"exists\":true,\"status\":\"connected\"},\"request_id\":\"4c03908a80d773ff\",\"timestamp\":\"2026-08-15T18:45:09Z\"}\n"
+  },
+  "/api/v1/chain/status": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "success": true,
+      "ok": true,
+      "code": "OK",
+      "message": "ok",
+      "correlation_id": "",
+      "data": {
+        "block_number": "0x2c5e",
+        "chain_id": "20261209",
+        "chain_mode": "local",
+        "rpc_url": "http://127.0.0.1:8545",
+        "status": "connected"
+      },
+      "request_id": "b52f691adf60d91c",
+      "timestamp": "2026-08-15T18:45:09Z"
+    },
+    "raw": "{\"success\":true,\"ok\":true,\"code\":\"OK\",\"message\":\"ok\",\"correlation_id\":\"\",\"data\":{\"block_number\":\"0x2c5e\",\"chain_id\":\"20261209\",\"chain_mode\":\"local\",\"rpc_url\":\"http://127.0.0.1:8545\",\"status\":\"connected\"},\"request_id\":\"b52f691adf60d91c\",\"timestamp\":\"2026-08-15T18:45:09Z\"}\n"
+  },
+  "/api/v1/chain/contracts": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "success": true,
+      "ok": true,
+      "code": "OK",
+      "message": "ok",
+      "correlation_id": "",
+      "data": [
+        {
+          "address": "0xb564c1492ced5101f52c03a2a3c3b013b85eddc2",
+          "chain_id": null,
+          "code_verified": "true",
+          "deployed_at": null,
+          "name": "OtaAccessGrantRegistry",
+          "version": "UNKNOWN"
+        },
+        {
+          "address": "0x9c464df3e765d07df8c8643857fe429e70bb19cb",
+          "chain_id": null,
+          "code_verified": "true",
+          "deployed_at": null,
+          "name": "DigitalKeyAccessEvidenceRegistry",
+          "version": "UNKNOWN"
+        },
+        {
+          "address": "0xb642068114916da4fb151e48d9cd0dce07f983d1",
+          "chain_id": null,
+          "code_verified": "true",
+          "deployed_at": null,
+          "name": "EventAuditLog",
+          "version": "UNKNOWN"
+        },
+        {
+          "address": "0xcc918b885bc108f83a80ddcc0265d52974e62535",
+          "chain_id": null,
+          "code_verified": "true",
+          "deployed_at": null,
+          "name": "EntityIdentityRegistry",
+          "version": "UNKNOWN"
+        },
+        {
+          "address": "0x05df8153f504d987bdd527b0c9ba30a9c581dc93",
+          "chain_id": null,
+          "code_verified": "true",
+          "deployed_at": null,
+          "name": "FirmwareReleaseRegistry",
+          "version": "UNKNOWN"
+        },
+        {
+          "address": "0x820f75900d4a14bb76faaa01e492c18fead4e65e",
+          "chain_id": null,
+          "code_verified": "true",
+          "deployed_at": null,
+          "name": "DigitalKeyRegistry",
+          "version": "UNKNOWN"
+        },
+        {
+          "address": "0xf497fea54514840ea775c3189b22d7562528d7c4",
+          "chain_id": null,
+          "code_verified": "true",
+          "deployed_at": null,
+          "name": "V2XTrustRegistry",
+          "version": "UNKNOWN"
+        },
+        {
+          "address": "0x2ee8d9e6be484ff4dec21bae6d3c37d8d09b5bf8",
+          "chain_id": null,
+          "code_verified": "true",
+          "deployed_at": null,
+          "name": "V2XEventEvidenceRegistry",
+          "version": "UNKNOWN"
+        },
+        {
+          "address": "0x23c294a664e79e9024a5a89d7282757225d4d221",
+          "chain_id": null,
+          "code_verified": "true",
+          "deployed_at": null,
+          "name": "GatewayEvidenceAnchorRegistry",
+          "version": "UNKNOWN"
+        },
+        {
+          "address": "0x5a9b35ce7e9281ec919e68845596d703c246f117",
+          "chain_id": null,
+          "code_verified": "true",
+          "deployed_at": null,
+          "name": "AuthorizationAuditRegistry",
+          "version": "UNKNOWN"
+        }
+      ],
+      "request_id": "654ede51912885e4",
+      "timestamp": "2026-08-15T18:45:09Z"
+    },
+    "raw": "{\"success\":true,\"ok\":true,\"code\":\"OK\",\"message\":\"ok\",\"correlation_id\":\"\",\"data\":[{\"address\":\"0xb564c1492ced5101f52c03a2a3c3b013b85eddc2\",\"chain_id\":null,\"code_verified\":\"true\",\"deployed_at\":null,\"name\":\"OtaAccessGrantRegistry\",\"version\":\"UNKNOWN\"},{\"address\":\"0x9c464df3e765d07df8c8643857fe429e70bb19cb\",\"chain_id\":null,\"code_verified\":\"true\",\"deployed_at\":null,\"name\":\"DigitalKeyAccessEvidenceRegist"
+  },
+  "/api/v1/chain/block/latest": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "success": true,
+      "ok": true,
+      "code": "OK",
+      "message": "ok",
+      "correlation_id": "",
+      "data": {
+        "connected": true,
+        "gas_limit": 9007199254740991,
+        "gas_used": 0,
+        "hash": "0x7abebf11d2a869c7f3c2f382551ec511a5958c86aca84081d47c44fee266488e",
+        "miner": "0x9a35e3110cdd25776adb0302047c5f7b22b586da",
+        "number": 11358,
+        "parent_hash": "0x32659c5648e159b23c11a5451579368da2a7a614878bc6ba9fde4b6017f55cda",
+        "timestamp": "2026-08-15T18:45:09Z",
+        "tx_count": 0
+      },
+      "request_id": "9b1d6f14f919d1e5",
+      "timestamp": "2026-08-15T18:45:09Z"
+    },
+    "raw": "{\"success\":true,\"ok\":true,\"code\":\"OK\",\"message\":\"ok\",\"correlation_id\":\"\",\"data\":{\"connected\":true,\"gas_limit\":9007199254740991,\"gas_used\":0,\"hash\":\"0x7abebf11d2a869c7f3c2f382551ec511a5958c86aca84081d47c44fee266488e\",\"miner\":\"0x9a35e3110cdd25776adb0302047c5f7b22b586da\",\"number\":11358,\"parent_hash\":\"0x32659c5648e159b23c11a5451579368da2a7a614878bc6ba9fde4b6017f55cda\",\"timestamp\":\"2026-08-15T18:45:09Z"
+  },
+  "/api/v1/chain/tx/0x0000000000000000000000000000000000000000000000000000000000000000": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "success": true,
+      "ok": true,
+      "code": "OK",
+      "message": "ok",
+      "correlation_id": "",
+      "data": {
+        "error": "transaction not found",
+        "hash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "status": "not_found"
+      },
+      "request_id": "1fd572b5eb206a7c",
+      "timestamp": "2026-08-15T18:45:09Z"
+    },
+    "raw": "{\"success\":true,\"ok\":true,\"code\":\"OK\",\"message\":\"ok\",\"correlation_id\":\"\",\"data\":{\"error\":\"transaction not found\",\"hash\":\"0x0000000000000000000000000000000000000000000000000000000000000000\",\"status\":\"not_found\"},\"request_id\":\"1fd572b5eb206a7c\",\"timestamp\":\"2026-08-15T18:45:09Z\"}\n"
+  },
+  "/api/v1/chain/peers": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "success": true,
+      "ok": true,
+      "code": "OK",
+      "message": "ok",
+      "correlation_id": "",
+      "data": {
+        "connected": true,
+        "peer_count": 4,
+        "peer_ids": null,
+        "peers": [],
+        "peers_available": false
+      },
+      "request_id": "0dd14b717f6dc6ce",
+      "timestamp": "2026-08-15T18:45:09Z"
+    },
+    "raw": "{\"success\":true,\"ok\":true,\"code\":\"OK\",\"message\":\"ok\",\"correlation_id\":\"\",\"data\":{\"connected\":true,\"peer_count\":4,\"peer_ids\":null,\"peers\":[],\"peers_available\":false},\"request_id\":\"0dd14b717f6dc6ce\",\"timestamp\":\"2026-08-15T18:45:09Z\"}\n"
+  },
+  "/api/v1/chain/metrics/summary": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "success": true,
+      "ok": true,
+      "code": "OK",
+      "message": "ok",
+      "correlation_id": "",
+      "data": {
+        "avg_block_time": 2,
+        "avg_gas_price": 0,
+        "connected": true,
+        "peer_count": 4,
+        "total_blocks": 11358,
+        "total_tx": 11358,
+        "validator_count": 4
+      },
+      "request_id": "dabc4cc51f938fe1",
+      "timestamp": "2026-08-15T18:45:09Z"
+    },
+    "raw": "{\"success\":true,\"ok\":true,\"code\":\"OK\",\"message\":\"ok\",\"correlation_id\":\"\",\"data\":{\"avg_block_time\":2,\"avg_gas_price\":0,\"connected\":true,\"peer_count\":4,\"total_blocks\":11358,\"total_tx\":11358,\"validator_count\":4},\"request_id\":\"dabc4cc51f938fe1\",\"timestamp\":\"2026-08-15T18:45:09Z\"}\n"
+  },
+  "/api/v1/system/topology": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "success": true,
+      "ok": true,
+      "code": "OK",
+      "message": "ok",
+      "correlation_id": "",
+      "data": {
+        "chain": {
+          "mode": "local"
+        },
+        "gateways": {
+          "total": 0
+        },
+        "releases": {
+          "total": 0
+        },
+        "storage": {
+          "backend": "minio",
+          "bucket": "aegisdrive-ota"
+        },
+        "vehicles": {
+          "total": 0
+        }
+      },
+      "request_id": "fffde64c1f1c53ba",
+      "timestamp": "2026-08-15T18:45:09Z"
+    },
+    "raw": "{\"success\":true,\"ok\":true,\"code\":\"OK\",\"message\":\"ok\",\"correlation_id\":\"\",\"data\":{\"chain\":{\"mode\":\"local\"},\"gateways\":{\"total\":0},\"releases\":{\"total\":0},\"storage\":{\"backend\":\"minio\",\"bucket\":\"aegisdrive-ota\"},\"vehicles\":{\"total\":0}},\"request_id\":\"fffde64c1f1c53ba\",\"timestamp\":\"2026-08-15T18:45:09Z\"}\n"
+  },
+  "/api/v1/besu/client-version": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "success": true,
+      "ok": true,
+      "code": "OK",
+      "message": "ok",
+      "correlation_id": "",
+      "data": {
+        "connected": true,
+        "version": "besu/v24.5.2/linux-x86_64/openjdk-java-21"
+      },
+      "request_id": "57325bb0297b817c",
+      "timestamp": "2026-08-15T18:45:09Z"
+    },
+    "raw": "{\"success\":true,\"ok\":true,\"code\":\"OK\",\"message\":\"ok\",\"correlation_id\":\"\",\"data\":{\"connected\":true,\"version\":\"besu/v24.5.2/linux-x86_64/openjdk-java-21\"},\"request_id\":\"57325bb0297b817c\",\"timestamp\":\"2026-08-15T18:45:09Z\"}\n"
+  },
+  "/api/v1/besu/network": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "success": true,
+      "ok": true,
+      "code": "OK",
+      "message": "ok",
+      "correlation_id": "",
+      "data": {
+        "chain_id": 20261209,
+        "connected": true,
+        "consensus": "QBFT",
+        "network_id": 20261209,
+        "protocol": "eth"
+      },
+      "request_id": "d09c6920a1fef216",
+      "timestamp": "2026-08-15T18:45:09Z"
+    },
+    "raw": "{\"success\":true,\"ok\":true,\"code\":\"OK\",\"message\":\"ok\",\"correlation_id\":\"\",\"data\":{\"chain_id\":20261209,\"connected\":true,\"consensus\":\"QBFT\",\"network_id\":20261209,\"protocol\":\"eth\"},\"request_id\":\"d09c6920a1fef216\",\"timestamp\":\"2026-08-15T18:45:09Z\"}\n"
+  },
+  "/api/v1/besu/block/latest": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "success": true,
+      "ok": true,
+      "code": "OK",
+      "message": "ok",
+      "correlation_id": "",
+      "data": {
+        "connected": true,
+        "gas_limit": 9007199254740991,
+        "gas_used": 0,
+        "hash": "0x7abebf11d2a869c7f3c2f382551ec511a5958c86aca84081d47c44fee266488e",
+        "miner": "0x9a35e3110cdd25776adb0302047c5f7b22b586da",
+        "number": 11358,
+        "parent_hash": "0x32659c5648e159b23c11a5451579368da2a7a614878bc6ba9fde4b6017f55cda",
+        "timestamp": "2026-08-15T18:45:09Z",
+        "tx_count": 0
+      },
+      "request_id": "15b12070e8a49f36",
+      "timestamp": "2026-08-15T18:45:09Z"
+    },
+    "raw": "{\"success\":true,\"ok\":true,\"code\":\"OK\",\"message\":\"ok\",\"correlation_id\":\"\",\"data\":{\"connected\":true,\"gas_limit\":9007199254740991,\"gas_used\":0,\"hash\":\"0x7abebf11d2a869c7f3c2f382551ec511a5958c86aca84081d47c44fee266488e\",\"miner\":\"0x9a35e3110cdd25776adb0302047c5f7b22b586da\",\"number\":11358,\"parent_hash\":\"0x32659c5648e159b23c11a5451579368da2a7a614878bc6ba9fde4b6017f55cda\",\"timestamp\":\"2026-08-15T18:45:09Z"
+  },
+  "/api/v1/besu/peers": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "success": true,
+      "ok": true,
+      "code": "OK",
+      "message": "ok",
+      "correlation_id": "",
+      "data": {
+        "connected": true,
+        "peer_count": 4,
+        "peers": [
+          {
+            "id": "peer-1",
+            "status": "connected"
+          },
+          {
+            "id": "peer-2",
+            "status": "connected"
+          },
+          {
+            "id": "peer-3",
+            "status": "connected"
+          },
+          {
+            "id": "peer-4",
+            "status": "connected"
+          }
+        ]
+      },
+      "request_id": "6185eb54b49436c8",
+      "timestamp": "2026-08-15T18:45:09Z"
+    },
+    "raw": "{\"success\":true,\"ok\":true,\"code\":\"OK\",\"message\":\"ok\",\"correlation_id\":\"\",\"data\":{\"connected\":true,\"peer_count\":4,\"peers\":[{\"id\":\"peer-1\",\"status\":\"connected\"},{\"id\":\"peer-2\",\"status\":\"connected\"},{\"id\":\"peer-3\",\"status\":\"connected\"},{\"id\":\"peer-4\",\"status\":\"connected\"}]},\"request_id\":\"6185eb54b49436c8\",\"timestamp\":\"2026-08-15T18:45:09Z\"}\n"
+  },
+  "/api/v1/besu/validators": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "success": true,
+      "ok": true,
+      "code": "OK",
+      "message": "ok",
+      "correlation_id": "",
+      "data": [
+        {
+          "address": "0x068b8248b6fe684875730c0a7d7d5c61a469a98e",
+          "status": "active"
+        },
+        {
+          "address": "0x254501a4c5d61c547bc2e8eee0d26dbe7c03074f",
+          "status": "active"
+        },
+        {
+          "address": "0x9a35e3110cdd25776adb0302047c5f7b22b586da",
+          "status": "active"
+        },
+        {
+          "address": "0xba94b1a2e0bda5029dc97e5635c40cf6f75effc8",
+          "status": "active"
+        }
+      ],
+      "request_id": "c9412cbf7d2aa10a",
+      "timestamp": "2026-08-15T18:45:09Z"
+    },
+    "raw": "{\"success\":true,\"ok\":true,\"code\":\"OK\",\"message\":\"ok\",\"correlation_id\":\"\",\"data\":[{\"address\":\"0x068b8248b6fe684875730c0a7d7d5c61a469a98e\",\"status\":\"active\"},{\"address\":\"0x254501a4c5d61c547bc2e8eee0d26dbe7c03074f\",\"status\":\"active\"},{\"address\":\"0x9a35e3110cdd25776adb0302047c5f7b22b586da\",\"status\":\"active\"},{\"address\":\"0xba94b1a2e0bda5029dc97e5635c40cf6f75effc8\",\"status\":\"active\"}],\"request_id\":\"c941"
+  },
+  "/api/v1/besu/pending-votes": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "success": true,
+      "ok": true,
+      "code": "OK",
+      "message": "ok",
+      "correlation_id": "",
+      "data": {},
+      "request_id": "ae1a8b551765a82c",
+      "timestamp": "2026-08-15T18:45:09Z"
+    },
+    "raw": "{\"success\":true,\"ok\":true,\"code\":\"OK\",\"message\":\"ok\",\"correlation_id\":\"\",\"data\":{},\"request_id\":\"ae1a8b551765a82c\",\"timestamp\":\"2026-08-15T18:45:09Z\"}\n"
+  },
+  "/api/v1/besu/permissioning/nodes": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "success": true,
+      "ok": true,
+      "code": "OK",
+      "message": "ok",
+      "correlation_id": "",
+      "data": [
+        {
+          "address": "0xb415faf4139fa65032dff3482cfda7cabc42e15f",
+          "status": "allowed"
+        }
+      ],
+      "request_id": "a25f354551d98a01",
+      "timestamp": "2026-08-15T18:45:09Z"
+    },
+    "raw": "{\"success\":true,\"ok\":true,\"code\":\"OK\",\"message\":\"ok\",\"correlation_id\":\"\",\"data\":[{\"address\":\"0xb415faf4139fa65032dff3482cfda7cabc42e15f\",\"status\":\"allowed\"}],\"request_id\":\"a25f354551d98a01\",\"timestamp\":\"2026-08-15T18:45:09Z\"}\n"
+  },
+  "/api/v1/besu/permissioning/accounts": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "success": true,
+      "ok": true,
+      "code": "OK",
+      "message": "ok",
+      "correlation_id": "",
+      "data": [
+        {
+          "address": "0xb415faf4139fa65032dff3482cfda7cabc42e15f",
+          "status": "allowed"
+        }
+      ],
+      "request_id": "19a38c70ead678fc",
+      "timestamp": "2026-08-15T18:45:09Z"
+    },
+    "raw": "{\"success\":true,\"ok\":true,\"code\":\"OK\",\"message\":\"ok\",\"correlation_id\":\"\",\"data\":[{\"address\":\"0xb415faf4139fa65032dff3482cfda7cabc42e15f\",\"status\":\"allowed\"}],\"request_id\":\"19a38c70ead678fc\",\"timestamp\":\"2026-08-15T18:45:09Z\"}\n"
+  },
+  "/api/v1/besu/metrics/summary": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "success": true,
+      "ok": true,
+      "code": "OK",
+      "message": "ok",
+      "correlation_id": "",
+      "data": {
+        "avg_block_time": 2,
+        "avg_gas_price": 0,
+        "connected": true,
+        "peer_count": 4,
+        "total_blocks": 11358,
+        "total_tx": 11358,
+        "validator_count": 4
+      },
+      "request_id": "c4860cd422898fbb",
+      "timestamp": "2026-08-15T18:45:09Z"
+    },
+    "raw": "{\"success\":true,\"ok\":true,\"code\":\"OK\",\"message\":\"ok\",\"correlation_id\":\"\",\"data\":{\"avg_block_time\":2,\"avg_gas_price\":0,\"connected\":true,\"peer_count\":4,\"total_blocks\":11358,\"total_tx\":11358,\"validator_count\":4},\"request_id\":\"c4860cd422898fbb\",\"timestamp\":\"2026-08-15T18:45:09Z\"}\n"
+  },
+  "/api/v1/besu/permissioning/nodes/propose-add": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "success": true,
+      "ok": true,
+      "code": "OK",
+      "message": "ok",
+      "correlation_id": "",
+      "data": {
+        "enode": "unknown",
+        "message": "node allowlist update proposed (requires QBFT majority vote)",
+        "status": "proposed"
+      },
+      "request_id": "236989e2ebbcf00e",
+      "timestamp": "2026-08-15T18:45:09Z"
+    },
+    "raw": "{\"success\":true,\"ok\":true,\"code\":\"OK\",\"message\":\"ok\",\"correlation_id\":\"\",\"data\":{\"enode\":\"unknown\",\"message\":\"node allowlist update proposed (requires QBFT majority vote)\",\"status\":\"proposed\"},\"request_id\":\"236989e2ebbcf00e\",\"timestamp\":\"2026-08-15T18:45:09Z\"}\n"
+  },
+  "/api/v1/besu/permissioning/nodes/propose-remove": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "success": true,
+      "ok": true,
+      "code": "OK",
+      "message": "ok",
+      "correlation_id": "",
+      "data": {
+        "enode": "unknown",
+        "message": "node allowlist removal proposed (requires QBFT majority vote)",
+        "status": "proposed"
+      },
+      "request_id": "a6d1760e86acc3b0",
+      "timestamp": "2026-08-15T18:45:09Z"
+    },
+    "raw": "{\"success\":true,\"ok\":true,\"code\":\"OK\",\"message\":\"ok\",\"correlation_id\":\"\",\"data\":{\"enode\":\"unknown\",\"message\":\"node allowlist removal proposed (requires QBFT majority vote)\",\"status\":\"proposed\"},\"request_id\":\"a6d1760e86acc3b0\",\"timestamp\":\"2026-08-15T18:45:09Z\"}\n"
+  },
+  "/api/v1/runtime/matrix": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "success": true,
+      "ok": true,
+      "code": "OK",
+      "message": "ok",
+      "correlation_id": "",
+      "data": {
+        "cache_age_ms": 572,
+        "generated_at": "2026-08-15T18:45:10Z",
+        "profile": "local",
+        "reports_dir": "reports/GO_FINAL",
+        "services": [
+          {
+            "name": "Cloud API",
+            "kind": "cloud_api",
+            "critical": true,
+            "status": "PASS",
+            "latency_ms": 0,
+            "last_checked_at": "2026-08-15T18:45:09Z",
+            "stale": false,
+            "source": "live",
+            "details": {
+              "service_name": "AegisDrive Go Cloud API"
+            }
+          },
+          {
+            "name": "MySQL",
+            "kind": "database",
+            "critical": true,
+            "status": "PASS",
+            "latency_ms": 3,
+            "last_checked_at": "2026-08-15T18:45:09Z",
+            "stale": false,
+            "source": "live",
+            "details": {
+              "driver": "mysql"
+            }
+          },
+          {
+            "name": "MinIO",
+            "kind": "storage",
+            "critical": true,
+            "status": "PASS",
+            "latency_ms": 2,
+            "last_checked_at": "2026-08-15T18:45:09Z",
+            "stale": false,
+            "source": "live",
+            "details": {
+              "bucket": "aegisdrive-ota"
+            }
+          },
+          {
+            "name": "Besu",
+            "kind": "besu",
+            "critical": true,
+            "status": "PASS",
+            "latency_ms": 4,
+            "last_checked_at": "2026-08-15T18:45:09Z",
+            "stale": false,
+            "source": "live",
+            "details": {
+              "block_number": "0x2c5e",
+              "chain_id": "20261209"
+            }
+          },
+          {
+            "name": "Gateway",
+            "kind": "gateway",
+            "critical": true,
+            "status": "DEGRADED",
+            "latency_ms": 999,
+            "error": "timeout after 1s",
+            "last_checked_at": "2026-08-15T18:45:09Z",
+            "stale": true,
+            "source": "live"
+          },
+          {
+            "name": "Simulator",
+            "kind": "vehicle_simulator",
+            "critical": true,
+            "status": "DEGRADED",
+            "latency_ms": 999,
+            "error": "timeout after 1s",
+            "last_checked_at": "2026-08-15T18:45:09Z",
+            "stale": true,
+            "source": "live"
+          },
+          {
+            "name": "Signal Hub",
+            "kind": "signal_hub",
+            "critical": false,
+            "status": "DEGRADED",
+            "latency_ms": 500,
+            "error": "timeout after 500ms",
+            "last_checked_at": "2026-08-15T18:45:09Z",
+            "stale": true,
+            "source": "live"
+          },
+          {
+            "name": "Vehicle Twin",
+            "kind": "vehicle_twin",
+            "critical": false,
+            "status": "DEGRADED",
+            "latency_ms": 500,
+            "error": "timeout after 500ms",
+            "last_checked_at": "2026-08-15T18:45:09Z",
+            "stale": true,
+            "source": "live"
+          },
+          {
+            "name": "Console Web",
+            "kind": "console_web",
+            "critical": false,
+            "status": "NOT_CONFIGURED",
+            "latency_ms": 0,
+            "error": "optional service not configured",
+            "last_checked_at": "2026-08-15T18:45:09Z",
+            "stale": false,
+            "source": "live"
+          }
+        ],
+        "status": "DEGRADED"
+      },
+      "request_id": "ce0cc9189f5d204b",
+      "timestamp": "2026-08-15T18:45:10Z"
+    },
+    "raw": "{\"success\":true,\"ok\":true,\"code\":\"OK\",\"message\":\"ok\",\"correlation_id\":\"\",\"data\":{\"cache_age_ms\":572,\"generated_at\":\"2026-08-15T18:45:10Z\",\"profile\":\"local\",\"reports_dir\":\"reports/GO_FINAL\",\"services\":[{\"name\":\"Cloud API\",\"kind\":\"cloud_api\",\"critical\":true,\"status\":\"PASS\",\"latency_ms\":0,\"last_checked_at\":\"2026-08-15T18:45:09Z\",\"stale\":false,\"source\":\"live\",\"details\":{\"service_name\":\"AegisDrive Go C"
+  },
+  "/api/v1/deployment/status": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "success": true,
+      "ok": true,
+      "code": "OK",
+      "message": "ok",
+      "correlation_id": "",
+      "data": {
+        "checks": [
+          {
+            "error": "CreateFile infra/docker/docker-compose.qbft-final.yml: The system cannot find the path specified.",
+            "name": "docker_compose_qbft_final",
+            "path": "infra/docker/docker-compose.qbft-final.yml",
+            "status": "SKIPPED"
+          },
+          {
+            "error": "CreateFile infra/docker/docker-compose.platform-qbft.yml: The system cannot find the path specified.",
+            "name": "docker_compose_platform_qbft",
+            "path": "infra/docker/docker-compose.platform-qbft.yml",
+            "status": "SKIPPED"
+          },
+          {
+            "error": "CreateFile infra/k8s/kustomization.yaml: The system cannot find the path specified.",
+            "name": "k8s_kustomization",
+            "path": "infra/k8s/kustomization.yaml",
+            "status": "SKIPPED"
+          },
+          {
+            "error": "CreateFile scripts/k8s-check.ps1: The system cannot find the path specified.",
+            "name": "k8s_check_ps1",
+            "path": "scripts/k8s-check.ps1",
+            "status": "SKIPPED"
+          },
+          {
+            "error": "CreateFile reports/audit/frontend_function_completion.md: The system cannot find the path specified.",
+            "name": "frontend_completion_report",
+            "path": "reports/audit/frontend_function_completion.md",
+            "status": "SKIPPED"
+          },
+          {
+            "error": "CreateFile reports/audit/backend_runtime_acceptance.md: The system cannot find the path specified.",
+            "name": "backend_runtime_report",
+            "path": "reports/audit/backend_runtime_acceptance.md",
+            "status": "SKIPPED"
+          },
+          {
+            "error": "CreateFile reports/audit/three_scene_protection_audit.md: The system cannot find the path specified.",
+            "name": "three_scene_report",
+            "path": "reports/audit/three_scene_protection_audit.md",
+            "status": "SKIPPED"
+          },
+          {
+            "error": "CreateFile reports/audit/full_function_runtime_matrix.md: The system cannot find the path specified.",
+            "name": "runtime_matrix_report",
+            "path": "reports/audit/full_function_runtime_matrix.md",
+            "status": "SKIPPED"
+          }
+        ],
+        "reports_dir": "reports/GO_FINAL",
+        "status": "PARTIAL"
+      },
+      "request_id": "7d8926ca21f629ab",
+      "timestamp": "2026-08-15T18:45:10Z"
+    },
+    "raw": "{\"success\":true,\"ok\":true,\"code\":\"OK\",\"message\":\"ok\",\"correlation_id\":\"\",\"data\":{\"checks\":[{\"error\":\"CreateFile infra/docker/docker-compose.qbft-final.yml: The system cannot find the path specified.\",\"name\":\"docker_compose_qbft_final\",\"path\":\"infra/docker/docker-compose.qbft-final.yml\",\"status\":\"SKIPPED\"},{\"error\":\"CreateFile infra/docker/docker-compose.platform-qbft.yml: The system cannot find th"
+  },
+  "/api/v1/audit/user-operations": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "success": true,
+      "ok": true,
+      "code": "OK",
+      "message": "ok",
+      "correlation_id": "",
+      "data": [
+        {
+          "id": 15,
+          "action": "login",
+          "status": "SUCCESS",
+          "actor_id": 1,
+          "actor_username": "admin",
+          "target_type": "USER",
+          "target_id": "1",
+          "request_ip": "127.0.0.1:55157",
+          "request_method": "POST",
+          "request_path": "/api/v1/auth/login",
+          "created_at": "2026-08-16T02:45:10+08:00"
+        },
+        {
+          "id": 14,
+          "action": "login",
+          "status": "SUCCESS",
+          "actor_id": 1,
+          "actor_username": "admin",
+          "target_type": "USER",
+          "target_id": "1",
+          "request_ip": "127.0.0.1:55150",
+          "request_method": "POST",
+          "request_path": "/api/v1/auth/login",
+          "created_at": "2026-08-16T02:45:09+08:00"
+        },
+        {
+          "id": 11,
+          "action": "login",
+          "status": "SUCCESS",
+          "actor_id": 1,
+          "actor_username": "admin",
+          "target_type": "USER",
+          "target_id": "1",
+          "request_ip": "127.0.0.1:55141",
+          "request_method": "POST",
+          "request_path": "/api/v1/auth/login",
+          "created_at": "2026-08-16T02:45:05+08:00"
+        },
+        {
+          "id": 10,
+          "action": "login",
+          "status": "SUCCESS",
+          "actor_id": 1,
+          "actor_username": "admin",
+          "target_type": "USER",
+          "target_id": "1",
+          "request_ip": "127.0.0.1:55137",
+          "request_method": "POST",
+          "request_path": "/api/v1/auth/login",
+          "created_at": "2026-08-16T02:45:04+08:00"
+        },
+        {
+          "id": 9,
+          "action": "login",
+          "status": "SUCCESS",
+          "actor_id": 1,
+          "actor_username": "admin",
+          "target_type": "USER",
+          "target_id": "1",
+          "request_ip": "127.0.0.1:53570",
+          "request_method": "POST",
+          "request_path": "/api/v1/auth/login",
+          "created_at": "2026-08-16T02:44:59+08:00"
+        },
+        {
+          "id": 8,
+          "action": "login",
+          "status": "SUCCESS",
+          "actor_id": 1,
+          "actor_username": "admin",
+          "target_type": "USER",
+          "target_id": "1",
+          "request_ip": "127.0.0.1:53565",
+          "request_method": "POST",
+          "request_path": "/api/v1/auth/login",
+          "created_at": "2026-08-16T02:44:56+08:00"
+        },
+        {
+          "id": 7,
+          "action": "login",
+          "status": "SUCCESS",
+          "actor_id": 1,
+          "actor_username": "admin",
+          "target_type": "USER",
+          "target_id": "1",
+          "request_ip": "127.0.0.1:53562",
+          "request_method": "POST",
+          "request_path": "/api/v1/auth/login",
+          "created_at": "2026-08-16T02:44:55+08:00"
+        },
+        {
+          "id": 6,
+          "action": "login",
+          "status": "SUCCESS",
+          "actor_id": 1,
+          "actor_username": "admin",
+          "target_type": "USER",
+          "target_id": "1",
+          "request_ip": "127.0.0.1:59225",
+          "request_method": "POST",
+          "request_path": "/api/v1/auth/login",
+          "created_at": "2026-08-16T02:44:50+08:00"
+        },
+        {
+          "id": 5,
+          "action": "login",
+          "status": "SUCCESS",
+          "actor_id": 1,
+          "actor_username": "admin",
+          "target_type": "USER",
+          "target_id": "1",
+          "request_ip": "127.0.0.1:59217",
+          "request_method": "POST",
+          "request_path": "/api/v1/auth/login",
+          "created_at": "2026-08-16T02:44:48+08:00"
+        },
+        {
+          "id": 4,
+          "action": "login",
+          "status": "SUCCESS",
+          "actor_id": 1,
+          "actor_username": "admin",
+          "target_type": "USER",
+          "target_id": "1",
+          "request_ip": "127.0.0.1:59207",
+          "request_method": "POST",
+          "request_path": "/api/v1/auth/login",
+          "created_at": "2026-08-16T02:44:43+08:00"
+        },
+        {
+          "id": 3,
+          "action": "login",
+          "status": "SUCCESS",
+          "actor_id": 1,
+          "actor_username": "admin",
+          "target_type": "USER",
+          "target_id": "1",
+          "request_ip": "127.0.0.1:53689",
+          "request_method": "POST",
+          "request_path": "/api/v1/auth/login",
+          "created_at": "2026-08-16T02:44:38+08:00"
+        },
+        {
+          "id": 2,
+          "action": "login",
+          "status": "SUCCESS",
+          "actor_id": 1,
+          "actor_username": "admin",
+          "target_type": "USER",
+          "target_id": "1",
+          "request_ip": "127.0.0.1:59162",
+          "request_method": "POST",
+          "request_path": "/api/v1/auth/login",
+          "created_at": "2026-08-16T02:44:26+08:00"
+        },
+        {
+          "id": 1,
+          "action": "login",
+          "status": "SUCCESS",
+          "actor_id": 1,
+          "actor_username": "admin",
+          "target_type": "USER",
+          "target_id": "1",
+          "request_ip": "127.0.0.1:61809",
+          "request_method": "POST",
+          "request_path": "/api/v1/auth/login",
+          "created_at": "2026-08-16T02:41:10+08:00"
+        }
+      ],
+      "request_id": "3a1772eb0c81c15b",
+      "timestamp": "2026-08-15T18:45:10Z"
+    },
+    "raw": "{\"success\":true,\"ok\":true,\"code\":\"OK\",\"message\":\"ok\",\"correlation_id\":\"\",\"data\":[{\"id\":15,\"action\":\"login\",\"status\":\"SUCCESS\",\"actor_id\":1,\"actor_username\":\"admin\",\"target_type\":\"USER\",\"target_id\":\"1\",\"request_ip\":\"127.0.0.1:55157\",\"request_method\":\"POST\",\"request_path\":\"/api/v1/auth/login\",\"created_at\":\"2026-08-16T02:45:10+08:00\"},{\"id\":14,\"action\":\"login\",\"status\":\"SUCCESS\",\"actor_id\":1,\"actor_u"
+  },
+  "/api/v1/audit/unified": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "success": true,
+      "ok": true,
+      "code": "OK",
+      "message": "ok",
+      "correlation_id": "",
+      "data": {
+        "total": 0,
+        "limit": 100,
+        "offset": 0,
+        "generated_at": "2026-08-15T18:45:10Z",
+        "entries": [],
+        "sources": null
+      },
+      "request_id": "87a95529615f09fc",
+      "timestamp": "2026-08-15T18:45:10Z"
+    },
+    "raw": "{\"success\":true,\"ok\":true,\"code\":\"OK\",\"message\":\"ok\",\"correlation_id\":\"\",\"data\":{\"total\":0,\"limit\":100,\"offset\":0,\"generated_at\":\"2026-08-15T18:45:10Z\",\"entries\":[],\"sources\":null},\"request_id\":\"87a95529615f09fc\",\"timestamp\":\"2026-08-15T18:45:10Z\"}\n"
+  },
+  "/api/v1/audit/aud-status": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "success": true,
+      "ok": true,
+      "code": "OK",
+      "message": "ok",
+      "correlation_id": "",
+      "data": {
+        "overall": "PARTIAL_PASS",
+        "generated_at": "2026-08-15T18:45:10Z",
+        "source": "STATIC_SNAPSHOT",
+        "summary": {
+          "closed": 13,
+          "planned": 3,
+          "partial": 0,
+          "failed": 0,
+          "total": 16
+        },
+        "items": [
+          {
+            "aud_id": "AUD-01",
+            "title": "Cloud API health & JWT auth",
+            "status": "CLOSED",
+            "severity": "success",
+            "description": "Cloud API /health and JWT-protected routes verified via verify_full.ps1 login step.",
+            "evidence_refs": [
+              "verify_full.ps1:login",
+              "go test ./..."
+            ]
+          },
+          {
+            "aud_id": "AUD-02",
+            "title": "Gateway enrollment & identity binding",
+            "status": "CLOSED",
+            "severity": "success",
+            "description": "Proof-of-possession enrollment, fingerprint uniqueness, and ACTIVE status gating enforced.",
+            "evidence_refs": [
+              "gateway identity tests",
+              "enrollment handler"
+            ]
+          },
+          {
+            "aud_id": "AUD-03",
+            "title": "Evidence event ingress & hash chain",
+            "status": "CLOSED",
+            "severity": "success",
+            "description": "Gateway-signed evidence events written to evidence_events with continuous hash chain.",
+            "evidence_refs": [
+              "evidencesvc.PostEvent",
+              "protocol.EventHash 7-field"
+            ]
+          },
+          {
+            "aud_id": "AUD-04",
+            "title": "Merkle Tree batch integrity (off-chain)",
+            "status": "CLOSED",
+            "severity": "success",
+            "description": "merkle_root is the only integrity root; verify-integrity / merkle-proof / verify-proof closed loop.",
+            "evidence_refs": [
+              "evidence_merkle.go",
+              "merkle_golden_test.go"
+            ]
+          },
+          {
+            "aud_id": "AUD-05",
+            "title": "Evidence on-chain anchor (Besu)",
+            "status": "CLOSED",
+            "severity": "success",
+            "description": "Anchor worker writes merkle_root on-chain; receipt write-back with block_number > 0.",
+            "evidence_refs": [
+              "anchor-worker",
+              "verify_ota_e2e.py"
+            ]
+          },
+          {
+            "aud_id": "AUD-06",
+            "title": "OTA E2E (campaign -> install -> evidence -> anchor)",
+            "status": "CLOSED",
+            "severity": "success",
+            "description": "Full OTA flow verified: gateway install success, runtime files, evidence_events, anchored batches.",
+            "evidence_refs": [
+              "verify_ota_e2e.py"
+            ]
+          },
+          {
+            "aud_id": "AUD-07",
+            "title": "Digital Key server-authoritative authorization",
+            "status": "CLOSED",
+            "severity": "success",
+            "description": "Gateway must not trust client-reported auth status; server-side DB is authority.",
+            "evidence_refs": [
+              "digital_key_authorizations handler"
+            ]
+          },
+          {
+            "aud_id": "AUD-08",
+            "title": "V2X trust policy & candidate pool",
+            "status": "CLOSED",
+            "severity": "success",
+            "description": "TrustPolicy.Evaluate + CandidatePool.Vote; LOW/LIMITED excluded, ISOLATED/BANNED denied.",
+            "evidence_refs": [
+              "v2x worker"
+            ]
+          },
+          {
+            "aud_id": "AUD-09",
+            "title": "Command worker create/poll/ack full chain",
+            "status": "PLANNED",
+            "severity": "warning",
+            "description": "Command module create -> poll -> ack full link not implemented; worker in PLANNED state.",
+            "evidence_refs": [],
+            "notes": "Command worker moved to Docker compose profile; not started by default. Full chain BACKEND_REQUIRED."
+          },
+          {
+            "aud_id": "AUD-10",
+            "title": "Command delivery & timeout lifecycle",
+            "status": "PLANNED",
+            "severity": "warning",
+            "description": "Cloud -> vehicle command delivery/ack/timeout state machine not implemented.",
+            "evidence_refs": [],
+            "notes": "Depends on AUD-09. BACKEND_REQUIRED."
+          },
+          {
+            "aud_id": "AUD-11",
+            "title": "Command audit & evidence correlation",
+            "status": "PLANNED",
+            "severity": "warning",
+            "description": "Command lifecycle audit events and evidence correlation not implemented.",
+            "evidence_refs": [],
+            "notes": "Depends on AUD-09/10. BACKEND_REQUIRED."
+          },
+          {
+            "aud_id": "AUD-12",
+            "title": "Gateway governance audit",
+            "status": "CLOSED",
+            "severity": "success",
+            "description": "Governance audit requests use correct method/path + GatewaySignature.",
+            "evidence_refs": [
+              "governance audit handler"
+            ]
+          },
+          {
+            "aud_id": "AUD-13",
+            "title": "Live ingress security boundary (ACTIVE only)",
+            "status": "CLOSED",
+            "severity": "success",
+            "description": "Live ingress accepts only gateways with status=ACTIVE; VERIFIED is identity proof only.",
+            "evidence_refs": [
+              "test_high_concurrency_ingress.ps1 -AutoEnrollFixture"
+            ]
+          },
+          {
+            "aud_id": "AUD-14",
+            "title": "RevokeAuthorization soft delete",
+            "status": "CLOSED",
+            "severity": "success",
+            "description": "Revoke uses UPDATE (status=REVOKED, revoked_at, revoked_reason, audit_event_id), not DELETE.",
+            "evidence_refs": [
+              "RevokeAuthorization handler",
+              "up40"
+            ]
+          },
+          {
+            "aud_id": "AUD-15",
+            "title": "Console Web Docker service-name networking",
+            "status": "CLOSED",
+            "severity": "success",
+            "description": "Console Web Docker containers use Docker service names, not 127.0.0.1, for inter-service calls.",
+            "evidence_refs": [
+              "vite.config.ts",
+              "docker-compose"
+            ]
+          },
+          {
+            "aud_id": "AUD-16",
+            "title": "Merkle full migration (legacy batch_root removed)",
+            "status": "CLOSED",
+            "severity": "success",
+            "description": "Legacy concat-hash batch_root removed from main flow; merkle_root is the only integrity root.",
+            "evidence_refs": [
+              "evidence_merkle_full_migration_report.md"
+            ]
+          }
+        ],
+        "release_gate": {
+          "git_metadata": "BROKEN",
+          "release_tag": "BLOCKED",
+          "clean_snapshot": "AVAILABLE",
+          "capacity_test": "READY_FOR_LOADTEST",
+          "contracts_test": "SKIPPED",
+          "gateway_ctest": "NOT_EXECUTED",
+          "overall": "PARTIAL_PASS"
+        }
+      },
+      "request_id": "ea032bd0505c6f65",
+      "timestamp": "2026-08-15T18:45:10Z"
+    },
+    "raw": "{\"success\":true,\"ok\":true,\"code\":\"OK\",\"message\":\"ok\",\"correlation_id\":\"\",\"data\":{\"overall\":\"PARTIAL_PASS\",\"generated_at\":\"2026-08-15T18:45:10Z\",\"source\":\"STATIC_SNAPSHOT\",\"summary\":{\"closed\":13,\"planned\":3,\"partial\":0,\"failed\":0,\"total\":16},\"items\":[{\"aud_id\":\"AUD-01\",\"title\":\"Cloud API health \\u0026 JWT auth\",\"status\":\"CLOSED\",\"severity\":\"success\",\"description\":\"Cloud API /health and JWT-protecte"
+  },
+  "/api/v1/ops/entities/ACC1-ENTITY-000/panorama": {
+    "status": 404,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "success": false,
+      "ok": false,
+      "code": "ENTITY_NOT_FOUND",
+      "message": "entity ACC1-ENTITY-000 not found",
+      "correlation_id": "",
+      "request_id": "ddec053b744dd1c3",
+      "timestamp": "2026-08-15T18:45:10Z"
+    },
+    "raw": "{\"success\":false,\"ok\":false,\"code\":\"ENTITY_NOT_FOUND\",\"message\":\"entity ACC1-ENTITY-000 not found\",\"correlation_id\":\"\",\"request_id\":\"ddec053b744dd1c3\",\"timestamp\":\"2026-08-15T18:45:10Z\"}\n"
+  },
+  "/api/v1/operations/ACC1-OP-000": {
+    "status": 404,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "success": false,
+      "ok": false,
+      "code": "NOT_FOUND",
+      "message": "operation_id not found: ACC1-OP-000",
+      "correlation_id": "",
+      "request_id": "dd806ac259dd2e38",
+      "timestamp": "2026-08-15T18:45:10Z"
+    },
+    "raw": "{\"success\":false,\"ok\":false,\"code\":\"NOT_FOUND\",\"message\":\"operation_id not found: ACC1-OP-000\",\"correlation_id\":\"\",\"request_id\":\"dd806ac259dd2e38\",\"timestamp\":\"2026-08-15T18:45:10Z\"}\n"
+  },
+  "/api/v1/system/ops/health-matrix": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "success": true,
+      "ok": true,
+      "code": "OK",
+      "message": "ok",
+      "correlation_id": "",
+      "data": {
+        "overall": "OK",
+        "generated_at": "2026-08-15T18:45:10Z",
+        "infrastructure": {
+          "mysql": {
+            "status": "OK",
+            "latency_ms": 0
+          },
+          "minio": {
+            "status": "NOT_CONFIGURED",
+            "latency_ms": 0
+          },
+          "besu": {
+            "status": "OK",
+            "latency_ms": 0
+          },
+          "redis": {
+            "status": "NOT_CONFIGURED",
+            "latency_ms": 0
+          }
+        },
+        "fleet": {
+          "status": "OK",
+          "count": 0,
+          "active": 0,
+          "pending": 0,
+          "failed": 0
+        },
+        "evidence": {
+          "status": "OK",
+          "total_events": 0,
+          "anchored_events": 0,
+          "pending_events": 0,
+          "failed_events": 0,
+          "total_batches": 0,
+          "latest_merkle_root": "",
+          "chain_connected": false,
+          "chain_connected_source": "DERIVED",
+          "chain_connected_ref": "anchored_events_count"
+        },
+        "chain": {
+          "status": "WARNING",
+          "reachable": false,
+          "latest_block": 0,
+          "validators_count": 0,
+          "pending_votes": 0,
+          "error": "no chain blocks cached; besu reachability unknown from DB"
+        },
+        "ota": {
+          "status": "OK",
+          "count": 0,
+          "active": 0,
+          "pending": 0,
+          "failed": 0
+        },
+        "digital_key": {
+          "status": "OK",
+          "count": 0,
+          "active": 0,
+          "pending": 0,
+          "failed": 0
+        },
+        "v2x": {
+          "status": "NOT_CONFIGURED",
+          "count": 0,
+          "active": 0,
+          "pending": 0,
+          "failed": 0
+        },
+        "governance": {
+          "status": "NOT_CONFIGURED",
+          "count": 0,
+          "active": 0,
+          "pending": 0,
+          "failed": 0
+        },
+        "diagnostics": null
+      },
+      "request_id": "386681bf8773c8a3",
+      "timestamp": "2026-08-15T18:45:10Z"
+    },
+    "raw": "{\"success\":true,\"ok\":true,\"code\":\"OK\",\"message\":\"ok\",\"correlation_id\":\"\",\"data\":{\"overall\":\"OK\",\"generated_at\":\"2026-08-15T18:45:10Z\",\"infrastructure\":{\"mysql\":{\"status\":\"OK\",\"latency_ms\":0},\"minio\":{\"status\":\"NOT_CONFIGURED\",\"latency_ms\":0},\"besu\":{\"status\":\"OK\",\"latency_ms\":0},\"redis\":{\"status\":\"NOT_CONFIGURED\",\"latency_ms\":0}},\"fleet\":{\"status\":\"OK\",\"count\":0,\"active\":0,\"pending\":0,\"failed\":0},"
+  },
+  "/api/v1/reports/runs": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "success": true,
+      "ok": true,
+      "code": "OK",
+      "message": "ok",
+      "correlation_id": "",
+      "data": {
+        "runs": [],
+        "source_dirs": [],
+        "status": "EMPTY"
+      },
+      "request_id": "267af43c6d4efcda",
+      "timestamp": "2026-08-15T18:45:10Z"
+    },
+    "raw": "{\"success\":true,\"ok\":true,\"code\":\"OK\",\"message\":\"ok\",\"correlation_id\":\"\",\"data\":{\"runs\":[],\"source_dirs\":[],\"status\":\"EMPTY\"},\"request_id\":\"267af43c6d4efcda\",\"timestamp\":\"2026-08-15T18:45:10Z\"}\n"
+  },
+  "/api/v1/reports/latest": {
+    "status": 500,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "success": false,
+      "ok": false,
+      "code": "REPORT_DIR_ERROR",
+      "message": "failed to read reports directory \"reports/GO_FINAL\": open reports/GO_FINAL: The system cannot find the path specified.",
+      "correlation_id": "",
+      "request_id": "bf9dc284a23fc495",
+      "timestamp": "2026-08-15T18:45:10Z"
+    },
+    "raw": "{\"success\":false,\"ok\":false,\"code\":\"REPORT_DIR_ERROR\",\"message\":\"failed to read reports directory \\\"reports/GO_FINAL\\\": open reports/GO_FINAL: The system cannot find the path specified.\",\"correlation_id\":\"\",\"request_id\":\"bf9dc284a23fc495\",\"timestamp\":\"2026-08-15T18:45:10Z\"}\n"
+  },
+  "/api/v1/reports/files/__nonexistent__.md": {
+    "status": 404,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "success": false,
+      "ok": false,
+      "code": "REPORT_FILE_NOT_FOUND",
+      "message": "report file \"__nonexistent__.md\" not found in \"reports/GO_FINAL\"",
+      "correlation_id": "",
+      "request_id": "68272e2a42cc3cd1",
+      "timestamp": "2026-08-15T18:45:10Z"
+    },
+    "raw": "{\"success\":false,\"ok\":false,\"code\":\"REPORT_FILE_NOT_FOUND\",\"message\":\"report file \\\"__nonexistent__.md\\\" not found in \\\"reports/GO_FINAL\\\"\",\"correlation_id\":\"\",\"request_id\":\"68272e2a42cc3cd1\",\"timestamp\":\"2026-08-15T18:45:10Z\"}\n"
+  },
+  "/api/v2/control/events": {
+    "status": 400,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "success": false,
+      "ok": false,
+      "code": "VALIDATION_ERROR",
+      "message": "invalid JSON body: EOF",
+      "correlation_id": "",
+      "request_id": "b916b51c622c7d8f",
+      "timestamp": "2026-08-15T18:45:10Z"
+    },
+    "raw": "{\"success\":false,\"ok\":false,\"code\":\"VALIDATION_ERROR\",\"message\":\"invalid JSON body: EOF\",\"correlation_id\":\"\",\"request_id\":\"b916b51c622c7d8f\",\"timestamp\":\"2026-08-15T18:45:10Z\"}\n"
+  },
+  "/api/v2/control/subjects/ACC1-SUBJ-000": {
+    "status": 404,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "success": false,
+      "ok": false,
+      "code": "NOT_FOUND",
+      "message": "no control projection for subject: ACC1-SUBJ-000",
+      "correlation_id": "",
+      "request_id": "30cf05c6fc97c835",
+      "timestamp": "2026-08-15T18:45:10Z"
+    },
+    "raw": "{\"success\":false,\"ok\":false,\"code\":\"NOT_FOUND\",\"message\":\"no control projection for subject: ACC1-SUBJ-000\",\"correlation_id\":\"\",\"request_id\":\"30cf05c6fc97c835\",\"timestamp\":\"2026-08-15T18:45:10Z\"}\n"
+  },
+  "/api/v2/subjects/ACC1-SUBJ-000/governance": {
+    "status": 404,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "success": false,
+      "ok": false,
+      "code": "NOT_FOUND",
+      "message": "no governance projection for subject: ACC1-SUBJ-000",
+      "correlation_id": "",
+      "request_id": "96045a8baca45896",
+      "timestamp": "2026-08-15T18:45:10Z"
+    },
+    "raw": "{\"success\":false,\"ok\":false,\"code\":\"NOT_FOUND\",\"message\":\"no governance projection for subject: ACC1-SUBJ-000\",\"correlation_id\":\"\",\"request_id\":\"96045a8baca45896\",\"timestamp\":\"2026-08-15T18:45:10Z\"}\n"
+  },
+  "/api/v2/subjects/ACC1-SUBJ-000/capabilities": {
+    "status": 404,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "success": false,
+      "ok": false,
+      "code": "NOT_FOUND",
+      "message": "no capability projection for subject: ACC1-SUBJ-000",
+      "correlation_id": "",
+      "request_id": "3f32388ea9c484f8",
+      "timestamp": "2026-08-15T18:45:10Z"
+    },
+    "raw": "{\"success\":false,\"ok\":false,\"code\":\"NOT_FOUND\",\"message\":\"no capability projection for subject: ACC1-SUBJ-000\",\"correlation_id\":\"\",\"request_id\":\"3f32388ea9c484f8\",\"timestamp\":\"2026-08-15T18:45:10Z\"}\n"
+  },
+  "/api/v2/subjects/ACC1-SUBJ-000/eligibility": {
+    "status": 404,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "success": false,
+      "ok": false,
+      "code": "NOT_FOUND",
+      "message": "no eligibility projection for subject: ACC1-SUBJ-000",
+      "correlation_id": "",
+      "request_id": "4ade4b0481c457fa",
+      "timestamp": "2026-08-15T18:45:10Z"
+    },
+    "raw": "{\"success\":false,\"ok\":false,\"code\":\"NOT_FOUND\",\"message\":\"no eligibility projection for subject: ACC1-SUBJ-000\",\"correlation_id\":\"\",\"request_id\":\"4ade4b0481c457fa\",\"timestamp\":\"2026-08-15T18:45:10Z\"}\n"
+  },
+  "/api/v2/authorizations/ACC1-AUTHZ-000": {
+    "status": 404,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "success": false,
+      "ok": false,
+      "code": "NOT_FOUND",
+      "message": "authorization not found: ACC1-AUTHZ-000",
+      "correlation_id": "",
+      "request_id": "1e55b96d46dcb931",
+      "timestamp": "2026-08-15T18:45:10Z"
+    },
+    "raw": "{\"success\":false,\"ok\":false,\"code\":\"NOT_FOUND\",\"message\":\"authorization not found: ACC1-AUTHZ-000\",\"correlation_id\":\"\",\"request_id\":\"1e55b96d46dcb931\",\"timestamp\":\"2026-08-15T18:45:10Z\"}\n"
+  },
+  "/api/v2/operations/ACC1-OP-000": {
+    "status": 404,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "success": false,
+      "ok": false,
+      "code": "NOT_FOUND",
+      "message": "operation not found: ACC1-OP-000",
+      "correlation_id": "",
+      "request_id": "cf3627da82bf5a30",
+      "timestamp": "2026-08-15T18:45:10Z"
+    },
+    "raw": "{\"success\":false,\"ok\":false,\"code\":\"NOT_FOUND\",\"message\":\"operation not found: ACC1-OP-000\",\"correlation_id\":\"\",\"request_id\":\"cf3627da82bf5a30\",\"timestamp\":\"2026-08-15T18:45:10Z\"}\n"
+  },
+  "/api/v2/operations/ACC1-OP-000/audit-bundle": {
+    "status": 404,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "success": false,
+      "ok": false,
+      "code": "NOT_FOUND",
+      "message": "operation not found: ACC1-OP-000",
+      "correlation_id": "",
+      "request_id": "5e94e910ff90a3a6",
+      "timestamp": "2026-08-15T18:45:10Z"
+    },
+    "raw": "{\"success\":false,\"ok\":false,\"code\":\"NOT_FOUND\",\"message\":\"operation not found: ACC1-OP-000\",\"correlation_id\":\"\",\"request_id\":\"5e94e910ff90a3a6\",\"timestamp\":\"2026-08-15T18:45:10Z\"}\n"
+  },
+  "/console/vehicles": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "success": true,
+      "ok": true,
+      "code": "OK",
+      "message": "ok",
+      "correlation_id": "",
+      "data": {
+        "authority": "AUTHORITATIVE",
+        "freshness": "LIVE",
+        "has_more": false,
+        "items": [],
+        "limit": 20,
+        "next_cursor": ""
+      },
+      "request_id": "630427ae42444a27",
+      "timestamp": "2026-08-15T18:45:10Z"
+    },
+    "raw": "{\"success\":true,\"ok\":true,\"code\":\"OK\",\"message\":\"ok\",\"correlation_id\":\"\",\"data\":{\"authority\":\"AUTHORITATIVE\",\"freshness\":\"LIVE\",\"has_more\":false,\"items\":[],\"limit\":20,\"next_cursor\":\"\"},\"request_id\":\"630427ae42444a27\",\"timestamp\":\"2026-08-15T18:45:10Z\"}\n"
+  },
+  "/console/vehicles/ACC1-VEH-000": {
+    "status": 404,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "success": false,
+      "ok": false,
+      "code": "NOT_FOUND",
+      "message": "vehicle not found",
+      "correlation_id": "",
+      "request_id": "1f0bff405375e726",
+      "timestamp": "2026-08-15T18:45:10Z"
+    },
+    "raw": "{\"success\":false,\"ok\":false,\"code\":\"NOT_FOUND\",\"message\":\"vehicle not found\",\"correlation_id\":\"\",\"request_id\":\"1f0bff405375e726\",\"timestamp\":\"2026-08-15T18:45:10Z\"}\n"
+  },
+  "/console/vehicles/ACC1-VEH-000/activity": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "success": true,
+      "ok": true,
+      "code": "OK",
+      "message": "ok",
+      "correlation_id": "",
+      "data": {
+        "activity": [],
+        "authority": "AUTHORITATIVE",
+        "freshness": "LIVE",
+        "mainline": "operation_id",
+        "vehicle_id": "ACC1-VEH-000"
+      },
+      "request_id": "49f1a9796e809331",
+      "timestamp": "2026-08-15T18:45:10Z"
+    },
+    "raw": "{\"success\":true,\"ok\":true,\"code\":\"OK\",\"message\":\"ok\",\"correlation_id\":\"\",\"data\":{\"activity\":[],\"authority\":\"AUTHORITATIVE\",\"freshness\":\"LIVE\",\"mainline\":\"operation_id\",\"vehicle_id\":\"ACC1-VEH-000\"},\"request_id\":\"49f1a9796e809331\",\"timestamp\":\"2026-08-15T18:45:10Z\"}\n"
+  }
+}

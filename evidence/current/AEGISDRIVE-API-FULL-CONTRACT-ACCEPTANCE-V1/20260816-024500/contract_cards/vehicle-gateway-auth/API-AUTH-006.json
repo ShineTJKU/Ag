@@ -1,0 +1,106 @@
+{
+  "service": "cloud-api-go",
+  "domain": "vehicle-gateway-auth",
+  "api_id": "API-AUTH-006",
+  "method": "POST",
+  "path": "/api/v1/auth/users",
+  "description": "Create an operator user with bcrypt-hashed password (role assignment not supported by this endpoint).",
+  "authentication": "JWT",
+  "authorization": "permission:user:manage",
+  "parameters": {
+    "path": [],
+    "query": [],
+    "headers": [],
+    "body": {
+      "fields": [
+        {
+          "name": "username",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "password",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "display_name",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "email",
+          "type": "string",
+          "required": false
+        }
+      ],
+      "notes": "no phone field; no roles field"
+    }
+  },
+  "preconditions": [
+    "JWT with user:manage"
+  ],
+  "state_transitions": [
+    "users: INSERT (status ACTIVE, failed_login_count 0)",
+    "operator_audit_logs: INSERT action='create_user' status='SUCCESS' target_type='USER' (inside tx)"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "data.id",
+      "data.username",
+      "data.display_name",
+      "data.email",
+      "data.status",
+      "data.created_at"
+    ],
+    "notes": "created user loaded back from DB (password_hash excluded)"
+  },
+  "failure_status": [
+    {
+      "status": 400,
+      "codes": [
+        "VALIDATION_ERROR"
+      ],
+      "notes": "bad JSON / username or password empty"
+    },
+    {
+      "status": 401,
+      "codes": [
+        "UNAUTHORIZED"
+      ]
+    },
+    {
+      "status": 403,
+      "codes": [
+        "FORBIDDEN"
+      ],
+      "notes": "lacks user:manage"
+    },
+    {
+      "status": 500,
+      "codes": [
+        "INTERNAL_ERROR"
+      ],
+      "notes": "bcrypt cost / tx / INSERT / audit / load failures — INCLUDES duplicate username (MySQL 1062 bubbles as 500, not 409)"
+    }
+  ],
+  "reason_codes": [],
+  "db_reads": [
+    "users: load created row by LastInsertId"
+  ],
+  "db_writes": [
+    "users: INSERT username, password_hash(bcrypt), display_name, email, status='ACTIVE', failed_login_count=0",
+    "operator_audit_logs: INSERT create_user/SUCCESS"
+  ],
+  "external_effects": [],
+  "evidence_effects": [],
+  "chain_effects": [],
+  "idempotency": "no — duplicate username -> 500 INTERNAL_ERROR (not idempotent, no conflict mapping)",
+  "concurrency": "tx; users.username UNIQUE key as backstop",
+  "audit_operation_id": "yes — operator_audit_logs action='create_user' with actor (claims subject/username)",
+  "verified_by_probe": {
+    "status": 500,
+    "notes": "BROKEN ON ACCEPTANCE STACK: POST -> 500 INTERNAL_ERROR 'Error 1054 (42S22): Unknown column \\'failed_login_count\\' in \\'field list\\''. The users table (migration) has NO failed_login_count column (SHOW COLUMNS confirms: id, username, password_hash, display_name, email, phone, status, last_login_at, created_at) while the handler INSERT references it. CreateUser is therefore non-functional in this image. Missing fields -> 400 VALIDATION_ERROR (checked before the INSERT). Zero-permission user -> 403."
+  }
+}

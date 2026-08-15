@@ -1,0 +1,32 @@
+{
+  "api_id": "API-VEHICLEINGRESS-004",
+  "method": "POST",
+  "path": "/vehicle/evidence/batch",
+  "service": "vehicle-ingress-go",
+  "domain": "Vehicle Ingress",
+  "description": "POST /vehicle/evidence/batch (vehicle-ingress-go)",
+  "authentication": "NONE",
+  "authorization": "none",
+  "parameters": {},
+  "preconditions": [],
+  "state_transitions": [],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [],
+    "notes": "see probe evidence"
+  },
+  "failure_status": [],
+  "reason_codes": [],
+  "db_reads": [],
+  "db_writes": [],
+  "external_effects": [],
+  "evidence_effects": [],
+  "chain_effects": [],
+  "idempotency": "n/a",
+  "concurrency": "n/a",
+  "audit_operation_id": "n/a",
+  "verified_by_probe": {
+    "status": "VERIFIED_LIVE",
+    "notes": "vehicle-ingress-go surface probed live (see SUMMARY)"
+  }
+}

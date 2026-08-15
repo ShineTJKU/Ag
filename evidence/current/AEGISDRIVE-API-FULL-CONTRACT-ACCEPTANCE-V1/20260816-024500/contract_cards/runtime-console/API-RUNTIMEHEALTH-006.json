@@ -1,0 +1,64 @@
+{
+  "api_id": "API-RUNTIMEHEALTH-006",
+  "method": "GET",
+  "path": "/api/v1/chain/status",
+  "service": "cloud-api-go",
+  "domain": "runtime-console",
+  "description": "Besu RPC connectivity: returns chain_id, rpc_url, latest block number.",
+  "authentication": "NONE",
+  "authorization": "none",
+  "parameters": {
+    "path": [],
+    "query": [],
+    "headers": [],
+    "body": {
+      "fields": [],
+      "notes": "no parameters"
+    }
+  },
+  "preconditions": [
+    "h.Config.BesuRPCURL configured (empty URL yields CHAIN_UNAVAILABLE)"
+  ],
+  "state_transitions": [
+    "none (read-only)"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "data.status",
+      "data.chain_mode",
+      "data.chain_id",
+      "data.rpc_url",
+      "data.block_number"
+    ],
+    "notes": "status='connected'; block_number is hex string from eth_blockNumber; chain_id from net_version"
+  },
+  "failure_status": [
+    {
+      "status": 503,
+      "codes": [
+        "CHAIN_UNAVAILABLE"
+      ],
+      "notes": "eth_blockNumber RPC call fails — 'chain RPC call failed: <err>'"
+    }
+  ],
+  "reason_codes": [
+    "CHAIN_UNAVAILABLE"
+  ],
+  "db_reads": [],
+  "db_writes": [],
+  "external_effects": [
+    "Besu RPC: eth_blockNumber + net_version (best-effort)"
+  ],
+  "evidence_effects": [],
+  "chain_effects": [
+    "live chain id + head block read"
+  ],
+  "idempotency": "yes — GET; no state mutation",
+  "concurrency": "na",
+  "audit_operation_id": "no",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "status=connected chain_mode=local chain_id=20261209 rpc_url=http://127.0.0.1:8545 block_number=0x2c5e"
+  }
+}

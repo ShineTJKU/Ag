@@ -1,0 +1,85 @@
+{
+  "api_id": "API-CONSOLECPDL-003",
+  "method": "GET",
+  "path": "/console/vehicles/{id}/activity",
+  "service": "cloud-api-go",
+  "domain": "runtime-console",
+  "description": "Vehicle activity mainline (operation_id timeline with evidence counts).",
+  "authentication": "JWT",
+  "authorization": "permission:governance:read",
+  "parameters": {
+    "path": [
+      {
+        "name": "id",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "query": [],
+    "headers": [],
+    "body": {
+      "fields": [],
+      "notes": "id = vehicle_id; no vehicle-existence validation (see anomaly)"
+    }
+  },
+  "preconditions": [
+    "Valid JWT with governance:read"
+  ],
+  "state_transitions": [
+    "none (read-only)"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "data.vehicle_id",
+      "data.activity",
+      "data.mainline",
+      "data.authority",
+      "data.freshness"
+    ],
+    "notes": "activity[] {operation_id,domain(business_type),status,timestamp,evidence_count,authority:AUTHORITATIVE} ORDER BY created_at DESC LIMIT 50; mainline='operation_id'"
+  },
+  "failure_status": [
+    {
+      "status": 500,
+      "codes": [
+        "INTERNAL_ERROR"
+      ],
+      "notes": "activity query failure"
+    },
+    {
+      "status": 401,
+      "codes": [
+        "UNAUTHORIZED"
+      ],
+      "notes": "middleware"
+    },
+    {
+      "status": 403,
+      "codes": [
+        "FORBIDDEN"
+      ],
+      "notes": "missing governance:read"
+    }
+  ],
+  "reason_codes": [
+    "INTERNAL_ERROR"
+  ],
+  "db_reads": [
+    "operations: operation_id, business_type, status, created_at WHERE subject_id = ? ORDER BY created_at DESC LIMIT 50",
+    "evidence_events: COUNT(*) per operation_id (subquery)"
+  ],
+  "db_writes": [],
+  "external_effects": [],
+  "evidence_effects": [
+    "evidence_count per operation read"
+  ],
+  "chain_effects": [],
+  "idempotency": "yes — GET",
+  "concurrency": "na",
+  "audit_operation_id": "no",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "unknown ACC1-VEH-000 → 200 with empty activity (ANOMALY: no 404 for nonexistent vehicle — handler does not validate vehicle existence, unlike ConsoleGetVehicle); ACC1-VEH-001 → 200 activity=[] mainline=operation_id authority=AUTHORITATIVE freshness=LIVE"
+  }
+}

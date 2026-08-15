@@ -1,0 +1,79 @@
+{
+  "api_id": "GOV-GET-TRUST-EVENTS-SUBJECT",
+  "method": "GET",
+  "path": "/api/v1/governance/trust-events/{subject_id}",
+  "service": "cloud-api-go",
+  "domain": "v2x-governance",
+  "description": "Trust-event history for one subject_id",
+  "authentication": "JWT",
+  "authorization": "permission:audit:read",
+  "parameters": {
+    "path": [
+      {
+        "name": "subject_id",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "query": [
+      {
+        "name": "limit",
+        "type": "integer",
+        "required": false
+      }
+    ],
+    "headers": [],
+    "body": {
+      "fields": [],
+      "notes": "none"
+    }
+  },
+  "preconditions": [
+    "JWT with audit:read"
+  ],
+  "state_transitions": [
+    "none (read-only)"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "data.subject_id",
+      "data.items",
+      "data.count"
+    ],
+    "notes": "ORDER BY created_at DESC LIMIT ? (1..500 default 100); unknown subject → 200 with count:0 (NOT 404)"
+  },
+  "failure_status": [
+    {
+      "status": 400,
+      "codes": [
+        "VALIDATION_ERROR"
+      ],
+      "notes": "empty subject_id"
+    },
+    {
+      "status": 500,
+      "codes": [
+        "INTERNAL_ERROR"
+      ],
+      "notes": "query/scan failure"
+    }
+  ],
+  "reason_codes": [
+    "DB_QUERY_FAILED"
+  ],
+  "db_reads": [
+    "trust_events: rows WHERE subject_id = ? ORDER BY created_at DESC LIMIT ?"
+  ],
+  "db_writes": [],
+  "external_effects": [],
+  "evidence_effects": [],
+  "chain_effects": [],
+  "idempotency": "yes — read-only",
+  "concurrency": "none",
+  "audit_operation_id": "no",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "ACC1-V2XSRC-0001 → 200 count:1 with V2X_CANDIDATE_TRUSTED row; ghost → 200 count:0 items:[] (empty success, not 404)"
+  }
+}

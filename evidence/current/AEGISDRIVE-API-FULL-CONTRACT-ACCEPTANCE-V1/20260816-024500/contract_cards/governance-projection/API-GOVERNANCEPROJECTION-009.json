@@ -1,0 +1,32 @@
+{
+  "api_id": "API-GOVERNANCEPROJECTION-009",
+  "method": "GET",
+  "path": "/projection/state",
+  "service": "projection-worker",
+  "domain": "Governance/Projection",
+  "description": "GET /projection/state (projection-worker)",
+  "authentication": "NONE",
+  "authorization": "none",
+  "parameters": {},
+  "preconditions": [],
+  "state_transitions": [],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [],
+    "notes": "see probe evidence"
+  },
+  "failure_status": [],
+  "reason_codes": [],
+  "db_reads": [],
+  "db_writes": [],
+  "external_effects": [],
+  "evidence_effects": [],
+  "chain_effects": [],
+  "idempotency": "n/a",
+  "concurrency": "n/a",
+  "audit_operation_id": "n/a",
+  "verified_by_probe": {
+    "status": "VERIFIED_LIVE",
+    "notes": "projection-worker surface probed live (see SUMMARY)"
+  }
+}

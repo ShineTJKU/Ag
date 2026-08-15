@@ -1,0 +1,21 @@
+{
+  "run_id": "20260816-024500",
+  "environment": "http://127.0.0.1:8100 (cloud-api-go acceptance, fresh DB MySQL/Redis/MinIO/Besu/KERI)",
+  "admin": "POST /api/v1/auth/login admin/[REDACTED_ADMIN_PASS]",
+  "notes": "Shared acceptance instance: a parallel probe run mutates ACC1- fixtures concurrently; observations are point-in-time.",
+  "fixtures_created": [
+    "ACC1-REL-001 (uploaded→published→anchored FAILED on-chain)",
+    "ACC1-REL-002 (uploaded→revoked)",
+    "ACC1-REL-003 (uploaded→deleted)",
+    "ACC1-SUP-001 / SUPPLIER_ACC1-001",
+    "ACC1-OEM-001 / OEM_APPROVER_ACC1-001",
+    "ACC1-PROP-001 (release proposal OPEN)",
+    "ACC1-ECU-ADAS (vehicle ACC1-VEH-001, ecu-adas)",
+    "ACC1-TGT-001 (bound target BOUND)",
+    "ACC1-PRE-001 (pre-state attempt, DENIED CHECKPOINT_INVALID)",
+    "Access grants AG-1786819643 (model), AG-1786819645 (vehicle)",
+    "CAMP-1786819686 (created→started RUNNING→paused→actions REVOKE→CANCELLED)",
+    "CAMP-1786819752 (created w/ explicit target + task→started RUNNING→paused)"
+  ],
+  "probes": {}
+}

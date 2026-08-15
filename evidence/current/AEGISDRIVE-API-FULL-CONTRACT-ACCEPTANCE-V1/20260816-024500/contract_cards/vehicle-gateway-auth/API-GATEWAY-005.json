@@ -1,0 +1,95 @@
+{
+  "service": "cloud-api-go",
+  "domain": "vehicle-gateway-auth",
+  "api_id": "API-GATEWAY-005",
+  "method": "GET",
+  "path": "/api/v1/gateways/{gateway_id}/runtime",
+  "description": "Returns the operational runtime state (active slot, encryption mode, OTA version) for a gateway.",
+  "authentication": "JWT",
+  "authorization": "permission:fleet:read",
+  "parameters": {
+    "path": [
+      {
+        "name": "gateway_id",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "query": [],
+    "headers": [],
+    "body": {
+      "fields": [],
+      "notes": "no body"
+    }
+  },
+  "preconditions": [
+    "Authenticated JWT with fleet:read; gateway_runtime_states row exists"
+  ],
+  "state_transitions": [
+    "None (read-only)"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "data.id",
+      "data.gateway_id",
+      "data.active_slot",
+      "data.encryption_mode",
+      "data.ota_version",
+      "data.updated_at"
+    ],
+    "notes": "GatewayRuntimeState domain struct"
+  },
+  "failure_status": [
+    {
+      "status": 400,
+      "codes": [
+        "VALIDATION_ERROR"
+      ],
+      "notes": "gateway_id empty (route always supplies it)"
+    },
+    {
+      "status": 401,
+      "codes": [
+        "UNAUTHORIZED"
+      ],
+      "notes": "missing/invalid/revoked token"
+    },
+    {
+      "status": 403,
+      "codes": [
+        "FORBIDDEN"
+      ],
+      "notes": "missing fleet:read"
+    },
+    {
+      "status": 404,
+      "codes": [
+        "NOT_FOUND"
+      ],
+      "notes": "no gateway_runtime_states row for gateway_id"
+    },
+    {
+      "status": 500,
+      "codes": [
+        "INTERNAL_ERROR"
+      ],
+      "notes": "query failure"
+    }
+  ],
+  "reason_codes": [],
+  "db_reads": [
+    "gateway_runtime_states: id, gateway_id, active_slot, encryption_mode, ota_version, updated_at"
+  ],
+  "db_writes": [],
+  "external_effects": [],
+  "evidence_effects": [],
+  "chain_effects": [],
+  "idempotency": "na — read-only",
+  "concurrency": "na",
+  "audit_operation_id": "no",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "After SQL-inserting a runtime row (ACC1-gw102, SLOT_A/AES256_GCM/v2.0-acc1) -> 200 with all six fields. Unknown gateway -> 404 NOT_FOUND 'gateway runtime state not found'. No-permission user -> 403 FORBIDDEN."
+  }
+}

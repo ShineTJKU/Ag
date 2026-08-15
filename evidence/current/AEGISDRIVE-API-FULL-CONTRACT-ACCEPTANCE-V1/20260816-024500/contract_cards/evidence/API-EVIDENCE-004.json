@@ -1,0 +1,110 @@
+{
+  "api_id": "API-EVIDENCE-004",
+  "method": "GET",
+  "path": "/api/v1/evidence/events/{evidence_id}",
+  "service": "cloud-api-go",
+  "domain": "evidence",
+  "description": "Fetch a single evidence event by evidence_id",
+  "authentication": "JWT",
+  "authorization": "permission:evidence:read",
+  "parameters": {
+    "path": [
+      {
+        "name": "evidence_id",
+        "type": "string (UUID)",
+        "required": true
+      }
+    ],
+    "query": [],
+    "headers": [
+      {
+        "name": "Authorization",
+        "type": "Bearer <JWT>",
+        "required": true
+      }
+    ],
+    "body": {
+      "fields": [],
+      "notes": "no body"
+    }
+  },
+  "preconditions": [
+    "valid JWT with evidence:read permission",
+    "event exists"
+  ],
+  "state_transitions": [
+    "none (read-only)"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "data.evidence_id",
+      "data.event_type",
+      "data.entity_type",
+      "data.entity_id",
+      "data.actor",
+      "data.data",
+      "data.previous_hash",
+      "data.current_hash",
+      "data.anchor_status",
+      "data.tx_hash",
+      "data.block_number",
+      "data.block_hash",
+      "data.timestamp",
+      "data.created_at",
+      "data.vehicle_id",
+      "data.gateway_id",
+      "data.seq"
+    ],
+    "notes": "same shape as list item; server-authoritative hash fields returned as-is"
+  },
+  "failure_status": [
+    {
+      "status": 400,
+      "codes": [
+        "VALIDATION_ERROR"
+      ],
+      "notes": "evidence_id empty (unreachable via chi routing - empty segment yields raw 404)"
+    },
+    {
+      "status": 401,
+      "codes": [
+        "UNAUTHORIZED"
+      ],
+      "notes": "missing/invalid JWT"
+    },
+    {
+      "status": 403,
+      "codes": [
+        "FORBIDDEN"
+      ],
+      "notes": "JWT without evidence:read"
+    },
+    {
+      "status": 404,
+      "codes": [
+        "NOT_FOUND"
+      ],
+      "notes": "no row with that evidence_id (message 'evidencesvc: event <id> not found')"
+    }
+  ],
+  "reason_codes": [],
+  "db_reads": [
+    "evidence_events: single row by evidence_id (same column list as list endpoint)"
+  ],
+  "db_writes": [],
+  "external_effects": [],
+  "evidence_effects": [
+    "none"
+  ],
+  "chain_effects": [
+    "none"
+  ],
+  "idempotency": "na - read-only",
+  "concurrency": "na - read-only",
+  "audit_operation_id": "no",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "GET /evidence/events/8ea2aa56-f2d2-4c3c-819a-c9055de45964 returned full event (seq=2, anchor_status=UPLOADED, prev/current hash server-generated). Unknown id -> 404 NOT_FOUND. GET /evidence/events/ (empty segment) -> raw '404 page not found' (chi, no envelope)"
+  }
+}

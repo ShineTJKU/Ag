@@ -1,0 +1,140 @@
+{
+  "api_id": "API-OTA-021",
+  "method": "POST",
+  "path": "/api/v1/ota/access-grants",
+  "service": "cloud-api-go",
+  "domain": "ota",
+  "description": "Create an OTA access grant (authoritative ota_access_grants row + LEGACY_COMPAT ota_key_grants dual-write; optional on-chain GrantAccess for vehicle scope).",
+  "authentication": "JWT",
+  "authorization": "permission:ota:manage",
+  "parameters": {
+    "path": [],
+    "query": [],
+    "headers": [],
+    "body": {
+      "fields": [
+        {
+          "name": "firmware_id",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "scope_type",
+          "type": "string",
+          "required": false,
+          "enum": [
+            "campaign",
+            "model",
+            "vehicle"
+          ]
+        },
+        {
+          "name": "campaign_id",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "target_model",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "vehicle_id",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "gateway_id",
+          "type": "string",
+          "required": false
+        }
+      ],
+      "notes": "scope_type inferred when empty: campaign if campaign_id, model if target_model, else vehicle; scope stored as OTA_INSTALL, expires 30 days"
+    }
+  },
+  "preconditions": [
+    "firmware_id required",
+    "vehicle exists and not revoked (when vehicle_id given)",
+    "gateway exists and not revoked (when gateway_id given)",
+    "vehicle-gateway binding exists (when both given)"
+  ],
+  "state_transitions": [
+    "ota_access_grants row INSERTED (status=ACTIVE, scope=OTA_INSTALL, expires 30d); legacy ota_key_grants INSERT (non-fatal); on-chain GrantAccess for vehicle scope"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "grant_id",
+      "firmware_id",
+      "scope_type",
+      "scope_value",
+      "status",
+      "created_at",
+      "on_chain_status",
+      "tx_hash"
+    ],
+    "notes": "idempotent hit additionally returns idempotent:true; on_chain_status skipped|anchored|failed|reverted"
+  },
+  "failure_status": [
+    {
+      "status": 400,
+      "codes": [
+        "VALIDATION_ERROR"
+      ],
+      "notes": "malformed JSON; missing firmware_id; missing campaign_id/target_model/vehicle_id for the scope; invalid scope_type"
+    },
+    {
+      "status": 404,
+      "codes": [
+        "NOT_FOUND"
+      ],
+      "notes": "vehicle/gateway not found"
+    },
+    {
+      "status": 403,
+      "codes": [
+        "FORBIDDEN"
+      ],
+      "notes": "vehicle/gateway revoked; no vehicle-gateway binding"
+    },
+    {
+      "status": 409,
+      "codes": [
+        "CONFLICT"
+      ],
+      "notes": "existing grant for idempotency key is expired or revoked (must revoke first)"
+    },
+    {
+      "status": 500,
+      "codes": [
+        "INTERNAL_ERROR",
+        "AUDIT_WRITE_FAILED"
+      ],
+      "notes": "insert/audit failures"
+    }
+  ],
+  "reason_codes": [],
+  "db_reads": [
+    "vehicles: status",
+    "gateways: status",
+    "vehicle_gateway_bindings: id",
+    "ota_access_grants: grant_id/status/revoked_at/expires_at by idempotency_key"
+  ],
+  "db_writes": [
+    "ota_access_grants: INSERT IGNORE (grant_id, release_id, campaign_id, vehicle_id, gateway_id, scope=OTA_INSTALL, status=ACTIVE, created_at, expires_at, idempotency_key)",
+    "ota_key_grants: INSERT IGNORE legacy dual-write (non-fatal, slog.Warn on failure)",
+    "operator_audit_logs: INSERT access_grant.created (strict — audit failure fails the response loudly AUDIT_WRITE_FAILED)"
+  ],
+  "external_effects": [],
+  "evidence_effects": [],
+  "chain_effects": [
+    "Besu Registry.GrantAccess(grant_id, firmware_id, vehicle_id, valid_until) for vehicle-scope grants (status anchored/reverted/failed)"
+  ],
+  "idempotency": "yes (intended) — idempotency_key = createaccessgrant:{firmware_id}:{scope}:{scope_value}:{vehicle_id}:{gateway_id}; pre-check returns existing ACTIVE grant with idempotent:true; INSERT IGNORE + uq_oag_scope unique index backstop",
+  "concurrency": "uq_oag_scope UNIQUE(campaign_id, release_id, vehicle_id, gateway_id, scope) makes concurrent duplicates safe; ANOMALY: grant_id = 'AG-' + unix-seconds collides for grants created in the same second (PK conflict silently swallowed by INSERT IGNORE — the second grant's DB row is lost while the response still returns 200)",
+  "audit_operation_id": "no",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "model scope (firmware ACC1-REL-001, MODEL-X) -> 200 granted on_chain_status=skipped. vehicle scope (ACC1-VEH-001/ACC1-GW-001) -> 200 granted on_chain_status=anchored tx=0xd775... (Besu GrantAccess succeeded). Repeat call did NOT return idempotent:true and its DB row was silently lost because both calls landed in the same Unix second and shared grant_id AG-1786819643 (PK collision swallowed by INSERT IGNORE); the vehicle row that DID persist is AG-1786819645 from the second call. Unknown vehicle -> 404 NOT_FOUND."
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "api_id": "API-RUNTIMEHEALTH-014",
+  "method": "GET",
+  "path": "/api/v1/besu/network",
+  "service": "cloud-api-go",
+  "domain": "runtime-console",
+  "description": "Besu network info: chain_id, network_id, protocol, consensus.",
+  "authentication": "NONE",
+  "authorization": "none",
+  "parameters": {
+    "path": [],
+    "query": [],
+    "headers": [],
+    "body": {
+      "fields": [],
+      "notes": "no parameters"
+    }
+  },
+  "preconditions": [
+    "ChainRegistry non-nil for connected=true path"
+  ],
+  "state_transitions": [
+    "none (read-only)"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "data.chain_id",
+      "data.network_id",
+      "data.protocol",
+      "data.consensus",
+      "data.connected"
+    ],
+    "notes": "protocol hardcoded 'eth', consensus hardcoded 'QBFT'; chain_id from eth_chainId (hex→int), network_id from net_version (string→int, 0 on parse fail); RPC errors swallowed → 0 values with connected=true"
+  },
+  "failure_status": [],
+  "reason_codes": [],
+  "db_reads": [],
+  "db_writes": [],
+  "external_effects": [
+    "Besu RPC: eth_chainId, net_version"
+  ],
+  "evidence_effects": [],
+  "chain_effects": [
+    "chain/network identity read"
+  ],
+  "idempotency": "yes — GET",
+  "concurrency": "na",
+  "audit_operation_id": "no",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "chain_id=20261209 network_id=20261209 protocol=eth consensus=QBFT connected=true"
+  }
+}

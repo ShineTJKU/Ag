@@ -1,0 +1,61 @@
+{
+  "api_id": "API-OTA-022",
+  "method": "GET",
+  "path": "/api/v1/ota/campaigns",
+  "service": "cloud-api-go",
+  "domain": "ota",
+  "description": "List OTA campaigns (newest first) with per-campaign target vehicles derived from release metadata.",
+  "authentication": "JWT",
+  "authorization": "permission:ota:read",
+  "parameters": {
+    "path": [],
+    "query": [],
+    "headers": [],
+    "body": {
+      "fields": [],
+      "notes": "no body"
+    }
+  },
+  "preconditions": [],
+  "state_transitions": [],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "data[].campaign_id",
+      "data[].release_id",
+      "data[].name",
+      "data[].status",
+      "data[].strategy",
+      "data[].target_count",
+      "data[].completed_count",
+      "data[].failed_count"
+    ],
+    "notes": "data is an ARRAY; target_vehicles derived via listCampaignTargetVehicles; on DB query error returns 200 with []"
+  },
+  "failure_status": [
+    {
+      "status": 500,
+      "codes": [
+        "INTERNAL_ERROR"
+      ],
+      "notes": "not emitted — query errors are swallowed and return 200 with empty array"
+    }
+  ],
+  "reason_codes": [],
+  "db_reads": [
+    "ota_campaigns: campaign_id, release_id, name, status, strategy, target_count, completed_count, failed_count, started_at, completed_at, created_at ORDER BY created_at DESC",
+    "firmware_releases: target_model, target_vehicle (per campaign)",
+    "vehicles: vehicle_id by model (when model-scoped)"
+  ],
+  "db_writes": [],
+  "external_effects": [],
+  "evidence_effects": [],
+  "chain_effects": [],
+  "idempotency": "yes — read-only",
+  "concurrency": "na",
+  "audit_operation_id": "no",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "GET /ota/campaigns -> 200 OK data array; returned [] initially, later [CAMP-1786819752=PAUSED, CAMP-1786819686=CANCELLED]."
+  }
+}

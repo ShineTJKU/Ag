@@ -1,0 +1,133 @@
+{
+  "api_id": "API-OTA-017",
+  "method": "POST",
+  "path": "/api/v1/ota/ecus/bind-target",
+  "service": "cloud-api-go",
+  "domain": "ota",
+  "description": "Bind a release to an explicit TargetECU via the RM2-07C gate (compatibility digest computed SERVER-SIDE; fail-closed).",
+  "authentication": "JWT",
+  "authorization": "permission:ota:manage",
+  "parameters": {
+    "path": [],
+    "query": [],
+    "headers": [],
+    "body": {
+      "fields": [
+        {
+          "name": "target_id",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "release_id",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "release_digest",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "supplier_id",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "target_vehicle",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "target_ecu",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "hardware_profile",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "from_version",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "to_version",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "notes": "client-supplied compatibility digest is ignored; the gate recomputes it"
+    }
+  },
+  "preconditions": [
+    "ECU registered in ota_vehicle_ecus (vehicle+ecu, ACTIVE)",
+    "release exists (binding gate validates digest/version/hardware)",
+    "from_version == ECU current_version, to_version != current",
+    "no existing binding for (release, vehicle, ECU)"
+  ],
+  "state_transitions": [
+    "ota_target_ecus row INSERTED with status='BOUND' on gate ALLOW"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "allowed",
+      "reason_code",
+      "target_id",
+      "compatibility_digest",
+      "release_id",
+      "target_vehicle",
+      "target_ecu"
+    ],
+    "notes": "reason_code='BOUND', compatibility_digest computed server-side"
+  },
+  "failure_status": [
+    {
+      "status": 400,
+      "codes": [
+        "VALIDATION_ERROR"
+      ],
+      "notes": "malformed JSON or missing required fields"
+    },
+    {
+      "status": 403,
+      "codes": [
+        "DENY"
+      ],
+      "notes": "reasons: binding invalid (vehicle/gateway/ECU incoherent), target unknown/not ACTIVE, hardware mismatch, version mismatch (from!=current or to==current), replay (already bound)"
+    },
+    {
+      "status": 503,
+      "codes": [
+        "BLOCKED"
+      ],
+      "notes": "reason DEPENDENCY_UNAVAILABLE when gate unavailable"
+    }
+  ],
+  "reason_codes": [
+    "BOUND",
+    "DENY (ECU_BINDING_INVALID|ECU_TARGET_UNKNOWN|ECU_HARDWARE_MISMATCH|ECU_VERSION_MISMATCH|ECU_REPLAY_DETECTED)",
+    "BLOCKED",
+    "DEPENDENCY_UNAVAILABLE"
+  ],
+  "db_reads": [
+    "ota_vehicle_ecus: vehicle/ecu inventory (via gate)",
+    "firmware_releases: digest/version (via gate)"
+  ],
+  "db_writes": [
+    "ota_target_ecus: INSERT (target_id, release_id, release_digest, supplier_id, target_vehicle, target_ecu, hardware_profile_sha256, from_version, to_version, compatibility_digest, status='BOUND')"
+  ],
+  "external_effects": [],
+  "evidence_effects": [],
+  "chain_effects": [],
+  "idempotency": "no — repeat binding for same (release, vehicle, ECU) is denied (replay)",
+  "concurrency": "gate checks then INSERT (no unique index on ota_target_ecus observed — concurrent duplicate possible without replay guard)",
+  "audit_operation_id": "no",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "POST /ota/ecus/bind-target for ACC1-REL-001 + vehicle ACC1-VEH-001 + ECU ACC1-ECU-ADAS (HW-ADAS-V2, current 1.0.0, to 2.0.0) -> 200 OK {allowed:true, reason_code:'BOUND', compatibility_digest:'d0df777d...', ...}; ota_target_ecus row confirmed BOUND."
+  }
+}

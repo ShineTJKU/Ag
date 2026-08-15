@@ -1,0 +1,141 @@
+{
+  "api_id": "API-OPERATIONS-001",
+  "method": "GET",
+  "path": "/api/v1/ops/entities/{entity_id}/panorama",
+  "service": "cloud-api-go",
+  "domain": "runtime-console",
+  "description": "Entity Panorama: one entity's state across OTA / Digital Key / V2X / Evidence / Governance chains.",
+  "authentication": "JWT",
+  "authorization": "permission:governance:read",
+  "parameters": {
+    "path": [
+      {
+        "name": "entity_id",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "query": [
+      {
+        "name": "limit",
+        "type": "integer",
+        "required": false
+      },
+      {
+        "name": "event_limit",
+        "type": "integer",
+        "required": false
+      },
+      {
+        "name": "include_payload",
+        "type": "boolean",
+        "required": false
+      }
+    ],
+    "headers": [],
+    "body": {
+      "fields": [],
+      "notes": "query params accepted but currently ignored (bounded inside service; forward compatibility)"
+    }
+  },
+  "preconditions": [
+    "Valid JWT with governance:read",
+    "opssvc wired (else 501)",
+    "entity identifiable as vehicle > gateway > subject > publisher > reputation-subject (else 404)"
+  ],
+  "state_transitions": [
+    "none (read-only aggregation); per-chain query failure → PanoramaDiagnostic entry, overall stays 200"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "data.entity_id",
+      "data.entity_type",
+      "data.generated_at",
+      "data.summary",
+      "data.chains"
+    ],
+    "notes": "summary {overall_status OK|WARNING|ERROR|PARTIAL|UNKNOWN, has_anchored_evidence, pending_evidence_count, risk_level LOW|MEDIUM|HIGH|CRITICAL|UNKNOWN, last_activity_at}; chains {ota,digital_key,v2x,evidence,governance} each with status/status_reason/last_event_at/evidence_id/anchor_status/tx_hash/block_number + domain fields; recent_events[]; diagnostics[]; tx_hash/block_number only when truly present; ANCHORED without tx/block downgraded to PENDING_RECEIPT; on_chain_checked=false never upgraded"
+  },
+  "failure_status": [
+    {
+      "status": 400,
+      "codes": [
+        "VALIDATION_ERROR"
+      ],
+      "notes": "entity_id empty"
+    },
+    {
+      "status": 404,
+      "codes": [
+        "ENTITY_NOT_FOUND"
+      ],
+      "notes": "entity matches no known type"
+    },
+    {
+      "status": 500,
+      "codes": [
+        "INTERNAL_ERROR"
+      ],
+      "notes": "identify/aggregation error"
+    },
+    {
+      "status": 501,
+      "codes": [
+        "NOT_IMPLEMENTED"
+      ],
+      "notes": "opssvc not configured"
+    },
+    {
+      "status": 401,
+      "codes": [
+        "UNAUTHORIZED"
+      ],
+      "notes": "middleware"
+    },
+    {
+      "status": 403,
+      "codes": [
+        "FORBIDDEN"
+      ],
+      "notes": "missing governance:read"
+    }
+  ],
+  "reason_codes": [
+    "VALIDATION_ERROR",
+    "ENTITY_NOT_FOUND",
+    "INTERNAL_ERROR",
+    "NOT_IMPLEMENTED"
+  ],
+  "db_reads": [
+    "vehicles: vehicle_id, current_version, ota_status, status, risk_level",
+    "gateways: gateway_id, status, trust_status",
+    "digital_key_authorizations: subject_id (identify), active/revoked/expired counts by entity col",
+    "firmware_releases: publisher (identify)",
+    "entity_reputation: subject_id (identify)",
+    "ota_tasks: task_id, campaign_id, status latest",
+    "ota_campaigns + firmware_releases: release_id, version",
+    "v2x_reputation: score, level, service_status",
+    "v2x_events: counts + reason_code by source col",
+    "evidence_events: anchor counts + MAX(created_at) by entity col, timeline LIMIT 20",
+    "evidence_batches: batch_id, merkle_root, status, tx_hash, block_number for entity's batches",
+    "trust_events: timeline LIMIT 20 by subject/vehicle/gateway",
+    "operator_audit_logs: timeline LIMIT 20 by target_id",
+    "vehicle_gateway_bindings: PENDING_RECEIPT count (gateway)"
+  ],
+  "db_writes": [],
+  "external_effects": [],
+  "evidence_effects": [
+    "evidence chain + recent events read"
+  ],
+  "chain_effects": [
+    "anchor honesty: tx_hash/block_number reported only when present"
+  ],
+  "idempotency": "yes — GET; no mutation",
+  "concurrency": "per-chain queries isolated; failure does not fail the response",
+  "audit_operation_id": "no",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "unknown ACC1-ENTITY-000 → 404 ENTITY_NOT_FOUND; ACC1-VEH-001 (fresh vehicle) → 200 entity_type=vehicle overall_status=OK risk_level=HIGH (ANOMALY: no V2X data but ReputationScore 0 < 30 → HIGH); ACC1-VEH-0001 (vehicle w/ 1 pending evidence) → 200 WARNING pending_evidence_count=1; ACC1-GW-0001 (gateway) → 200 entity_type=gateway ota NOT_APPLICABLE; limit/event_limit/include_payload accepted and ignored"
+  }
+}

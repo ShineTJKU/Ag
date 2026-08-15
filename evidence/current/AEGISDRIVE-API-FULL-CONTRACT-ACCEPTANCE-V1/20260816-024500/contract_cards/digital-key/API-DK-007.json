@@ -1,0 +1,113 @@
+{
+  "api_id": "API-DK-007",
+  "method": "GET",
+  "path": "/api/v1/digital-key/ops/requests",
+  "service": "cloud-api-go",
+  "domain": "digital-key",
+  "description": "List Digital Key ops requests (digital_key_requests) with paging + vehicle_id/gateway_id/status filters.",
+  "authentication": "JWT",
+  "authorization": "permission:digital-key:read",
+  "parameters": {
+    "path": [],
+    "query": [
+      {
+        "name": "vehicle_id",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "gateway_id",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "status",
+        "type": "string",
+        "required": false,
+        "notes": "REQUEST_CREATED|PENDING_RISK_CHECK|PENDING_APPROVAL|APPROVED|GRANT_CREATED|REJECTED|FAILED|EXPIRED|REVOKED"
+      },
+      {
+        "name": "limit",
+        "type": "integer",
+        "required": false,
+        "notes": "default 100; <=0 or >500 → 100"
+      },
+      {
+        "name": "offset",
+        "type": "integer",
+        "required": false,
+        "notes": "default 0; <0 → 0"
+      }
+    ],
+    "headers": [],
+    "body": {
+      "fields": [],
+      "notes": "no body"
+    }
+  },
+  "preconditions": [
+    "Valid JWT with digital-key:read"
+  ],
+  "state_transitions": [
+    "none (read-only)"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "data.total",
+      "data.limit",
+      "data.offset",
+      "data.items"
+    ],
+    "notes": "items[] of RequestDetail: request_id, operation_id, vehicle_id, gateway_id, requester_id, device_id, requested_scopes_json, valid_from, valid_until, reason, risk_level, status, decision, decision_reason, decided_by, decided_at, grant_id, evidence_id, anchor_status, tx_hash, block_number, created_at, updated_at. ANCHORED honesty: anchor_status='ANCHORED' with empty tx_hash or block_number<=0 is downgraded to PENDING_RECEIPT. ORDER BY created_at DESC."
+  },
+  "failure_status": [
+    {
+      "status": 501,
+      "codes": [
+        "BACKEND_REQUIRED"
+      ],
+      "notes": "DigitalKeyOpsSvc not configured"
+    },
+    {
+      "status": 500,
+      "codes": [
+        "INTERNAL_ERROR"
+      ],
+      "notes": "count/query/scan failure (non-table-missing)"
+    },
+    {
+      "status": 401,
+      "codes": [
+        "UNAUTHORIZED"
+      ],
+      "notes": "middleware"
+    },
+    {
+      "status": 403,
+      "codes": [
+        "FORBIDDEN"
+      ],
+      "notes": "missing digital-key:read"
+    }
+  ],
+  "reason_codes": [
+    "BACKEND_REQUIRED",
+    "INTERNAL_ERROR"
+  ],
+  "db_reads": [
+    "digital_key_requests: COUNT(*) with filters",
+    "digital_key_requests: all RequestDetail columns (WHERE vehicle_id=? / gateway_id=? / status=?; ORDER BY created_at DESC LIMIT ? OFFSET ?)"
+  ],
+  "db_writes": [],
+  "external_effects": [],
+  "evidence_effects": [],
+  "chain_effects": [],
+  "idempotency": "yes — GET",
+  "concurrency": "na — single paged query",
+  "audit_operation_id": "no",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "200 {total:1, limit:100, offset:0, items:[ACC1-REQ1 status:GRANT_CREATED operation_id:f296a0e5-...]}; ?status=GRANT_CREATED&limit=5 → total:1 limit:5; missing request → n/a (list only). Empty DB earlier returned total:0."
+  }
+}

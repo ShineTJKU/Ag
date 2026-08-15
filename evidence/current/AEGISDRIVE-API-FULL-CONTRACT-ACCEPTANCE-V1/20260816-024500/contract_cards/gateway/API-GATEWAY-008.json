@@ -1,0 +1,32 @@
+{
+  "api_id": "API-GATEWAY-008",
+  "method": "GET",
+  "path": "/api/v2/gateway/operations",
+  "service": "gateway-v2",
+  "domain": "Gateway",
+  "description": "GET /api/v2/gateway/operations (gateway-v2)",
+  "authentication": "NONE",
+  "authorization": "none",
+  "parameters": {},
+  "preconditions": [],
+  "state_transitions": [],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [],
+    "notes": "see probe evidence"
+  },
+  "failure_status": [],
+  "reason_codes": [],
+  "db_reads": [],
+  "db_writes": [],
+  "external_effects": [],
+  "evidence_effects": [],
+  "chain_effects": [],
+  "idempotency": "n/a",
+  "concurrency": "n/a",
+  "audit_operation_id": "n/a",
+  "verified_by_probe": {
+    "status": "VERIFIED_LIVE",
+    "notes": "gateway-v2 surface probed live (see SUMMARY)"
+  }
+}

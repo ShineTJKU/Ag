@@ -1,0 +1,65 @@
+{
+  "api_id": "API-RUNTIMEHEALTH-025",
+  "method": "GET",
+  "path": "/api/v1/deployment/status",
+  "service": "cloud-api-go",
+  "domain": "runtime-console",
+  "description": "Deployment file-existence checks (docker-compose/k8s/report artifacts) — NOT live deployment health.",
+  "authentication": "JWT",
+  "authorization": "permission:governance:read",
+  "parameters": {
+    "path": [],
+    "query": [],
+    "headers": [],
+    "body": {
+      "fields": [],
+      "notes": "no parameters"
+    }
+  },
+  "preconditions": [
+    "Valid JWT with governance:read",
+    "Repo files reachable at relative paths infra/..., scripts/..., reports/... (filesystem of the running process)"
+  ],
+  "state_transitions": [
+    "none (read-only filesystem stat)"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "data.status",
+      "data.checks"
+    ],
+    "notes": "status PASS (all checks PASS) | PARTIAL (any non-PASS); checks[] {name,path,status PASS|SKIPPED,size_bytes,modified_at,error}"
+  },
+  "failure_status": [
+    {
+      "status": 401,
+      "codes": [
+        "UNAUTHORIZED"
+      ],
+      "notes": "middleware"
+    },
+    {
+      "status": 403,
+      "codes": [
+        "FORBIDDEN"
+      ],
+      "notes": "missing governance:read"
+    }
+  ],
+  "reason_codes": [],
+  "db_reads": [],
+  "db_writes": [],
+  "external_effects": [
+    "os.Stat on 8 fixed repo paths: infra/docker/docker-compose.qbft-final.yml, docker-compose.platform-qbft.yml, infra/k8s/kustomization.yaml, scripts/k8s-check.ps1, reports/audit/frontend_function_completion.md, backend_runtime_acceptance.md, three_scene_protection_audit.md, full_function_runtime_matrix.md"
+  ],
+  "evidence_effects": [],
+  "chain_effects": [],
+  "idempotency": "yes — GET; file stats may change over time",
+  "concurrency": "na — sequential stat calls",
+  "audit_operation_id": "no",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "status=PARTIAL — ALL 8 checks SKIPPED with 'The system cannot find the path specified' because infra/reports files are not present inside the acceptance container; ANOMALY: this endpoint measures file existence, not deployment health, and can never report PASS in this deployment"
+  }
+}

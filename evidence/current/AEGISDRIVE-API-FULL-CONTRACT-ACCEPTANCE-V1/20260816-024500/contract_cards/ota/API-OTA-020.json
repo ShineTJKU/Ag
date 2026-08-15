@@ -1,0 +1,151 @@
+{
+  "api_id": "API-OTA-020",
+  "method": "POST",
+  "path": "/api/v1/ota/permits/issue",
+  "service": "cloud-api-go",
+  "domain": "ota",
+  "description": "Issue an unambiguous Cloud-Authority P-256 low-S signed OTAPermit binding the full authority chain (RM2-07D); RM2-04P typed authorization gate first.",
+  "authentication": "JWT",
+  "authorization": "permission:ota:manage + AuthorizationHost typed auth (ActionOTAPermitIssue, ota domain; actor/resource resolved from ota_pre_state_snapshots)",
+  "parameters": {
+    "path": [],
+    "query": [],
+    "headers": [],
+    "body": {
+      "fields": [
+        {
+          "name": "permit_id",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "operation_id",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "authorization_decision_id",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "target_ecu_id",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "release_id",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "release_approval_id",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "pre_state_id",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "supplier_id",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "oem_approver_id",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "policy_version",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "binding_versions",
+          "type": "string[]",
+          "required": false
+        },
+        {
+          "name": "restrictions",
+          "type": "string[]",
+          "required": false
+        },
+        {
+          "name": "authorization_envelope",
+          "type": "object",
+          "required": false
+        }
+      ],
+      "notes": "pre_state_id required to resolve vehicle/gateway for the authorization gate; missing -> BLOCKED"
+    }
+  },
+  "preconditions": [
+    "pre-state exists in ota_pre_state_snapshots (resolves vehicle+gateway)",
+    "authorization envelope ALLOW (ActionOTAPermitIssue)",
+    "gate chain: pre-state valid/not consumed, decision ALLOW, target binding BOUND, release approval APPROVED, supplier+OEM ACTIVE, checkpoint FINALIZED/VERIFIED, context complete"
+  ],
+  "state_transitions": [
+    "ota_permits row INSERTED (signed permit) on gate ALLOW",
+    "pre-state marked consumed (gate)"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "allowed",
+      "permit_id",
+      "permit_digest",
+      "signature",
+      "expires_at"
+    ],
+    "notes": "signature = Cloud-Authority P-256 low-S hex"
+  },
+  "failure_status": [
+    {
+      "status": 400,
+      "codes": [
+        "VALIDATION_ERROR"
+      ],
+      "notes": "malformed JSON"
+    },
+    {
+      "status": 403,
+      "codes": [
+        "DENY"
+      ],
+      "notes": "gate denies: PRE_STATE_INVALID/PRE_STATE_EXPIRED/DECISION_INVALID/DECISION_DENIED/TARGET_BINDING/APPROVAL_INVALID/SUPPLIER_REVOKED/OEM_REVOKED/CHECKPOINT_INVALID/CONTEXT_INCOMPLETE"
+    },
+    {
+      "status": 503,
+      "codes": [
+        "BLOCKED"
+      ],
+      "notes": "reason DEPENDENCY_UNAVAILABLE (pre-state unresolvable, authorization unavailable, signer unavailable — no unsigned permit ever issued)"
+    }
+  ],
+  "reason_codes": [
+    "DENY (PRE_STATE_INVALID, PRE_STATE_EXPIRED, DECISION_INVALID, DECISION_DENIED, TARGET_BINDING, APPROVAL_INVALID, SUPPLIER_REVOKED, OEM_REVOKED, CHECKPOINT_INVALID, CONTEXT_INCOMPLETE)",
+    "BLOCKED",
+    "DEPENDENCY_UNAVAILABLE"
+  ],
+  "db_reads": [
+    "ota_pre_state_snapshots: vehicle_id, gateway_id (actor resolution)",
+    "ota_target_ecus / ota_release_approvals / ota_suppliers / ota_approvers / key_state_checkpoints (via gate)"
+  ],
+  "db_writes": [
+    "ota_permits: INSERT (permit_id, operation_id, authorization_decision_id, target_ecu_id, release_id, release_approval_id, pre_state_id, supplier_id, oem_approver_id, control_state_digest, key_state_sequence, capability_epoch, eligibility_version, binding_versions, restrictions, issued_at, expires_at, policy_version, permit_digest, signature, status)",
+    "ota_pre_state_snapshots: status consumed (via gate)"
+  ],
+  "external_effects": [],
+  "evidence_effects": [],
+  "chain_effects": [],
+  "idempotency": "no observed mechanism — repeated issue for same pre_state should be denied by the consumed pre-state gate",
+  "concurrency": "na",
+  "audit_operation_id": "no",
+  "verified_by_probe": {
+    "status": 503,
+    "notes": "POST /ota/permits/issue with pre_state_id ACC1-PRE-001 (never recorded — gate DENIED the pre-state) -> 503 BLOCKED 'ota permit authorization unavailable' reason=DEPENDENCY_UNAVAILABLE 'cannot resolve vehicle/gateway from pre-state for OTA_PERMIT_ISSUE gate'. Success requires a full recorded pre-state + signed authorization envelope + complete gate chain."
+  }
+}

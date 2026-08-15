@@ -1,0 +1,74 @@
+{
+  "api_id": "GOV-GET-AUTHORIZATION",
+  "method": "GET",
+  "path": "/api/v1/governance/authorizations/{grantId}",
+  "service": "cloud-api-go",
+  "domain": "v2x-governance",
+  "description": "Get one authorization by grant id: governance_authorization_grants first, then OTA key grant",
+  "authentication": "JWT",
+  "authorization": "permission:governance:read",
+  "parameters": {
+    "path": [
+      {
+        "name": "grantId",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "query": [],
+    "headers": [],
+    "body": {
+      "fields": [],
+      "notes": "none"
+    }
+  },
+  "preconditions": [
+    "JWT with governance:read"
+  ],
+  "state_transitions": [
+    "none (read-only)"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "data.grant_id",
+      "data.entity_id",
+      "data.domain",
+      "data.status",
+      "data.chain_status"
+    ],
+    "notes": "governance grant: subject_type, chain_tx_hash, block_number, granted_at, expires_at; key grant: domain ota_access, granted_at, expires_at:null"
+  },
+  "failure_status": [
+    {
+      "status": 404,
+      "codes": [
+        "NOT_FOUND"
+      ],
+      "notes": "authorization not found"
+    },
+    {
+      "status": 500,
+      "codes": [
+        "INTERNAL_ERROR"
+      ],
+      "notes": "not emitted (query errors fall to 404)"
+    }
+  ],
+  "reason_codes": [],
+  "db_reads": [
+    "governance_authorization_grants: subject_type, subject_id, domain, state, chain_status, granted_at, expires_at, chain_tx_hash, chain_block_number WHERE grant_id",
+    "ota_key_grants: vehicle_id, firmware_id, status, created_at, updated_at WHERE key_grant_id"
+  ],
+  "db_writes": [],
+  "external_effects": [],
+  "evidence_effects": [],
+  "chain_effects": [],
+  "idempotency": "yes — read-only",
+  "concurrency": "none",
+  "audit_operation_id": "no",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "GOV-PUB-6ada1bba → 200 ACTIVE/ANCHORED block_number 11406, chain_tx_hash '' (outbox worker persists chain_status+block but NOT chain_tx_hash — ANOMALY: ANCHORED grant with empty tx_hash); ANOMALY: granted_at/expires_at leak sql.NullTime struct; ANOMALY: key-grant fallback BROKEN — query references non-existent column firmware_id, so an existing key grant ACC1-KG-0001 returned 404 'authorization not found'; ghost → 404"
+  }
+}

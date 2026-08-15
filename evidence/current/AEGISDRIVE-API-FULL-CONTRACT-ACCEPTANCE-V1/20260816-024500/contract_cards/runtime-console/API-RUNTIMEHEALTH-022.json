@@ -1,0 +1,58 @@
+{
+  "api_id": "API-RUNTIMEHEALTH-022",
+  "method": "POST",
+  "path": "/api/v1/besu/permissioning/nodes/propose-add",
+  "service": "cloud-api-go",
+  "domain": "runtime-console",
+  "description": "Propose adding a node to the Besu allowlist (STUB — no on-chain action performed).",
+  "authentication": "NONE",
+  "authorization": "none",
+  "parameters": {
+    "path": [],
+    "query": [],
+    "headers": [],
+    "body": {
+      "fields": [
+        {
+          "name": "enode",
+          "type": "string",
+          "required": false
+        }
+      ],
+      "notes": "decode failure → enode='unknown'; no validation"
+    }
+  },
+  "preconditions": [
+    "none"
+  ],
+  "state_transitions": [
+    "none — no actual state change; returns 'proposed' without contacting Besu (admin API not exposed)"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "data.status",
+      "data.enode",
+      "data.message"
+    ],
+    "notes": "{status:'proposed', enode:<echoed>, message:'node allowlist update proposed (requires QBFT majority vote)'}"
+  },
+  "failure_status": [],
+  "reason_codes": [],
+  "db_reads": [],
+  "db_writes": [],
+  "external_effects": [
+    "none — stub response only; no Besu RPC, no outbox, no audit write"
+  ],
+  "evidence_effects": [],
+  "chain_effects": [
+    "none (no on-chain proposal is actually created — ANOMALY: response claims a proposal that does not exist)"
+  ],
+  "idempotency": "na — stateless echo stub (same input always same response, but no durable effect)",
+  "concurrency": "na",
+  "audit_operation_id": "no",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "body {enode:'enode://ACC1TEST'} → {status:'proposed', enode:'enode://ACC1TEST', message:'node allowlist update proposed (requires QBFT majority vote)'}; no actual node proposal observable on chain"
+  }
+}

@@ -1,0 +1,119 @@
+{
+  "api_id": "V2X-OPS-GET-CANDIDATES",
+  "method": "GET",
+  "path": "/api/v1/v2x/ops/candidates",
+  "service": "cloud-api-go",
+  "domain": "v2x-governance",
+  "description": "Paged list of durable v2x_candidates rows with ANCHORED honesty downgrade",
+  "authentication": "JWT",
+  "authorization": "permission:v2x:read",
+  "parameters": {
+    "path": [],
+    "query": [
+      {
+        "name": "subject_id",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "vehicle_id",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "gateway_id",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "status",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "limit",
+        "type": "integer",
+        "required": false
+      },
+      {
+        "name": "offset",
+        "type": "integer",
+        "required": false
+      }
+    ],
+    "headers": [],
+    "body": {
+      "fields": [],
+      "notes": "none"
+    }
+  },
+  "preconditions": [
+    "JWT with v2x:read",
+    "v2x_candidates table exists"
+  ],
+  "state_transitions": [
+    "none (read-only)"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "data.total",
+      "data.limit",
+      "data.offset",
+      "data.items"
+    ],
+    "notes": "items are CandidateDetail marshalled with Go field names (PascalCase: CandidateID, SubjectID, Status, SupportCount...); limit default 100, clamp 1..500; ANCHORED honesty: anchor_status downgraded to PENDING_RECEIPT when ANCHORED with empty tx_hash or block_number<=0"
+  },
+  "failure_status": [
+    {
+      "status": 501,
+      "codes": [
+        "BACKEND_REQUIRED"
+      ],
+      "notes": "service nil or table missing (ErrTableMissing)"
+    },
+    {
+      "status": 400,
+      "codes": [
+        "VALIDATION_ERROR"
+      ],
+      "notes": "from service validation"
+    },
+    {
+      "status": 404,
+      "codes": [
+        "NOT_FOUND"
+      ],
+      "notes": "ErrNotFound"
+    },
+    {
+      "status": 409,
+      "codes": [
+        "CONFLICT"
+      ],
+      "notes": "ErrConflict"
+    },
+    {
+      "status": 500,
+      "codes": [
+        "INTERNAL_ERROR"
+      ],
+      "notes": "other"
+    }
+  ],
+  "reason_codes": [],
+  "db_reads": [
+    "v2x_candidates: COUNT(*) + full row projection (candidate_id, event_id, subject_id, vehicle_id, gateway_id, event_type, payload_hash, risk_level, status, support_count, node_count, threshold, first_seen_at, last_seen_at, expires_at, decision, decision_reason, decided_at, evidence_id, anchor_status, tx_hash, block_number, operation_id, created_at, updated_at)"
+  ],
+  "db_writes": [],
+  "external_effects": [],
+  "evidence_effects": [],
+  "chain_effects": [],
+  "idempotency": "yes — read-only",
+  "concurrency": "none",
+  "audit_operation_id": "no",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "empty DB → 200 items:null (nil slice marshals null) total:0; with fixtures → PascalCase CandidateDetail rows; ANOMALY: response uses PascalCase field names while all other API responses are snake_case"
+  }
+}

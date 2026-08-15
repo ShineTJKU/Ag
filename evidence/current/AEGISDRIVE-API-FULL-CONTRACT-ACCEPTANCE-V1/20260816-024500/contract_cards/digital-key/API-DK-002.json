@@ -1,0 +1,164 @@
+{
+  "api_id": "API-DK-002",
+  "method": "POST",
+  "path": "/api/v1/digital-key/authorizations",
+  "service": "cloud-api-go",
+  "domain": "digital-key",
+  "description": "Issue a server-authoritative Digital Key authorization (status/revoked always server-side; Gateway profile emits DIGITAL_KEY grants from this table).",
+  "authentication": "JWT",
+  "authorization": "permission:digital-key:operate (JWT middleware) AND RM2 typed authorization gate (ActionDKIssue / DK_ISSUE envelope) — both required",
+  "parameters": {
+    "path": [],
+    "query": [],
+    "headers": [],
+    "body": {
+      "fields": [
+        {
+          "name": "key_id",
+          "type": "string",
+          "required": true,
+          "notes": "unique; conflict → 409 DUPLICATE_KEY_ID"
+        },
+        {
+          "name": "vehicle_id",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "authorization_id",
+          "type": "string",
+          "required": false,
+          "notes": "defaults to DKA-<unix>-<key_id>"
+        },
+        {
+          "name": "subject_id",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "gateway_id",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "scopes",
+          "type": "string[]",
+          "required": false,
+          "notes": "joined with ',' into scopes column"
+        },
+        {
+          "name": "valid_from",
+          "type": "string",
+          "required": false,
+          "notes": "RFC3339; INVALID VALUE IS SILENTLY IGNORED (parsed as NULL) — anomaly"
+        },
+        {
+          "name": "valid_until",
+          "type": "string",
+          "required": false,
+          "notes": "RFC3339; INVALID VALUE IS SILENTLY IGNORED — anomaly"
+        },
+        {
+          "name": "authorization_envelope",
+          "type": "object",
+          "required": true,
+          "notes": "signed RM2 SignedOperationEnvelope (DK_ISSUE, business_domain DIGITAL_KEY); missing/malformed/unsigned → fail-closed 503 BLOCKED"
+        }
+      ],
+      "notes": "status column is NOT accepted from the client — INSERT hardcodes 'ACTIVE' and revoked=0 (server-authoritative; AUD-07 guard)."
+    }
+  },
+  "preconditions": [
+    "Valid JWT with digital-key:operate",
+    "Signed RM2 DK_ISSUE envelope verifiable against gateway_identities.public_key_pem of the presenting gateway (full AuthorityRuntime: control/identity/binding/eligibility/capability/risk/trust/policy)",
+    "gateway/vehicle carried in the request are the actor/resource of the typed authorization"
+  ],
+  "state_transitions": [
+    "INSERT digital_key_authorizations status='ACTIVE', revoked=0",
+    "operator_audit_logs digital_key_authorization.created (same transaction — PRE-CPDL-AUDIT-04)"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "data.authorization_id",
+      "data.key_id",
+      "data.vehicle_id",
+      "data.gateway_id",
+      "data.status",
+      "data.scopes",
+      "data.revoked",
+      "data.created_at"
+    ],
+    "notes": "status always 'ACTIVE', revoked false; echoes client valid_from/valid_until strings verbatim (even when they were invalid and stored as NULL — anomaly)"
+  },
+  "failure_status": [
+    {
+      "status": 400,
+      "codes": [
+        "VALIDATION_ERROR"
+      ],
+      "notes": "invalid request body JSON; key_id required; vehicle_id required"
+    },
+    {
+      "status": 503,
+      "codes": [
+        "BLOCKED"
+      ],
+      "notes": "reason DEPENDENCY_UNAVAILABLE — authorization_envelope missing/malformed/unsigned or AuthorizationHost unavailable (fail-closed; observed calling without envelope)"
+    },
+    {
+      "status": 403,
+      "codes": [
+        "DENY",
+        "FREEZE"
+      ],
+      "notes": "typed authorization DENY/FREEZE decision (e.g. SIGNATURE_INVALID is rendered as 503 via nil-decision path; real decisions → 403 with reason code)"
+    },
+    {
+      "status": 409,
+      "codes": [
+        "DUPLICATE_KEY_ID"
+      ],
+      "notes": "key_id already exists (MySQL Duplicate entry)"
+    },
+    {
+      "status": 500,
+      "codes": [
+        "INTERNAL_ERROR",
+        "AUDIT_WRITE_FAILED"
+      ],
+      "notes": "tx begin/insert/commit failure; audit RecordInTx failure aborts the issuance (same tx)"
+    }
+  ],
+  "reason_codes": [
+    "VALIDATION_ERROR",
+    "BLOCKED",
+    "DEPENDENCY_UNAVAILABLE",
+    "DENY",
+    "FREEZE",
+    "DUPLICATE_KEY_ID",
+    "INTERNAL_ERROR",
+    "AUDIT_WRITE_FAILED"
+  ],
+  "db_reads": [],
+  "db_writes": [
+    "digital_key_authorizations: authorization_id, key_id, subject_id, vehicle_id, gateway_id, status(='ACTIVE'), scopes, valid_from, valid_until, revoked(=0), created_at, updated_at",
+    "operator_audit_logs: action='digital_key_authorization.created', target_type='digital_key_authorization', target_id=key_id, reason, request_path, actor_id/actor_username/actor_type (from JWT claims), created_at"
+  ],
+  "external_effects": [
+    "AuthorizationHost (AuthorityRuntime) persists into authorization_decisions / authority_snapshots / nonce_records / risk_snapshots on the ALLOW path (nonce consumed; replay → DENY)"
+  ],
+  "evidence_effects": [
+    "none (no evidence_events row for DK authorization issue)"
+  ],
+  "chain_effects": [
+    "none"
+  ],
+  "idempotency": "no — a repeated POST with the same key_id returns 409 DUPLICATE_KEY_ID (no idempotency key; UNIQUE uq_dka_key_id)",
+  "concurrency": "UNIQUE(key_id) serializes; duplicate insert → 409",
+  "audit_operation_id": "no — no operations ledger row; operator audit only",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "200 {authorization_id:DKA-1786819658-ACC1-K1, status:ACTIVE, revoked:false, scopes:[unlock,start], valid_until:2030-01-01T00:00:00Z}; DB row ACTIVE/revoked=0 + operator_audit_logs 'digital_key_authorization.created' actor=admin. Without envelope → 503 {code:BLOCKED, reason:DEPENDENCY_UNAVAILABLE}. Same key_id again → 409 DUPLICATE_KEY_ID. invalid valid_until 'not-a-date' → 200 but DB valid_until NULL (anomaly: silently ignored)."
+  }
+}

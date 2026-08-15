@@ -1,0 +1,156 @@
+{
+  "api_id": "API-GOVERNANCEPROJECTION-001",
+  "method": "POST",
+  "path": "/api/v2/control/events",
+  "service": "cloud-api-go",
+  "domain": "runtime-console",
+  "description": "KERI control-event ingress: relays the complete verification envelope to the KERI verifier; never sets verified state itself.",
+  "authentication": "JWT",
+  "authorization": "permission:identity:control",
+  "parameters": {
+    "path": [],
+    "query": [],
+    "headers": [],
+    "body": {
+      "fields": [
+        {
+          "name": "aid",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "event",
+          "type": "object (json.RawMessage)",
+          "required": true,
+          "notes": "complete KERI event bytes"
+        },
+        {
+          "name": "signatures",
+          "type": "array of KeriSigWire",
+          "required": true
+        },
+        {
+          "name": "receipts",
+          "type": "array of json.RawMessage",
+          "required": false
+        },
+        {
+          "name": "subject_id",
+          "type": "string",
+          "required": false,
+          "notes": "must equal aid (or be omitted); no trusted aid<->subject mapping exists"
+        }
+      ],
+      "notes": "Legacy flattened fields (sequence_number/event_digest/ilk/keys/...) REJECTED — fail-closed KERI_EVENT_MATERIAL_REQUIRED. Handler never writes control_events/control_states; verifier's VerifiedControlStateSink writes derived state after a real KEL commit."
+    }
+  },
+  "preconditions": [
+    "Valid JWT with identity:control",
+    "KERI verifier reachable at Config.KeriVerifierURL (default http://127.0.0.1:8600) — else fail closed 503"
+  ],
+  "state_transitions": [
+    "none performed by this handler (relay only); verifier commits KEL → VerifiedControlStateSink writes control_events/control_states + projection (derived state, not this handler's authority)"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "data.accepted",
+      "data.aid",
+      "data.subject_id",
+      "data.status"
+    ],
+    "notes": "accepted=true; status echoes verifier verdict status"
+  },
+  "failure_status": [
+    {
+      "status": 400,
+      "codes": [
+        "VALIDATION_ERROR"
+      ],
+      "notes": "invalid JSON body"
+    },
+    {
+      "status": 400,
+      "codes": [
+        "KERI_EVENT_MATERIAL_REQUIRED"
+      ],
+      "notes": "event bytes or signatures missing (legacy flattened shape)"
+    },
+    {
+      "status": 400,
+      "codes": [
+        "SUBJECT_AID_MISMATCH"
+      ],
+      "notes": "subject_id provided and != aid"
+    },
+    {
+      "status": 400,
+      "codes": [
+        "KERI_REJECTED"
+      ],
+      "notes": "verifier returned valid=false — reason+detail from verifier"
+    },
+    {
+      "status": 503,
+      "codes": [
+        "KERI_VERIFIER_UNAVAILABLE"
+      ],
+      "notes": "verifier unreachable (fail closed)"
+    },
+    {
+      "status": 503,
+      "codes": [
+        "KERI_VERIFIER_ERROR"
+      ],
+      "notes": "invalid verifier response body"
+    },
+    {
+      "status": 500,
+      "codes": [
+        "INTERNAL_ERROR"
+      ],
+      "notes": "marshal/build request failure"
+    },
+    {
+      "status": 401,
+      "codes": [
+        "UNAUTHORIZED"
+      ],
+      "notes": "middleware"
+    },
+    {
+      "status": 403,
+      "codes": [
+        "FORBIDDEN"
+      ],
+      "notes": "missing identity:control"
+    }
+  ],
+  "reason_codes": [
+    "VALIDATION_ERROR",
+    "KERI_EVENT_MATERIAL_REQUIRED",
+    "SUBJECT_AID_MISMATCH",
+    "KERI_REJECTED",
+    "KERI_VERIFIER_UNAVAILABLE",
+    "KERI_VERIFIER_ERROR",
+    "INTERNAL_ERROR"
+  ],
+  "db_reads": [],
+  "db_writes": [
+    "control_events / control_states / governance_subject_projection — written by the KERI verifier's VerifiedControlStateSink after a valid KEL commit (not by this handler)"
+  ],
+  "external_effects": [
+    "HTTP POST {KeriVerifierURL}/v1/events/verify with canonical.KeriWireEnvelope {aid, event, signatures, receipts, subject_id}; 15s client timeout"
+  ],
+  "evidence_effects": [],
+  "chain_effects": [
+    "verified control state originates only from a real KEL commit inside the KERI verifier"
+  ],
+  "idempotency": "no — every call re-verifies the event at the verifier; no idempotency key/dedup in this handler (verifier behavior governs)",
+  "concurrency": "na — single relay call per request",
+  "audit_operation_id": "no",
+  "verified_by_probe": {
+    "status": 400,
+    "notes": "{} → 400 KERI_EVENT_MATERIAL_REQUIRED; event w/o signatures → 400 KERI_EVENT_MATERIAL_REQUIRED 'requires indexed signatures'; subject_id!=aid → 400 SUBJECT_AID_MISMATCH; malformed JSON → 400 VALIDATION_ERROR; fake event+signature → 400 KERI_REJECTED 'INVALID_AID' (KERI verifier at 127.0.0.1:8600 IS live and performs real verification)"
+  }
+}

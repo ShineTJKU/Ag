@@ -1,0 +1,76 @@
+{
+  "api_id": "API-OTA-001",
+  "method": "GET",
+  "path": "/api/v1/ota/releases/{release_id}/manifest",
+  "service": "cloud-api-go",
+  "domain": "ota",
+  "description": "Serve the release manifest.json from MinIO as raw JSON (public release metadata for the C++ Gateway manifest hint).",
+  "authentication": "NONE",
+  "authorization": "none",
+  "parameters": {
+    "path": [
+      {
+        "name": "release_id",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "query": [],
+    "headers": [],
+    "body": {
+      "fields": [],
+      "notes": "no body"
+    }
+  },
+  "preconditions": [
+    "release must have been uploaded (MinIO object releases/{release_id}/manifest.json must exist)"
+  ],
+  "state_transitions": [],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "version",
+      "release_id",
+      "publisher",
+      "target_model",
+      "package_hash",
+      "plaintext_sha256",
+      "merkle_root",
+      "chunk_size",
+      "chunk_count",
+      "chunks[]"
+    ],
+    "notes": "RAW manifest JSON, NOT the {success,ok,code,...} envelope; Content-Type application/json; written directly via w.Write"
+  },
+  "failure_status": [
+    {
+      "status": 400,
+      "codes": [
+        "VALIDATION_ERROR"
+      ],
+      "notes": "release_id URL param empty"
+    },
+    {
+      "status": 404,
+      "codes": [
+        "NOT_FOUND"
+      ],
+      "notes": "MinIO Get fails -> 'manifest not found'"
+    }
+  ],
+  "reason_codes": [],
+  "db_reads": [],
+  "db_writes": [],
+  "external_effects": [
+    "MinIO GET releases/{release_id}/manifest.json"
+  ],
+  "evidence_effects": [],
+  "chain_effects": [],
+  "idempotency": "yes — read-only GET",
+  "concurrency": "na",
+  "audit_operation_id": "no",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "GET /ota/releases/ACC1-REL-001/manifest returned raw manifest JSON {version:2.0.0, release_id, publisher, package_hash, plaintext_sha256, ...} without the envelope wrapper; GET for ACC1-NOPE returned 404 NOT_FOUND 'manifest not found'. ANOMALY: router registers this route outside any auth middleware (public), while route_inventory lists OPTIONAL_GATEWAY_SIGNATURE."
+  }
+}

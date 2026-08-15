@@ -1,0 +1,64 @@
+{
+  "api_id": "API-RUNTIMEHEALTH-008",
+  "method": "GET",
+  "path": "/api/v1/chain/block/latest",
+  "service": "cloud-api-go",
+  "domain": "runtime-console",
+  "description": "Latest Besu block summary (number, hash, timestamp, tx_count, gas, miner).",
+  "authentication": "NONE",
+  "authorization": "none",
+  "parameters": {
+    "path": [],
+    "query": [],
+    "headers": [],
+    "body": {
+      "fields": [],
+      "notes": "no parameters"
+    }
+  },
+  "preconditions": [
+    "ChainRegistry non-nil for connected=true path"
+  ],
+  "state_transitions": [
+    "none (read-only)"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "data.number",
+      "data.hash",
+      "data.parent_hash",
+      "data.timestamp",
+      "data.tx_count",
+      "data.gas_used",
+      "data.gas_limit",
+      "data.miner",
+      "data.connected"
+    ],
+    "notes": "timestamp RFC3339 from hex; gas hex→int"
+  },
+  "failure_status": [
+    {
+      "status": 200,
+      "codes": [],
+      "notes": "RPC failure returns 200 with connected=false + error (no HTTP error); registry nil returns 200 {connected:false} — design choice, never HTTP-fails"
+    }
+  ],
+  "reason_codes": [],
+  "db_reads": [],
+  "db_writes": [],
+  "external_effects": [
+    "Besu RPC: eth_getBlockByNumber('latest')"
+  ],
+  "evidence_effects": [],
+  "chain_effects": [
+    "reads head block"
+  ],
+  "idempotency": "yes — GET; block may advance between calls (non-deterministic data, no state change)",
+  "concurrency": "na",
+  "audit_operation_id": "no",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "connected=true number=11389 hash=0x7a53... parent_hash=0xf0f2... tx_count=0 gas_used=0 gas_limit=9007199254740991 miner=0x254501a4... timestamp=2026-08-15T18:46:11Z"
+  }
+}

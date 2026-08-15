@@ -1,0 +1,189 @@
+{
+  "api_id": "API-DK-005",
+  "method": "POST",
+  "path": "/api/v1/digital-key/offline-lease/issue",
+  "service": "cloud-api-go",
+  "domain": "digital-key",
+  "description": "Issue a bounded offline-capable Digital Key lease (RM2-08A #5) over offline_dk_leases, bound to a valid KERI KeyStateCheckpoint (B3) with a frozen device-key snapshot.",
+  "authentication": "JWT",
+  "authorization": "permission:digital-key:operate (JWT) AND RM2 typed authorization gate (ActionDKOfflineUse / DK_OFFLINE_USE envelope)",
+  "parameters": {
+    "path": [],
+    "query": [],
+    "headers": [],
+    "body": {
+      "fields": [
+        {
+          "name": "lease_id",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "device_id",
+          "type": "string",
+          "required": true,
+          "notes": "must resolve to a gateway_identities row (key_status ACTIVE + status ACTIVE)"
+        },
+        {
+          "name": "vehicle_id",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "gateway_id",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "authority_checkpoint_id",
+          "type": "string",
+          "required": true,
+          "notes": "KERI checkpoint ref (0x-hex of BINARY(32)); must resolve to key_state_checkpoints.status IN (FINALIZED, VERIFIED)"
+        },
+        {
+          "name": "allowed_actions",
+          "type": "string[]",
+          "required": true,
+          "notes": "non-empty; stored as JSON text"
+        },
+        {
+          "name": "validity_start",
+          "type": "string",
+          "required": true,
+          "notes": "RFC3339"
+        },
+        {
+          "name": "validity_end",
+          "type": "string",
+          "required": true,
+          "notes": "RFC3339; must be after validity_start"
+        },
+        {
+          "name": "max_use_count",
+          "type": "integer",
+          "required": true,
+          "notes": "> 0; also seeds remaining_use_count"
+        },
+        {
+          "name": "binding_digest",
+          "type": "string",
+          "required": false,
+          "notes": "optional; recomputed server-side as SHA256('AEGIS-OFFLINE-DK-LEASE\\n' device vehicle gateway checkpoint-without-0x)"
+        },
+        {
+          "name": "capability_epoch_at_issue",
+          "type": "integer",
+          "required": false
+        },
+        {
+          "name": "trust_epoch_at_issue",
+          "type": "integer",
+          "required": false
+        },
+        {
+          "name": "device_key_id",
+          "type": "string",
+          "required": false,
+          "notes": "optional; if empty the key is resolved by device_id via gateway_identities; client must NOT submit the public key itself"
+        },
+        {
+          "name": "authorization_envelope",
+          "type": "object",
+          "required": true,
+          "notes": "signed RM2 DK_OFFLINE_USE envelope; missing → 503 BLOCKED"
+        }
+      ],
+      "notes": "INSERT also freezes device_key_id/device_key_algorithm/device_public_key_snapshot (SEC1 uncompressed 0x04||X||Y)/device_public_key_digest (SHA256 of canonical bytes)."
+    }
+  },
+  "preconditions": [
+    "Valid JWT with digital-key:operate",
+    "Signed RM2 DK_OFFLINE_USE envelope passing the AuthorityRuntime",
+    "authority_checkpoint_id non-blank and resolving to a FINALIZED/VERIFIED key_state_checkpoints row (B3)",
+    "Device operation key resolvable from gateway_identities with key_status ACTIVE + status ACTIVE"
+  ],
+  "state_transitions": [
+    "INSERT offline_dk_leases status='ACTIVE', use_slot_counter=0, remaining_use_count=max_use_count"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "data.lease_id",
+      "data.device_id",
+      "data.vehicle_id",
+      "data.gateway_id",
+      "data.binding_digest",
+      "data.authority_checkpoint_id",
+      "data.allowed_actions",
+      "data.validity_start",
+      "data.validity_end",
+      "data.remaining_use_count",
+      "data.max_use_count",
+      "data.use_slot_counter",
+      "data.status"
+    ],
+    "notes": "status 'ACTIVE'; use_slot_counter 0; remaining_use_count == max_use_count; binding_digest echoed (computed when not supplied)"
+  },
+  "failure_status": [
+    {
+      "status": 400,
+      "codes": [
+        "VALIDATION_ERROR"
+      ],
+      "notes": "invalid body JSON; lease_id/device_id/vehicle_id/gateway_id missing; validity_start/end not RFC3339; validity_end <= validity_start; max_use_count <= 0; empty allowed_actions"
+    },
+    {
+      "status": 503,
+      "codes": [
+        "BLOCKED"
+      ],
+      "notes": "reason DEPENDENCY_UNAVAILABLE — envelope missing/malformed/unsigned, auth host unavailable, checkpoint lookup DB error, lease INSERT failure"
+    },
+    {
+      "status": 403,
+      "codes": [
+        "DENY"
+      ],
+      "notes": "typed authorization deny; reason CHECKPOINT_REQUIRED (blank checkpoint), CHECKPOINT_INVALID (checkpoint not FINALIZED/VERIFIED), DEVICE_KEY_UNAVAILABLE (device key not resolvable/not ACTIVE)"
+    },
+    {
+      "status": 500,
+      "codes": [
+        "INTERNAL_ERROR"
+      ],
+      "notes": "not emitted by this handler (persistence failure maps to 503 BLOCKED DEPENDENCY_UNAVAILABLE)"
+    }
+  ],
+  "reason_codes": [
+    "VALIDATION_ERROR",
+    "BLOCKED",
+    "DEPENDENCY_UNAVAILABLE",
+    "DENY",
+    "CHECKPOINT_REQUIRED",
+    "CHECKPOINT_INVALID",
+    "DEVICE_KEY_UNAVAILABLE"
+  ],
+  "db_reads": [
+    "key_state_checkpoints: status (WHERE checkpoint_id=UNHEX(?) LIMIT 1 — must be FINALIZED or VERIFIED)",
+    "gateway_identities: gateway_id, public_key_pem, key_algorithm, key_status, status (by device_id or device_key_id, ORDER BY created_at DESC LIMIT 1)"
+  ],
+  "db_writes": [
+    "offline_dk_leases: lease_id, device_id, vehicle_id, gateway_id, binding_digest, authority_checkpoint_id(UNHEX), allowed_actions, validity_start, validity_end, remaining_use_count, max_use_count, use_slot_counter(0), capability_epoch_at_issue, trust_epoch_at_issue, status('ACTIVE'), device_key_id, device_key_algorithm, device_public_key_snapshot, device_public_key_digest"
+  ],
+  "external_effects": [
+    "AuthorizationHost decision/snapshot/nonce persistence on ALLOW"
+  ],
+  "evidence_effects": [
+    "none"
+  ],
+  "chain_effects": [
+    "none (lease issue itself is not chained; checkpoint reference provides the B3 authority)"
+  ],
+  "idempotency": "no — same lease_id re-issued → MySQL duplicate PK error surfaced as 503 BLOCKED DEPENDENCY_UNAVAILABLE (not a 409)",
+  "concurrency": "PK lease_id serializes; a duplicate lease_id surfaces as 503 BLOCKED",
+  "audit_operation_id": "no — no operations ledger row and no operator audit row on lease issue",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "200 {lease_id:ACC1-L1, status:ACTIVE, binding_digest:2d1695..., remaining_use_count:3, use_slot_counter:0, authority_checkpoint_id:0x1111...}; DB row ACTIVE with device_public_key_digest frozen. Bad checkpoint (0x2222...) → 403 DENY reason CHECKPOINT_INVALID. Missing max_use_count → 400 VALIDATION_ERROR 'max_use_count must be > 0'. Empty allowed_actions → 400 VALIDATION_ERROR."
+  }
+}

@@ -1,0 +1,109 @@
+{
+  "api_id": "GOV-POST-VEHICLES-AUTHORIZE",
+  "method": "POST",
+  "path": "/api/v1/governance/vehicles/authorize",
+  "service": "cloud-api-go",
+  "domain": "v2x-governance",
+  "description": "Authorize a vehicle entity: same preconditions as publishers (vehicle must exist, ACTIVE, chain-confirmed binding) then persist grant + outbox anchor",
+  "authentication": "JWT",
+  "authorization": "permission:governance:write",
+  "parameters": {
+    "path": [],
+    "query": [],
+    "headers": [],
+    "body": {
+      "fields": [
+        {
+          "name": "entity_id",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "domain",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "notes": "vehicle only (no gateway fallback); binding BOUND/ACTIVE (DEC-07 compat) with bind_block_number > 0"
+    }
+  },
+  "preconditions": [
+    "JWT with governance:write",
+    "vehicle exists",
+    "vehicle status ACTIVE",
+    "binding BOUND/ACTIVE with chain confirmation"
+  ],
+  "state_transitions": [
+    "operation GOV_AUTHORIZE_VEHICLE → tx INSERT governance_authorization_grants (subject_type 'vehicle', PENDING_CHAIN/PENDING) + audit vehicle.authorized + outbox SubjectAuthorization → COMMIT → outbox worker anchors → ACTIVE/ANCHORED"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "data.grant_id",
+      "data.entity_id",
+      "data.domain",
+      "data.granted_at",
+      "data.expires_at",
+      "data.status",
+      "data.chain_status",
+      "data.operation_id"
+    ],
+    "notes": "grant_id GOV-VEH-<8 hex>"
+  },
+  "failure_status": [
+    {
+      "status": 400,
+      "codes": [
+        "VALIDATION_ERROR"
+      ]
+    },
+    {
+      "status": 404,
+      "codes": [
+        "ENTITY_NOT_FOUND"
+      ],
+      "notes": "vehicle not found"
+    },
+    {
+      "status": 409,
+      "codes": [
+        "STATE_CONFLICT"
+      ],
+      "notes": "vehicle not ACTIVE / no binding / block not confirmed"
+    },
+    {
+      "status": 500,
+      "codes": [
+        "INTERNAL_ERROR",
+        "OPERATION_LEDGER_FAILED",
+        "GRANT_PERSIST_FAILED",
+        "AUDIT_WRITE_FAILED",
+        "OUTBOX_ENQUEUE_FAILED"
+      ]
+    }
+  ],
+  "reason_codes": [],
+  "db_reads": [
+    "vehicles: status + binding status/bind_block_number"
+  ],
+  "db_writes": [
+    "governance_authorization_grants: subject_type 'vehicle', ...",
+    "operator_audit_logs: vehicle.authorized",
+    "governance_anchor_outbox: SubjectAuthorization",
+    "operations: GOV_AUTHORIZE_VEHICLE"
+  ],
+  "external_effects": [
+    "outbox worker → Besu SubjectAuthorization tx → ANCHORED (observed block 11407)"
+  ],
+  "evidence_effects": [],
+  "chain_effects": [
+    "on-chain authorization grant"
+  ],
+  "idempotency": "no — new grant_id each call",
+  "concurrency": "asynchronous outbox anchoring",
+  "audit_operation_id": "yes — GOV_AUTHORIZE_VEHICLE operation + audit row",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "200 PENDING_CHAIN → ACTIVE/ANCHORED block 11407 via outbox worker; gateway entity_id → 404 'vehicle not found' (no gateway fallback, unlike publishers); missing domain → 400"
+  }
+}

@@ -1,0 +1,132 @@
+{
+  "api_id": "API-OTA-019",
+  "method": "POST",
+  "path": "/api/v1/ota/permits/pre-state",
+  "service": "cloud-api-go",
+  "domain": "ota",
+  "description": "Record a Vehicle Pre-State bound to a valid KERI KeyStateCheckpoint ref (RM2-07D B3); invalid/missing checkpoint DENIED — can never lead to a permit.",
+  "authentication": "JWT",
+  "authorization": "permission:ota:manage",
+  "parameters": {
+    "path": [],
+    "query": [],
+    "headers": [],
+    "body": {
+      "fields": [
+        {
+          "name": "pre_state_id",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "operation_id",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "vehicle_id",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "gateway_id",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "capability_epoch",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "eligibility_version",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "kernel_state_digest",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "control_checkpoint_ref",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "authority_snapshot_digest",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "expires_at",
+          "type": "string (RFC3339)",
+          "required": true
+        }
+      ],
+      "notes": "control_checkpoint_ref normalized (0x stripped) before the gate"
+    }
+  },
+  "preconditions": [
+    "control_checkpoint_ref must resolve to a KERI key_state_checkpoints row with status FINALIZED/VERIFIED"
+  ],
+  "state_transitions": [
+    "ota_pre_state_snapshots row INSERTED on gate ALLOW"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "recorded",
+      "pre_state_id",
+      "vehicle_id",
+      "gateway_id",
+      "control_checkpoint_ref"
+    ],
+    "notes": "recorded=true"
+  },
+  "failure_status": [
+    {
+      "status": 400,
+      "codes": [
+        "VALIDATION_ERROR"
+      ],
+      "notes": "malformed JSON; expires_at not RFC3339"
+    },
+    {
+      "status": 403,
+      "codes": [
+        "DENY"
+      ],
+      "notes": "gate denies (e.g. CHECKPOINT_INVALID — checkpoint missing/not FINALIZED/VERIFIED)"
+    },
+    {
+      "status": 503,
+      "codes": [
+        "BLOCKED"
+      ],
+      "notes": "reason DEPENDENCY_UNAVAILABLE"
+    }
+  ],
+  "reason_codes": [
+    "DENY (CHECKPOINT_INVALID, PRE_STATE_INVALID, PRE_STATE_EXPIRED, ...)",
+    "BLOCKED",
+    "DEPENDENCY_UNAVAILABLE"
+  ],
+  "db_reads": [
+    "key_state_checkpoints: checkpoint ref status (via gate)",
+    "ota_pre_state_snapshots: existing pre-state status"
+  ],
+  "db_writes": [
+    "ota_pre_state_snapshots: INSERT (pre_state_id, operation_id, vehicle_id, gateway_id, capability_epoch, eligibility_version, kernel_state_digest, control_checkpoint_ref, authority_snapshot_digest, status, expires_at)"
+  ],
+  "external_effects": [],
+  "evidence_effects": [],
+  "chain_effects": [],
+  "idempotency": "unknown — pre-state id uniqueness not observed; gate may reject consumed/expired pre-states",
+  "concurrency": "na",
+  "audit_operation_id": "no",
+  "verified_by_probe": {
+    "status": 403,
+    "notes": "POST /ota/permits/pre-state with synthetic checkpoint ref (no KERI row exists) -> 403 DENY 'KERI control checkpoint is missing or not FINALIZED/VERIFIED (B3)' reason=CHECKPOINT_INVALID. Invalid expires_at -> 400 VALIDATION_ERROR. Success requires a real FINALIZED key_state_checkpoints row."
+  }
+}

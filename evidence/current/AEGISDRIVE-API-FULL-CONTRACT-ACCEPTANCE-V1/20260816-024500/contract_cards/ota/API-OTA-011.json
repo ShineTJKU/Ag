@@ -1,0 +1,82 @@
+{
+  "api_id": "API-OTA-011",
+  "method": "POST",
+  "path": "/api/v1/ota/releases/{release_id}/revoke",
+  "service": "cloud-api-go",
+  "domain": "ota",
+  "description": "Mark a release as REVOKED with a reason (guarded RowsAffected; strict operator audit).",
+  "authentication": "JWT",
+  "authorization": "permission:ota:revoke",
+  "parameters": {
+    "path": [
+      {
+        "name": "release_id",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "query": [],
+    "headers": [],
+    "body": {
+      "fields": [
+        {
+          "name": "reason",
+          "type": "string",
+          "required": false
+        }
+      ],
+      "notes": "revocation reason stored in revocation_reason"
+    }
+  },
+  "preconditions": [
+    "release exists and status != REVOKED"
+  ],
+  "state_transitions": [
+    "firmware_releases.status -> REVOKED (revoked_at=NOW(), revocation_reason=reason); requires status != REVOKED"
+  ],
+  "success_status": 200,
+  "success_body": {
+    "required_fields": [
+      "release_id",
+      "status"
+    ],
+    "notes": "data is the full updated FirmwareRelease object (status REVOKED)"
+  },
+  "failure_status": [
+    {
+      "status": 400,
+      "codes": [
+        "VALIDATION_ERROR"
+      ],
+      "notes": "release_id param empty; invalid body JSON; release not found; release already revoked (STATE_CONFLICT)"
+    },
+    {
+      "status": 500,
+      "codes": [
+        "AUDIT_WRITE_FAILED",
+        "INTERNAL_ERROR"
+      ],
+      "notes": "strict operator audit failure fails loudly (AUDIT_WRITE_FAILED)"
+    }
+  ],
+  "reason_codes": [],
+  "db_reads": [
+    "users: id by username",
+    "firmware_releases: COUNT (existence check on 0 rows)"
+  ],
+  "db_writes": [
+    "firmware_releases: UPDATE status='REVOKED', revoked_at=NOW(), revocation_reason=? WHERE release_id=? AND status != 'REVOKED'",
+    "operator_audit_logs: INSERT release.revoked (otasvc)",
+    "operator_audit_logs: INSERT ota.release.revoked (handler strict audit)"
+  ],
+  "external_effects": [],
+  "evidence_effects": [],
+  "chain_effects": [],
+  "idempotency": "no — second revoke returns 400 VALIDATION_ERROR (already revoked)",
+  "concurrency": "guarded UPDATE WHERE status != 'REVOKED'",
+  "audit_operation_id": "no (operator audit ota.release.revoked written by handler strict audit)",
+  "verified_by_probe": {
+    "status": 200,
+    "notes": "POST revoke ACC1-REL-002 -> 200 OK release status REVOKED (reason stored); second revoke -> 400 VALIDATION_ERROR 'already revoked (STATE_CONFLICT)'. Audit rows release.revoked + ota.release.revoked confirmed in operator_audit_logs."
+  }
+}
