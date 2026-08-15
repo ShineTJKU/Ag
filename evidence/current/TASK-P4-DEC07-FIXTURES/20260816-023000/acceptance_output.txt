@@ -1,0 +1,36 @@
+TASK-P4-DEC07-FIXTURES — integration fixture sync to DEC-07 enum (ACCEPTANCE)
+Timestamp: 2026-08-16 02:30:00 (+0800)
+Environment: real MySQL aegisdrive-rm2-mysql (127.0.0.1:33308), DB aegisdrive_rm2_test (up113 CHECK live);
+Besu stopped by external workspace (besu pkg live-node tests BLOCKED, not a regression).
+
+CONTEXT: the up113 CHECK (chk_gateway_binding_status: UNBOUND/PENDING/BOUND/FAILED/REVOKED/UNKNOWN)
+rejects legacy 'ACTIVE' on vehicle_gateway_bindings.status. 4 integration-test fixtures still
+inserted 'ACTIVE' -> on a fresh DB those tests would fail the CHECK.
+
+FIX 1 (fixtures, 4 files): binding seeds 'ACTIVE' -> 'BOUND' (DEC-07 canonical for confirmed binding):
+  - pre_cpdl_govauth09_integration_test.go  ('veh-t9'/'gw-t9' binding)
+  - digital_key_offline_reconcile_http_integration_test.go ('VEH-R'/'GW-R')
+  - ota_keygrant_wiring_integration_test.go  (fx.veh/fx.gw)
+  - authorization_wiring_dkv2x_integration_test.go (fx.veh/fx.gw)
+
+FIX 2 (production gate, governance_extra.go): the post-scan binding check still required
+  bindStatus == 'ACTIVE' -> now accepts IN ('BOUND','ACTIVE') (DEC-07 compat window). Without this,
+  AuthorizePublisher/AuthorizeVehicle returned STATE_CONFLICT 'no ACTIVE gateway binding' for a
+  fresh-DB BOUND binding. Guard test TestDec07NoGlobalActiveRewrite extended to enforce this.
+
+FIX 3 (fixture, ota_keygrant_wiring_integration_test.go): campaign seeded status 'CREATED' ->
+  'READY' (CARD-04: authorization-prep phase is READY/PAUSED; the keygrant gate filters
+  c.status IN ('READY','PAUSED')). The CREATED status is legacy/pre-DEC-04.
+
+ACCEPTANCE (real MySQL, aegisdrive_rm2_test, up113 CHECK live):
+  go test -tags=integration -count=1 ./internal/http/handlers/
+  -> ok   aegisdrive/cloud-api-go/internal/http/handlers  42.334s  exit=0
+  (full integration suite: DEC-07 fixtures + wiring tests + evidence/DK/OTA/V2X all PASS)
+  Individual confirmations:
+    TestV2XPublishWiringHTTP        PASS (BLOCKED->ALLOW->DENY destructive proof)
+    TestDKOfflineUseWiringHTTP      PASS (BLOCKED->domain DENY)
+    TestKeyGrantTypedAuthorizationHTTP PASS (BLOCKED->ALLOW->CAPABILITY_SUSPENDED DENY)
+    TestGovernanceAuthzPersisted_RealDB PASS (BOUND binding accepted by authorize gate)
+    TestReconcileOfflineDKHTTP      PASS (MatchedBatch/Disputed/NonActiveLease)
+
+RESULT: PASS — integration fixtures + governance gate now DEC-07-consistent on a fresh up113 DB.
