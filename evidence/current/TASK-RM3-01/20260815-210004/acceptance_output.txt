@@ -1,0 +1,46 @@
+=== TASK-RM3-01 acceptance run (20260815-210004) — commands run inside each app module ===
+ENV: AUDIT_HEAD=67e8ef23 BASELINE=6a991bfa branch=feature/rm2-01b-keri-go
+--- cloud-workers-go: go build ./... ---
+exit=0
+--- cloud-workers-go: go vet anchor/chain ---
+exit=0
+--- chain: TestGetCode|TestGetTransactionReceiptParsesTo ---
+=== RUN   TestGetCode
+--- PASS: TestGetCode (0.00s)
+=== RUN   TestGetTransactionReceiptParsesTo
+--- PASS: TestGetTransactionReceiptParsesTo (0.00s)
+PASS
+ok  	aegisdrive/cloud-workers-go/internal/chain	0.941s
+exit=0
+--- anchor: TestCheckAnchorFinalityGuard ---
+=== RUN   TestCheckAnchorFinalityGuard
+=== RUN   TestCheckAnchorFinalityGuard/ok
+=== RUN   TestCheckAnchorFinalityGuard/zero_address
+=== RUN   TestCheckAnchorFinalityGuard/empty_address
+=== RUN   TestCheckAnchorFinalityGuard/missing_code
+=== RUN   TestCheckAnchorFinalityGuard/empty_code
+=== RUN   TestCheckAnchorFinalityGuard/to_mismatch
+=== RUN   TestCheckAnchorFinalityGuard/case-insensitive_address
+--- PASS: TestCheckAnchorFinalityGuard (0.00s)
+    --- PASS: TestCheckAnchorFinalityGuard/ok (0.00s)
+    --- PASS: TestCheckAnchorFinalityGuard/zero_address (0.00s)
+    --- PASS: TestCheckAnchorFinalityGuard/empty_address (0.00s)
+    --- PASS: TestCheckAnchorFinalityGuard/missing_code (0.00s)
+    --- PASS: TestCheckAnchorFinalityGuard/empty_code (0.00s)
+    --- PASS: TestCheckAnchorFinalityGuard/to_mismatch (0.00s)
+    --- PASS: TestCheckAnchorFinalityGuard/case-insensitive_address (0.00s)
+PASS
+ok  	aegisdrive/cloud-workers-go/internal/anchor	0.416s
+exit=0
+--- cloud-api-go: go build ./... ---
+exit=0
+--- cloud-api-go: go vet handlers ---
+exit=0
+--- handlers: TestAnchorEvidence ---
+=== RUN   TestAnchorEvidenceFailClosed
+--- PASS: TestAnchorEvidenceFailClosed (0.00s)
+=== RUN   TestAnchorEvidenceRejectsEmptyID
+--- PASS: TestAnchorEvidenceRejectsEmptyID (0.00s)
+PASS
+ok  	aegisdrive/cloud-api-go/internal/http/handlers	1.065s
+exit=0

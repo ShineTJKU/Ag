@@ -1,0 +1,8 @@
+apps/cloud-workers-go/internal/chain/client.go
+apps/cloud-workers-go/internal/chain/client_test.go
+apps/cloud-workers-go/internal/anchor/finality_guard.go
+apps/cloud-workers-go/internal/anchor/finality_guard_test.go
+apps/cloud-workers-go/internal/anchor/worker.go
+apps/cloud-api-go/internal/http/handlers/system.go
+apps/cloud-api-go/internal/http/handlers/evidence.go
+apps/cloud-api-go/internal/http/handlers/evidence_anchor_test.go
