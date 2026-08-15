@@ -490,10 +490,26 @@ UPDATE anchor_requests SET tx_hash = ?, status = 'ANCHORING', tx_persisted_at = 
 		anchorError = "RECEIPT_FAILED"
 	} else if isReceiptSuccess(receipt.Status) {
 		if bn, ok := parseBlockNumber(receipt.BlockNumber); ok {
-			status = "ANCHORED"
-			blockNumber = bn
-			if receipt.BlockHash != "" {
-				blockHash = receipt.BlockHash
+			// BINDING CARD-01 fail-closed finality guard: ANCHORED requires
+			// contract identity + code existence + tx.to match + digest readback.
+			// TX HASH != ANCHORED (iron rule #6).
+			guardStatus, guardErr := w.evaluateAnchorFinality(ctx, receipt, batch.BatchID, batch.MerkleRoot)
+			switch {
+			case guardErr != nil:
+				// Transient chain/code-check failure: stay PENDING_RECEIPT so the
+				// reconcile poll re-evaluates; NEVER promote to ANCHORED.
+				status = "PENDING_RECEIPT"
+				anchorError = "FINALITY_GUARD_RETRYABLE"
+				w.log.Printf("anchor-worker batch_id=%s finality_guard_retryable=%v", batch.BatchID, guardErr)
+			case guardStatus != "":
+				status = "FAILED"
+				anchorError = guardStatus
+			default:
+				status = "ANCHORED"
+				blockNumber = bn
+				if receipt.BlockHash != "" {
+					blockHash = receipt.BlockHash
+				}
 			}
 		}
 	}

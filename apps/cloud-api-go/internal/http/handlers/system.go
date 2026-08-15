@@ -471,13 +471,41 @@ type txReceiptInfo struct {
 	Status      string
 }
 
+// parseToAddress validates and decodes a 20-byte contract address.
+// Returns an error for empty/invalid/zero addresses (BINDING CARD-01 fail-closed).
+func parseToAddress(addr string) ([20]byte, error) {
+	var out [20]byte
+	h := strings.TrimPrefix(strings.TrimSpace(addr), "0x")
+	if len(h) != 40 {
+		return out, fmt.Errorf("invalid contract address %q", addr)
+	}
+	b, err := hex.DecodeString(h)
+	if err != nil {
+		return out, fmt.Errorf("decode contract address: %w", err)
+	}
+	copy(out[:], b)
+	allZero := true
+	for _, x := range out {
+		if x != 0 {
+			allZero = false
+			break
+		}
+	}
+	if allZero {
+		return out, fmt.Errorf("contract address must not be zero (BINDING CARD-01)")
+	}
+	return out, nil
+}
+
 // sendBesuRawTransaction signs and sends a raw transaction to Besu.
 // It returns the transaction hash and mined receipt fields when a receipt is available.
+// BINDING CARD-01: `to` MUST be the configured contract address (never zero).
 func sendBesuRawTransaction(
 	ctx context.Context,
 	rpcURL string,
 	privateKeyHex string,
 	chainID int64,
+	to string,
 	dataHex string,
 ) (txHash string, blockNumber string, blockHash string, receiptStatus string, err error) {
 	// 1. Parse private key.
@@ -516,7 +544,12 @@ func sendBesuRawTransaction(
 	// 5. Build unsigned transaction.
 	// Use eth_gasPrice because local QBFT profiles may configure a non-zero
 	// minimum gas price even when the demo chain has no economic fee model.
-	var toAddr [20]byte
+	// BINDING CARD-01 fail-closed: tx.to MUST be the configured contract
+	// address; a zero/empty address is a hard error (no value transfer to 0x0).
+	toAddr, err := parseToAddress(to)
+	if err != nil {
+		return "", "", "", "", err
+	}
 	gasPrice := uint64(7)
 	if client, clientErr := besu.NewClient(rpcURL, chainID, privateKeyHex); clientErr == nil {
 		if gasPriceHex, gasErr := client.GetGasPrice(ctx); gasErr == nil {

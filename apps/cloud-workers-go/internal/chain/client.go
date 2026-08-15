@@ -29,6 +29,7 @@ type TxReceipt struct {
 	BlockNumber string
 	BlockHash   string
 	Status      string
+	To          string // recipient address (tx.to); used by the CARD-01 finality guard
 }
 
 type rpcRequest struct {
@@ -118,7 +119,27 @@ func (c *Client) GetTransactionReceipt(ctx context.Context, txHash string) (*TxR
 	if value, ok := receiptMap["status"].(string); ok {
 		receipt.Status = value
 	}
+	if value, ok := receiptMap["to"].(string); ok {
+		receipt.To = value
+	}
 	return receipt, nil
+}
+
+// GetCode returns the deployed bytecode at the given address via eth_getCode
+// ("latest"). Returns "0x" when the address has no code (contract not deployed).
+func (c *Client) GetCode(ctx context.Context, address string) (string, error) {
+	result, err := c.call(ctx, "eth_getCode", address, "latest")
+	if err != nil {
+		return "", err
+	}
+	if len(result) == 0 || string(result) == "null" {
+		return "0x", nil
+	}
+	var code string
+	if err := json.Unmarshal(result, &code); err != nil {
+		return "", fmt.Errorf("unmarshal eth_getCode: %w", err)
+	}
+	return code, nil
 }
 
 func (c *Client) GetBlockNumber(ctx context.Context) (uint64, error) {

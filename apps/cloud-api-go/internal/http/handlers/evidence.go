@@ -245,6 +245,12 @@ func (h *Handlers) VerifyEvidenceChain(w http.ResponseWriter, r *http.Request) {
 // DEPRECATED: Async worker-based anchoring via evidence-worker + anchor-worker is the preferred path.
 // This synchronous handler exists for backward compatibility.
 // Single-event anchoring should migrate to batch-based worker anchoring.
+// AnchorEvidence is DEPRECATED and FAIL-CLOSED per the BINDING matrix §3.6 /
+// CARD-01 (owner adjudication 2026-08-15): the anchor worker is the ONLY
+// canonical writer of ANCHORED state. This legacy synchronous path previously
+// sent raw transactions to the zero address (EV-02) and wrote anchor state
+// directly; it must not. It now rejects with a clear deprecation error; batch
+// anchoring via the evidence-worker + anchor-worker pipeline is the only path.
 func (h *Handlers) AnchorEvidence(w http.ResponseWriter, r *http.Request) {
 	var payload struct {
 		EvidenceID string `json:"evidence_id"`
@@ -259,132 +265,8 @@ func (h *Handlers) AnchorEvidence(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Verify evidence exists.
-	ev, err := h.EvidenceService.GetEvent(r.Context(), h.DB, payload.EvidenceID)
-	if err != nil {
-		response.Error(w, r, http.StatusNotFound, "NOT_FOUND", "evidence not found: "+err.Error())
-		return
-	}
-
-	// Convert ChainID from string to int64.
-	var chainIDInt int64
-	if _, parseErr := fmt.Sscanf(h.Config.ChainID, "%d", &chainIDInt); parseErr != nil {
-		chainIDInt = 0
-	}
-
-	// Send real transaction to Besu chain.
-	txHashStr, blockNumberStr, blockHashStr, receiptStatus, rpcErr := sendBesuRawTransaction(
-		r.Context(),
-		h.Config.BesuRPCURL,
-		h.Config.AnchorSignerPrivateKey,
-		chainIDInt,
-		ev.CurrentHash,
-	)
-
-	if rpcErr != nil {
-		errMsg := rpcErr.Error()
-		// Write chain_anchor with error.
-		_, err = h.DB.ExecContext(r.Context(), `
-			INSERT INTO chain_anchors
-				(anchor_type, subject_id, chain_mode, chain_id, anchor_status, request_payload_hash, error_message, created_at)
-			VALUES (?, ?, ?, ?, ?, ?, ?, NOW())
-		`, "evidence", payload.EvidenceID, h.Config.ChainMode, chainIDInt, "error", ev.CurrentHash, &errMsg)
-		if err != nil {
-			response.Error(w, r, http.StatusInternalServerError, "INTERNAL_ERROR", "failed to write chain anchor: "+err.Error())
-			return
-		}
-
-		// Write evidence_anchor with error status.
-		_, err = h.DB.ExecContext(r.Context(), `
-			INSERT INTO evidence_anchors (event_id, batch_id, anchor_status, failure_reason, created_at)
-			VALUES (?, ?, ?, ?, NOW())
-		`, payload.EvidenceID, payload.EvidenceID, "error", &errMsg)
-		if err != nil {
-			response.Error(w, r, http.StatusInternalServerError, "INTERNAL_ERROR", "failed to write evidence anchor: "+err.Error())
-			return
-		}
-
-		_, _ = h.DB.ExecContext(r.Context(), `
-			UPDATE evidence_events
-			SET anchor_status = 'CHAIN_UNAVAILABLE'
-			WHERE evidence_id = ?
-		`, payload.EvidenceID)
-
-		response.Error(w, r, http.StatusServiceUnavailable, "CHAIN_UNAVAILABLE", "failed to submit evidence anchor: "+rpcErr.Error())
-		return
-	}
-
-	// Transaction sent successfully. Record anchor with real tx_hash.
-	txHash := &txHashStr
-	var blockNumVal *int64
-	var blockHashVal *string
-	if blockNumberStr != "" {
-		bn, parseErr := parseInt64FromHex(blockNumberStr)
-		if parseErr == nil {
-			blockNumVal = &bn
-		}
-	}
-	if blockHashStr != "" {
-		blockHashVal = &blockHashStr
-	}
-
-	anchorStatus := "PENDING_RECEIPT"
-	if receiptStatus == "0x0" {
-		anchorStatus = "FAILED"
-	} else if blockNumVal != nil {
-		anchorStatus = "ANCHORED"
-	}
-
-	_, err = h.DB.ExecContext(r.Context(), `
-		INSERT INTO evidence_anchors
-			(event_id, batch_id, anchor_status, tx_hash, block_number, block_hash, created_at)
-		VALUES (?, ?, ?, ?, ?, ?, NOW())
-	`, payload.EvidenceID, payload.EvidenceID, anchorStatus, txHash, blockNumVal, blockHashVal)
-	if err != nil {
-		response.Error(w, r, http.StatusInternalServerError, "INTERNAL_ERROR", "failed to write evidence anchor: "+err.Error())
-		return
-	}
-
-	_, err = h.DB.ExecContext(r.Context(), `
-		INSERT INTO chain_anchors
-			(anchor_type, subject_id, chain_mode, chain_id, anchor_status, request_payload_hash, tx_hash, block_number, block_hash, created_at)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())
-	`, "evidence", payload.EvidenceID, h.Config.ChainMode, chainIDInt, anchorStatus, ev.CurrentHash, txHash, blockNumVal, blockHashVal)
-	if err != nil {
-		response.Error(w, r, http.StatusInternalServerError, "INTERNAL_ERROR", "failed to write chain anchor: "+err.Error())
-		return
-	}
-
-	// Update evidence_events with the real transaction status.
-	_, err = h.DB.ExecContext(r.Context(), `
-		UPDATE evidence_events
-		SET anchor_status = ?, tx_hash = ?, block_number = ?, block_hash = ?
-		WHERE evidence_id = ?
-	`, anchorStatus, txHash, blockNumVal, blockHashVal, payload.EvidenceID)
-	if err != nil {
-		response.Error(w, r, http.StatusInternalServerError, "INTERNAL_ERROR", "failed to update evidence event anchor status: "+err.Error())
-		return
-	}
-
-	// Audit log for evidence anchoring.
-	blockNumberLabel := "pending"
-	if blockNumVal != nil {
-		blockNumberLabel = fmt.Sprintf("%d", *blockNumVal)
-	}
-	h.DB.ExecContext(r.Context(), `
-		INSERT INTO operator_audit_logs (release_id, action, actor_id, details, entity_type, entity_id, created_at)
-		VALUES (?, 'evidence.anchor', 0, ?, 'evidence', ?, NOW())
-	`, "", fmt.Sprintf("Evidence anchor %s status=%s tx=%s block=%s", payload.EvidenceID, anchorStatus, *txHash, blockNumberLabel), payload.EvidenceID)
-
-	response.Success(w, r, map[string]interface{}{
-		"evidence_id":    payload.EvidenceID,
-		"anchor_status":  anchorStatus,
-		"chain_mode":     h.Config.ChainMode,
-		"tx_hash":        txHash,
-		"block_number":   blockNumVal,
-		"block_hash":     blockHashVal,
-		"receipt_status": receiptStatus,
-	})
+	response.Error(w, r, http.StatusGone, "ANCHORING_MOVED_TO_WORKER",
+		"sync evidence anchoring is disabled: use worker-based batch anchoring (BINDING matrix CARD-01)")
 }
 
 // redactSecret removes or masks sensitive fields from log output.
