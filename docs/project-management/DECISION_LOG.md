@@ -1,6 +1,6 @@
 # AegisDrive Decision Log
 
-Last updated: 2026-08-09
+Last updated: 2026-08-15
 
 Use this file for decisions that affect release scope, architecture, repository
 organization, or project reporting.
@@ -17,3 +17,4 @@ organization, or project reporting.
 | D-008 | 2026-08-06 | Put task packages in `tasks/` and acceptance evidence in `evidence/` at the repository root. | Closed task packages and replayable evidence are the unit of agent work. | See `tasks/README.md` and `docs/governance/policies/acceptance-evidence.md`. |
 | D-009 | 2026-08-09 | Manage the proposed AegisTrust Gateway V2 as a separate controlled subproject. | The proposed Gateway changes public protocols, data, topology, dependencies, security boundaries, and AAOS presentation. | `docs/project-management/gateway-v2/` is the planning view; CR-004 remains the authorization boundary and TASK-013..020 remain BLOCKED until approved. |
 | D-010 | 2026-08-09 | Authorize CR-004 and release Gateway V2 work sequentially. | Product Owner delegated planning and authorization; sequential release preserves evidence gates and prevents approval from being confused with implementation. | GW-AUTH-20260809-001 ratifies TASK-013..020 scope; only TASK-013 is released after base commit freeze. |
+| D-011 | 2026-08-15 | Lock KERI-Besu dual-finality PROPOSED baseline (CR-008/ADR-012); KB-01..KB-10 gated by independent pre-audit | Current KERI and Besu trust chains never converge at control-state activation; witness network not distributed; checkpoint bridge has no production caller | Round-1 governance freeze; implementation may not start before pre-audit PASS. |

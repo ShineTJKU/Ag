@@ -1,6 +1,6 @@
 # Change Request 注册表
 
-Last updated: 2026-08-10
+Last updated: 2026-08-15
 
 所有影响公共边界的变更必须在此注册。编号规则：`CR-XXX`，按创建顺序递增。
 
@@ -27,6 +27,7 @@ DRAFTED → SUBMITTED → AUTHORIZED → IMPLEMENTED → VERIFIED → CLOSED
 | CR-005 | AegisDrive Automotive Shell（AAOS Level 2.5） | AAOS Home / VHAL / 车辆状态 / 系统事件 | AUTHORIZED | TASK-038..041（逐级释放） | 2026-08-10 授权；TASK-038 首发 |
 | CR-006 | AegisDrive OEM HMI 壳层与应用一体化 | CarSystemUI / Car UI / AAOS Product Image / 系统应用 | AUTHORIZED | TASK-043..048（逐级释放） | `ff4e414`；TASK-043 已授权，实现未开始 |
 | CR-007 | AegisDrive OpenVehicleBench 生产适配器（OVB Production Adapter） | vehicle-simulator / vehicle signal / UDS diagnostic / OVB 集成 | AUTHORIZED | G2-M13（单任务） | 见 `CR-007-ovb-production-adapter.md`；证据 `evidence/current/CR007-OVB-PRODUCTION-ADAPTER/` |
+| CR-008 | AegisDrive KERI-Besu 双最终性控制平面 | 控制状态治理 / 授权边界 / 链上状态机 | AUTHORIZED | KB-00（KB-01..KB-10 逐包释放） | docs/keri-besu/ + docs/audit/AUDIT_KERI_WITNESS_LEDGER.md |
 
 ## 历史变更回溯登记（2026-08-06）
 
