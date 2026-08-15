@@ -39,6 +39,7 @@ status:         CANONICAL | RESERVED | LEGACY_PROVENANCE | FORWARD_RECONCILIATIO
 | 区间 | 事实 | 证据 |
 |---|---|---|
 | 56-59 | 各 WP 注释声明"reserved for later WP"（WP1-5 编号规则） | migrations.go:2277-2278,2304,2385-2386,2457-2458,2561,2651 |
+| 57 | `trust_event`（单数）死表（CARD-13 DEPRECATION）：无生产写者，不得双轨；活表 = `trust_events`（up42），写者 = trusteventsvc.Post | migrations.go:2395；handlers/p305_guard_test.go（2026-08-15，TASK-P3-05） |
 | 60-62 | **governance-reserved（do not occupy）**，8 处注释 + :4471 禁复用 | migrations.go（同上 + 2784,2845,4471） |
 | 63 | 从未创建、从未占用 | 全 ref 无 up63 |
 
