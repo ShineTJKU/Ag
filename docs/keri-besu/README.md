@@ -53,7 +53,7 @@ KB-00 时点为 **PROPOSED**（NOT IMPLEMENTED）。实现已按 CR-008 AUTHORIZ
 | KB-07 | **CONDITIONAL（实景 seal 证据需独立重放确认）** | `76b102fb` + evidence/KB-07 |
 | KB-08 | **CONDITIONAL PASS CLAIM（原始 evidence 供终审重放）** | `4bef3aef` + evidence/KB-08 |
 | KB-09 | **PARTIAL / NOT ACCEPTED（V-FD-01 = FAIL，E5 = NOT ACHIEVED）** | `10c67e54` + evidence/KB-09（已降级） |
-| KB-10 | **整改中（终审 FAIL；正式切链 + E3/E4 + 治理对齐后复审）** | `ede7d559`/`405fadfc` + evidence/KB-10 |
+| KB-10 | **整改完成（PRODUCTION_WIRED+RUNTIME_VERIFIED = ACHIEVED，E3/E4 PASS）；终审第二轮 PENDING** | `ede7d559`/`405fadfc` + 整改 `1d642311`/`835db75c` + evidence/KB-10 |
 
 依赖链（AD-KB-PLAN-001 §1）：`00 → 01 → 02 → 03 → 04 → 05 → 06 → 07 → 08 → 09 → 10`。
 
@@ -72,3 +72,4 @@ PROPOSED，实际执行状态以 evidence/current/KERI-BESU/ 为准）。
 3. 任何「已实现」表述必须引用 dated 代码/证据事实；TARGET 内容一律不得写成
    IMPLEMENTED；未过终审 Gate 的能力（PRODUCTION_WIRED / 多 failure-domain /
    程序 FINAL PASS）一律不得提前宣称。
+
