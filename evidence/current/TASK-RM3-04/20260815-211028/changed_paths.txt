@@ -1,0 +1,2 @@
+apps/cloud-api-go/internal/http/handlers/console.go
+apps/cloud-api-go/internal/http/handlers/console_identity_test.go

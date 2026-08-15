@@ -1,0 +1,20 @@
+=== TASK-RM3-04 acceptance run (20260815-211028) ===
+ENV: AUDIT_HEAD=67e8ef23 BASE=6a991bfa(+RM3-01/02/03) branch=feature/rm2-01b-keri-go
+--- cloud-api-go: go build ./... ---
+exit=0
+--- vet handlers ---
+exit=0
+--- console identity test ---
+=== RUN   TestBuildControlStateProjection
+=== RUN   TestBuildControlStateProjection/current
+=== RUN   TestBuildControlStateProjection/stale
+=== RUN   TestBuildControlStateProjection/unknown
+--- PASS: TestBuildControlStateProjection (0.01s)
+    --- PASS: TestBuildControlStateProjection/current (0.01s)
+    --- PASS: TestBuildControlStateProjection/stale (0.00s)
+    --- PASS: TestBuildControlStateProjection/unknown (0.00s)
+PASS
+ok  	aegisdrive/cloud-api-go/internal/http/handlers	0.852s
+exit=0
+--- residual scan ---
+legacy_label_present=False  derived_identity_present=True
