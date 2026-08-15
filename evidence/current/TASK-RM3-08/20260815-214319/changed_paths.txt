@@ -1,0 +1,6 @@
+apps/cloud-api-go/internal/application/bizresult/bizresult.go
+apps/cloud-api-go/internal/application/bizresult/bizresult_test.go
+apps/cloud-api-go/internal/application/v2xopssvc/service.go
+apps/cloud-api-go/internal/application/otasvc/service.go
+apps/cloud-api-go/internal/http/handlers/governance.go
+apps/cloud-api-go/internal/http/handlers/card15_guard_test.go

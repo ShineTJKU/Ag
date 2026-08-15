@@ -1,0 +1,21 @@
+=== TASK-RM3-08 acceptance run (20260815-214319) ===
+ENV: branch=feature/backend-runtime-convergence-v1
+--- go build ./... ---
+exit=0
+--- go vet ---
+exit=0
+--- bizresult tests ---
+=== RUN   TestCard15ResultModel
+--- PASS: TestCard15ResultModel (0.00s)
+PASS
+ok  	aegisdrive/cloud-api-go/internal/application/bizresult	0.354s
+exit=0
+--- v2xopssvc tests ---
+ok  	aegisdrive/cloud-api-go/internal/application/v2xopssvc	0.394s
+exit=0
+--- card15 guard test ---
+=== RUN   TestCard15NoSwallowedRowsAffected
+--- PASS: TestCard15NoSwallowedRowsAffected (0.00s)
+PASS
+ok  	aegisdrive/cloud-api-go/internal/http/handlers	0.766s
+exit=0
