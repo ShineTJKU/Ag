@@ -6,6 +6,7 @@ require (
 	aegisdrive/protocol v0.0.0
 	aegisdrive/authorityprotocol v0.0.0
 	aegisdrive/canonical v0.0.0
+	aegisdrive/trustevents v0.0.0
 	github.com/go-chi/chi/v5 v5.2.1
 	github.com/go-sql-driver/mysql v1.9.2
 	github.com/golang-jwt/jwt/v5 v5.2.2
@@ -36,4 +37,6 @@ replace aegisdrive/protocol => ../../packages/protocol
 replace aegisdrive/canonical => ../../packages/canonical
 
 replace aegisdrive/authorityprotocol => ../../packages/authorityprotocol
+
+replace aegisdrive/trustevents => ../../packages/trustevents
 

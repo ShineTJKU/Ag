@@ -67,6 +67,8 @@ func (e *EvidenceRecord) eventHashParts() [][]byte {
 
 // EventHash computes the §43.1 event hash. Fail-closed: a record missing the
 // mandatory identity fields yields an error rather than a partial digest.
+// NAMESPACE (docs/protocols/EVENT_HASH_NAMESPACE.md): **EvidenceRecordHashV1** —
+// distinct from EvidenceEventHashV1 (evidence_events 7-field formula).
 func (e *EvidenceRecord) EventHash() (string, error) {
 	if e == nil {
 		return "", ErrNilEvidence
@@ -75,6 +77,13 @@ func (e *EvidenceRecord) EventHash() (string, error) {
 		return "", ErrIncompleteEvidence
 	}
 	return h256Hex("AEGIS:EVIDENCE:v2", e.eventHashParts()...), nil
+}
+
+// EvidenceRecordHashV1 is the namespaced canonical entry point for the §43.1
+// AEGIS:EVIDENCE:v2 formula (docs/protocols/EVENT_HASH_NAMESPACE.md).
+// Identical to EventHash — the algorithm is unchanged.
+func (e *EvidenceRecord) EvidenceRecordHashV1() (string, error) {
+	return e.EventHash()
 }
 
 // AppendToChain links this record to the supplied previous event hash and

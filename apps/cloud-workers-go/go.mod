@@ -5,17 +5,19 @@ go 1.24
 require github.com/go-sql-driver/mysql v1.9.2
 
 require (
-	aegisdrive/protocol v0.0.0
 	aegisdrive/canonical v0.0.0
 	aegisdrive/evidencev29 v0.0.0-00010101000000-000000000000
 	aegisdrive/otaupgrade v0.0.0-00010101000000-000000000000
+	aegisdrive/protocol v0.0.0
 	aegisdrive/trust v0.0.0
+	aegisdrive/trustevents v0.0.0
 	github.com/zeebo/blake3 v0.2.4
 	golang.org/x/crypto v0.37.0
 )
 
 require (
 	filippo.io/edwards25519 v1.1.0 // indirect
+	github.com/google/uuid v1.6.0 // indirect
 	github.com/klauspost/cpuid/v2 v2.0.12 // indirect
 	golang.org/x/sys v0.32.0 // indirect
 )
@@ -34,6 +36,8 @@ replace aegisdrive/otaupgrade => ../../packages/otaupgrade
 
 replace aegisdrive/trust => ../../packages/trust
 
-replace aegisdrive/protocol => ../../packages/protocol
-replace aegisdrive/canonical => ../../packages/canonical
+replace aegisdrive/trustevents => ../../packages/trustevents
 
+replace aegisdrive/protocol => ../../packages/protocol
+
+replace aegisdrive/canonical => ../../packages/canonical

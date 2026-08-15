@@ -1,15 +1,22 @@
 # aegisdrive/canonical v0.0.0 => ../../packages/canonical
 ## explicit; go 1.24
 aegisdrive/canonical
+aegisdrive/canonical/operationstate
 # aegisdrive/evidencev29 v0.0.0-00010101000000-000000000000 => ../../packages/evidencev29
 ## explicit; go 1.24
 aegisdrive/evidencev29
 # aegisdrive/otaupgrade v0.0.0-00010101000000-000000000000 => ../../packages/otaupgrade
 ## explicit; go 1.24
 aegisdrive/otaupgrade
+# aegisdrive/protocol v0.0.0 => ../../packages/protocol
+## explicit; go 1.24
+aegisdrive/protocol
 # aegisdrive/trust v0.0.0 => ../../packages/trust
 ## explicit; go 1.24
 aegisdrive/trust
+# aegisdrive/trustevents v0.0.0 => ../../packages/trustevents
+## explicit; go 1.24
+aegisdrive/trustevents
 # filippo.io/edwards25519 v1.1.0
 ## explicit; go 1.20
 filippo.io/edwards25519
@@ -17,6 +24,24 @@ filippo.io/edwards25519/field
 # github.com/go-sql-driver/mysql v1.9.2
 ## explicit; go 1.21.0
 github.com/go-sql-driver/mysql
+# github.com/google/uuid v1.6.0
+## explicit
+github.com/google/uuid
+# github.com/klauspost/cpuid/v2 v2.0.12
+## explicit; go 1.15
+github.com/klauspost/cpuid/v2
+# github.com/zeebo/blake3 v0.2.4
+## explicit; go 1.18
+github.com/zeebo/blake3
+github.com/zeebo/blake3/internal/alg
+github.com/zeebo/blake3/internal/alg/compress
+github.com/zeebo/blake3/internal/alg/compress/compress_pure
+github.com/zeebo/blake3/internal/alg/compress/compress_sse41
+github.com/zeebo/blake3/internal/alg/hash
+github.com/zeebo/blake3/internal/alg/hash/hash_avx2
+github.com/zeebo/blake3/internal/alg/hash/hash_pure
+github.com/zeebo/blake3/internal/consts
+github.com/zeebo/blake3/internal/utils
 # golang.org/x/crypto v0.37.0
 ## explicit; go 1.23.0
 golang.org/x/crypto/sha3
@@ -26,4 +51,6 @@ golang.org/x/sys/cpu
 # aegisdrive/evidencev29 => ../../packages/evidencev29
 # aegisdrive/otaupgrade => ../../packages/otaupgrade
 # aegisdrive/trust => ../../packages/trust
+# aegisdrive/trustevents => ../../packages/trustevents
+# aegisdrive/protocol => ../../packages/protocol
 # aegisdrive/canonical => ../../packages/canonical

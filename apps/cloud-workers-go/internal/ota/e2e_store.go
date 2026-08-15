@@ -30,6 +30,8 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+
+	"aegisdrive/trustevents"
 )
 
 func hexID(parts ...string) string {
@@ -120,7 +122,9 @@ func (p *e2ePersistence) persistSettlementVerdict(ctx context.Context, verificat
 }
 
 // trustEvent is the "next-version" trust feedback carrier (V2.9.2 §99). It is a
-// versioned TrustEvent, NOT a bare score decrement.
+// versioned TrustEvent, NOT a bare score decrement. CARD-19: the actual
+// trust_events write goes through the shared single semantic writer
+// (packages/trustevents Post); this struct is the worker-side carrier.
 type trustEvent struct {
 	TrustEventID  string
 	SubjectID     string
@@ -136,23 +140,32 @@ type trustEvent struct {
 	EvidenceID    string
 }
 
-// persistTrustEvent writes a versioned TrustEvent to trust_events (up42).
+// persistTrustEvent writes a versioned TrustEvent to trust_events (up42) via
+// the SHARED single semantic writer (CARD-13 + CARD-19: packages/trustevents
+// Post is the only INSERT owner; no dual-track). The deterministic
+// TrustEventID (hexID("trust", operationID)) makes replay idempotent through
+// the shared writer's ON DUPLICATE KEY UPDATE.
 func (p *e2ePersistence) persistTrustEvent(ctx context.Context, e trustEvent) error {
 	if p == nil || p.db == nil {
 		return errors.New("ota-e2e: no db for trust feedback (fail-closed)")
 	}
-	_, err := p.db.ExecContext(ctx,
-		`INSERT INTO trust_events
-		   (trust_event_id, subject_id, vehicle_id, gateway_id, domain, event_type,
-		    reason_code, score_before, score_after, service_status_before, service_status_after, evidence_id)
-		 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-		 ON DUPLICATE KEY UPDATE score_after = VALUES(score_after),
-		    service_status_after = VALUES(service_status_after), evidence_id = VALUES(evidence_id)`,
-		e.TrustEventID, e.SubjectID, e.VehicleID, e.GatewayID, e.Domain, e.EventType,
-		e.ReasonCode, e.ScoreBefore, e.ScoreAfter, e.ServiceBefore, e.ServiceAfter, e.EvidenceID,
-	)
-	if err != nil {
-		return fmt.Errorf("ota-e2e: persist trust_events: %w", err)
+	scoreBefore, scoreAfter := e.ScoreBefore, e.ScoreAfter
+	terr := trustevents.Post(ctx, p.db, trustevents.TrustEvent{
+		TrustEventID:        e.TrustEventID,
+		SubjectID:           e.SubjectID,
+		VehicleID:           e.VehicleID,
+		GatewayID:           e.GatewayID,
+		Domain:              e.Domain,
+		EventType:           e.EventType,
+		ReasonCode:          e.ReasonCode,
+		ScoreBefore:         &scoreBefore,
+		ScoreAfter:          &scoreAfter,
+		ServiceStatusBefore: e.ServiceBefore,
+		ServiceStatusAfter:  e.ServiceAfter,
+		EvidenceID:          e.EvidenceID,
+	})
+	if terr != nil {
+		return fmt.Errorf("ota-e2e: persist trust_events via shared writer: %w", terr)
 	}
 	return nil
 }
