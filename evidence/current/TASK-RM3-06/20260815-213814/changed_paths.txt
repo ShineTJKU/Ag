@@ -1,0 +1,10 @@
+apps/cloud-api-go/internal/application/otacampaignsvc/service.go
+apps/cloud-api-go/internal/application/otacampaignsvc/service_test.go
+apps/cloud-api-go/internal/http/handlers/ota_extra.go
+apps/cloud-api-go/internal/application/keygrantsvc/service.go
+apps/cloud-api-go/internal/application/keygrantsvc/service_p1_test.go
+apps/cloud-api-go/internal/application/keygrantsvc/service_aud_legacy_exit_test.go
+apps/cloud-api-go/internal/infrastructure/migrations/up112.go
+apps/cloud-api-go/internal/infrastructure/migrations/migrations.go
+apps/cloud-api-go/internal/infrastructure/migrations/up112_guard_test.go
+docs/migration/MIGRATION_REGISTRY.md

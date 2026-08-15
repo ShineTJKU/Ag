@@ -1,0 +1,52 @@
+=== TASK-RM3-06 acceptance run (20260815-213814) ===
+ENV: branch=feature/backend-runtime-convergence-v1
+--- go build ./... ---
+exit=0
+--- go vet ---
+exit=0
+--- otacampaignsvc tests ---
+=== RUN   TestValidateTransition
+=== RUN   TestValidateTransition/draft_publish
+=== RUN   TestValidateTransition/ready_start_granted
+=== RUN   TestValidateTransition/ready_start_not_granted
+=== RUN   TestValidateTransition/ready_start_denied
+=== RUN   TestValidateTransition/running_pause
+=== RUN   TestValidateTransition/paused_resume
+=== RUN   TestValidateTransition/running_complete
+=== RUN   TestValidateTransition/running_fail
+=== RUN   TestValidateTransition/ready_cancel
+=== RUN   TestValidateTransition/no_start_from_draft
+=== RUN   TestValidateTransition/no_publish_from_running
+=== RUN   TestValidateTransition/terminal_has_no_transitions
+--- PASS: TestValidateTransition (0.00s)
+    --- PASS: TestValidateTransition/draft_publish (0.00s)
+    --- PASS: TestValidateTransition/ready_start_granted (0.00s)
+    --- PASS: TestValidateTransition/ready_start_not_granted (0.00s)
+    --- PASS: TestValidateTransition/ready_start_denied (0.00s)
+    --- PASS: TestValidateTransition/running_pause (0.00s)
+    --- PASS: TestValidateTransition/paused_resume (0.00s)
+    --- PASS: TestValidateTransition/running_complete (0.00s)
+    --- PASS: TestValidateTransition/running_fail (0.00s)
+    --- PASS: TestValidateTransition/ready_cancel (0.00s)
+    --- PASS: TestValidateTransition/no_start_from_draft (0.00s)
+    --- PASS: TestValidateTransition/no_publish_from_running (0.00s)
+    --- PASS: TestValidateTransition/terminal_has_no_transitions (0.00s)
+=== RUN   TestNoCanonicalStarted
+--- PASS: TestNoCanonicalStarted (0.00s)
+PASS
+ok  	aegisdrive/cloud-api-go/internal/application/otacampaignsvc	0.324s
+exit=0
+--- up112 tests ---
+=== RUN   TestUp112Registered
+--- PASS: TestUp112Registered (0.00s)
+=== RUN   TestUp112ContextBasedMapping
+--- PASS: TestUp112ContextBasedMapping (0.00s)
+PASS
+ok  	aegisdrive/cloud-api-go/internal/infrastructure/migrations	0.304s
+exit=0
+--- keygrantsvc tests ---
+ok  	aegisdrive/cloud-api-go/internal/application/keygrantsvc	0.323s
+exit=0
+--- residual legacy status scan ---
+600: //  5. Sets campaign status to STARTED, or STARTED_WITH_ERRORS if any
+721: 	//    STARTED; STARTED_WITH_ERRORS is gone.
