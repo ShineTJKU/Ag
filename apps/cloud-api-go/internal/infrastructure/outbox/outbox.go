@@ -673,7 +673,7 @@ func (w *Worker) writebackBusinessState(ctx context.Context, e Entry, newStatus 
 			w.db.ExecContext(ctx, `
 				UPDATE vehicle_gateway_bindings
 				SET status = 'REVOKED', updated_at = NOW()
-				WHERE gateway_id = ? AND status = 'ACTIVE'
+				WHERE gateway_id = ? AND status IN ('BOUND','ACTIVE')
 			`, e.SubjectID)
 		}
 	}

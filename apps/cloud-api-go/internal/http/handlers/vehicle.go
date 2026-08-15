@@ -491,17 +491,20 @@ func (h *Handlers) EnrollGateway(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// Check chain contract availability before proceeding.
-	// Per runtime_status_contract.md: enrollment sets binding to PENDING_RECEIPT
-	// (waiting for on-chain tx receipt + block_number). Only the anchor worker
-	// may transition to ACTIVE after writing back tx_hash + block_number.
+	// Per runtime_status_contract.md + OWNER DEC-07: enrollment sets binding to
+	// PENDING (the GatewayBindingState namespace no longer writes the legacy
+	// PENDING_RECEIPT — up113 froze the enum to
+	// UNBOUND/PENDING/BOUND/FAILED/REVOKED/UNKNOWN and the CHECK rejects
+	// legacy values). Only the anchor/outbox worker may transition to BOUND
+	// after a real on-chain receipt with tx_hash + block_number.
 	var bindingStatus string
-	bindingStatus = "PENDING_RECEIPT"
+	bindingStatus = "PENDING"
 	var bindTxHash *string
 	var bindBlockNumber *int64
 
 	var outboxID int64
 	if h.ChainRegistry == nil {
-		bindingStatus = "CHAIN_UNAVAILABLE"
+		bindingStatus = "UNKNOWN"
 	} else {
 		// Async chain registration via the outbox worker. The worker re-checks
 		// contract availability and FAILS CLOSED when the chain is unusable.
@@ -527,14 +530,14 @@ func (h *Handlers) EnrollGateway(w http.ResponseWriter, r *http.Request) {
 		outboxID, enqueueErr = outbox.NewWriter(h.DB).EnqueueWithPayloadTx(r.Context(), tx, outbox.SubjectGatewayIdentity, payload.GatewayID, payloadHash, string(payloadJSON))
 		if enqueueErr != nil {
 			// Non-fatal: enrollment continues, outbox retry will pick it up.
-			bindingStatus = "PENDING_RECEIPT"
+			bindingStatus = "PENDING"
 		} else {
-			bindingStatus = "PENDING_RECEIPT"
+			bindingStatus = "PENDING"
 		}
 	}
 
-	// ACTIVE is ONLY reached through the outbox writeback path after a real
-	// chain receipt. Enrollment itself never sets ACTIVE and never fabricates
+	// BOUND is ONLY reached through the outbox writeback path after a real
+	// chain receipt. Enrollment itself never sets BOUND and never fabricates
 	// a tx hash.
 
 	if _, err := tx.ExecContext(r.Context(), `
@@ -771,7 +774,7 @@ func (h *Handlers) GetGatewayProfile(w http.ResponseWriter, r *http.Request) {
 	var bindTxHash sql.NullString
 	var bindBlockNumber sql.NullInt64
 	err = h.DB.QueryRowContext(r.Context(), `
-		SELECT COALESCE(status, 'WAITING_GATEWAY'), bind_tx_hash, bind_block_number
+		SELECT COALESCE(status, 'UNBOUND'), bind_tx_hash, bind_block_number
 		FROM vehicle_gateway_bindings
 		WHERE gateway_id = ?
 		ORDER BY updated_at DESC, bound_at DESC LIMIT 1
@@ -781,7 +784,7 @@ func (h *Handlers) GetGatewayProfile(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err == sql.ErrNoRows {
-		bindingStatus = "WAITING_GATEWAY"
+		bindingStatus = "UNBOUND"
 	}
 	if gatewayStatus == "REVOKED" || gatewayStatus == "revoked" {
 		bindingStatus = "REVOKED"

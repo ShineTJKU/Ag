@@ -224,7 +224,7 @@ func (h *Handlers) ListAuthorizations(w http.ResponseWriter, r *http.Request) {
 
 	// Vehicle-gateway bindings
 	bRows, err := h.DB.QueryContext(r.Context(), `
-		SELECT id, vehicle_id, gateway_id, COALESCE(status, 'WAITING_GATEWAY'), created_at
+		SELECT id, vehicle_id, gateway_id, COALESCE(status, 'UNBOUND'), created_at
 		FROM vehicle_gateway_bindings ORDER BY created_at DESC
 	`)
 	if err == nil {
