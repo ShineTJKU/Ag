@@ -36,10 +36,12 @@ KB-00 时点为 **PROPOSED**（NOT IMPLEMENTED）。实现已按 CR-008 AUTHORIZ
 
 ## 当前状态（CURRENT STATUS）
 
-> 2026-08-15 FINAL INDEPENDENT REVIEW = **FAIL — REMEDIATION REQUIRED**
-> （核心双最终性架构 ACCEPTABLE / 主体实现已存在；KB-09 降级、生产未正式切链、
-> 治理对齐整改中）。详细依据与整改计划见 `05_AEGISDRIVE_KERI_BESU_COMPLETION_REPORT.md`
-> 与 `evidence/current/KERI-BESU-FINAL/FINAL-REPORT.md`。
+> 2026-08-15 FINAL INDEPENDENT REVIEW = FAIL — REMEDIATION REQUIRED（round-1），
+> **round-1/2 整改完成**：KB-09 降级 PARTIAL / NOT ACCEPTED、PRODUCTION_WIRED +
+> RUNTIME_VERIFIED = ACHIEVED（E3/E4 PASS）、治理对齐；**终审第二轮 PENDING**。
+> 统一状态与依据见 `05_AEGISDRIVE_KERI_BESU_COMPLETION_REPORT.md`（v1.4）与
+> `evidence/current/KERI-BESU-FINAL/`（FINAL-REPORT / FINAL-REVIEW-RESUBMISSION /
+> EVIDENCE-INDEX / SEC-01..12-matrix）。
 
 | 工作包 | 当前状态（2026-08-15 整改后） | 冻结/依据 |
 |--------|------------------------------|-----------|
@@ -72,4 +74,5 @@ PROPOSED，实际执行状态以 evidence/current/KERI-BESU/ 为准）。
 3. 任何「已实现」表述必须引用 dated 代码/证据事实；TARGET 内容一律不得写成
    IMPLEMENTED；未过终审 Gate 的能力（PRODUCTION_WIRED / 多 failure-domain /
    程序 FINAL PASS）一律不得提前宣称。
+
 
