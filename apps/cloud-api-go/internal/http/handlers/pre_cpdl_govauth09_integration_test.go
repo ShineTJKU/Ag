@@ -57,7 +57,7 @@ func TestGovernanceAuthzPersisted_RealDB(t *testing.T) {
 	if _, err := db.Exec("INSERT INTO vehicles (vehicle_id, vin, model, status) VALUES ('veh-t9', 'VIN-T9', 'T9', 'ACTIVE')"); err != nil {
 		t.Fatalf("seed vehicle: %v", err)
 	}
-	if _, err := db.Exec("INSERT INTO vehicle_gateway_bindings (vehicle_id, gateway_id, status, bind_block_number) VALUES ('veh-t9', 'gw-t9', 'ACTIVE', 100)"); err != nil {
+	if _, err := db.Exec("INSERT INTO vehicle_gateway_bindings (vehicle_id, gateway_id, status, bind_block_number) VALUES ('veh-t9', 'gw-t9', 'BOUND', 100)"); err != nil {
 		t.Fatalf("seed binding: %v", err)
 	}
 

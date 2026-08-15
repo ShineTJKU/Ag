@@ -210,7 +210,7 @@ func kgSeedAuthority(t *testing.T, db *sql.DB, fx *kgFixture) {
 	if _, err := db.Exec(`INSERT INTO gateways (gateway_id, status) VALUES (?, 'ACTIVE')`, fx.gw); err != nil {
 		t.Fatalf("seed gateway: %v", err)
 	}
-	if _, err := db.Exec(`INSERT IGNORE INTO vehicle_gateway_bindings (vehicle_id, gateway_id, status) VALUES (?, ?, 'ACTIVE')`, fx.veh, fx.gw); err != nil {
+	if _, err := db.Exec(`INSERT IGNORE INTO vehicle_gateway_bindings (vehicle_id, gateway_id, status) VALUES (?, ?, 'BOUND')`, fx.veh, fx.gw); err != nil {
 		t.Fatalf("seed binding: %v", err)
 	}
 	if _, err := db.Exec(`INSERT INTO eligibility_profiles
@@ -255,9 +255,12 @@ func kgSeedOTA(t *testing.T, db *sql.DB, fx *kgFixture) {
 		VALUES (?, 'k-'+?, 'AES-256-GCM', 'vehicle', 1)`, fx.release, fx.release); err != nil {
 		t.Fatalf("seed encryption metadata: %v", err)
 	}
-	// campaign + OTA_INSTALL grant (GetKeyGrant reads this for authorization)
+	// campaign + OTA_INSTALL grant (GetKeyGrant reads this for authorization).
+	// CARD-04: the authorization-prep phase is READY/PAUSED (NOT the legacy
+	// CREATED status — the CARD-04 state machine replaced it; the keygrant
+	// gate requires an active campaign).
 	if _, err := db.Exec(`INSERT IGNORE INTO ota_campaigns (campaign_id, release_id, name, status)
-		VALUES (?, ?, 'kg-campaign', 'CREATED')`, "camp-"+fx.release, fx.release); err != nil {
+		VALUES (?, ?, 'kg-campaign', 'READY')`, "camp-"+fx.release, fx.release); err != nil {
 		t.Fatalf("seed campaign: %v", err)
 	}
 	if _, err := db.Exec(`INSERT IGNORE INTO ota_access_grants

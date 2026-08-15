@@ -38,6 +38,17 @@ func TestDec07NoGlobalActiveRewrite(t *testing.T) {
 	if strings.Contains(string(veh), "status = 'ACTIVE' WHERE vehicle_id") {
 		t.Fatal("enrollment must not force vehicles.status=ACTIVE (CARD-03)")
 	}
+	// Governance authorize gates read the binding status from the JOIN result;
+	// the post-scan check must accept BOUND (DEC-07 compat window) or a
+	// fresh-DB binding (stored BOUND by up113) fails "no ACTIVE binding".
+	gov, err := os.ReadFile("governance_extra.go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	govBody := string(gov)
+	if !strings.Contains(govBody, `bindStatus.String != "ACTIVE" && bindStatus.String != "BOUND"`) {
+		t.Fatal("governance authorize gates must accept BOUND binding status (DEC-07 compat window)")
+	}
 }
 
 // TestDec07EnrollmentWritesNewEnum verifies the enrollment writer emits the

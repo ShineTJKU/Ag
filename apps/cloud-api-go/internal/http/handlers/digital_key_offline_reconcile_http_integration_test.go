@@ -317,7 +317,7 @@ func seedReconcileAuthority(t *testing.T, db *sql.DB) (*ecdsa.PrivateKey, string
 	if _, err := db.Exec(`INSERT IGNORE INTO gateways (gateway_id, status) VALUES ('GW-R', 'ACTIVE')`); err != nil {
 		t.Fatalf("seed reconcile gateway: %v", err)
 	}
-	if _, err := db.Exec(`INSERT IGNORE INTO vehicle_gateway_bindings (vehicle_id, gateway_id, status) VALUES ('VEH-R', 'GW-R', 'ACTIVE')`); err != nil {
+	if _, err := db.Exec(`INSERT IGNORE INTO vehicle_gateway_bindings (vehicle_id, gateway_id, status) VALUES ('VEH-R', 'GW-R', 'BOUND')`); err != nil {
 		t.Fatalf("seed reconcile binding: %v", err)
 	}
 	if _, err := db.Exec(`INSERT INTO eligibility_profiles

@@ -605,7 +605,9 @@ func (h *Handlers) AuthorizePublisher(w http.ResponseWriter, r *http.Request) {
 			fmt.Sprintf("entity status is %s, must be ACTIVE with chain-confirmed binding", entityStatus))
 		return
 	}
-	if !bindStatus.Valid || bindStatus.String != "ACTIVE" {
+	// OWNER DEC-07 compat window: GatewayBindingState writes BOUND (never
+	// ACTIVE) since up113; the check accepts both during the compat window.
+	if !bindStatus.Valid || (bindStatus.String != "ACTIVE" && bindStatus.String != "BOUND") {
 		response.Error(w, r, http.StatusConflict, "STATE_CONFLICT",
 			"no ACTIVE gateway binding found for this entity")
 		return
@@ -734,7 +736,9 @@ func (h *Handlers) AuthorizeVehicle(w http.ResponseWriter, r *http.Request) {
 			fmt.Sprintf("vehicle status is %s, must be ACTIVE with chain-confirmed binding", vehicleStatus))
 		return
 	}
-	if !bindStatus.Valid || bindStatus.String != "ACTIVE" {
+	// OWNER DEC-07 compat window: GatewayBindingState writes BOUND (never
+	// ACTIVE) since up113; the check accepts both during the compat window.
+	if !bindStatus.Valid || (bindStatus.String != "ACTIVE" && bindStatus.String != "BOUND") {
 		response.Error(w, r, http.StatusConflict, "STATE_CONFLICT",
 			"no ACTIVE gateway binding found for this vehicle")
 		return

@@ -165,7 +165,7 @@ func wireSeedAuthority(t *testing.T, db *sql.DB, fx *wireFixture, domain, capTyp
 	if _, err := db.Exec(`INSERT INTO gateways (gateway_id, status) VALUES (?, 'ACTIVE')`, fx.gw); err != nil {
 		t.Fatalf("seed gateway: %v", err)
 	}
-	if _, err := db.Exec(`INSERT IGNORE INTO vehicle_gateway_bindings (vehicle_id, gateway_id, status) VALUES (?, ?, 'ACTIVE')`, fx.veh, fx.gw); err != nil {
+	if _, err := db.Exec(`INSERT IGNORE INTO vehicle_gateway_bindings (vehicle_id, gateway_id, status) VALUES (?, ?, 'BOUND')`, fx.veh, fx.gw); err != nil {
 		t.Fatalf("seed binding: %v", err)
 	}
 	if _, err := db.Exec(`INSERT INTO eligibility_profiles
