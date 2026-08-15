@@ -48,6 +48,11 @@ func (h *Handlers) CreateAccessGrant(w http.ResponseWriter, r *http.Request) {
 		TargetModel string `json:"target_model"`
 		VehicleID   string `json:"vehicle_id"`
 		GatewayID   string `json:"gateway_id"`
+		// F-039 (API-FULL-CONTRACT-ACCEPTANCE-V1): the API previously hardcoded
+		// scope='OTA_INSTALL', so the KeyGrant happy path (which requires a
+		// KEY_DECRYPT grant) was unreachable through any API. Optional scope
+		// defaults to OTA_INSTALL; KEY_DECRYPT provisions key-delivery grants.
+		Scope string `json:"scope"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&payload); err != nil {
 		response.Error(w, r, http.StatusBadRequest, "VALIDATION_ERROR", "invalid request body")
@@ -75,6 +80,17 @@ func (h *Handlers) CreateAccessGrant(w http.ResponseWriter, r *http.Request) {
 	gatewayID := payload.GatewayID
 	onChainStatus := "skipped"
 	var txHash string
+
+	// F-039: grant scope — default OTA_INSTALL; KEY_DECRYPT supported for the
+	// key-grant delivery path. Any other scope is rejected (no silent fallback).
+	grantScope := payload.Scope
+	if grantScope == "" {
+		grantScope = "OTA_INSTALL"
+	}
+	if grantScope != "OTA_INSTALL" && grantScope != "KEY_DECRYPT" {
+		response.Error(w, r, http.StatusBadRequest, "VALIDATION_ERROR", "scope must be OTA_INSTALL or KEY_DECRYPT")
+		return
+	}
 	switch scopeType {
 	case "campaign":
 		if payload.CampaignID == "" {
@@ -168,8 +184,11 @@ func (h *Handlers) CreateAccessGrant(w http.ResponseWriter, r *http.Request) {
 	// INSERT IGNORE silently dropped the second row while still returning 200.
 	grantID := fmt.Sprintf("AG-%d-%06d", now.Unix(), now.UnixNano()%1000000)
 	expiresAt := now.Add(30 * 24 * time.Hour)
-	idempotencyKey := fmt.Sprintf("createaccessgrant:%s:%s:%s:%s:%s",
-		payload.FirmwareID, scopeType, scopeValue, vehicleID, gatewayID)
+	// F-039: the scope is part of the logical operation — a KEY_DECRYPT grant and
+	// an OTA_INSTALL grant for the same (firmware, vehicle, gateway) must not
+	// collide on the idempotency lookup.
+	idempotencyKey := fmt.Sprintf("createaccessgrant:%s:%s:%s:%s:%s:%s",
+		payload.FirmwareID, scopeType, scopeValue, vehicleID, gatewayID, grantScope)
 
 	// --- Idempotency / expired-grant gate ----------------------------------
 	// Check the new ota_access_grants table for an existing grant with the
@@ -214,6 +233,7 @@ func (h *Handlers) CreateAccessGrant(w http.ResponseWriter, r *http.Request) {
 			"target_model":    payload.TargetModel,
 			"vehicle_id":      payload.VehicleID,
 			"gateway_id":      payload.GatewayID,
+			"scope":           grantScope,
 			"status":          "granted",
 			"created_at":      now,
 			"on_chain_status": "skipped",
@@ -231,9 +251,9 @@ func (h *Handlers) CreateAccessGrant(w http.ResponseWriter, r *http.Request) {
 		INSERT IGNORE INTO ota_access_grants
 			(grant_id, release_id, campaign_id, vehicle_id, gateway_id,
 			 scope, status, created_at, expires_at, idempotency_key)
-		VALUES (?, ?, ?, ?, ?, 'OTA_INSTALL', 'ACTIVE', ?, ?, ?)
+		VALUES (?, ?, ?, ?, ?, ?, 'ACTIVE', ?, ?, ?)
 	`, grantID, payload.FirmwareID, payload.CampaignID, vehicleID, gatewayID,
-		now, expiresAt, idempotencyKey)
+		grantScope, now, expiresAt, idempotencyKey)
 	if err != nil {
 		response.Error(w, r, http.StatusInternalServerError, "INTERNAL_ERROR",
 			"failed to create access grant in ota_access_grants: "+err.Error())
@@ -248,7 +268,7 @@ func (h *Handlers) CreateAccessGrant(w http.ResponseWriter, r *http.Request) {
 	// non-fatal (the authoritative record is in ota_access_grants) but is
 	// logged via slog.Warn — it is NOT silently swallowed — so migration
 	// progress stays observable.
-	legacyGrantID := fmt.Sprintf("LEG-%d", now.Unix())
+	legacyGrantID := fmt.Sprintf("LEG-%d-%06d", now.Unix(), now.UnixNano()%1000000)
 	if _, dwErr := h.DB.ExecContext(r.Context(), `
 		INSERT IGNORE INTO ota_key_grants
 			(key_grant_id, release_id, scope_type, scope_value, campaign_id,
