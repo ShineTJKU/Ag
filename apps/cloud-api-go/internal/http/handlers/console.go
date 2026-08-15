@@ -24,6 +24,40 @@ import (
 const consoleDefaultLimit = 20
 const consoleMaxLimit = 100
 
+// controlStateFreshnessWindow bounds how old a verified control-state cache
+// row may be before the projection reports STALE (BINDING CARD-05).
+const controlStateFreshnessWindow = 24 * time.Hour
+
+// buildControlStateProjection renders the DERIVED control-state identity block
+// (BINDING CARD-05): control_states is a derived cache, never root authority;
+// the block carries provenance + freshness and NEVER claims AUTHORITATIVE or
+// derives EffectiveAuthority from control_states. Pure — unit-testable.
+func buildControlStateProjection(seq int64, digest, status, verificationSource string, verifiedAt sql.NullTime) map[string]interface{} {
+	freshness := "UNKNOWN"
+	if verifiedAt.Valid {
+		if time.Since(verifiedAt.Time) <= controlStateFreshnessWindow {
+			freshness = "CURRENT"
+		} else {
+			freshness = "STALE"
+		}
+	}
+	return map[string]interface{}{
+		"authority":           "DERIVED",
+		"freshness":           freshness,
+		"source":              "control_states (derived cache; not root authority)",
+		"verification_source": verificationSource,
+		"verified_at":         verifiedAt.Time.Format(time.RFC3339),
+		"sequence":            seq,
+		"event_digest":        digest,
+		"status":              status,
+		// BINDING CARD-05: EffectiveAuthority is an independent fact owned by
+		// the Platform Control & Semantic Layer / canonical authorization gate;
+		// this projection must NOT derive it from control_states. No canonical
+		// snapshot is consumed here → UNKNOWN.
+		"effective_authority": "UNKNOWN",
+	}
+}
+
 func consoleLimit(r *http.Request) int {
 	raw := r.URL.Query().Get("limit")
 	if raw == "" {
@@ -140,24 +174,23 @@ func (h *Handlers) ConsoleGetVehicle(w http.ResponseWriter, r *http.Request) {
 	_ = h.DB.QueryRowContext(r.Context(), `SELECT COALESCE(gateway_id,''), COALESCE(status,''), COALESCE(bind_block_number,0)
 		FROM vehicle_gateway_bindings WHERE vehicle_id = ? AND status = 'ACTIVE' ORDER BY updated_at DESC LIMIT 1`, vehicleID).Scan(&gwID, &bindStatus, &bindBlock)
 
-	// KERI identity (real mapping only; otherwise UNKNOWN)
+	// KERI identity projection — BINDING CARD-05: control_states is a DERIVED
+	// cache, never root authority. This projection must carry provenance +
+	// freshness and MUST NOT claim AUTHORITATIVE (that label belongs to the
+	// canonical control/authorization gate, not this read model). Expired or
+	// unverifiable → UNKNOWN/STALE.
 	identity := map[string]interface{}{
 		"authority":    "UNKNOWN",
 		"availability": "UNAVAILABLE",
 		"source":       "no real subject->AID mapping for this vehicle",
 	}
 	var idSeq int64
-	var idDigest, idStatus string
-	if err := h.DB.QueryRowContext(r.Context(), `SELECT sequence_number, COALESCE(latest_event_digest,''), status
-		FROM control_states WHERE subject_id = ? LIMIT 1`, vehicleID).Scan(&idSeq, &idDigest, &idStatus); err == nil {
-		identity = map[string]interface{}{
-			"authority":    "AUTHORITATIVE",
-			"freshness":    "CURRENT",
-			"source":       "control_states (KERI derived, E1-accepted)",
-			"sequence":     idSeq,
-			"event_digest": idDigest,
-			"status":       idStatus,
-		}
+	var idDigest, idStatus, idVerificationSource string
+	var idVerifiedAt sql.NullTime
+	if err := h.DB.QueryRowContext(r.Context(), `SELECT sequence_number, COALESCE(latest_event_digest,''), status,
+			verified_at, COALESCE(verification_source,'keri-verifier')
+		FROM control_states WHERE subject_id = ? LIMIT 1`, vehicleID).Scan(&idSeq, &idDigest, &idStatus, &idVerifiedAt, &idVerificationSource); err == nil {
+		identity = buildControlStateProjection(idSeq, idDigest, idStatus, idVerificationSource, idVerifiedAt)
 	}
 
 	// Governance authorization grants (TASK-09 persisted)
