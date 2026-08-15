@@ -41,6 +41,42 @@ var (
 	ErrReputationSvc = errors.New("reputation service not configured")
 )
 
+// classifyRequestState returns ErrNotFound when the request row does not exist,
+// or ErrConflict when it exists but is not in the expected state. It is used by
+// the RowsAffected==0 path (BACKEND-BUGFIX-WAVE-A A05 / DK-F8) so a zero-row
+// update is never reported as a silent success. Classification is based on the
+// same object identity + the expected state predicate of the UPDATE.
+func (s *Service) classifyRequestState(ctx context.Context, db *sql.DB, requestID, expectedState string) error {
+	if db == nil {
+		return fmt.Errorf("digitalkeyopssvc: db not configured")
+	}
+	var actual string
+	err := db.QueryRowContext(ctx, `SELECT status FROM digital_key_requests WHERE request_id = ?`, requestID).Scan(&actual)
+	if errors.Is(err, sql.ErrNoRows) {
+		return fmt.Errorf("%w: request %s does not exist", ErrNotFound, requestID)
+	}
+	if err != nil {
+		return fmt.Errorf("digitalkeyopssvc: classify request %s: %w", requestID, err)
+	}
+	return fmt.Errorf("%w: request %s is in state %s, expected %s (STATE_CONFLICT)", ErrConflict, requestID, actual, expectedState)
+}
+
+// classifyGrantState is the grant-table counterpart of classifyRequestState.
+func (s *Service) classifyGrantState(ctx context.Context, db *sql.DB, grantID, expectedState string) error {
+	if db == nil {
+		return fmt.Errorf("digitalkeyopssvc: db not configured")
+	}
+	var actual string
+	err := db.QueryRowContext(ctx, `SELECT status FROM digital_key_grants WHERE grant_id = ?`, grantID).Scan(&actual)
+	if errors.Is(err, sql.ErrNoRows) {
+		return fmt.Errorf("%w: grant %s does not exist", ErrNotFound, grantID)
+	}
+	if err != nil {
+		return fmt.Errorf("digitalkeyopssvc: classify grant %s: %w", grantID, err)
+	}
+	return fmt.Errorf("%w: grant %s is in state %s, expected %s (STATE_CONFLICT)", ErrConflict, grantID, actual, expectedState)
+}
+
 // Request status enum.
 const (
 	StatusRequestCreated   = "REQUEST_CREATED"
@@ -206,7 +242,7 @@ func (s *Service) RunRiskCheck(ctx context.Context, db *sql.DB, requestID, riskL
 	if len(riskReasons) > 0 {
 		reasonsJSON = fmt.Sprintf(`["%s"]`, strings.Join(riskReasons, "\",\""))
 	}
-	_, err := db.ExecContext(ctx, `
+	res, err := db.ExecContext(ctx, `
 		UPDATE digital_key_requests
 		SET risk_level = ?, risk_reasons = CAST(? AS JSON),
 		    status = 'PENDING_APPROVAL', updated_at = NOW()
@@ -217,6 +253,18 @@ func (s *Service) RunRiskCheck(ctx context.Context, db *sql.DB, requestID, riskL
 			return nil, ErrTableMissing
 		}
 		return nil, fmt.Errorf("digitalkeyopssvc: run risk check: %w", err)
+	}
+	// BACKEND-BUGFIX-WAVE-A A05 (DK-F8): a zero-row update is NOT a silent
+	// success — classify by re-reading the SAME object identity: missing row
+	// -> NOT_FOUND; row present in a different state -> STATE_CONFLICT.
+	n, raErr := res.RowsAffected()
+	if raErr != nil {
+		return nil, fmt.Errorf("digitalkeyopssvc: run risk check rows: %w", raErr)
+	}
+	if n == 0 {
+		if err := s.classifyRequestState(ctx, db, requestID, "REQUEST_CREATED"); err != nil {
+			return nil, fmt.Errorf("digitalkeyopssvc: run risk check: %w", err)
+		}
 	}
 	return s.GetRequestDetail(ctx, db, requestID)
 }
@@ -238,7 +286,7 @@ func (s *Service) DecideRequest(ctx context.Context, db *sql.DB, requestID, deci
 	if decision == DecisionReject {
 		newStatus = StatusRejected
 	}
-	_, err := db.ExecContext(ctx, `
+	res, err := db.ExecContext(ctx, `
 		UPDATE digital_key_requests
 		SET status = ?, decision = ?, decision_reason = ?, decided_by = ?, decided_at = NOW(),
 		    updated_at = NOW()
@@ -249,6 +297,17 @@ func (s *Service) DecideRequest(ctx context.Context, db *sql.DB, requestID, deci
 			return nil, ErrTableMissing
 		}
 		return nil, fmt.Errorf("digitalkeyopssvc: decide request: %w", err)
+	}
+	// BACKEND-BUGFIX-WAVE-A A05 (DK-F8): zero rows = NOT_FOUND (missing) or
+	// STATE_CONFLICT (present but not PENDING_APPROVAL) — never a silent 200.
+	n, raErr := res.RowsAffected()
+	if raErr != nil {
+		return nil, fmt.Errorf("digitalkeyopssvc: decide request rows: %w", raErr)
+	}
+	if n == 0 {
+		if err := s.classifyRequestState(ctx, db, requestID, "PENDING_APPROVAL"); err != nil {
+			return nil, fmt.Errorf("digitalkeyopssvc: decide request: %w", err)
+		}
 	}
 	// Best-effort evidence event.
 	evType := "DIGITAL_KEY_REQUEST_APPROVED"
@@ -330,7 +389,7 @@ func (s *Service) RevokeGrant(ctx context.Context, db *sql.DB, grantID, revokedB
 	if grantID == "" || revokedBy == "" || reason == "" {
 		return nil, fmt.Errorf("%w: grant_id, revoked_by, reason required", ErrValidation)
 	}
-	_, err := db.ExecContext(ctx, `
+	res, err := db.ExecContext(ctx, `
 		UPDATE digital_key_grants
 		SET status = 'REVOKED', revoked_at = NOW(), revoked_by = ?, revoke_reason = ?,
 		    updated_at = NOW()
@@ -341,6 +400,18 @@ func (s *Service) RevokeGrant(ctx context.Context, db *sql.DB, grantID, revokedB
 			return nil, ErrTableMissing
 		}
 		return nil, fmt.Errorf("digitalkeyopssvc: revoke grant: %w", err)
+	}
+	// BACKEND-BUGFIX-WAVE-A A05 (DK-F8): zero rows = NOT_FOUND (missing) or
+	// STATE_CONFLICT (present but not ACTIVE, e.g. already REVOKED) — never a
+	// silent 200 no-op.
+	n, raErr := res.RowsAffected()
+	if raErr != nil {
+		return nil, fmt.Errorf("digitalkeyopssvc: revoke grant rows: %w", raErr)
+	}
+	if n == 0 {
+		if err := s.classifyGrantState(ctx, db, grantID, "ACTIVE"); err != nil {
+			return nil, fmt.Errorf("digitalkeyopssvc: revoke grant: %w", err)
+		}
 	}
 	gd, err := s.GetGrantDetail(ctx, db, grantID)
 	if err != nil {
