@@ -402,13 +402,13 @@ ACCEPTANCE_LEVEL | CHANGE_CONTROL | CANONICAL_SOURCE | IMPLEMENTATION_STATE
 
 | OBJECT | NAMESPACE | AUTHORITY | OWNER | CANONICAL_WRITER | TRANSITION_OWNER | STORAGE_OWNER | API_OWNER | READERS | ALLOWED_DERIVATION | FORBIDDEN_INFERENCE | STATE_MODEL | FAILURE_MODEL | ACCEPTANCE_LEVEL | CHANGE_CONTROL | CANONICAL_SOURCE | IMPLEMENTATION_STATE |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| chain_connected | truth | CARD-06 | Platform | RPC 探测（唯一） | — | — | cloud-api | ops | HealthMatrix DERIVED | 不得硬编码 true | — | — | — | CR_REQUIRED | CARD-06 | NOT_REMEDIATED |
-| chain_confirmed | truth | CARD-06/12 | Platform | 链上 proof（唯一） | — | — | cloud-api | 网关 | 派生（带 proof refs） | 无 proof 不得 true/false → UNKNOWN | proof = object+tx+chain+contract | — | — | CR_REQUIRED | CARD-06/12 | NOT_REMEDIATED |
-| peer identity | truth | CARD-06 | Platform | RPC source（唯一） | — | — | cloud-api | ops | 派生 | 不得编造 peer-N | — | — | — | CR_REQUIRED | CARD-06 | NOT_REMEDIATED |
-| valid_until | truth | CARD-06/12 | Platform | 数据源（唯一） | — | — | cloud-api | 网关 | — | NULL 保持 NULL；never +30d | — | — | — | CR_REQUIRED + DIRECT_BUGFIX | CARD-06/12 | NOT_REMEDIATED |
+| chain_connected | truth | CARD-06 | Platform | RPC 探测（唯一） | — | — | cloud-api | ops | HealthMatrix DERIVED | 不得硬编码 true | — | — | — | CR_REQUIRED | CARD-06 | INTEGRATED_NOT_VALIDATED（TASK-RM3-03，fix eb65a0c9：真实 RPC 观测 + status） |
+| chain_confirmed | truth | CARD-06/12 | Platform | 链上 proof（唯一） | — | — | cloud-api | 网关 | 派生（带 proof refs） | 无 proof 不得 true/false → UNKNOWN | proof = object+tx+chain+contract | — | — | CR_REQUIRED | CARD-06/12 | INTEGRATED_NOT_VALIDATED（TASK-RM3-03：vehicle.go 输出 UNKNOWN + reason） |
+| peer identity | truth | CARD-06 | Platform | RPC source（唯一） | — | — | cloud-api | ops | 派生 | 不得编造 peer-N | — | — | — | CR_REQUIRED | CARD-06 | INTEGRATED_NOT_VALIDATED（TASK-RM3-03：peer-N 移除，peers_available=false） |
+| valid_until | truth | CARD-06/12 | Platform | 数据源（唯一） | — | — | cloud-api | 网关 | — | NULL 保持 NULL；never +30d | — | — | — | CR_REQUIRED + DIRECT_BUGFIX | CARD-06/12 | INTEGRATED_NOT_VALIDATED（TASK-RM3-03：now()+30d 伪造移除） |
 | UNKNOWN/UNAVAILABLE/STALE/CONFIGURED/DERIVED/AUTHORITATIVE | truth | CR-012(T3) | Platform | 各服务（按 T3 语义） | — | — | 全部 | 全部 | 按 T3 定义 | 禁止合成成功 | T3 语义 | — | — | CR_AND_ADR | CR-012 | NOT_REMEDIATED |
 | worker states | runtime | — | 各 worker 域 | 各 worker（部署后） | — | — | — | ops | 派生 | 未部署不得声称运行 | — | — | — | DEPLOYMENT_ONLY + CR | 11 号矩阵 | BLOCKED_BY_RUNTIME |
-| contract availability | runtime | CARD-01/06 | Platform | manifest + eth_getCode（唯一） | — | — | cloud-api | ops | 派生 | 无 code 不得 ANCHORED/已部署 | — | — | — | CR_REQUIRED | CARD-01 | NOT_REMEDIATED |
+| contract availability | runtime | CARD-01/06 | Platform | manifest + eth_getCode（唯一） | — | — | cloud-api | ops | 派生 | 无 code 不得 ANCHORED/已部署 | — | — | — | CR_REQUIRED | CARD-01 | INTEGRATED_NOT_VALIDATED（TASK-RM3-03：GetChainContracts code_verified 实时探测） |
 | deployment readiness | runtime | 铁律 #7 | Platform | 真实部署状态（唯一） | — | — | cloud-api | ops | 派生 | 文件存在 ≠ 已部署 | — | — | — | CR_REQUIRED | 铁律 #7 | NOT_REMEDIATED |
 | process readiness | runtime | 铁律 #7 | Platform | 真实自检（唯一） | — | — | cloud-api | ops | 派生 | 自检不得硬编码 PASS | — | — | — | CR_REQUIRED | 铁律 #7 | NOT_REMEDIATED |
 | API registry | api | CARD-16 | API Domain | 自动生成（router→registry） | — | — | — | 前端/CPDL | DERIVED_DOC | 人工文档不得覆盖 router/auth/DTO | — | — | — | CR_REQUIRED | CARD-16 | NOT_REMEDIATED |
