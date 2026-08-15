@@ -1,0 +1,12 @@
+docs/migration/MIGRATION_REGISTRY.json
+apps/cloud-api-go/internal/infrastructure/migrations/up113.go
+apps/cloud-api-go/internal/infrastructure/migrations/migrations.go
+apps/cloud-api-go/internal/infrastructure/migrations/up113_guard_test.go
+apps/cloud-api-go/internal/infrastructure/outbox/outbox.go
+apps/cloud-api-go/internal/http/handlers/fleet.go
+apps/cloud-api-go/internal/http/handlers/console.go
+apps/cloud-api-go/internal/http/handlers/governance_extra.go
+apps/cloud-api-go/internal/http/handlers/ota_extra.go
+apps/cloud-api-go/internal/application/otaprechecksvc/service.go
+apps/cloud-api-go/internal/http/handlers/fleet_availability_test.go
+apps/cloud-api-go/internal/http/handlers/dec07_guard_test.go

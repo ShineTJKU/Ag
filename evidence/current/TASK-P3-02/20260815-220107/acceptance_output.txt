@@ -1,0 +1,27 @@
+=== TASK-P3-02 acceptance run (20260815-220107) ===
+--- cloud-api build ---
+exit=0
+--- vet ---
+exit=0
+--- up113 guard ---
+=== RUN   TestUp113Registered
+--- PASS: TestUp113Registered (0.00s)
+=== RUN   TestUp113BindingNamespaceScoped
+--- PASS: TestUp113BindingNamespaceScoped (0.00s)
+PASS
+ok  	aegisdrive/cloud-api-go/internal/infrastructure/migrations	0.412s
+exit=0
+--- dec07+fleet ---
+=== RUN   TestDec07BindingWritesBound
+--- PASS: TestDec07BindingWritesBound (0.00s)
+=== RUN   TestDec07NoGlobalActiveRewrite
+--- PASS: TestDec07NoGlobalActiveRewrite (0.00s)
+=== RUN   TestFleetAvailabilityDerivedFromBinding
+--- PASS: TestFleetAvailabilityDerivedFromBinding (0.00s)
+PASS
+ok  	aegisdrive/cloud-api-go/internal/http/handlers	0.870s
+exit=0
+--- workers build ---
+exit=0
+--- JSON validation ---
+registry_versions=16 next=114
