@@ -1,0 +1,20 @@
+apps/console-web/src/types/semantic/control.ts   (NEW) SEMANTIC-CONTROL-R1 core types
+apps/console-web/src/utils/semantic.ts           (NEW) unique semantic normalization/presentation
+apps/console-web/src/utils/semantic.spec.ts      (NEW) 20 tests
+apps/console-web/src/types/api/console.ts        (NEW) CPDL /console DTO types
+apps/console-web/src/api/console.ts              (NEW) typed console data client
+apps/console-web/src/api/console.spec.ts         (NEW) 16 tests (F1 contract + negative)
+apps/console-web/src/services/console.service.ts (NEW) product data service
+apps/console-web/src/services/console.service.spec.ts (NEW) 6 tests
+apps/console-web/src/config/apiRegistry.ts       (M) +/console/* ACTIVE entries; fleet-vehicles DEPRECATED/MIGRATE_TO_CONSOLE
+apps/console-web/src/api/fleet.ts                (M) mapVehicle: missing status/risk/ota -> UNKNOWN (no ACTIVE/LOW defaults)
+apps/console-web/src/services/fleet.service.ts   (M) getVehicles -> /console/vehicles paged; UNAVAILABLE propagated
+apps/console-web/src/stores/fleet.store.ts       (M) failure status -> UNKNOWN (not fabricated CRITICAL)
+apps/console-web/src/types/api/common.ts         (M) RiskLevel + UNKNOWN
+apps/console-web/src/types/api/fleet.ts          (M) VehicleStatus/OtaStatus + UNKNOWN
+apps/console-web/src/views/fleet/FleetOverviewView.vue (M) status style maps + UNKNOWN
+apps/console-web/src/views/fleet/FleetDetailView.vue   (M) label maps + UNKNOWN
+apps/console-web/src/components/panel/VehicleInfoCard.vue (M) OTA label map + UNKNOWN
+apps/console-web/docs/SEMANTIC_CONTROL_R2_DEPENDENCIES.md (NEW) R2 deferred contracts
+evidence/current/FRONTEND-F1-SAFE/<ts>/         (NEW) this evidence
+KERI CODE MODIFIED = NO (backend untouched)

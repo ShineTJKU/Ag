@@ -1,0 +1,4 @@
+BACKEND_HEAD=e310e8fb8aadd8ca5fb4315543c1798666438a59
+BRANCH=feature/rm2-01b-keri-go
+FRONTEND_DIR=apps/console-web (same git repo)
+DATE=2026-08-15 11:10:09

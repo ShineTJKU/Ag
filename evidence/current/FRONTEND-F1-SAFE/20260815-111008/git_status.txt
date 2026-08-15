@@ -1,0 +1,31 @@
+ M apps/console-web/src/api/fleet.ts
+ M apps/console-web/src/components/common/TimelineView.vue
+ M apps/console-web/src/components/panel/VehicleInfoCard.vue
+ M apps/console-web/src/components/workflow/BackendRequiredNotice.vue
+ M apps/console-web/src/components/workflow/EvidenceLink.vue
+ M apps/console-web/src/components/workflow/NextActionPanel.vue
+ M apps/console-web/src/components/workflow/OpsStatusSummary.vue
+ M apps/console-web/src/components/workflow/ReputationScoreBar.vue
+ M apps/console-web/src/components/workflow/WorkflowStage.vue
+ M apps/console-web/src/config/apiRegistry.ts
+ M apps/console-web/src/services/fleet.service.ts
+ M apps/console-web/src/stores/fleet.store.ts
+ M apps/console-web/src/types/api/common.ts
+ M apps/console-web/src/types/api/fleet.ts
+ M apps/console-web/src/views/audit/EntityPanoramaView.vue
+ M apps/console-web/src/views/audit/UnifiedAuditView.vue
+ M apps/console-web/src/views/digital-key/DigitalKeyView.vue
+ M apps/console-web/src/views/fleet/FleetDetailView.vue
+ M apps/console-web/src/views/fleet/FleetOverviewView.vue
+ M apps/console-web/src/views/ota/OtaCampaignView.vue
+ M apps/console-web/src/views/ota/OtaReleaseView.vue
+ M apps/console-web/src/views/overview/HealthSummaryView.vue
+?? apps/console-web/docs/
+?? apps/console-web/src/api/console.spec.ts
+?? apps/console-web/src/api/console.ts
+?? apps/console-web/src/services/console.service.spec.ts
+?? apps/console-web/src/services/console.service.ts
+?? apps/console-web/src/types/api/console.ts
+?? apps/console-web/src/types/semantic/
+?? apps/console-web/src/utils/semantic.spec.ts
+?? apps/console-web/src/utils/semantic.ts
