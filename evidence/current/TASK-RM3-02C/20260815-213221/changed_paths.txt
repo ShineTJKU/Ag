@@ -1,0 +1,5 @@
+docs/protocols/EVENT_HASH_NAMESPACE.md
+apps/cloud-api-go/internal/protocol/evidence_hash.go
+apps/cloud-api-go/internal/protocol/protocol_test.go
+apps/cloud-workers-go/internal/protocol/evidence_hash.go
+packages/evidencev29/evidence_record.go
