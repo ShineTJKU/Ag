@@ -165,7 +165,7 @@ func (s *KeyGrantService) GetKeyGrant(
 				JOIN firmware_releases r2 ON r2.release_id = c.release_id
 				WHERE c.campaign_id = ota_key_grants.campaign_id
 				  AND c.release_id = ?
-				  AND c.status IN ('CREATED', 'STARTED', 'PAUSED')
+				  AND c.status IN ('READY', 'PAUSED')
 				  AND (COALESCE(r2.target_vehicle, '') = '' OR r2.target_vehicle = ?)
 				  AND (COALESCE(r2.target_model, '') = '' OR r2.target_model = ?)
 			))
@@ -352,7 +352,7 @@ func (s *KeyGrantService) findAccessGrantInNewTable(
 		  AND g.revoked_at IS NULL
 		  AND (g.expires_at IS NULL OR g.expires_at > NOW())
 		  AND c.release_id = ?
-		  AND c.status IN ('CREATED', 'STARTED', 'PAUSED')
+		  AND c.status IN ('READY', 'PAUSED')
 		ORDER BY g.created_at DESC
 		LIMIT 1
 	`, releaseID, vehicleID, gatewayID, releaseID).Scan(&grantID)

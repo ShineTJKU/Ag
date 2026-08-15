@@ -12,6 +12,7 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
+	"aegisdrive/cloud-api-go/internal/application/otacampaignsvc"
 	"aegisdrive/cloud-api-go/internal/application/otainstalltaskssvc"
 	"aegisdrive/cloud-api-go/internal/http/response"
 )
@@ -451,7 +452,7 @@ func (h *Handlers) CreateCampaign(w http.ResponseWriter, r *http.Request) {
 
 	_, err = h.DB.ExecContext(r.Context(), `
 		INSERT INTO ota_campaigns (campaign_id, release_id, name, status, strategy, target_count, completed_count, failed_count, created_at)
-		VALUES (?, ?, ?, 'CREATED', ?, ?, 0, 0, ?)
+		VALUES (?, ?, ?, 'DRAFT', ?, ?, 0, 0, ?)
 	`, campaignID, releaseID, payload.Name, strategy, targetCount, now)
 	if err != nil {
 		response.Error(w, r, http.StatusInternalServerError, "INTERNAL_ERROR", "failed to create campaign: "+err.Error())
@@ -711,22 +712,31 @@ func (h *Handlers) StartCampaign(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	// 4. Determine campaign status. If any grants failed, mark as
-	// STARTED_WITH_ERRORS so the caller knows distribution was partial.
-	campaignStatus := "STARTED"
-	if grantFailed > 0 && grantCreated == 0 && grantExisting == 0 {
-		// All grants failed — campaign cannot proceed.
-		campaignStatus = "STARTED_WITH_ERRORS"
-	} else if grantFailed > 0 {
-		campaignStatus = "STARTED_WITH_ERRORS"
-	}
-
-	_, err = h.DB.ExecContext(r.Context(), `
-		UPDATE ota_campaigns SET status = ?, started_at = NOW() WHERE campaign_id = ?
-	`, campaignStatus, campaignID)
-	if err != nil {
-		response.Error(w, r, http.StatusInternalServerError, "INTERNAL_ERROR", "failed to update campaign status: "+err.Error())
+	// 4. BINDING CARD-04: campaign lifecycle through the canonical transition
+	//    service (single transition owner — /start, /actions START and workers
+	//    all go through otacampaignsvc.Transition). PUBLISH moves DRAFT→READY
+	//    (the authorization-prep phase where grants above are created), then
+	//    either FAIL (no grants could be created at all) or START
+	//    (READY + Authorization=GRANTED → RUNNING). There is no canonical
+	//    STARTED; STARTED_WITH_ERRORS is gone.
+	var campaignStatus string
+	if _, terr := otacampaignsvc.Transition(r.Context(), h.DB, campaignID, otacampaignsvc.ActionPublish, otacampaignsvc.AuthGranted); terr != nil {
+		response.Error(w, r, http.StatusConflict, "CAMPAIGN_STATE", "failed to publish campaign: "+terr.Error())
 		return
+	}
+	if grantCreated == 0 && grantExisting == 0 && grantFailed > 0 {
+		// All grants failed — the campaign cannot run; fail closed.
+		if _, terr := otacampaignsvc.Transition(r.Context(), h.DB, campaignID, otacampaignsvc.ActionFail, otacampaignsvc.AuthGranted); terr != nil {
+			response.Error(w, r, http.StatusConflict, "CAMPAIGN_STATE", "failed to fail campaign: "+terr.Error())
+			return
+		}
+		campaignStatus = "FAILED"
+	} else {
+		if _, terr := otacampaignsvc.Transition(r.Context(), h.DB, campaignID, otacampaignsvc.ActionStart, otacampaignsvc.AuthGranted); terr != nil {
+			response.Error(w, r, http.StatusConflict, "CAMPAIGN_STATE", "failed to start campaign: "+terr.Error())
+			return
+		}
+		campaignStatus = "RUNNING"
 	}
 
 	// 5. Campaign-level audit log.

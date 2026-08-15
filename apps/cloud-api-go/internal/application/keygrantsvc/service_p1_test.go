@@ -114,7 +114,7 @@ func TestFindAccessGrantQueryGates(t *testing.T) {
 		  AND g.revoked_at IS NULL
 		  AND (g.expires_at IS NULL OR g.expires_at > NOW())
 		  AND c.release_id = ?
-		  AND c.status IN ('CREATED', 'STARTED', 'PAUSED')`
+		  AND c.status IN ('READY', 'PAUSED')`
 
 	// Identity binding — all three must match.
 	if !strings.Contains(q, "g.release_id = ?") || !strings.Contains(q, "g.vehicle_id = ?") || !strings.Contains(q, "g.gateway_id = ?") {
@@ -137,8 +137,8 @@ func TestFindAccessGrantQueryGates(t *testing.T) {
 		t.Fatal("access grant lookup must gate on scope = OTA_INSTALL")
 	}
 	// Campaign must be active — a REVOKED/COMPLETED campaign must not authorize.
-	if !strings.Contains(q, "c.status IN ('CREATED', 'STARTED', 'PAUSED')") {
-		t.Fatal("access grant lookup must require an active campaign")
+	if !strings.Contains(q, "c.status IN ('READY', 'PAUSED')") {
+		t.Fatal("access grant lookup must require an active (READY/PAUSED) campaign")
 	}
 }
 

@@ -253,8 +253,8 @@ func TestGetKeyGrantAuthorizationGates(t *testing.T) {
 	if !strings.Contains(body, "g.scope = 'OTA_INSTALL'") {
 		t.Fatal("access grant lookup must gate on scope = OTA_INSTALL")
 	}
-	// Active campaign gate.
-	if !strings.Contains(body, "c.status IN ('CREATED', 'STARTED', 'PAUSED')") {
-		t.Fatal("access grant lookup must require an active campaign")
+	// Active campaign gate (CARD-04: READY/PAUSED authorization-prep phase).
+	if !strings.Contains(body, "c.status IN ('READY', 'PAUSED')") {
+		t.Fatal("access grant lookup must require an active (READY/PAUSED) campaign")
 	}
 }

@@ -125,6 +125,7 @@ var migrations = []Migration{
 	{Version: 109, Name: "create_revoked_tokens_persistence", Up: up109},
 	{Version: 110, Name: "backend_runtime_convergence_v1_reconciliation", Up: up110},
 	{Version: 111, Name: "vehicles_status_no_success_default", Up: up111},
+	{Version: 112, Name: "ota_campaign_status_canonical", Up: up112},
 }
 
 // RunMigrations executes all pending migrations in order.
