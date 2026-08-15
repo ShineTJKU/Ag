@@ -1,0 +1,42 @@
+TASK-P4-CARD19 — trust_events SINGLE-SOURCE CONVERGENCE ACCEPTANCE
+Timestamp: 2026-08-16 02:20:00 (+0800)
+Environment: real MySQL aegisdrive-rm2-mysql (127.0.0.1:33308); scratch DB aegisdrive_p4_card19
+migrated 0->114; Besu stopped by external workspace (besu pkg live-node tests BLOCKED, not a regression).
+
+COMMAND 1: cd packages/trustevents && go build ./... && go vet ./... && go test ./... -count=1
+  ok   aegisdrive/trustevents  1.035s  exit=0
+  (TestPostValidationFailClosed: nil-db + missing required fields -> *ValidationError;
+   TestPostOwnsTheInsert: single-source contract documented)
+
+COMMAND 2: cd apps/cloud-api-go && go build ./... && go vet ./internal/application/trusteventsvc/ ./internal/http/handlers/
+  exit=0 (no findings)
+
+COMMAND 3: cd apps/cloud-api-go && go test ./internal/http/handlers/ -run 'TestTrustEvent|TestDec07' -count=1
+  ok   aegisdrive/cloud-api-go/internal/http/handlers  1.568s  exit=0
+  (TestTrustEventSingleWriter: shared module owns INSERT; cloud-api + cloud-workers no direct
+   INSERT; trusteventsvc delegates to aegisdrive/trustevents; worker imports shared writer)
+
+COMMAND 4: cd apps/cloud-workers-go && go build ./... && go vet ./internal/ota/ && go test ./internal/ota/ -count=1
+  ok   aegisdrive/cloud-workers-go/internal/ota  1.021s  exit=0
+
+COMMAND 5 (real DB end-to-end): aegisdrive_p4_card19 fresh DB -> cmd/migrate (0->114) ->
+  AEGIS_TEST_MYSQL_DSN=aegis_rm2_test:***@tcp(127.0.0.1:33308)/aegisdrive_p4_card19?parseTime=true&multiStatements=true
+  go test -tags=integration -run TestOTAE2E ./internal/ota/ -v
+  --- PASS: TestOTAE2E (0.29s)
+      --- PASS: TestOTAE2E/NORMAL            (SETTLED_TRUSTED, bundle_anchor=true)
+      --- PASS: TestOTAE2E/ATTACK_BINDING_REPLACED (SETTLED_UNTRUSTED, SUSPENDED feedback)
+      --- PASS: TestOTAE2E/FAILURE_RECEIPT_MISMATCH (SETTLED_UNTRUSTED, SUSPENDED feedback)
+  exit=0
+  trust_events rows written via shared packages/trustevents.Post:
+    OTA_SETTLEMENT_TRUSTED   100->100 NORMAL->NORMAL   (deterministic hexID)
+    OTA_SETTLEMENT_UNTRUSTED 100->60   NORMAL->RESTRICTED (binding replaced)
+    OTA_SETTLEMENT_UNTRUSTED 100->60   NORMAL->RESTRICTED (receipt mismatch)
+  COUNT(*) = COUNT(DISTINCT trust_event_id) = 3  (no duplicates; idempotent upsert honored)
+
+FULL SUITES:
+  cloud-api: go test ./internal/... -> all ok EXCEPT internal/infrastructure/besu (live-node
+    dependency; Besu down by external workspace -> dial refused; NOT a regression — passed in P4
+    when chain was live)
+  cloud-workers: go test ./internal/... -> 22 packages ok, 0 FAIL
+
+RESULT: PASS — CARD-13 single writer now single-source across BOTH apps (CARD-19).

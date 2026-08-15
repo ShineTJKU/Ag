@@ -1,0 +1,4 @@
+packages/trustevents/go.mod + trustevents.go + trustevents_test.go (NEW)
+apps/cloud-api-go/go.mod + internal/application/trusteventsvc/service.go (delegate) + internal/http/handlers/p305_guard_test.go (guard strengthened)
+apps/cloud-workers-go/go.mod + go.sum + vendor/** (re-sync) + internal/ota/e2e_store.go (shared writer call)
+DB: aegisdrive_p4_card19 (scratch, migrated 0->114)
