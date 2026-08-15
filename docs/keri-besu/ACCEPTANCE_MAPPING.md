@@ -5,7 +5,7 @@
 | 创建日期 | 2026-08-15 |
 | 来源 | AD-KB-VVP-001（docs/keri-besu/04_AEGISDRIVE_KERI_BESU_VVP.md，PROPOSED） |
 | 工作包 | AD-KB-PLAN-001（docs/keri-besu/03_AEGISDRIVE_KERI_BESU_TASK_PLAN.md，PROPOSED） |
-| 状态 | PROPOSED — 与四文档同基线；KB-01..KB-10 实施前须 pre-audit gate PASS |
+| 状态 | **HISTORICAL KB-00 SNAPSHOT（PROPOSED 基线）** — 实际执行状态见 `evidence/current/KERI-BESU/` 与 `05_AEGISDRIVE_KERI_BESU_COMPLETION_REPORT.md`（2026-08-15 终审整改后） |
 
 本映射从 AD-KB-VVP-001 的验收标准 ID 派生。每条映射仅表示「该工作包完成时必须
 满足哪些 VVP 标准」，不代表已实现。Evidence Levels（E0..E5，VVP §2）与
@@ -145,3 +145,4 @@ Final Acceptance Matrix（VVP §26）为每项标准的最低证据等级约束�
 
 > 映射状态：PROPOSED。任何 KB 工作包实现开始前，须由独立 pre-audit 复核本映射
 > 与 VVP 的一致性；映射变更走 AD-KB-PLAN-001 §7 变更控制。
+
