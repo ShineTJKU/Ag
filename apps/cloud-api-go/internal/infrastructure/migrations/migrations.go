@@ -128,6 +128,7 @@ var migrations = []Migration{
 	{Version: 112, Name: "ota_campaign_status_canonical", Up: up112},
 	{Version: 113, Name: "gateway_binding_state_bound", Up: up113},
 	{Version: 114, Name: "ota_campaigns_updated_at", Up: up114},
+	{Version: 115, Name: "users_failed_login_count", Up: up115},
 }
 
 // RunMigrations executes all pending migrations in order.

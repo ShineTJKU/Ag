@@ -25,8 +25,9 @@
     {"version": 111, "owner": "BACKEND/MIGRATION_GOVERNANCE", "checksum": "94E572FCB7FD3CF95E50848E2B4173E0EB32D124E9F9CC25D85FA65ABDDC6A5E", "commit": "d554bc90", "dependencies": [110], "status": "CANONICAL"},
     {"version": 112, "owner": "BACKEND/MIGRATION_GOVERNANCE", "checksum": "22D9E3A5A1BFC76E40F81AFD331FA73F21DBC0329A8435C6A95892C1F66FCEB0", "commit": "b4643072", "dependencies": [111], "status": "CANONICAL"},
     {"version": 113, "owner": "BACKEND/MIGRATION_GOVERNANCE", "checksum": "BA510EDC3B8C6E99B870B3E356B793F4A8C7C665EBC73DC05B10AEF039BADD8D", "commit": "PENDING", "dependencies": [112], "status": "CANONICAL"},
-    {"version": 114, "owner": "BACKEND/MIGRATION_GOVERNANCE", "checksum": "PENDING", "commit": "PENDING", "dependencies": [113], "status": "ALLOCATED", "note": "P4 gate fix 2026-08-15: ota_campaigns.updated_at forward-only reconciliation (up27 lacked it; otacampaignsvc writes it)"}
+    {"version": 114, "owner": "BACKEND/MIGRATION_GOVERNANCE", "checksum": "PENDING", "commit": "PENDING", "dependencies": [113], "status": "ALLOCATED", "note": "P4 gate fix 2026-08-15: ota_campaigns.updated_at forward-only reconciliation (up27 lacked it; otacampaignsvc writes it)"},
+    {"version": 115, "owner": "BACKEND/MIGRATION_GOVERNANCE", "checksum": "PENDING", "commit": "PENDING", "dependencies": [114], "status": "ALLOCATED", "note": "API-FULL-CONTRACT-ACCEPTANCE-V1 F-001 (P1): users.failed_login_count forward-only reconciliation (up1 lacked it; handlers.CreateUser writes it)"}
   ],
-  "next_available_version": 115
+  "next_available_version": 116
 }
 
