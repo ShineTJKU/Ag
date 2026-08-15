@@ -19,6 +19,7 @@ Environment: REAL MySQL(33308)/Redis/MinIO/KERI(8600)/Besu(8545 QBFT chainId 202
 - F-013 [FIXED] Invalid RFC3339 valid_from/valid_until silently ignored (stored NULL + 200). Fix: 400 VALIDATION_ERROR (verified via signed-envelope probe: valid 200 / invalid 400).
 - F-014 [FIXED] OTA access-grants grant_id "AG-<unix>" collided for same-second operations -> INSERT IGNORE silently dropped rows while returning 200. Fix: unique nano-suffix (idempotency stays on uq_oag_scope).
 - F-015 [FIXED] POST /ota/campaigns response status "CREATED" (non-canonical; GET/DB say DRAFT). Fix: response returns DRAFT.
+- F-039 [FIXED] KeyGrant happy path unreachable: the endpoint requires an ota_access_grants row with scope='KEY_DECRYPT', but the only grant-creating API (CreateAccessGrant) hardcoded 'OTA_INSTALL' -> signed key-grant always 403 AUTH_GATEWAY_MISMATCH. Fix: CreateAccessGrant accepts optional scope (OTA_INSTALL|KEY_DECRYPT), scope joins the idempotency key, response echoes scope. Verified end-to-end: upload -> KEY_DECRYPT grant 200 -> publish -> signed key-grant 200.
 - F-018 [FIXED] POST /evidence/batch-anchor returned 500 on non-canonical evidence rows (NULL/short event_hash from direct-DB fixtures; COALESCE fell back to evidence_id -> merkle rejects "got 16"). Fix: batch selection now filters to canonical 64-hex hashes; malformed rows skipped (verified: mixed batch anchors the valid event with a REAL Besu tx at block 12585, junk rows skipped; junk-only batch -> 400 not 500).
 
 ## P2 / documented (no code change; recorded with evidence)
@@ -50,6 +51,9 @@ Environment: REAL MySQL(33308)/Redis/MinIO/KERI(8600)/Besu(8545 QBFT chainId 202
 - F-036  DK offline-lease issue writes no operator audit / operations row (audit asymmetry).
 - F-037  DigitalKeyStatus counts grants only; digital_key_authorizations rows do not feed the authorized count.
 - F-038  Scope-brief route counts exceeded router reality for several domains (DK 15->14, OTA 35->32, V2X/GOV 38->34, vehicle-gw-auth 29->23, evidence 20->15): the production router is the fact source; briefs were over-counted.
+
+- F-040  OTA release anchor FAILED branch: response reports FAILED + tx_hash while chain_anchors stays pending and the release remains PUBLISHED (response/DB mismatch on the failed-anchor path).
+- F-041  OTA delete release does not remove MinIO objects (storage cleanup gap).
 
 ## Severity matrix (final)
 OPEN P0 = 0 | OPEN P1 = 0
