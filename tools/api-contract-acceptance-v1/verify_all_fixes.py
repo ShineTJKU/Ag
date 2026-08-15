@@ -85,13 +85,14 @@ rec("F013_dk_invalid_validuntil", st == 503, f"envelope-gated (503 BLOCKED) befo
 fixtures.execute("INSERT IGNORE INTO ota_key_grants (key_grant_id, release_id, scope_type, scope_value, scope, idempotency_key, campaign_id, vehicle_id, gateway_id, status, revoked, expires_at, created_at, updated_at) VALUES ('ACC1-KG-001','REL-x','vehicle','VEHICLE_EV_19877','OTA_INSTALL','ik-1','CAMP-x','VEHICLE_EV_19877','GATEWAY_EV_19877','ACTIVE',0,DATE_ADD(NOW(), INTERVAL 1 DAY),NOW(),NOW())")
 st, p = admin.get("/api/v1/governance/authorizations/ACC1-KG-001")
 rec("F008_gov_auth_get_legacy", st == 200, f"legacy key grant get -> {st} {p.get('data',{}).get('status')}")
-# governance grant get/revoke
-fixtures.execute("INSERT IGNORE INTO governance_authorization_grants (grant_id, subject_type, subject_id, domain, state, chain_status, granted_at) VALUES ('ACC1-GG-001','GATEWAY','GATEWAY_EV_19877','digital_key','ACTIVE','ANCHORED',NOW())")
-st, p = admin.get("/api/v1/governance/authorizations/ACC1-GG-001")
+# governance grant get/revoke — unique grant_id per run (idempotent re-runs)
+gg = "ACC1-GG-" + str(int(time.time() * 1000))
+fixtures.execute("INSERT IGNORE INTO governance_authorization_grants (grant_id, subject_type, subject_id, domain, state, chain_status, granted_at) VALUES (%s,'GATEWAY','GATEWAY_EV_19877','digital_key','ACTIVE','ANCHORED',NOW())", (gg,))
+st, p = admin.get("/api/v1/governance/authorizations/" + gg)
 rec("gov_grant_get", st == 200 and p.get("data", {}).get("status") == "ACTIVE", f"gov grant get -> {st} {p.get('data',{}).get('status')}")
-st, p = admin.post("/api/v1/governance/authorizations/ACC1-GG-001/revoke?reason=test", {})
+st, p = admin.post("/api/v1/governance/authorizations/" + gg + "/revoke?reason=test", {})
 rec("F009_gov_grant_revoke", st == 200, f"gov grant revoke -> {st} {p.get('data',{}).get('status')}")
-cols, rows = fixtures.query("SELECT state FROM governance_authorization_grants WHERE grant_id='ACC1-GG-001'")
+cols, rows = fixtures.query("SELECT state FROM governance_authorization_grants WHERE grant_id=%s", (gg,))
 rec("F009_gov_grant_revoke_db", bool(rows) and rows[0][0] == "REVOKED", f"db={rows}")
 
 fails = [x for x in results if not x[1]]
