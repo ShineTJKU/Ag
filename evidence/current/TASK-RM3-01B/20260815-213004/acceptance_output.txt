@@ -1,0 +1,34 @@
+=== TASK-RM3-01B acceptance run (20260815-213004) ===
+ENV: branch=feature/backend-runtime-convergence-v1
+--- go build ./... ---
+exit=0
+--- go vet anchor+chain ---
+exit=0
+--- chain receipt test ---
+=== RUN   TestGetTransactionReceiptParsesTo
+--- PASS: TestGetTransactionReceiptParsesTo (0.00s)
+PASS
+ok  	aegisdrive/cloud-workers-go/internal/chain	1.089s
+exit=0
+--- anchor guard tests ---
+=== RUN   TestCheckAnchorFinalityGuard
+=== RUN   TestCheckAnchorFinalityGuard/ok
+=== RUN   TestCheckAnchorFinalityGuard/zero_address
+=== RUN   TestCheckAnchorFinalityGuard/empty_address
+=== RUN   TestCheckAnchorFinalityGuard/missing_code
+=== RUN   TestCheckAnchorFinalityGuard/empty_code
+=== RUN   TestCheckAnchorFinalityGuard/to_mismatch
+=== RUN   TestCheckAnchorFinalityGuard/case-insensitive_address
+--- PASS: TestCheckAnchorFinalityGuard (0.00s)
+    --- PASS: TestCheckAnchorFinalityGuard/ok (0.00s)
+    --- PASS: TestCheckAnchorFinalityGuard/zero_address (0.00s)
+    --- PASS: TestCheckAnchorFinalityGuard/empty_address (0.00s)
+    --- PASS: TestCheckAnchorFinalityGuard/missing_code (0.00s)
+    --- PASS: TestCheckAnchorFinalityGuard/empty_code (0.00s)
+    --- PASS: TestCheckAnchorFinalityGuard/to_mismatch (0.00s)
+    --- PASS: TestCheckAnchorFinalityGuard/case-insensitive_address (0.00s)
+=== RUN   TestHasLogFrom
+--- PASS: TestHasLogFrom (0.00s)
+PASS
+ok  	aegisdrive/cloud-workers-go/internal/anchor	0.469s
+exit=0
