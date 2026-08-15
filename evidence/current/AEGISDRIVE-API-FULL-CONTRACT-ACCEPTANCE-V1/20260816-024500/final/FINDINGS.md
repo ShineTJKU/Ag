@@ -55,5 +55,8 @@ Environment: REAL MySQL(33308)/Redis/MinIO/KERI(8600)/Besu(8545 QBFT chainId 202
 - F-040  OTA release anchor FAILED branch: response reports FAILED + tx_hash while chain_anchors stays pending and the release remains PUBLISHED (response/DB mismatch on the failed-anchor path).
 - F-041  OTA delete release does not remove MinIO objects (storage cleanup gap).
 
+- F-042  POST /evidence/verify-chain returns 500 on non-canonical rows (NULL entity_type/hash columns from direct-DB fixtures) instead of a clean mismatch verdict; canonical PostEvent rows never produce NULL hashes (server-authoritative, verified) — robustness gap on the tamper-detection path.
+- F-043  POST /evidence/tamper-check scope is narrow (only ANCHORED dangling prev_hash; no hash recompute) — documented limitation.
+
 ## Severity matrix (final)
 OPEN P0 = 0 | OPEN P1 = 0
