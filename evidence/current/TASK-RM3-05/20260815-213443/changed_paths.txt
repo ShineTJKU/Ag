@@ -1,0 +1,7 @@
+apps/cloud-api-go/internal/infrastructure/migrations/up111.go
+apps/cloud-api-go/internal/infrastructure/migrations/migrations.go
+apps/cloud-api-go/internal/infrastructure/migrations/up111_guard_test.go
+apps/cloud-api-go/internal/http/handlers/vehicle.go
+apps/cloud-api-go/internal/http/handlers/fleet.go
+apps/cloud-api-go/internal/http/handlers/fleet_availability_test.go
+docs/migration/MIGRATION_REGISTRY.md
