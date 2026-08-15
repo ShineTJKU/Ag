@@ -1,0 +1,8 @@
+33b3061c fix(console-web): A08 FS-02/FS-06 truthful NOT_AVAILABLE disable for Evidence submit + DK create request (BACKEND-BUGFIX-WAVE-A)
+feefc45f fix(cloud-api): A06 GOV-AUTHZ-03 durable JWT revocation (migration 109 revoked_tokens) + restart persistence test (BACKEND-BUGFIX-WAVE-A)
+d18f171a fix(cloud-api): A05 DK-F8 RowsAffected==0 classified NOT_FOUND/STATE_CONFLICT + race-safe classifier test (BACKEND-BUGFIX-WAVE-A)
+a3a1afe9 fix(cloud-api): A04 GOV-AUTHZ-01/02 RBAC on /auth reads + 17 sensitive read endpoints + router authz matrix test (BACKEND-BUGFIX-WAVE-A)
+79888adc fix(cloud-api): A03 EV-02 evidence anchor resolves real registry address, zero/missing contract fails closed (BACKEND-BUGFIX-WAVE-A)
+e8229071 fix(cloud-api): A02 OTA-F02 authenticate bind-target/release-proposals, remove anonymous execute-sim from production router (BACKEND-BUGFIX-WAVE-A)
+067129e6 fix(cloud-api): A01 DK-F1 status leases column fix + query error propagation + DK-F11 counts (BACKEND-BUGFIX-WAVE-A)
+d8ed7bee task(backend-bugfix-wave-a): authorize BACKEND-BUGFIX-WAVE-A (A01-A08, protocol-independent, base 5e55621f)
