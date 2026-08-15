@@ -28,6 +28,14 @@ DRAFTED → SUBMITTED → AUTHORIZED → IMPLEMENTED → VERIFIED → CLOSED
 | CR-006 | AegisDrive OEM HMI 壳层与应用一体化 | CarSystemUI / Car UI / AAOS Product Image / 系统应用 | AUTHORIZED | TASK-043..048（逐级释放） | `ff4e414`；TASK-043 已授权，实现未开始 |
 | CR-007 | AegisDrive OpenVehicleBench 生产适配器（OVB Production Adapter） | vehicle-simulator / vehicle signal / UDS diagnostic / OVB 集成 | AUTHORIZED | G2-M13（单任务） | 见 `CR-007-ovb-production-adapter.md`；证据 `evidence/current/CR007-OVB-PRODUCTION-ADAPTER/` |
 | CR-008 | AegisDrive KERI-Besu 双最终性控制平面 | 控制状态治理 / 授权边界 / 链上状态机 | AUTHORIZED | KB-00（KB-01..KB-10 逐包释放） | docs/keri-besu/ + docs/audit/AUDIT_KERI_WITNESS_LEDGER.md |
+| CR-009 | Backend Truth Protocol Set v1（后端真实性整改协议冻结） | 协议契约 / 状态机 / 数据模型 / 公共接口 / 安全边界 | **AUTHORIZED** | CR-010..015 + ADR-013 逐项评审 | `docs/governance/change-requests/BACKEND_TRUTH_PROTOCOL_SET_V1_PROPOSED.md` |
+
+| CR-010 | T1 Anchor Finality（锚定最终性契约修订） | runtime_status_contract / chain_write_boundary / AnchorFinalityProofV1 | SUBMITTED | Wave 0 PF-01 | 规范 §4 |
+| CR-011 | T2 Evidence Ingress Authority（证据写者权威修订） | evidence_integrity_contract / EvidenceWriter 单写口 | SUBMITTED | Wave 0 PF-02 | 规范 §5 |
+| CR-012 | T3 Backend Truth Semantics（后端真值语义新建） | 新建 truth 协议 / Fact<T> / reason codes | SUBMITTED | Wave 0 PF-03 | 规范 §6 |
+| CR-013 | T4 Vehicle Lifecycle（车辆生命周期分离新建） | 新建 vehicle lifecycle / 收窄 runtime contract | SUBMITTED | Wave 0 PF-04 | 规范 §7 |
+| CR-014 | T5 OTA Campaign Lifecycle（活动生命周期新建） | 新建 campaign 协议 / install-response scope 澄清 | SUBMITTED | Wave 0 PF-05 | 规范 §8 |
+| CR-015 | T6 Critical Side-Effect Semantics（关键副作用语义新建） | 新建 side-effect 协议 / Action Matrix | SUBMITTED | Wave 0 PF-06 | 规范 §9 |
 
 ## 历史变更回溯登记（2026-08-06）
 
