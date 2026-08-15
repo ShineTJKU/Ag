@@ -78,8 +78,12 @@ type EvidenceHealth struct {
 	TotalBatches     int     `json:"total_batches"`
 	LatestMerkleRoot string  `json:"latest_merkle_root"`
 	ChainConnected   bool    `json:"chain_connected"`
-	LastAnchorAt     *string `json:"last_anchor_at,omitempty"`
-	Error            string  `json:"error,omitempty"`
+	// BINDING CARD-06: ChainConnected is a DERIVED health signal (proxy for
+	// anchored-event activity), never presented as on-chain authority.
+	ChainConnectedSource string `json:"chain_connected_source,omitempty"`
+	ChainConnectedRef    string `json:"chain_connected_ref,omitempty"`
+	LastAnchorAt         *string `json:"last_anchor_at,omitempty"`
+	Error                string  `json:"error,omitempty"`
 }
 
 // ChainHealth is the Besu chain health.
@@ -261,10 +265,11 @@ func (s *Service) collectEvidence(ctx context.Context, db *sql.DB, resp *HealthM
 		e.LastAnchorAt = &ts
 	}
 
-	// Chain connected is honest: only true if we have at least one anchored
-	// event with a real receipt (checked in Chain below; here we use a
-	// conservative signal).
+	// BINDING CARD-06: ChainConnected is a DERIVED health signal (proxy for
+	// anchored-event activity), never presented as on-chain authority.
 	e.ChainConnected = e.AnchoredEvents > 0
+	e.ChainConnectedSource = "DERIVED"
+	e.ChainConnectedRef = "anchored_events_count"
 	if e.PendingEvents > 0 {
 		e.Status = "WARNING"
 	}

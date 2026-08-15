@@ -914,14 +914,18 @@ func (h *Handlers) GetGatewayProfile(w http.ResponseWriter, r *http.Request) {
 					"revoked":          revokedInt == 1,
 					"actions":          actions,
 					"scopes":           actions,
-					"chain_confirmed":  true,
+					"chain_confirmed":  "UNKNOWN",
+					"chain_confirmed_reason": "no on-chain finality proof for this grant (BINDING CARD-12)",
 					"cloud_sourced":    true,
 				}
 				if validUntil.Valid {
 					grant["valid_until_epoch"] = validUntil.Time.Unix()
 					grant["expires_at"] = validUntil.Time.Format(time.RFC3339)
 				} else {
-					grant["valid_until_epoch"] = time.Now().AddDate(0, 0, 30).Unix()
+					// BINDING CARD-12: valid_until = NULL stays NULL/UNKNOWN;
+					// never fabricated now()+30d.
+					grant["valid_until_epoch"] = nil
+					grant["expires_at"] = nil
 				}
 				if validFrom.Valid {
 					grant["valid_from_epoch"] = validFrom.Time.Unix()

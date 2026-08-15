@@ -49,6 +49,19 @@ func (h *Handlers) GetEvidenceStatus(w http.ResponseWriter, r *http.Request) {
 		SELECT COUNT(*) FROM evidence_batches
 	`).Scan(&totalBatches)
 
+	// BINDING CARD-06: chain_connected must be an actual RPC observation;
+	// never hardcoded true.
+	chainConnected := false
+	chainConnectedStatus := "UNKNOWN"
+	if h.ChainRegistry == nil {
+		chainConnectedStatus = "NOT_CONFIGURED"
+	} else if _, err := h.ChainRegistry.Client().GetBlockByNumber(r.Context(), "latest"); err == nil {
+		chainConnected = true
+		chainConnectedStatus = "OBSERVED"
+	} else {
+		chainConnectedStatus = "UNAVAILABLE"
+	}
+
 	lastAnchorStr := ""
 	if lastAnchorTime != nil {
 		lastAnchorStr = lastAnchorTime.Format(time.RFC3339)
@@ -60,7 +73,8 @@ func (h *Handlers) GetEvidenceStatus(w http.ResponseWriter, r *http.Request) {
 		"anchored":         anchored,
 		"total_batches":    totalBatches,
 		"last_anchor_time": lastAnchorStr,
-		"chain_connected":  true,
+		"chain_connected":  chainConnected,
+		"chain_connected_status": chainConnectedStatus,
 	})
 }
 

@@ -3,7 +3,6 @@ package handlers
 import (
 	"log/slog"
 	"net/http"
-	"strconv"
 
 	"aegisdrive/cloud-api-go/internal/http/response"
 	"aegisdrive/cloud-api-go/internal/infrastructure/besu"
@@ -12,15 +11,34 @@ import (
 )
 
 func (h *Handlers) GetChainContracts(w http.ResponseWriter, r *http.Request) {
-	// Return real deployed contract addresses from besu.ContractNames
+	// BINDING CARD-06: contract deployment facts come from manifest + runtime
+	// code identity, never hardcoded. version/deployed_at are UNKNOWN unless
+	// verified; code_verified reflects a live eth_getCode probe.
 	contracts := []map[string]interface{}{}
+	var chainClient *besu.Client
+	if h.ChainRegistry != nil {
+		chainClient = h.ChainRegistry.Client()
+	}
 	for name, addr := range besu.ContractNames {
+		codeVerified := "UNKNOWN"
+		if chainClient != nil {
+			code, err := chainClient.GetCode(r.Context(), addr)
+			switch {
+			case err != nil:
+				codeVerified = "UNKNOWN"
+			case code == "" || code == "0x" || code == "0x0":
+				codeVerified = "false"
+			default:
+				codeVerified = "true"
+			}
+		}
 		contracts = append(contracts, map[string]interface{}{
-			"address":      addr,
-			"name":         name,
-			"version":      "1.0.0",
-			"deployed_at":  "2026-06-23T00:00:00Z",
-			"chain_id":     20261209,
+			"address":       addr,
+			"name":          name,
+			"version":       "UNKNOWN", // not hardcoded (CARD-06)
+			"deployed_at":   nil,
+			"chain_id":      nil,
+			"code_verified": codeVerified,
 		})
 	}
 	response.Success(w, r, contracts)
@@ -97,30 +115,33 @@ func (h *Handlers) GetChainTx(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handlers) GetChainPeers(w http.ResponseWriter, r *http.Request) {
-	// Reuse the Besu peers handler logic
+	// BINDING CARD-06: peer identity must come from the actual RPC source;
+	// fabricated peer-N ids are removed. This client only exposes the peer
+	// COUNT, so individual peer ids are UNKNOWN (peers_available=false) and
+	// never synthesized.
 	if h.ChainRegistry == nil {
-		response.Success(w, r, []map[string]interface{}{})
+		response.Success(w, r, map[string]interface{}{
+			"peer_count": 0, "peers": []interface{}{}, "connected": false, "peers_available": false,
+		})
 		return
 	}
 	client := h.ChainRegistry.Client()
 	peerCountHex, err := client.GetPeerCount(r.Context())
 	if err != nil {
 		slog.Warn("chain: peer count failed", "error", err)
-	}
-
-	peerCount := hexToInt(peerCountHex)
-	peers := []map[string]interface{}{}
-	for i := int64(0); i < peerCount; i++ {
-		peers = append(peers, map[string]interface{}{
-			"id":     "peer-" + strconv.FormatInt(i+1, 10),
-			"status": "connected",
+		response.Success(w, r, map[string]interface{}{
+			"peer_count": nil, "peers": []interface{}{}, "connected": false,
+			"error": err.Error(), "peers_available": false,
 		})
+		return
 	}
-
+	peerCount := hexToInt(peerCountHex)
 	response.Success(w, r, map[string]interface{}{
-		"peer_count": peerCount,
-		"peers":      peers,
-		"connected":  true,
+		"peer_count":      peerCount,
+		"peers":           []interface{}{},
+		"peer_ids":        nil,
+		"peers_available": false,
+		"connected":       true,
 	})
 }
 
