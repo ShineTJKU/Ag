@@ -17,7 +17,7 @@ import (
 	"sync"
 	"time"
 
-	"aegisdrive/cloud-workers-go/internal/protocol"
+	"aegisdrive/protocol"
 )
 
 // ReasonCode constants — aliases for the canonical V2X reason codes defined in
@@ -451,3 +451,4 @@ func ReportSevereViolation(reasonCode string) string {
 		return "misbehavior"
 	}
 }
+

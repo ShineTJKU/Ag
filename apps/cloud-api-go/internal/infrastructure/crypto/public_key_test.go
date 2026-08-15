@@ -13,7 +13,7 @@ import (
 	"strings"
 	"testing"
 
-	"aegisdrive/cloud-api-go/internal/protocol"
+	"aegisdrive/protocol"
 )
 
 func newTestKey(t *testing.T) *ecdsa.PrivateKey {
@@ -267,3 +267,4 @@ func TestIsVerifiablePublicKey(t *testing.T) {
 		t.Fatal("garbage must not be verifiable")
 	}
 }
+

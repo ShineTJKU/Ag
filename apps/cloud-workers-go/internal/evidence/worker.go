@@ -26,7 +26,7 @@ import (
 	_ "github.com/go-sql-driver/mysql"
 
 	"aegisdrive/cloud-workers-go/internal/config"
-	"aegisdrive/cloud-workers-go/internal/protocol"
+	"aegisdrive/protocol"
 )
 
 // Batch represents a successfully created evidence batch.
@@ -376,3 +376,4 @@ VALUES ('evidence.batch.created', 'SUCCESS', 0, ?, 'evidence_batch', ?, NOW())
 		EventCount:   len(evidenceIDs),
 	}, nil
 }
+

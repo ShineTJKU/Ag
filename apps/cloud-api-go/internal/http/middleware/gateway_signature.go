@@ -16,7 +16,7 @@ import (
 
 	"aegisdrive/cloud-api-go/internal/http/response"
 	"aegisdrive/cloud-api-go/internal/infrastructure/crypto"
-	"aegisdrive/cloud-api-go/internal/protocol"
+	"aegisdrive/protocol"
 )
 
 // GatewaySignature header names used by both the C++ gateway and the cloud
@@ -331,3 +331,4 @@ func recordSignatureFailure(ctx context.Context, db *sql.DB, r *http.Request, co
 		)
 	}
 }
+

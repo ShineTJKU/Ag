@@ -10,7 +10,7 @@ import (
 	"fmt"
 	"strings"
 
-	"aegisdrive/cloud-api-go/internal/protocol"
+	"aegisdrive/protocol"
 )
 
 // This file provides canonical public-key normalization shared by the
@@ -112,3 +112,4 @@ func AegisPublicKeyFromSEC1(sec1 []byte) string {
 }
 
 var errNoKey = errors.New("crypto: empty public key")
+

@@ -12,7 +12,7 @@ import (
 	"strings"
 	"testing"
 
-	"aegisdrive/cloud-api-go/internal/protocol"
+	"aegisdrive/protocol"
 )
 
 // TestFingerprintFromIdentityValue_LegacyHexPassthrough verifies that a 64-char
@@ -132,3 +132,4 @@ func TestFingerprintFromIdentityValue_PEMRoutesToSPKIDER(t *testing.T) {
 		t.Fatalf("PEM fingerprint must not equal sha256(pem text); must use SPKI DER")
 	}
 }
+

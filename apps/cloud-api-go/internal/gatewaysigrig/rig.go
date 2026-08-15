@@ -37,7 +37,7 @@ import (
 	"encoding/hex"
 	"math/big"
 
-	"aegisdrive/cloud-api-go/internal/protocol"
+	"aegisdrive/protocol"
 )
 
 // CurveOrder is the P-256 order n. NOver2 is n/2, the low-S bound.
@@ -328,3 +328,4 @@ var (
 type rigError struct{ msg string }
 
 func (e *rigError) Error() string { return e.msg }
+

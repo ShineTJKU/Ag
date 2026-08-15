@@ -3,6 +3,7 @@ module aegisdrive/cloud-api-go
 go 1.24
 
 require (
+	aegisdrive/protocol v0.0.0
 	aegisdrive/authorityprotocol v0.0.0
 	aegisdrive/canonical v0.0.0
 	github.com/go-chi/chi/v5 v5.2.1
@@ -31,6 +32,8 @@ require (
 	gopkg.in/yaml.v3 v3.0.1 // indirect
 )
 
+replace aegisdrive/protocol => ../../packages/protocol
 replace aegisdrive/canonical => ../../packages/canonical
 
 replace aegisdrive/authorityprotocol => ../../packages/authorityprotocol
+

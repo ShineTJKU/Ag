@@ -48,7 +48,7 @@ import (
 
 	"aegisdrive/cloud-api-go/internal/infrastructure/crypto"
 	"aegisdrive/cloud-api-go/internal/infrastructure/migrations"
-	"aegisdrive/cloud-api-go/internal/protocol"
+	"aegisdrive/protocol"
 )
 
 const authProtoDefaultDSN = "aegis_rm2_test:rm2_test_pw_2026@tcp(127.0.0.1:33308)/aegisdrive_rm2_test?parseTime=true&multiStatements=true"
@@ -429,3 +429,4 @@ func TestAuthProto_JWT_BadAlgorithm_Rejected(t *testing.T) {
 		t.Fatalf("expected 401 for non-HMAC JWT, got %d (%s)", rec.Code, rec.Body.String())
 	}
 }
+

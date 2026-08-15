@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"aegisdrive/cloud-workers-go/internal/protocol"
+	"aegisdrive/protocol"
 )
 
 // RawEvidence is the message structure from vehicle.evidence.raw stream.
@@ -495,3 +495,4 @@ func computeFingerprintFromPublicKeyString(publicKey string) (string, error) {
 	// still enforces consistency rather than silently skipping.
 	return protocol.FingerprintFromAegisString(publicKey), nil
 }
+

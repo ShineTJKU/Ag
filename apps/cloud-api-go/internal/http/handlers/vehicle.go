@@ -20,7 +20,7 @@ import (
 	"aegisdrive/cloud-api-go/internal/http/response"
 	"aegisdrive/cloud-api-go/internal/infrastructure/crypto"
 	"aegisdrive/cloud-api-go/internal/infrastructure/outbox"
-	"aegisdrive/cloud-api-go/internal/protocol"
+	"aegisdrive/protocol"
 )
 
 func newEnrollmentToken() (string, string, error) {
@@ -1036,3 +1036,4 @@ func nullableInt64(value sql.NullInt64) interface{} {
 	}
 	return nil
 }
+

@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"aegisdrive/cloud-workers-go/internal/protocol"
+	"aegisdrive/protocol"
 )
 
 // Regression tests for RawEvidence.ValidateSignatureWithGateway (2026-08-02 batch remediation).
@@ -203,3 +203,4 @@ func computeAegisFingerprint(pubStr string) string {
 
 // Ensure the _ import is used for sql.DB reference in docs.
 var _ = sql.ErrNoRows
+

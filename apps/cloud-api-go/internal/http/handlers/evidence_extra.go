@@ -9,7 +9,7 @@ import (
 	"time"
 
 	"aegisdrive/cloud-api-go/internal/http/response"
-	"aegisdrive/cloud-api-go/internal/protocol"
+	"aegisdrive/protocol"
 )
 
 func validReceiptBlockNumber(raw string) (int64, bool) {
@@ -654,3 +654,4 @@ func (h *Handlers) TamperCheck(w http.ResponseWriter, r *http.Request) {
 		"checked_at":  time.Now(),
 	})
 }
+

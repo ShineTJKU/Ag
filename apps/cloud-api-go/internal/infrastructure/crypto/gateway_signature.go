@@ -15,7 +15,7 @@ import (
 	"math/big"
 	"strings"
 
-	"aegisdrive/cloud-api-go/internal/protocol"
+	"aegisdrive/protocol"
 )
 
 // GatewayPublicKeyPrefix is the prefix used by the C++ gateway when serialising
@@ -213,3 +213,4 @@ func VerifyProofOfPossession(pubKeyStr, vehicleID, gatewayID, fingerprint, pairi
 	}
 	return nil
 }
+

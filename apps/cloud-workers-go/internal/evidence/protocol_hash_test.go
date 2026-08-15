@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"aegisdrive/cloud-workers-go/internal/protocol"
+	"aegisdrive/protocol"
 )
 
 // TestProtocolEventHashCrossLangParity verifies that the Go protocol.EventHash
@@ -157,3 +157,4 @@ func TestNormalizeRawEvidenceBackwardCompatProvidedHash(t *testing.T) {
 		t.Fatal("wire message must be preserved verbatim in Data")
 	}
 }
+

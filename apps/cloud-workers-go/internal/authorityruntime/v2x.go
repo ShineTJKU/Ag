@@ -1,7 +1,7 @@
 package authorityruntime
 
 import (
-	"aegisdrive/cloud-workers-go/internal/protocol"
+	"aegisdrive/protocol"
 )
 
 // v2x.go — V2XPort adapter (V2.9.2 §100.3 + G3-WIRING).
@@ -203,3 +203,4 @@ func itoa(v int) string {
 	}
 	return string(b[i:])
 }
+

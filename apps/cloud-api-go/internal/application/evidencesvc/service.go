@@ -13,7 +13,7 @@ import (
 
 	"aegisdrive/cloud-api-go/internal/domain/evidence"
 	appcrypto "aegisdrive/cloud-api-go/internal/infrastructure/crypto"
-	"aegisdrive/cloud-api-go/internal/protocol"
+	"aegisdrive/protocol"
 )
 
 // EvidenceService provides evidence event recording and chain verification.
@@ -686,3 +686,4 @@ func loadSingleEventRow(ctx context.Context, db *sql.DB, batchID, evidenceID str
 	}
 	return &ev, nil
 }
+

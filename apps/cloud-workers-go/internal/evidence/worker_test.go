@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"aegisdrive/cloud-workers-go/internal/protocol"
+	"aegisdrive/protocol"
 )
 
 // TestBatchIDFormat verifies batch_id format is consistent.
@@ -152,3 +152,4 @@ func TestNormalizeEventHash(t *testing.T) {
 		t.Fatalf("normalizeEventHash(non-hex 64): ok=true, want false")
 	}
 }
+

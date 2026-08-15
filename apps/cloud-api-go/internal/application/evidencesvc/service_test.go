@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"aegisdrive/cloud-api-go/internal/protocol"
+	"aegisdrive/protocol"
 )
 
 // TestPostEvent_PayloadHashCanonicalJSON verifies that payload_hash uses
@@ -374,3 +374,4 @@ func TestMerkleProofResponse_Shape(t *testing.T) {
 		t.Error("VerifyMerkleProof failed for the response proof")
 	}
 }
+

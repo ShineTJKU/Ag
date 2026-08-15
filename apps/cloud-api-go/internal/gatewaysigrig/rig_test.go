@@ -10,7 +10,7 @@ import (
 	"testing"
 
 	appcrypto "aegisdrive/cloud-api-go/internal/infrastructure/crypto"
-	"aegisdrive/cloud-api-go/internal/protocol"
+	"aegisdrive/protocol"
 )
 
 // fixedPrivHex is a fixed 32-byte P-256 private scalar used ONLY for
@@ -204,3 +204,4 @@ func highSDerHex(t *testing.T, sigHex string, highS *big.Int) string {
 	}
 	return hex.EncodeToString(der)
 }
+
