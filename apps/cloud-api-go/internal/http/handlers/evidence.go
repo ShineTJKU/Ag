@@ -15,6 +15,7 @@ import (
 	"aegisdrive/cloud-api-go/internal/domain/evidence"
 	"aegisdrive/cloud-api-go/internal/http/middleware"
 	"aegisdrive/cloud-api-go/internal/http/response"
+	"aegisdrive/cloud-api-go/internal/infrastructure/besu"
 	"crypto/rand"
 	"encoding/hex"
 )
@@ -273,12 +274,17 @@ func (h *Handlers) AnchorEvidence(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// Send real transaction to Besu chain.
+	// BACKEND-BUGFIX-WAVE-A A03 (EV-02): the destination is the resolved
+	// GatewayEvidenceAnchorRegistry address (never the zero address). If the
+	// resolved address is missing/zero, sendBesuRawTransaction fails closed
+	// and the error path below records CHAIN_UNAVAILABLE + returns 503.
 	txHashStr, blockNumberStr, blockHashStr, receiptStatus, rpcErr := sendBesuRawTransaction(
 		r.Context(),
 		h.Config.BesuRPCURL,
 		h.Config.AnchorSignerPrivateKey,
 		chainIDInt,
 		ev.CurrentHash,
+		besu.AddrGatewayEvidenceAnchorReg,
 	)
 
 	if rpcErr != nil {
