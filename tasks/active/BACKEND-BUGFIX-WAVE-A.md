@@ -96,9 +96,22 @@ cd apps/cloud-api-go; go build ./...          # 退出码 0
 go test ./...                                   # 退出码 0
 
 # 3. 集成测试（真实 MySQL aegisdrive-rm2-mysql :33308，串行）
+# BACKEND-BUGFIX-WAVE-A-R1：测试名纠正为真实执行的名称（原稿中的
+# TestOEMReleaseProposal / TestDigitalKeyOpsRowsAffected / TestTokenRevocationPersistence /
+# TestUp109 / TestMigrations 均非实际测试名，属验收脚本描述错误）。
+# 实际测试名：
+#   A01 = TestA01DigitalKeyStatus*（handlers 包）
+#   A02 = TestECUTargetHTTP / TestApplyOEMApprovalHTTP（handlers 包）
+#   A04 = TestRouterAuthzMatrix*（http 包，非 integration）
+#   A05 = TestA05*（digitalkeyopssvc 包）
+#   A06 = TestA06TokenRevocationPersistsAcrossRestart_RealDB（middleware 包，
+#         migration 109 的表存在性由该测试的 RunMigrations + revoked_tokens 断言覆盖）
 $env:AEGIS_TEST_MYSQL_DSN="aegis_rm2_test:rm2_test_pw_2026@tcp(127.0.0.1:33308)/aegisdrive_rm2_test?parseTime=true&multiStatements=true"
-go test -p 1 -tags=integration ./internal/http/handlers/ -run "TestDigitalKeyStatus|TestECUTargetHTTP|TestOEMReleaseProposal|TestRouterAuthzMatrix|TestDigitalKeyOpsRowsAffected|TestTokenRevocationPersistence"   # 退出码 0
-go test -p 1 -tags=integration ./internal/infrastructure/migrations/ -run "TestUp109|TestMigrations"   # 退出码 0
+go test -p 1 -tags=integration ./internal/http/handlers/ -run "TestA01DigitalKeyStatus|TestECUTargetHTTP|TestApplyOEMApprovalHTTP"   # 退出码 0
+go test -p 1 -tags=integration ./internal/application/digitalkeyopssvc/ -run "TestA05"   # 退出码 0
+go test -p 1 -tags=integration ./internal/http/middleware/ -run "TestA06"   # 退出码 0
+go test -p 1 -tags=integration ./internal/infrastructure/migrations/ -run "TestUp70Registered|TestUp72NonDestructiveLiveDB"   # 退出码 0
+go test ./internal/http/ -run "TestRouterAuthzMatrix"   # 退出码 0（矩阵测试为单元级，无需 DB）
 
 # 4. 前端类型检查（A08）
 cd ../../..; pnpm install; cd apps/console-web; pnpm typecheck   # 退出码 0

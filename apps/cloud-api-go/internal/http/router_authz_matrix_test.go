@@ -76,6 +76,14 @@ func matrixDo(router http.Handler, method, path, token string) int {
 }
 
 // mutationsRequiringAuth: every mutation that must reject an anonymous caller.
+//
+// BACKEND-BUGFIX-WAVE-A-R1 (audit evidence completeness): the list is verified
+// to enumerate ALL 55 protected production mutations (49 explicit
+// RequirePermission + 2 Auth-group-only auth/logout + vehicles/register + 4
+// GatewaySignature). Previously 4 evidence POST mutations (verify-chain /
+// tamper-check / verify-integrity / verify-proof — all RequirePermission
+// "evidence:read" in the production router) were missing from the mirror; the
+// independent audit flagged 51/53/55 discrepancy. R1 closes it to 55/55.
 var mutationsRequiringAuth = []struct{ method, path string }{
 	{"POST", "/api/v1/auth/logout"},
 	{"POST", "/api/v1/auth/users"},
@@ -112,6 +120,12 @@ var mutationsRequiringAuth = []struct{ method, path string }{
 	{"POST", "/api/v1/evidence/anchor"},
 	{"POST", "/api/v1/evidence/batch-anchor"},
 	{"POST", "/api/v1/evidence/recover-pending"},
+	// R1: previously omitted evidence mutations — all wrapped with
+	// RequirePermission("evidence:read") inside the Auth group in router.go.
+	{"POST", "/api/v1/evidence/verify-chain"},
+	{"POST", "/api/v1/evidence/tamper-check"},
+	{"POST", "/api/v1/evidence/batches/{batchId}/verify-integrity"},
+	{"POST", "/api/v1/evidence/batches/{batchId}/events/{evidenceId}/verify-proof"},
 	{"POST", "/api/v1/governance/audit"},
 	{"POST", "/api/v1/governance/entities/register"},
 	{"POST", "/api/v1/governance/entities/{id}/revoke"},

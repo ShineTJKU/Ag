@@ -25,8 +25,13 @@
   execute-sim 不在生产 router ✓；OTA 业务场景回归 PASS ✓
 - **A03**（system.go/evidence.go + a03 单测）: 零/缺地址 fail-closed（不发交易）✓；
   未触碰 ANCHORED 判定（CR-010 保留）✓
-- **A04**（router.go + router_authz_matrix_test.go）: 53 条 mutation 匿名 401 ✓；
-  20 个敏感读端点 401/403/带权限放行 ✓
+- **A04**（router.go + router_authz_matrix_test.go）: 受保护 production mutation **55 条**（49 显式
+  RequirePermission + 2 Auth-only auth/logout + vehicles/register + 4 GatewaySignature），
+  矩阵测试枚举 **55/55**（R1 补齐 4 条 evidence mutation），匿名 401 ✓；20 个敏感读端点
+  401/403/带权限放行 ✓。
+  **R1 更正（BACKEND-BUGFIX-WAVE-A-R1）**：原报告写 "53 条 mutation" 是**报告数字错误**；
+  实际生产受保护 mutation = 55。本项修改为 **test completeness + evidence accuracy**
+  修正，**不是生产安全修复**（生产 router 从初始 Wave-A 起即已正确保护这 4 条路由）。
 - **A05**（digitalkeyopssvc + a05 集成测试）: 重复决策/撤销 → STATE_CONFLICT ✓；
   缺失对象 → NOT_FOUND ✓；竞态分类器永不静默成功 ✓
 - **A06**（up109 + token_revocation.go + a06 集成测试）: 重启后撤销仍生效 ✓；
