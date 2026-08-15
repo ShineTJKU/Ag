@@ -197,7 +197,7 @@ func resolveTargets(ctx context.Context, db *sql.DB, vehicleIDs, gatewayIDs []st
 		err := db.QueryRowContext(ctx, `
 			SELECT v.current_version, b.gateway_id
 			FROM vehicles v
-			LEFT JOIN vehicle_gateway_bindings b ON b.vehicle_id = v.vehicle_id AND b.binding_status IN ('BOUND','ACTIVE')
+			LEFT JOIN vehicle_gateway_bindings b ON b.vehicle_id = v.vehicle_id AND b.status IN ('BOUND','ACTIVE')
 			WHERE v.vehicle_id = ?
 			LIMIT 1
 		`, vID).Scan(&currentVer, &gwID)
@@ -316,7 +316,7 @@ func findTargetPair(ctx context.Context, db *sql.DB, vehicleID, gatewayID string
 		err := db.QueryRowContext(ctx, `
 			SELECT v.current_version, b.gateway_id
 			FROM vehicles v
-			LEFT JOIN vehicle_gateway_bindings b ON b.vehicle_id = v.vehicle_id AND b.binding_status IN ('BOUND','ACTIVE')
+			LEFT JOIN vehicle_gateway_bindings b ON b.vehicle_id = v.vehicle_id AND b.status IN ('BOUND','ACTIVE')
 			WHERE v.vehicle_id = ?
 			LIMIT 1
 		`, vehicleID).Scan(&currentVer, &gwID)
@@ -333,7 +333,7 @@ func findTargetPair(ctx context.Context, db *sql.DB, vehicleID, gatewayID string
 	}
 	if gatewayID != "" {
 		var vID sql.NullString
-		_ = db.QueryRowContext(ctx, `SELECT vehicle_id FROM vehicle_gateway_bindings WHERE gateway_id = ? AND binding_status IN ('BOUND','ACTIVE') LIMIT 1`, gatewayID).Scan(&vID)
+		_ = db.QueryRowContext(ctx, `SELECT vehicle_id FROM vehicle_gateway_bindings WHERE gateway_id = ? AND status IN ('BOUND','ACTIVE') LIMIT 1`, gatewayID).Scan(&vID)
 		t := targetPair{GatewayID: gatewayID}
 		if vID.Valid {
 			t.VehicleID = vID.String
@@ -388,9 +388,9 @@ func checkBindingActive(ctx context.Context, db *sql.DB, vehicleID, gatewayID st
 	var status sql.NullString
 	var err error
 	if gatewayID != "" {
-		err = db.QueryRowContext(ctx, `SELECT binding_status FROM vehicle_gateway_bindings WHERE gateway_id = ? ORDER BY created_at DESC LIMIT 1`, gatewayID).Scan(&status)
+		err = db.QueryRowContext(ctx, `SELECT status FROM vehicle_gateway_bindings WHERE gateway_id = ? ORDER BY created_at DESC LIMIT 1`, gatewayID).Scan(&status)
 	} else {
-		err = db.QueryRowContext(ctx, `SELECT binding_status FROM vehicle_gateway_bindings WHERE vehicle_id = ? ORDER BY created_at DESC LIMIT 1`, vehicleID).Scan(&status)
+		err = db.QueryRowContext(ctx, `SELECT status FROM vehicle_gateway_bindings WHERE vehicle_id = ? ORDER BY created_at DESC LIMIT 1`, vehicleID).Scan(&status)
 	}
 	if err != nil {
 		if err == sql.ErrNoRows {
@@ -401,7 +401,9 @@ func checkBindingActive(ctx context.Context, db *sql.DB, vehicleID, gatewayID st
 		}
 		return CheckResult{Name: "binding_active", Status: "NOT_CHECKED", Reason: err.Error()}, ""
 	}
-	if !status.Valid || status.String != "ACTIVE" {
+	// OWNER DEC-07 compat window: GatewayBindingState writes BOUND (never
+	// ACTIVE) since up113; the precheck accepts both during the compat window.
+	if !status.Valid || (status.String != "ACTIVE" && status.String != "BOUND") {
 		reason := "BINDING_" + coalesce(status, "MISSING")
 		return CheckResult{Name: "binding_active", Status: "FAIL", Reason: reason}, reason
 	}

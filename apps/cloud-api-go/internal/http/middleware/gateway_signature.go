@@ -163,8 +163,11 @@ func GatewaySignature(db *sql.DB) func(http.Handler) http.Handler {
 				failure("GATEWAY_SIGNATURE_IDENTITY_NOT_ACTIVE", fmt.Sprintf("gateway identity status is %s, requires ACTIVE", identityStat))
 				return
 			}
-			if bindingStatus != "ACTIVE" {
-				failure("GATEWAY_SIGNATURE_BINDING_NOT_ACTIVE", "gateway binding status is not ACTIVE")
+			if bindingStatus != "ACTIVE" && bindingStatus != "BOUND" {
+				// OWNER DEC-07 compat window: the GatewayBindingState namespace
+				// writes BOUND (never ACTIVE) since up113; readers accept both
+				// until the legacy alias is fully retired.
+				failure("GATEWAY_SIGNATURE_BINDING_NOT_ACTIVE", "gateway binding status is not ACTIVE/BOUND")
 				return
 			}
 			if trustStatus != "VERIFIED" {
