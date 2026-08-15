@@ -5,12 +5,12 @@
 | 字段 | 值 |
 |------|-----|
 | decision_status | RATIFIED |
-| implementation_status | IN_PROGRESS |
-| validation_status | UNTESTED |
-| integration_status | NOT_COMMITTED |
-| acceptance_status | NOT_REVIEWED |
-| final_status | READY_FOR_COMMIT |
-| commit | <集成后填写> |
+| implementation_status | COMPLETED |
+| validation_status | VALIDATED（8/8 PASS，2026-08-15） |
+| integration_status | COMMITTED |
+| acceptance_status | NOT_REVIEWED（待独立审计） |
+| final_status | READY_FOR_AUDIT |
+| commit | 63d8ab1d（evidence）· 实现提交 d8ed7bee..33b3061c |
 | cr | NONE（协议无关，不依赖 CR-010~015） |
 | 能力切片 | capabilities.yaml 相关切片（仅降级/诚实化，不提升） |
 | base_commit | 5e55621f |
