@@ -1,0 +1,50 @@
+P3 DONE-CRITERIA VERIFICATION — AEGISDRIVE BACKEND (cloud-api + cloud-workers + protocol)
+Timestamp: 2026-08-15 22:14:58 (+0800)
+HEAD: 2468af34 (after P3-05 commits)
+Scope: P3-01..P3-05 committed; verify the 5 P3 done criteria declared in the
+Owner directive (2026-08-15) and the convergence master plan section P3.
+
+CRITERION 1: CANONICAL WRITER CONFLICT = 0
+  Sweep: direct INSERT INTO trust_events in cloud-api outside trusteventsvc  -> 0 matches
+         direct INSERT INTO evidence_events outside evidencesvc               -> 0 matches
+         INSERT INTO trust_event (singular, up57) anywhere                    -> 0 matches
+         Guard tests: TestTrustEventSingleWriter PASS, TestTrustEventUp57NoWriter PASS
+  KNOWN DOCUMENTED EXCEPTION (not a cloud-api conflict): worker
+  apps/cloud-workers-go/internal/ota/e2e_store.go:145 persistTrustEvent writes
+  trust_events directly — cross-module convergence deferred (CARD-19 pattern),
+  recorded in matrix §3.5 trust_events row + TASK-P3-05 package. P3 scope = cloud-api
+  single semantic writer; worker convergence is a P4+ item.
+
+CRITERION 2: PROTOCOL SHADOW AUTHORITY = 0
+  Residual scan: apps/cloud-api-go/internal/protocol, apps/cloud-workers-go/internal/protocol
+  -> no dirs remain; no import references 'cloud-api-go/internal/protocol' or
+  'cloud-workers-go/internal/protocol'.
+  24 import sites now use 'aegisdrive/protocol' (matches P3-01 "24 处 import 重写").
+  packages/protocol: go build ./... && go test ./... -> ok aegisdrive/protocol 0.415s
+  NOTE: apps/vehicle-ingress-go/internal/protocol = distinct vehicle-ingress envelope
+  protocol (HMAC/HTTP), NOT a shadow of packages/protocol; out of P3-01 scope.
+
+CRITERION 3: KNOWN STATE-MACHINE BYPASS = 0
+  Sweep: UPDATE/INSERT ota_campaigns outside otacampaignsvc (cloud-api) -> 0 matches
+         worker-side UPDATE ota_campaigns outside otacampaignsvc/statemachine/transition -> 0 matches
+  OTA transitions flow through otacampaignsvc (single transition service).
+
+CRITERION 4: KNOWN FAKE TRUTH PATH = 0
+  Sweep: 'chain_confirmed: true' / 'chain_connected: true' hardcodes -> 0 matches
+  (RM3-03 fake chain truth removal verified).
+
+CRITERION 5: OWNER DECISION PENDING = 0
+  19_OWNER_DECISION_CARDS.md line 7: 'OWNER ADJUDICATION COMPLETE (19/19 拍板, PENDING=0)';
+  line 972: 'OWNER_DECISION_PENDING_COUNT = 0'.
+  New P3 decisions DEC-06/07/08 RATIFIED and implemented (P3-03/P3-02/P3-05).
+
+TEST SUITE SWEEP (supporting evidence):
+  cloud-api:  go build ./... exit=0; go vet (trusteventsvc, v2xopssvc, handlers) exit=0;
+              go test ./internal/... -> all ok EXCEPT internal/infrastructure/besu which
+              requires a live Besu node at 127.0.0.1:8555 (P4 REAL_BESU gate; fail-closed
+              paths correctly rejected without node — not a regression).
+  cloud-workers-go: go test ./internal/... -> 26 packages ok, 0 FAIL
+  packages/protocol: go test ./... -> ok
+
+RESULT: 5/5 P3 DONE CRITERIA = 0. P3 (single-source & projection convergence) COMPLETE.
+NEXT: STOP code governance -> P4 real-env acceptance (19-gate list in master plan §2).

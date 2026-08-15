@@ -1,0 +1,5 @@
+evidence/current/TASK-P3-DONE-CRITERIA/ (this verification)
+Inputs: tasks/active/BACKEND-RUNTIME-CONVERGENCE-V1.md (P3 section)
+Inputs: outputs/governance-freeze-survey-2026-08-15/19_OWNER_DECISION_CARDS.md (PENDING=0)
+Inputs: matrix §3.5 (trust_events INTEGRATED_NOT_VALIDATED; worker e2e_store.go:145 noted)
+Sweep sources: cloud-api + cloud-workers + packages/protocol source trees (read-only)

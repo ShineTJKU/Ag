@@ -72,9 +72,19 @@ Migration 历史（55-67 / 98-104 / 103-104 撞号）：
 ### P3 — 单源与投影收敛
 ```text
 1. packages/protocol 单 Go 实现源（CARD-19）；双 internal/protocol/states.go 收敛
+   ✅ DONE（TASK-P3-01，2026-08-15：packages/protocol 单源；24 处 import 重写；
+   双 internal/protocol 已删；影子权威残留 = 0）
 2. trust_events 单写 TrustEventWriter.Post；trust_event(up57) DEPRECATION
+   ✅ DONE（TASK-P3-05，2026-08-15：trusteventsvc.Post 唯一语义写者；V2X 决策接线；
+   up57 无写者守卫 PASS。跨模块：worker e2e_store.go:145 直写 = CARD-19 模式 P4+ 待办）
 3. control_states 投影收敛（RM3-04 已完成 ✓）；KERI 仅消费 ControlAuthoritySnapshot/verifier verdict
+   ✅ DONE（TASK-P3-04，2026-08-15：authorityruntime 生产接线核验；up68 = LEGACY 死表登记）
 ```
+
+P3 done criteria 核验（2026-08-15，证据 evidence/current/TASK-P3-DONE-CRITERIA/）：
+CANONICAL WRITER CONFLICT = 0 / PROTOCOL SHADOW AUTHORITY = 0 /
+KNOWN STATE-MACHINE BYPASS = 0 / KNOWN FAKE TRUTH PATH = 0 / OWNER DECISION PENDING = 0。
+P3 完成 → 停止代码治理 → P4 real-env 验收。
 
 ### P4 — 全 worker 部署 + 验收门禁
 ```text
