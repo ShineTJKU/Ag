@@ -1,0 +1,4 @@
+apps/cloud-api-go/internal/infrastructure/migrations/up110.go
+apps/cloud-api-go/internal/infrastructure/migrations/up110_guard_test.go
+apps/cloud-api-go/internal/infrastructure/migrations/migrations.go
+docs/migration/MIGRATION_REGISTRY.md
