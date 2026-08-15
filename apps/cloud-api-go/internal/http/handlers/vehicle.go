@@ -55,7 +55,7 @@ func (h *Handlers) RegisterVehicle(w http.ResponseWriter, r *http.Request) {
 
 	v := &vehicle.Vehicle{
 		VehicleID: payload.VehicleID,
-		Status:    "WAITING_GATEWAY",
+		Status:    "REGISTERED",
 	}
 
 	if payload.VIN != "" {
@@ -67,7 +67,7 @@ func (h *Handlers) RegisterVehicle(w http.ResponseWriter, r *http.Request) {
 
 	_, err := h.DB.ExecContext(r.Context(), `
 		INSERT INTO vehicles (vehicle_id, vin, model, status, risk_level, ota_status, created_at)
-		VALUES (?, ?, ?, 'WAITING_GATEWAY', 'LOW', 'IDLE', NOW())
+		VALUES (?, ?, ?, 'REGISTERED', 'LOW', 'IDLE', NOW())
 	`, v.VehicleID, v.VIN, v.Model)
 	if err != nil {
 		response.Error(w, r, http.StatusConflict, "CONFLICT", "vehicle may already exist: "+err.Error())
@@ -593,7 +593,12 @@ func (h *Handlers) EnrollGateway(w http.ResponseWriter, r *http.Request) {
 		response.Error(w, r, http.StatusInternalServerError, "INTERNAL_ERROR", "failed to create vehicle-gateway binding")
 		return
 	}
-	if _, err := tx.ExecContext(r.Context(), `UPDATE vehicles SET gateway_id = ?, status = 'ACTIVE' WHERE vehicle_id = ?`, payload.GatewayID, vehicleID); err != nil {
+	// BINDING CARD-03: vehicles.status is the VehicleRegistrationState
+	// dimension (REGISTERED/SUSPENDED/DECOMMISSIONED); enrollment must NOT
+	// force it to ACTIVE. Binding finality is expressed by
+	// vehicle_gateway_bindings.status (receipt-driven, outbox), never by the
+	// vehicle inventory row. REGISTERED != BOUND != AVAILABLE != AUTHORIZED.
+	if _, err := tx.ExecContext(r.Context(), `UPDATE vehicles SET gateway_id = ? WHERE vehicle_id = ?`, payload.GatewayID, vehicleID); err != nil {
 		response.Error(w, r, http.StatusInternalServerError, "INTERNAL_ERROR", "failed to update vehicle binding")
 		return
 	}

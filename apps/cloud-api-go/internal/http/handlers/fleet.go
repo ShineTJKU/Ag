@@ -13,11 +13,19 @@ func (h *Handlers) FleetStatus(w http.ResponseWriter, r *http.Request) {
 	var totalVehicles int
 	h.DB.QueryRowContext(r.Context(), `SELECT COUNT(*) FROM vehicles`).Scan(&totalVehicles)
 
+	// BINDING CARD-03: availability is DERIVED from the binding lifecycle, NOT
+	// from vehicles.status (which is the VehicleRegistrationState dimension:
+	// REGISTERED/SUSPENDED/DECOMMISSIONED). A vehicle is AVAILABLE when it has a
+	// receipt-gated ACTIVE binding (vehicle_gateway_bindings.status, promoted by
+	// the outbox worker only on a real chain receipt).
 	var onlineVehicles int
-	h.DB.QueryRowContext(r.Context(), `SELECT COUNT(*) FROM vehicles WHERE status = 'ACTIVE'`).Scan(&onlineVehicles)
+	h.DB.QueryRowContext(r.Context(), `SELECT COUNT(DISTINCT vehicle_id) FROM vehicle_gateway_bindings WHERE status = 'ACTIVE'`).Scan(&onlineVehicles)
 
-	var offlineVehicles int
-	h.DB.QueryRowContext(r.Context(), `SELECT COUNT(*) FROM vehicles WHERE status IN ('INACTIVE','MAINTENANCE')`).Scan(&offlineVehicles)
+	// offline = not currently available (no active binding). Derived, honest.
+	offlineVehicles := totalVehicles - onlineVehicles
+	if offlineVehicles < 0 {
+		offlineVehicles = 0
+	}
 
 	var totalGateways int
 	h.DB.QueryRowContext(r.Context(), `SELECT COUNT(*) FROM gateways`).Scan(&totalGateways)

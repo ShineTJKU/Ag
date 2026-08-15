@@ -87,6 +87,7 @@ status:         CANONICAL | RESERVED | LEGACY_PROVENANCE | FORWARD_RECONCILIATIO
 | version | owner | checksum | commit | dependencies | status |
 |---|---|---|---|---|---|
 | **110** | BACKEND / MIGRATION_GOVERNANCE | （待应用后回填） | 待回填 | 1..109 | CANONICAL（apply 后）；实现已提交（up110.go） |
+| **111** | BACKEND / MIGRATION_GOVERNANCE | （待应用后回填） | 待回填 | 1..110 | CANONICAL（apply 后）；实现已提交（up111.go，vehicles.status 去成功默认值） |
 
 ## 5. 当前待办（P0）
 
