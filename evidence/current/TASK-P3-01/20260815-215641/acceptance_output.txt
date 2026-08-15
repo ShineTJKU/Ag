@@ -1,0 +1,24 @@
+=== TASK-P3-01 acceptance run (20260815-215641) ===
+ENV: branch=feature/backend-runtime-convergence-v1
+--- packages/protocol build ---
+exit=0
+--- packages/protocol tests ---
+ok  	aegisdrive/protocol	0.446s
+exit=0
+--- cloud-api build ---
+exit=0
+--- cloud-api evidencesvc ---
+ok  	aegisdrive/cloud-api-go/internal/application/evidencesvc	0.459s
+exit=0
+--- cloud-api handlers ---
+ok  	aegisdrive/cloud-api-go/internal/http/handlers	0.908s
+exit=0
+--- cloud-workers build ---
+exit=0
+--- cloud-workers consumers ---
+ok  	aegisdrive/cloud-workers-go/internal/evidence	0.533s
+ok  	aegisdrive/cloud-workers-go/internal/anchor	0.474s
+ok  	aegisdrive/cloud-workers-go/internal/chain	0.974s
+exit=0
+--- residual shadow-authority scan ---
+api_shadow=False  worker_shadow=False

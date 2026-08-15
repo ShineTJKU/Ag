@@ -1,0 +1,16 @@
+packages/protocol/canonical_json.go
+packages/protocol/errors.go
+packages/protocol/evidence_hash.go
+packages/protocol/fingerprint.go
+packages/protocol/go.mod
+packages/protocol/merkle_golden_test.go
+packages/protocol/merkle_test.go
+packages/protocol/merkle.go
+packages/protocol/protocol_test.go
+packages/protocol/signature.go
+packages/protocol/states.go
+packages/protocol/verify_lows_test.go
+packages/protocol/verify.go
+apps/cloud-api-go/go.mod
+apps/cloud-workers-go/go.mod
+evidence/current/TASK-P3-01
