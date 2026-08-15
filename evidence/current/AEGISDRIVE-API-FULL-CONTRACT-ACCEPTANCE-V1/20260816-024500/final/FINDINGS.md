@@ -58,5 +58,10 @@ Environment: REAL MySQL(33308)/Redis/MinIO/KERI(8600)/Besu(8545 QBFT chainId 202
 - F-042  POST /evidence/verify-chain returns 500 on non-canonical rows (NULL entity_type/hash columns from direct-DB fixtures) instead of a clean mismatch verdict; canonical PostEvent rows never produce NULL hashes (server-authoritative, verified) — robustness gap on the tamper-detection path.
 - F-043  POST /evidence/tamper-check scope is narrow (only ANCHORED dangling prev_hash; no hash recompute) — documented limitation.
 
+- F-044  ANCHORED governance grants report empty chain_tx_hash (anchor worker never writes it back to governance_authorization_grants.chain_tx_hash).
+- F-045  entity_reputation.risk_level is never persisted (always default).
+- F-046  governance reputation checkpoint create returns zero created_at.
+- F-047  Governance/V2X serialization + audit nits: PascalCase JSON fields, sql.NullTime leaks into responses, hardcoded audit request_path, skipped==FAILED audit status mapping, trusted-nodes silently drops NULL-column rows, MARK_RISK action is a no-op (all P2, documented in v2x-governance/SUMMARY.md).
+
 ## Severity matrix (final)
 OPEN P0 = 0 | OPEN P1 = 0
