@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"strconv"
 	"time"
@@ -11,6 +12,7 @@ import (
 	"github.com/go-chi/chi/v5"
 	"golang.org/x/crypto/bcrypt"
 
+	"aegisdrive/cloud-api-go/internal/application/authsvc"
 	"aegisdrive/cloud-api-go/internal/domain/auth"
 	"aegisdrive/cloud-api-go/internal/http/middleware"
 	"aegisdrive/cloud-api-go/internal/http/response"
@@ -41,6 +43,12 @@ func (h *Handlers) Login(w http.ResponseWriter, r *http.Request) {
 
 	token, user, err := h.AuthService.Login(r.Context(), h.DB, payload.Username, payload.Password)
 	if err != nil {
+		// F-011: a correct-password login for a non-ACTIVE account is a
+		// distinct contract result (403 ACCOUNT_DISABLED), not a generic 401.
+		if errors.Is(err, authsvc.ErrAccountDisabled) {
+			response.Error(w, r, http.StatusForbidden, "ACCOUNT_DISABLED", "account is disabled")
+			return
+		}
 		response.Error(w, r, http.StatusUnauthorized, "UNAUTHORIZED", err.Error())
 		return
 	}

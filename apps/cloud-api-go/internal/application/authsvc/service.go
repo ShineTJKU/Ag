@@ -2,7 +2,9 @@ package authsvc
 
 import (
 	"context"
+	"crypto/rand"
 	"database/sql"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"time"
@@ -12,6 +14,13 @@ import (
 
 	"aegisdrive/cloud-api-go/internal/domain/auth"
 )
+
+// ErrAccountDisabled is returned by Login when the account exists and the
+// password is correct but the user status is not ACTIVE. The HTTP layer maps
+// it to 403 FORBIDDEN / ACCOUNT_DISABLED (AEGISDRIVE-API-FULL-CONTRACT-
+// ACCEPTANCE-V1 F-011: previously a DISABLED account could still obtain a
+// valid token).
+var ErrAccountDisabled = errors.New("authsvc: account is disabled")
 
 // AuthService provides authentication and authorisation operations.
 type AuthService struct {
@@ -33,6 +42,11 @@ func (s *AuthService) Login(ctx context.Context, db *sql.DB, username, password 
 
 	if err := bcrypt.CompareHashAndPassword([]byte(user.PasswordHash), []byte(password)); err != nil {
 		return "", nil, errors.New("authsvc: invalid username or password")
+	}
+
+	// F-011: DISABLED / non-ACTIVE accounts must never receive a token.
+	if user.Status != "ACTIVE" {
+		return "", nil, ErrAccountDisabled
 	}
 
 	permissions, err := s.GetPermissions(ctx, db, user.ID)
@@ -98,10 +112,19 @@ func (s *AuthService) findUserByUsername(ctx context.Context, db *sql.DB, userna
 
 func (s *AuthService) generateToken(user *auth.User, permissions []string) (string, error) {
 	now := time.Now()
+	// F-010: every token MUST carry a unique jti so Logout's revocation
+	// (revoked_tokens + IsTokenRevoked) actually takes effect. Tokens without
+	// jti had claims.ID == "" and the revocation check never matched, making
+	// logout a no-op.
+	jtiBytes := make([]byte, 16)
+	if _, err := rand.Read(jtiBytes); err != nil {
+		return "", fmt.Errorf("authsvc: generate jti: %w", err)
+	}
 	claims := &jwt.MapClaims{
 		"sub":         fmt.Sprintf("%d", user.ID),
 		"username":    user.Username,
 		"permissions": permissions,
+		"jti":         hex.EncodeToString(jtiBytes),
 		"iat":         now.Unix(),
 		"exp":         now.Add(24 * time.Hour).Unix(),
 	}
