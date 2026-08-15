@@ -1,0 +1,6 @@
+Committed fixes: P4-01..04 + tools (see commit list above)
+evidence/current/TASK-P4-01/ (Fresh/Existing DB gate evidence)
+evidence/current/P4-RUNTIME-ACCEPTANCE/ (this archive)
+Runtime state: aegisdrive_p4_fresh (fresh), aegisdrive_migdrift_220042 (upgraded), aegisdrive_p4_ota_e2e
+Runtime artifacts (committed): contracts/contract_addresses.besu.json, configs/chain/contract_addresses.besu.json, deploy/contracts/deployment-manifest.json
+Live chain: 4-validator QBFT 20261209 genesis 0xd39b74dc...; contracts at blocks 6689-6719; evidence anchors 7620-8046

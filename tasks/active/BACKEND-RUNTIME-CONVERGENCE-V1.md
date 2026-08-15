@@ -93,6 +93,21 @@ anchor-worker、settlement-worker、projection-worker、ota-worker、dk-worker�
 telemetry-worker、command-worker。SIMULATED 必须诚实标注；禁止 SIMULATED → EXECUTED。
 ```
 
+P4 real-env 验收（2026-08-15，证据 evidence/current/P4-RUNTIME-ACCEPTANCE/）：
+真实 MySQL/MinIO/KERI/Besu（4-validator QBFT 20261209）+ 15/15 真实 contracts
+（deploy_all_15，blocks 6689-6719）+ cloud-api/evidence-worker/anchor-worker 原生运行。
+门禁 1-12 全部 PASS（Fresh DB 0→114 / Existing DB 102→113 / Restart / REAL_KERI /
+REAL_BESU / Evidence create→batch→anchor→verify（blocks 7620-7623 + merkle proof）/
+DK create→list→revoke（signed RM2 全 authority 链）/ OTA release→campaign→RUNNING +
+TestOTAE2E NORMAL/ATTACK/FAILURE 闭环 / V2X ingest→decision→trust_events→anchored evidence /
+Settlement 4/4 → SETTLED / RBAC negative 401 matrix / Failure injection（Besu down →
+503 + degraded + 410 ANCHORING_MOVED_TO_WORKER，无 false ANCHORED））。
+P4 修复已提交：P4-01 multiStatements DSN / P4-02 DEC-07 writer+read-adapter+verifier 缺口 /
+P4-03 up114 ota_campaigns.updated_at / P4-04 v2xopssvc scan mismatch + 4 个 E2E 驱动工具。
+VERDICT：AEGISDRIVE_BACKEND_RUNTIME_V1 = ACCEPTED（runtime baseline，待独立审计）。
+已知待办（诚实记录）：gateway-v2 完整执行面（SIMULATED provider→install task COMPLETED）
+需 compose 全栈；worker e2e_store.go:145 跨模块 trust_events 收敛（CARD-19）待办。
+
 ## 2. 最终验收门禁（唯一接受标准）
 
 ```text

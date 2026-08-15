@@ -1,0 +1,65 @@
+P4 REAL-ENV ACCEPTANCE — AEGISDRIVE BACKEND RUNTIME (master plan §2 gate list)
+Timestamp: 2026-08-15 23:10:00 (+0800)
+Environment: real MySQL (127.0.0.1:33308, aegisdrive_p4_fresh), real MinIO (127.0.0.1:9000),
+  real KERI verifier (127.0.0.1:8600), real 4-validator QBFT Besu (127.0.0.1:8545, chainId 20261209,
+  genesis 0xd39b74dc...), cloud-api natively built (HEAD feature/backend-runtime-convergence-v1),
+  evidence-worker + anchor-worker running (go run), deployment manifest verified fail-closed.
+
+GATE 1  Fresh DB -> migrations from zero:            PASS (0->114, 104 applied, 186 tables,
+         chk_ota_campaigns_status + chk_gateway_binding_status + up96 multi-statement live)
+GATE 2  Existing DB -> forward reconciliation:       PASS (aegisdrive_migdrift_220042 102->113)
+GATE 3  Restart:                                     PASS (cloud-api restart, chain identity
+         re-verified 15 contracts, persisted state intact: 7 anchored evidence, 3 campaigns,
+         3 v2x candidates)
+GATE 4  KERI -> real verifier:                       PASS (127.0.0.1:8600 /v1/events/verify live,
+         verified-control-state sink wired to live MySQL via rm2-mysql alias)
+GATE 5  Besu -> real contracts:                      PASS (15/15 deployed by deploy_all_15,
+         eth_getCode != 0x for all, blocks 6689-6719; deployment manifest genesis matches
+         live chain 0xd39b74dc...; chain identity fail-closed verified at every boot)
+GATE 6  Evidence -> create->batch->anchor->verify:   PASS (evidence-submit-tool + resume:
+         3 events 200; evidence-worker batched; anchor-worker anchored to GatewayEvidenceAnchorRegistry
+         0x23c294... txs 0x5453/0x4d56/0x344c status 0x1 blocks 7620/7622/7623; 3 contract logs;
+         merkle-proof API returns leaf_hash/root)
+GATE 7  Digital Key -> request->authorize->revoke:   PASS (dk-e2e-driver: signed RM2 DK_ISSUE
+         envelope through full authority chain -> create 200 ACTIVE; list 200; DK_REVOKE
+         envelope -> revoke 200 REVOKED + audit_event_id)
+GATE 8  OTA -> create->authorize->run->complete/fail:PASS (ota-e2e-driver: release upload 200
+         (MinIO storage) -> campaign create DRAFT -> start RUNNING (grant ACTIVE, task PENDING);
+         TestOTAE2E integration (real DB): NORMAL SETTLED_TRUSTED, ATTACK + FAILURE
+         SETTLED_UNTRUSTED + SUSPENDED feedback, all with bundle_anchor=true)
+GATE 9  V2X -> candidate->decision->trust/evidence:  PASS (v2x-e2e-driver: signed V2X_PUBLISH
+         envelope -> ingest 200; list 200; V2X_CONFIRM envelope -> MARK_TRUSTED 200 TRUSTED;
+         trust_events row V2X_CANDIDATE_TRUSTED via canonical writer (P3-05); candidate
+         evidence ANCHORED on-chain)
+GATE 10 Settlement -> terminal:                      PASS (settlement-feedback-worker RunOnce:
+         4/4 ANCHORED_FINALIZED handoffs -> settlement_outbox SETTLED; settlement_record
+         SETTLED_UNTRUSTED with real chain tx hashes blocks 7620-8046)
+GATE 11 RBAC -> negative matrix:                     PASS (unauthenticated POST /ota/campaigns,
+         GET /auth/users, GET /fleet/vehicles, POST /evidence/anchor all 401; admin
+         /auth/permissions 200; router authz matrix tests PASS)
+GATE 12 Failure injection:                           PASS (Besu RPC stopped: /chain/status 503,
+         /health degraded; evidence/anchor 410 ANCHORING_MOVED_TO_WORKER (CARD-01, no sync-path
+         fabrication); DB ANCHORED count unchanged; Besu restarted -> healthy)
+
+FIXES LANDED DURING P4 (all committed):
+  P4-01  fix(p4-01) 61a1c094  production DSN multiStatements (up96 two-statement Exec)
+  P4-02  fix(p4-02) 3b580fec  DEC-07 writer gap: enrollment PENDING/UNKNOWN (up113 CHECK)
+  P4-02b fix(p4-02b) 053a40a7 DEC-07 read adapters: gateway sig middleware/otaprecheck/ota_extra BOUND
+  P4-02c fix(p4-02c) d644a0b4 CanonicalVerifier AEGIS-ECDH-P256 key format (was PEM-only)
+  P4-03  fix(p4-03) 81e87228 up114 ota_campaigns.updated_at forward-only reconciliation
+  P4-04  fix(p4-04) 0d385cd3 v2xopssvc ListCandidates scan mismatch (operation_id)
+  tools  feat(p4-tool): evidence-submit-tool -resume-key; dk-e2e-driver; ota-e2e-driver; v2x-e2e-driver
+  deploy chore(p4-deploy): REAL_BESU contract addresses + deployment manifest regenerated
+
+KNOWN REMAINING (honest, not claimed):
+  - Full OTA execution plane (gateway-v2 SIMULATED provider -> execution-result ingress ->
+    install task COMPLETED) requires the gateway/worker compose stack; verified via
+    TestOTAE2E real-DB integration instead (NORMAL/ATTACK/FAILURE closed loop).
+  - Worker-side trust_events write at cloud-workers-go/internal/ota/e2e_store.go:145
+    (cross-module CARD-19 convergence) deferred — matrix §3.5 noted.
+  - Besu contract suite (internal/infrastructure/besu) requires live-node invariants that
+    are covered by REAL_BESU gates above; integration test files with legacy ACTIVE binding
+    fixtures need DEC-07 enum sync (recorded, not in P4 gate path).
+
+VERDICT: P4 acceptance gates 1-12 PASS on real infra (dated 2026-08-15).
+AEGISDRIVE_BACKEND_RUNTIME_V1 = ACCEPTED (runtime baseline) — pending independent audit.
