@@ -36,6 +36,10 @@ func PayloadHash(payload interface{}) (string, error) {
 // prevEventHash MUST be "-" for the first event in a chain (no predecessor).
 // This formula is the authoritative cross-language definition — the C++
 // Gateway MUST compute event_hash the same way.
+//
+// NAMESPACE (docs/protocols/EVENT_HASH_NAMESPACE.md): this is
+// **EvidenceEventHashV1** (AEGIS-EVIDENCE-V1). `EventHash` is kept as the
+// legacy alias; new code should call EvidenceEventHashV1.
 func EventHash(protocolVersion, vehicleID, gatewayID, eventType string, sequenceNumber int64, prevEventHash, payloadHash string) string {
 	base := strings.Join([]string{
 		protocolVersion,
@@ -48,6 +52,13 @@ func EventHash(protocolVersion, vehicleID, gatewayID, eventType string, sequence
 	}, "|")
 	sum := sha256.Sum256([]byte(base))
 	return hex.EncodeToString(sum[:])
+}
+
+// EvidenceEventHashV1 is the namespaced canonical entry point for the
+// AEGIS-EVIDENCE-V1 7-field formula (docs/protocols/EVENT_HASH_NAMESPACE.md).
+// Identical to EventHash — the algorithm is unchanged.
+func EvidenceEventHashV1(protocolVersion, vehicleID, gatewayID, eventType string, sequenceNumber int64, prevEventHash, payloadHash string) string {
+	return EventHash(protocolVersion, vehicleID, gatewayID, eventType, sequenceNumber, prevEventHash, payloadHash)
 }
 
 // EventHashEntry is a (sequence_number, event_hash) pair used as Merkle leaf

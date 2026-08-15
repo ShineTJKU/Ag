@@ -205,6 +205,17 @@ func TestEventHashDeterminism(t *testing.T) {
 	}
 }
 
+// TestEvidenceEventHashV1Namespace verifies the namespaced canonical entry
+// point (docs/protocols/EVENT_HASH_NAMESPACE.md) is identical to EventHash:
+// the AEGIS-EVIDENCE-V1 algorithm is unchanged, only the name is namespaced.
+func TestEvidenceEventHashV1Namespace(t *testing.T) {
+	h1 := EventHash(EvidenceVersion, "V1", "G1", "OTA_INSTALL", 1, "-", "ph1")
+	h2 := EvidenceEventHashV1(EvidenceVersion, "V1", "G1", "OTA_INSTALL", 1, "-", "ph1")
+	if h1 != h2 {
+		t.Errorf("EvidenceEventHashV1 must equal EventHash: %s != %s", h1, h2)
+	}
+}
+
 // TestMapV2XGatewayReasonCode verifies the C++ → canonical reason_code mapping
 // (contract §9.5).
 func TestMapV2XGatewayReasonCode(t *testing.T) {

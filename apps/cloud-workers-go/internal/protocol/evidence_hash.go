@@ -50,6 +50,13 @@ func EventHash(protocolVersion, vehicleID, gatewayID, eventType string, sequence
 	return hex.EncodeToString(sum[:])
 }
 
+// EvidenceEventHashV1 is the namespaced canonical entry point for the
+// AEGIS-EVIDENCE-V1 7-field formula (docs/protocols/EVENT_HASH_NAMESPACE.md).
+// Identical to EventHash — the algorithm is unchanged.
+func EvidenceEventHashV1(protocolVersion, vehicleID, gatewayID, eventType string, sequenceNumber int64, prevEventHash, payloadHash string) string {
+	return EventHash(protocolVersion, vehicleID, gatewayID, eventType, sequenceNumber, prevEventHash, payloadHash)
+}
+
 // EventHashEntry is a (sequence_number, event_hash) pair used as Merkle leaf
 // input. BuildMerkleTree (merkle.go) is the ONLY batch integrity root entry
 // point — there is no longer a legacy concat-hash BatchRoot function.
