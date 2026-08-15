@@ -1,6 +1,10 @@
 package anchor
 
-import "testing"
+import (
+	"testing"
+
+	"aegisdrive/cloud-workers-go/internal/chain"
+)
 
 // TestCheckAnchorFinalityGuard verifies the pure CARD-01 string-level guard:
 // non-zero configured address + deployed code + tx.to == expected contract.
@@ -30,5 +34,24 @@ func TestCheckAnchorFinalityGuard(t *testing.T) {
 				t.Fatalf("got ok=%v reason=%q want ok=%v reason=%q", ok, reason, tc.ok, tc.reason)
 			}
 		})
+	}
+}
+
+// TestHasLogFrom verifies the CARD-01 "expected event/log exists" check.
+func TestHasLogFrom(t *testing.T) {
+	const registry = "0x00000000000000000000000000000000000000AA"
+	logsWithContract := []chain.ReceiptLog{
+		{Address: "0x0000000000000000000000000000000000000001", Topics: []string{"0x1"}},
+		{Address: registry, Topics: []string{"0xaaa"}},
+	}
+	if !hasLogFrom(logsWithContract, registry) {
+		t.Fatal("expected log from contract to be found")
+	}
+	otherLogs := []chain.ReceiptLog{{Address: "0x0000000000000000000000000000000000000001"}}
+	if hasLogFrom(otherLogs, registry) {
+		t.Fatal("must not find log from a different address")
+	}
+	if hasLogFrom(nil, registry) {
+		t.Fatal("empty logs must fail the event-existence check")
 	}
 }

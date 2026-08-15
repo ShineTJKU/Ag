@@ -30,6 +30,13 @@ type TxReceipt struct {
 	BlockHash   string
 	Status      string
 	To          string // recipient address (tx.to); used by the CARD-01 finality guard
+	Logs        []ReceiptLog // logs emitted by the transaction (CARD-01 "expected event/log exists")
+}
+
+// ReceiptLog is a minimal decoded log entry from eth_getTransactionReceipt.
+type ReceiptLog struct {
+	Address string   `json:"address"`
+	Topics  []string `json:"topics"`
 }
 
 type rpcRequest struct {
@@ -121,6 +128,24 @@ func (c *Client) GetTransactionReceipt(ctx context.Context, txHash string) (*TxR
 	}
 	if value, ok := receiptMap["to"].(string); ok {
 		receipt.To = value
+	}
+	if rawLogs, ok := receiptMap["logs"].([]interface{}); ok {
+		for _, raw := range rawLogs {
+			if m, ok := raw.(map[string]interface{}); ok {
+				log := ReceiptLog{}
+				if addr, ok := m["address"].(string); ok {
+					log.Address = addr
+				}
+				if topics, ok := m["topics"].([]interface{}); ok {
+					for _, t := range topics {
+						if ts, ok := t.(string); ok {
+							log.Topics = append(log.Topics, ts)
+						}
+					}
+				}
+				receipt.Logs = append(receipt.Logs, log)
+			}
+		}
 	}
 	return receipt, nil
 }

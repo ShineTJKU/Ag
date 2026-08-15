@@ -49,6 +49,12 @@ func (w *Worker) evaluateAnchorFinality(ctx context.Context, receipt *chain.TxRe
 	if ok, reason := checkAnchorFinalityGuard(addr, codeHex, receipt.To); !ok {
 		return reason, nil
 	}
+	// CARD-01 "expected event/log exists": the receipt must contain at least
+	// one log emitted by the expected contract (a successful anchor tx that
+	// emitted no logs cannot be an anchor).
+	if !hasLogFrom(receipt.Logs, addr) {
+		return "EXPECTED_EVENT_MISSING", nil
+	}
 	// Digest readback: the registry exposes GetBatch; readback must match the
 	// exact batch/merkle-root digest (CARD-01 readback clause).
 	exists, err := w.chain.VerifyBatchExistsOnChain(ctx, batchID, merkleRoot)
@@ -59,6 +65,17 @@ func (w *Worker) evaluateAnchorFinality(ctx context.Context, receipt *chain.TxRe
 		return "READBACK_MISMATCH", nil
 	}
 	return "", nil
+}
+
+// hasLogFrom reports whether the receipt contains at least one log emitted by
+// the expected contract address (BINDING CARD-01 "expected event/log exists").
+func hasLogFrom(logs []chain.ReceiptLog, contractAddr string) bool {
+	for _, l := range logs {
+		if sameAddress(l.Address, contractAddr) {
+			return true
+		}
+	}
+	return false
 }
 
 func isZeroAddress(addr string) bool {

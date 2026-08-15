@@ -36,6 +36,12 @@ func mockBesuServer(t *testing.T) *httptest.Server {
 				"blockHash":   "0xbb",
 				"status":      "0x1",
 				"to":          "0x00000000000000000000000000000000000000aa",
+				"logs": []interface{}{
+					map[string]interface{}{
+						"address": "0x00000000000000000000000000000000000000aa",
+						"topics":  []interface{}{"0xaaaaaaaa", "0xbbbbbbbb"},
+					},
+				},
 			}
 			_ = json.NewEncoder(w).Encode(map[string]interface{}{"jsonrpc": "2.0", "id": req.ID, "result": result})
 		default:
@@ -86,5 +92,14 @@ func TestGetTransactionReceiptParsesTo(t *testing.T) {
 	}
 	if rcpt.Status != "0x1" {
 		t.Fatalf("unexpected status %q", rcpt.Status)
+	}
+	if len(rcpt.Logs) != 1 {
+		t.Fatalf("expected 1 receipt log, got %d", len(rcpt.Logs))
+	}
+	if rcpt.Logs[0].Address != "0x00000000000000000000000000000000000000aa" {
+		t.Fatalf("unexpected log address %q", rcpt.Logs[0].Address)
+	}
+	if len(rcpt.Logs[0].Topics) != 2 || rcpt.Logs[0].Topics[0] != "0xaaaaaaaa" {
+		t.Fatalf("unexpected log topics %v", rcpt.Logs[0].Topics)
 	}
 }
