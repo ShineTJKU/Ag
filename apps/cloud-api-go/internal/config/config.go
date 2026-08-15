@@ -139,7 +139,7 @@ func parseDatabaseURL(rawURL string) string {
 		}
 	}
 
-	return fmt.Sprintf("%s@tcp(%s)/%s?charset=utf8mb4&parseTime=True&loc=Local",
+	return fmt.Sprintf("%s@tcp(%s)/%s?charset=utf8mb4&parseTime=True&loc=Local&multiStatements=true",
 		userPass, hostPort, dbName)
 }
 

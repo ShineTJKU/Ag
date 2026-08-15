@@ -5,6 +5,20 @@ import (
 	"testing"
 )
 
+// TestParseDatabaseURL_EnablesMultiStatements verifies the migration chain can
+// run through production entrypoints: the go-sql-driver DSN produced by
+// parseDatabaseURL MUST carry multiStatements=true because the historical
+// migration up96 (immutable per registry iron rule #1) issues two CREATE TABLE
+// statements in a single db.Exec. Without it a Fresh DB migration from zero
+// fails (P4 REAL acceptance gate: Fresh DB PASS).
+func TestParseDatabaseURL_EnablesMultiStatements(t *testing.T) {
+	dsn := parseDatabaseURL("mysql+pymysql://aegis_rm2_test:rm2_test_pw_2026@127.0.0.1:33308/aegisdrive_p4_fresh?charset=utf8mb4")
+	want := "aegis_rm2_test:rm2_test_pw_2026@tcp(127.0.0.1:33308)/aegisdrive_p4_fresh?charset=utf8mb4&parseTime=True&loc=Local&multiStatements=true"
+	if dsn != want {
+		t.Fatalf("parseDatabaseURL DSN mismatch:\n got: %s\nwant: %s", dsn, want)
+	}
+}
+
 // TestValidateSecrets_RejectsKnownInsecureDefaults verifies RM2-00A fail-closed:
 // each known insecure default secret must be rejected.
 func TestValidateSecrets_RejectsKnownInsecureDefaults(t *testing.T) {
