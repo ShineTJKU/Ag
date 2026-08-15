@@ -1,0 +1,60 @@
+=== TASK-RM3-02 acceptance run (20260815-210506) ===
+ENV: AUDIT_HEAD=67e8ef23 BASE=6a991bfa(+RM3-01) branch=feature/rm2-01b-keri-go
+--- cloud-api-go: go build ./... ---
+exit=0
+--- vet evidencesvc+handlers ---
+exit=0
+--- evidencesvc tests ---
+=== RUN   TestRejectCallerSupplied
+=== RUN   TestRejectCallerSupplied/seq
+=== RUN   TestRejectCallerSupplied/current_hash
+=== RUN   TestRejectCallerSupplied/previous_hash
+=== RUN   TestRejectCallerSupplied/anchor_status
+=== RUN   TestRejectCallerSupplied/evidence_id
+--- PASS: TestRejectCallerSupplied (0.00s)
+    --- PASS: TestRejectCallerSupplied/seq (0.00s)
+    --- PASS: TestRejectCallerSupplied/current_hash (0.00s)
+    --- PASS: TestRejectCallerSupplied/previous_hash (0.00s)
+    --- PASS: TestRejectCallerSupplied/anchor_status (0.00s)
+    --- PASS: TestRejectCallerSupplied/evidence_id (0.00s)
+=== RUN   TestIdempotentEvidenceID
+--- PASS: TestIdempotentEvidenceID (0.00s)
+=== RUN   TestPostEvent_PayloadHashCanonicalJSON
+--- PASS: TestPostEvent_PayloadHashCanonicalJSON (0.00s)
+=== RUN   TestPostEvent_PayloadHashEmpty
+--- PASS: TestPostEvent_PayloadHashEmpty (0.00s)
+=== RUN   TestPostEvent_PayloadHashNonJSON
+--- PASS: TestPostEvent_PayloadHashNonJSON (0.00s)
+=== RUN   TestPostEvent_ProtocolEventHash7Field
+--- PASS: TestPostEvent_ProtocolEventHash7Field (0.00s)
+=== RUN   TestPostEvent_PrevEventHashChainContinuity
+--- PASS: TestPostEvent_PrevEventHashChainContinuity (0.00s)
+=== RUN   TestPostEvent_LegacyFallbackNoIdentity
+--- PASS: TestPostEvent_LegacyFallbackNoIdentity (0.00s)
+=== RUN   TestPostEvent_OldEventsNotRehashed
+--- PASS: TestPostEvent_OldEventsNotRehashed (0.00s)
+=== RUN   TestPostEvent_FullChainSimulation
+--- PASS: TestPostEvent_FullChainSimulation (0.00s)
+=== RUN   TestVerifyBatchIntegrity_LegacyDetection
+--- PASS: TestVerifyBatchIntegrity_LegacyDetection (0.00s)
+=== RUN   TestVerifyBatchIntegrity_OffChainRecompute_NewBatch
+    service_test.go:286: merkle-enabled batch off-chain recompute OK: merkle_root=4302585f6fcf39d6522f1a6d1699ed83b4bc99db7e8e6b58a89cc7a1e378d3aa
+--- PASS: TestVerifyBatchIntegrity_OffChainRecompute_NewBatch (0.00s)
+=== RUN   TestVerifyBatchIntegrity_NotMerkleEnabledFails
+    service_test.go:301: not-merkle-enabled batch correctly identified: empty merkle_root
+--- PASS: TestVerifyBatchIntegrity_NotMerkleEnabledFails (0.00s)
+=== RUN   TestVerifyBatchIntegrity_GoldenVectorParity
+--- PASS: TestVerifyBatchIntegrity_GoldenVectorParity (0.00s)
+=== RUN   TestMerkleProofResponse_Shape
+--- PASS: TestMerkleProofResponse_Shape (0.00s)
+PASS
+ok  	aegisdrive/cloud-api-go/internal/application/evidencesvc	0.441s
+exit=0
+--- handler card02 tests ---
+=== RUN   TestPostEvidenceEventRejectsCallerSuppliedField
+--- PASS: TestPostEvidenceEventRejectsCallerSuppliedField (0.00s)
+=== RUN   TestPostEvidenceEventRejectsSuppliedAnchorStatus
+--- PASS: TestPostEvidenceEventRejectsSuppliedAnchorStatus (0.00s)
+PASS
+ok  	aegisdrive/cloud-api-go/internal/http/handlers	0.845s
+exit=0

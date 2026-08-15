@@ -1,0 +1,5 @@
+apps/cloud-api-go/internal/domain/evidence/models.go
+apps/cloud-api-go/internal/application/evidencesvc/service.go
+apps/cloud-api-go/internal/application/evidencesvc/card02_test.go
+apps/cloud-api-go/internal/http/handlers/evidence.go
+apps/cloud-api-go/internal/http/handlers/evidence_card02_test.go
