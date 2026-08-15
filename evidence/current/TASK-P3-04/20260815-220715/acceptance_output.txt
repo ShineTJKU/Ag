@@ -1,0 +1,13 @@
+=== TASK-P3-04 acceptance run (20260815-220715) ===
+--- build ---
+exit=0
+--- vet ---
+exit=0
+--- P3-04 guards ---
+=== RUN   TestEffectiveAuthorityProductionWired
+--- PASS: TestEffectiveAuthorityProductionWired (0.00s)
+=== RUN   TestControlStateWritersAreCanonical
+--- PASS: TestControlStateWritersAreCanonical (0.00s)
+PASS
+ok  	aegisdrive/cloud-api-go/internal/http/handlers	0.924s
+exit=0
