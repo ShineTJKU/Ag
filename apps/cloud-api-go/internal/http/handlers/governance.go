@@ -356,7 +356,11 @@ func (h *Handlers) RevokeEntity(w http.ResponseWriter, r *http.Request) {
 		response.Error(w, r, http.StatusInternalServerError, "INTERNAL_ERROR", "failed to revoke vehicle: "+err.Error())
 		return
 	}
-	rows, _ := result.RowsAffected()
+	rows, raErr := result.RowsAffected()
+	if raErr != nil {
+		response.Error(w, r, http.StatusInternalServerError, "INTERNAL_ERROR", "failed to read revoke result: "+raErr.Error())
+		return
+	}
 
 	if rows == 0 {
 		// Try gateway.
@@ -367,11 +371,23 @@ func (h *Handlers) RevokeEntity(w http.ResponseWriter, r *http.Request) {
 			response.Error(w, r, http.StatusInternalServerError, "INTERNAL_ERROR", "failed to revoke gateway: "+err.Error())
 			return
 		}
-		rows, _ = result.RowsAffected()
+		rows, raErr = result.RowsAffected()
+		if raErr != nil {
+			response.Error(w, r, http.StatusInternalServerError, "INTERNAL_ERROR", "failed to read revoke result: "+raErr.Error())
+			return
+		}
 	}
 
 	if rows == 0 {
-		response.Error(w, r, http.StatusNotFound, "NOT_FOUND", "entity not found or already revoked")
+		// CARD-12/15: distinguish NOT_FOUND vs STATE_CONFLICT.
+		var vehExists, gwExists int
+		_ = h.DB.QueryRowContext(r.Context(), `SELECT COUNT(*) FROM vehicles WHERE vehicle_id = ?`, entityID).Scan(&vehExists)
+		_ = h.DB.QueryRowContext(r.Context(), `SELECT COUNT(*) FROM gateways WHERE gateway_id = ?`, entityID).Scan(&gwExists)
+		if vehExists == 0 && gwExists == 0 {
+			response.Error(w, r, http.StatusNotFound, "NOT_FOUND", "entity not found")
+		} else {
+			response.Error(w, r, http.StatusConflict, "STATE_CONFLICT", "entity is not in a revocable state (already revoked)")
+		}
 		return
 	}
 
@@ -479,10 +495,22 @@ func (h *Handlers) RevokeAuthorization(w http.ResponseWriter, r *http.Request) {
 			response.Error(w, r, http.StatusInternalServerError, "INTERNAL_ERROR", "failed to revoke binding: "+err.Error())
 			return
 		}
-		rowsAffected, _ := result.RowsAffected()
+		// CARD-15/12: never swallow the RowsAffected error; zero rows must
+		// distinguish NOT_FOUND (binding absent) from STATE_CONFLICT (already
+		// revoked) instead of a silent 404 conflation.
+		rowsAffected, raErr := result.RowsAffected()
+		if raErr != nil {
+			response.Error(w, r, http.StatusInternalServerError, "INTERNAL_ERROR", "failed to read revoke result: "+raErr.Error())
+			return
+		}
 		if rowsAffected == 0 {
-			// Either the binding doesn't exist or is already REVOKED.
-			response.Error(w, r, http.StatusNotFound, "NOT_FOUND", "binding not found or already revoked")
+			var exists int
+			_ = h.DB.QueryRowContext(r.Context(), `SELECT COUNT(*) FROM vehicle_gateway_bindings WHERE id = ?`, bindingID).Scan(&exists)
+			if exists == 0 {
+				response.Error(w, r, http.StatusNotFound, "NOT_FOUND", "binding not found")
+			} else {
+				response.Error(w, r, http.StatusConflict, "STATE_CONFLICT", "binding is not in a revocable state (already revoked)")
+			}
 			return
 		}
 
@@ -562,7 +590,22 @@ func (h *Handlers) RevokeAuthorization(w http.ResponseWriter, r *http.Request) {
 		response.Error(w, r, http.StatusInternalServerError, "INTERNAL_ERROR", "failed to revoke key grant: "+err.Error())
 		return
 	}
-	rows, _ := result.RowsAffected()
+	rows, raErr := result.RowsAffected()
+	if raErr != nil {
+		response.Error(w, r, http.StatusInternalServerError, "INTERNAL_ERROR", "failed to read revoke result: "+raErr.Error())
+		return
+	}
+	if rows == 0 {
+		// CARD-12/15: distinguish NOT_FOUND vs STATE_CONFLICT.
+		var exists int
+		_ = h.DB.QueryRowContext(r.Context(), `SELECT COUNT(*) FROM ota_key_grants WHERE key_grant_id = ?`, authID).Scan(&exists)
+		if exists == 0 {
+			response.Error(w, r, http.StatusNotFound, "NOT_FOUND", "key grant not found")
+		} else {
+			response.Error(w, r, http.StatusConflict, "STATE_CONFLICT", "key grant is not in a revocable state (already revoked)")
+		}
+		return
+	}
 	if rows > 0 {
 		// Same-transaction audit: grant revoke + REQUESTED audit row atomically.
 		auditRowID, aErr := operatoraudit.NewWriter(h.DB).RecordChainInTx(r.Context(), tx, operatoraudit.AuditEntry{

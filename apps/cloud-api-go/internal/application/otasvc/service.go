@@ -322,9 +322,19 @@ func (s *OtaService) PublishRelease(ctx context.Context, db *sql.DB, releaseID s
 	if err != nil {
 		return fmt.Errorf("otasvc: publish release: %w", err)
 	}
-	rows, _ := result.RowsAffected()
+	// CARD-15: never swallow the RowsAffected error; zero rows must
+	// distinguish NOT_FOUND from STATE_CONFLICT.
+	rows, raErr := result.RowsAffected()
+	if raErr != nil {
+		return fmt.Errorf("otasvc: publish release rows affected: %w", raErr)
+	}
 	if rows == 0 {
-		return fmt.Errorf("otasvc: release %s not found or not in uploaded status", releaseID)
+		var exists int
+		_ = db.QueryRowContext(ctx, `SELECT COUNT(*) FROM firmware_releases WHERE release_id = ?`, releaseID).Scan(&exists)
+		if exists == 0 {
+			return fmt.Errorf("otasvc: release %s not found", releaseID)
+		}
+		return fmt.Errorf("otasvc: release %s not in uploaded status (STATE_CONFLICT)", releaseID)
 	}
 
 	_, err = db.ExecContext(ctx, `
@@ -348,9 +358,19 @@ func (s *OtaService) RevokeRelease(ctx context.Context, db *sql.DB, releaseID st
 	if err != nil {
 		return fmt.Errorf("otasvc: revoke release: %w", err)
 	}
-	rows, _ := result.RowsAffected()
+	// CARD-15: never swallow the RowsAffected error; zero rows must
+	// distinguish NOT_FOUND from STATE_CONFLICT.
+	rows, raErr := result.RowsAffected()
+	if raErr != nil {
+		return fmt.Errorf("otasvc: revoke release rows affected: %w", raErr)
+	}
 	if rows == 0 {
-		return fmt.Errorf("otasvc: release %s not found or already revoked", releaseID)
+		var exists int
+		_ = db.QueryRowContext(ctx, `SELECT COUNT(*) FROM firmware_releases WHERE release_id = ?`, releaseID).Scan(&exists)
+		if exists == 0 {
+			return fmt.Errorf("otasvc: release %s not found", releaseID)
+		}
+		return fmt.Errorf("otasvc: release %s already revoked (STATE_CONFLICT)", releaseID)
 	}
 
 	_, err = db.ExecContext(ctx, `

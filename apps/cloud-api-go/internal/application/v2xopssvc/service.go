@@ -213,7 +213,11 @@ func (s *Service) AddSupport(ctx context.Context, db *sql.DB, candidateID, sourc
 		}
 		return nil, fmt.Errorf("v2xopssvc: insert support: %w", err)
 	}
-	rowsAffected, _ := res.RowsAffected()
+	// CARD-15: RowsAffected error must never be swallowed.
+	rowsAffected, raErr := res.RowsAffected()
+	if raErr != nil {
+		return nil, fmt.Errorf("v2xopssvc: support insert rows affected: %w", raErr)
+	}
 	if rowsAffected == 0 {
 		// Duplicate support from same source — idempotent no-op.
 		_ = tx.Commit()
@@ -319,7 +323,11 @@ func (s *Service) ExpireCandidates(ctx context.Context, db *sql.DB) (int, error)
 		}
 		return 0, fmt.Errorf("v2xopssvc: expire candidates: %w", err)
 	}
-	n, _ := res.RowsAffected()
+	// CARD-15: RowsAffected error must never be swallowed.
+	n, raErr := res.RowsAffected()
+	if raErr != nil {
+		return 0, fmt.Errorf("v2xopssvc: expire candidates rows affected: %w", raErr)
+	}
 	return int(n), nil
 }
 
