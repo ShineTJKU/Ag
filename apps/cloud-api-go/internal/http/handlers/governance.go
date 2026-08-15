@@ -576,7 +576,52 @@ func (h *Handlers) RevokeAuthorization(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Try revoking a key grant.
+	// Governance authorization grant (migration 102) — the current authority
+	// source. F-009: this branch was missing entirely, so a governance grant_id
+	// could never be revoked through this endpoint.
+	var gState string
+	gErr := h.DB.QueryRowContext(r.Context(), `
+		SELECT state FROM governance_authorization_grants WHERE grant_id = ?`, authID).Scan(&gState)
+	if gErr == nil {
+		if gState == "REVOKED" {
+			response.Error(w, r, http.StatusConflict, "STATE_CONFLICT", "authorization is already revoked")
+			return
+		}
+		reason := r.URL.Query().Get("reason")
+		if reason == "" {
+			reason = "operator_revoked"
+		}
+		actor := ""
+		if claims := middleware.GetClaims(r.Context()); claims != nil {
+			actor = claims.Username
+		}
+		res, rErr := h.DB.ExecContext(r.Context(), `
+			UPDATE governance_authorization_grants
+			SET state = 'REVOKED', revoked_at = NOW(), revoked_by = ?, revoked_reason = ?, updated_at = NOW()
+			WHERE grant_id = ? AND state != 'REVOKED'`, actor, reason, authID)
+		if rErr != nil {
+			response.Error(w, r, http.StatusInternalServerError, "INTERNAL_ERROR", "failed to revoke authorization grant: "+rErr.Error())
+			return
+		}
+		affected, raErr := res.RowsAffected()
+		if raErr == nil && affected == 0 {
+			response.Error(w, r, http.StatusConflict, "STATE_CONFLICT", "authorization is not in a revocable state")
+			return
+		}
+		_ = operatoraudit.NewWriter(h.DB).Record(r.Context(), operatoraudit.AuditEntry{
+			Action: "authorization.revoked", TargetType: "authorization_grant", TargetID: authID,
+			Reason: reason, RequestPath: "/api/v1/governance/authorizations/revoke",
+		}, operatorAuditPrincipal(r))
+		response.Success(w, r, map[string]interface{}{
+			"authorization_id": authID,
+			"status":           "revoked",
+			"grant_type":       "governance_authorization",
+			"on_chain_status":  "n/a",
+		})
+		return
+	}
+
+	// Try revoking a legacy key grant.
 	tx, err := h.DB.BeginTx(r.Context(), nil)
 	if err != nil {
 		response.Error(w, r, http.StatusInternalServerError, "INTERNAL_ERROR", "failed to begin tx: "+err.Error())
@@ -585,7 +630,7 @@ func (h *Handlers) RevokeAuthorization(w http.ResponseWriter, r *http.Request) {
 	defer func() { _ = tx.Rollback() }()
 	result, err := tx.ExecContext(r.Context(), `
 		UPDATE ota_key_grants SET revoked = 1, status = 'revoked', updated_at = NOW()
-		WHERE key_grant_id = ? AND status = 'active'
+		WHERE key_grant_id = ? AND UPPER(status) = 'ACTIVE'
 	`, authID)
 	if err != nil {
 		response.Error(w, r, http.StatusInternalServerError, "INTERNAL_ERROR", "failed to revoke key grant: "+err.Error())

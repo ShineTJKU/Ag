@@ -380,13 +380,16 @@ func (h *Handlers) GetAuthorization(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Try OTA key grant
-	var vehicleID, firmwareID, status string
+	// Try OTA key grant (legacy compat). F-008: the historical SELECT referenced
+	// a non-existent firmware_id column, so every key-grant lookup failed and
+	// surfaced as 404. The ota_key_grants schema (StartCampaign dual-write) has
+	// no firmware_id — the vehicle + scope describe the grant.
+	var vehicleID, status string
 	var createdAt, updatedAt time.Time
 	err := h.DB.QueryRowContext(r.Context(), `
-		SELECT vehicle_id, firmware_id, status, created_at, updated_at
+		SELECT vehicle_id, status, created_at, updated_at
 		FROM ota_key_grants WHERE key_grant_id = ?
-	`, grantID).Scan(&vehicleID, &firmwareID, &status, &createdAt, &updatedAt)
+	`, grantID).Scan(&vehicleID, &status, &createdAt, &updatedAt)
 	if err == nil {
 		response.Success(w, r, map[string]interface{}{
 			"grant_id":   grantID,
