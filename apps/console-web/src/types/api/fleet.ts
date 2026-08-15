@@ -6,11 +6,11 @@
  */
 import type { RiskLevel } from './common'
 
-/** 车辆状态枚举 */
-export type VehicleStatus = 'ACTIVE' | 'INACTIVE' | 'MAINTENANCE'
+/** 车辆状态枚举（SEMANTIC-CONTROL-R1：缺失 → UNKNOWN） */
+export type VehicleStatus = 'ACTIVE' | 'INACTIVE' | 'MAINTENANCE' | 'UNKNOWN'
 
-/** OTA 状态枚举 */
-export type OtaStatus = 'PENDING' | 'RECEIVED' | 'INSTALLED' | 'UP_TO_DATE' | 'DENIED' | 'FAILED' | 'SIMULATOR_UNAVAILABLE'
+/** OTA 状态枚举（SEMANTIC-CONTROL-R1：缺失 → UNKNOWN） */
+export type OtaStatus = 'PENDING' | 'RECEIVED' | 'INSTALLED' | 'UP_TO_DATE' | 'DENIED' | 'FAILED' | 'SIMULATOR_UNAVAILABLE' | 'UNKNOWN'
 
 /** 网关在线状态枚举 */
 export type OnlineStatus = 'ONLINE' | 'OFFLINE' | 'PROFILE_STALE' | 'UNAVAILABLE'

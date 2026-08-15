@@ -162,7 +162,8 @@ const OTA_STATUS_LABELS: Record<OtaStatus, string> = {
   UP_TO_DATE: '已最新',
   DENIED: '已拒绝',
   FAILED: '失败',
-  SIMULATOR_UNAVAILABLE: '模拟器不可用'
+  SIMULATOR_UNAVAILABLE: '模拟器不可用',
+  UNKNOWN: '未知'
 }
 
 const otaStatusText = computed(() => {

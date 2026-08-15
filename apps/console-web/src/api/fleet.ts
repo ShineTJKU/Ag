@@ -19,6 +19,10 @@ import type {
 /**
  * 将后端车辆响应映射为前端 Vehicle 类型（处理 nullable 字段）
  */
+/**
+ * SEMANTIC-CONTROL-R1: 缺失状态绝不回退 ACTIVE/LOW/IDLE —— 必须显式 UNKNOWN。
+ * （此前的 `?? 'ACTIVE'` / `?? 'LOW'` 会把"无数据"伪装成"正常"。）
+ */
 function mapVehicle(raw: Record<string, unknown>): Vehicle {
   return {
     id: Number(raw.id) || 0,
@@ -28,9 +32,9 @@ function mapVehicle(raw: Record<string, unknown>): Vehicle {
     owner: String(raw.owner ?? ''),
     gateway_id: String(raw.gateway_id ?? ''),
     current_version: String(raw.current_version ?? ''),
-    status: String(raw.status ?? 'ACTIVE') as Vehicle['status'],
-    risk_level: String(raw.risk_level ?? 'LOW') as Vehicle['risk_level'],
-    ota_status: String(raw.ota_status ?? 'IDLE') as Vehicle['ota_status'],
+    status: (typeof raw.status === 'string' && raw.status !== '' ? raw.status : 'UNKNOWN') as Vehicle['status'],
+    risk_level: (typeof raw.risk_level === 'string' && raw.risk_level !== '' ? raw.risk_level : 'UNKNOWN') as Vehicle['risk_level'],
+    ota_status: (typeof raw.ota_status === 'string' && raw.ota_status !== '' ? raw.ota_status : 'UNKNOWN') as Vehicle['ota_status'],
   }
 }
 

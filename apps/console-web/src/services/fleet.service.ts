@@ -14,11 +14,34 @@ import type {
 } from '@/types/api/fleet'
 
 /**
- * 获取车辆列表
- * @returns 车辆列表
+ * 获取车辆列表（FRONTEND-F1：数据源 = CPDL /console/vehicles 分页第一页）。
+ *
+ * - 禁止 get-all + 本地 slice：只取 backend cursor 分页的第一页（默认 100）。
+ * - /console 不可达时：如实返回空列表 + 标记（由调用方展示 UNAVAILABLE），
+ *   不回退到 domain 全量接口掩盖不可用。
+ * - 每行状态缺失时已由 mapVehicle 归一为 UNKNOWN（绝不 ACTIVE/LOW 默认）。
  */
 export async function getVehicles(): Promise<Vehicle[]> {
-  return fleetApi.getVehicles()
+  const { loadVehicleList } = await import('./console.service')
+  const result = await loadVehicleList({ limit: 100 })
+  if (result.unavailable) {
+    // UNAVAILABLE 必须如实传递（绝不静默回退全量 domain 接口）
+    const err = new Error('CONSOLE_UNAVAILABLE') as Error & { code?: string }
+    err.code = 'CONSOLE_UNAVAILABLE'
+    throw err
+  }
+  return result.page.items.map((item) => ({
+    id: 0,
+    vehicle_id: item.vehicle_id,
+    vin: item.vehicle_id,
+    model: item.model,
+    owner: item.owner,
+    gateway_id: item.binding?.gateway_id ?? '',
+    current_version: '',
+    status: (item.summary?.status || 'UNKNOWN') as Vehicle['status'],
+    risk_level: 'UNKNOWN' as Vehicle['risk_level'],
+    ota_status: 'UNKNOWN' as Vehicle['ota_status'],
+  }))
 }
 
 /**
@@ -91,7 +114,7 @@ export async function getFleetOverview(): Promise<{
   errors: string[]
 }> {
   const [vehiclesResult, gatewaysResult, statusResult] = await Promise.allSettled([
-    fleetApi.getVehicles(),
+    getVehicles(),
     fleetApi.getGateways(),
     fleetApi.getFleetStatus()
   ])

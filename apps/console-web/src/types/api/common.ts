@@ -44,5 +44,5 @@ export interface PaginationParams {
 /** 通用状态枚举 */
 export type StatusEnum = 'ACTIVE' | 'DISABLED' | 'INACTIVE' | 'MAINTENANCE'
 
-/** 风险等级枚举 */
-export type RiskLevel = 'LOW' | 'MEDIUM' | 'HIGH'
+/** 风险等级枚举（SEMANTIC-CONTROL-R1：缺失数据必须显式 UNKNOWN，禁止默认 LOW） */
+export type RiskLevel = 'LOW' | 'MEDIUM' | 'HIGH' | 'UNKNOWN'

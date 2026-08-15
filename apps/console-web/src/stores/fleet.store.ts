@@ -60,7 +60,8 @@ export const useFleetStore = defineStore('fleet', () => {
         ota_success_rate: vehicles.value.length > 0
           ? Math.round((vehicles.value.filter((vehicle) => vehicle.ota_status === 'INSTALLED' || vehicle.ota_status === 'UP_TO_DATE').length / vehicles.value.length) * 100)
           : 0,
-        status: 'CRITICAL'
+        // SEMANTIC-CONTROL-R1: 数据不可达 → UNKNOWN（不编造 CRITICAL 运营状态）
+        status: 'UNKNOWN'
       }
     } finally {
       isLoading.value = false
@@ -74,9 +75,9 @@ export const useFleetStore = defineStore('fleet', () => {
       error.value = null
     } catch (err) {
       error.value = err as Error
-      // API 失败 → 标记为 CRITICAL，不得沿用旧数据推导健康
+      // SEMANTIC-CONTROL-R1: API 失败 → UNKNOWN（不得沿用旧数据推导健康/严重度）
       if (fleetStatus.value) {
-        fleetStatus.value = { ...fleetStatus.value, status: 'CRITICAL' as const }
+        fleetStatus.value = { ...fleetStatus.value, status: 'UNKNOWN' as const }
       }
     }
   }

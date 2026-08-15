@@ -5,6 +5,10 @@
  * 前端组件不得到处硬编码 URL，必须引用此注册表。
  *
  * 生命周期: ACTIVE | DEPRECATED | INTERNAL | PLANNED
+ *
+ * FRONTEND-F1: CPDL /console/* 是产品页面的唯一产品数据入口。
+ * 凡 CPDL 已覆盖的产品查询（车辆列表/详情/Activity），页面必须走 /console/*，
+ * 不得直连 domain API；未覆盖的 domain 接口仅用于 CPDL 尚不支持的能力。
  */
 export type ApiLifecycle = 'ACTIVE' | 'DEPRECATED' | 'INTERNAL' | 'PLANNED'
 
@@ -25,6 +29,12 @@ export interface ApiRegistryEntry {
 }
 
 export const API_REGISTRY: ApiRegistryEntry[] = [
+  // =============================================================
+  // CPDL — /console/* 产品数据入口（FRONTEND-F1）
+  // =============================================================
+  { id: 'console-vehicles', domain: 'cloud_api', name: '产品车辆列表', method: 'GET', path: '/console/vehicles', lifecycle: 'ACTIVE', owner: 'vehicle', description: 'CPDL 车辆列表（cursor 分页, authority/freshness 标注）', usedByDashboard: false, safeToCallFromUi: true, notes: 'F1 产品数据源；替代 fleet-vehicles 直连' },
+  { id: 'console-vehicle-detail', domain: 'cloud_api', name: '产品车辆详情(Vehicle360)', method: 'GET', path: '/console/vehicles/{id}', lifecycle: 'ACTIVE', owner: 'vehicle', description: 'CPDL Vehicle360（identity/binding/governance/ops 块）', usedByDashboard: false, safeToCallFromUi: true, notes: 'identity 无真实映射时 authority=UNKNOWN' },
+  { id: 'console-vehicle-activity', domain: 'cloud_api', name: '产品车辆活动', method: 'GET', path: '/console/vehicles/{id}/activity', lifecycle: 'ACTIVE', owner: 'vehicle', description: 'CPDL Activity（operation_id 主轴）', usedByDashboard: false, safeToCallFromUi: true, notes: '禁止改用 trust_events 统一事件源' },
   // =============================================================
   // Cloud API — 系统
   // =============================================================
@@ -86,7 +96,7 @@ export const API_REGISTRY: ApiRegistryEntry[] = [
   // Cloud API — 车队
   // =============================================================
   { id: 'vehicles-register', domain: 'cloud_api', name: '注册车辆', method: 'POST', path: '/api/v1/vehicles/register', lifecycle: 'ACTIVE', owner: 'vehicle', description: '注册新车辆', usedByDashboard: false, safeToCallFromUi: true },
-  { id: 'fleet-vehicles', domain: 'cloud_api', name: '车辆列表', method: 'GET', path: '/api/v1/fleet/vehicles', lifecycle: 'ACTIVE', owner: 'vehicle', description: '车辆列表', usedByDashboard: false, safeToCallFromUi: true },
+  { id: 'fleet-vehicles', domain: 'cloud_api', name: '车辆列表(domain)', method: 'GET', path: '/api/v1/fleet/vehicles', lifecycle: 'DEPRECATED', owner: 'vehicle', description: 'domain 全量车辆列表；产品页已迁移到 /console/vehicles（分页）', usedByDashboard: false, safeToCallFromUi: true, notes: 'MIGRATE_TO_CONSOLE: 产品数据源已切 /console/vehicles' },
   { id: 'fleet-gateways', domain: 'cloud_api', name: '网关列表', method: 'GET', path: '/api/v1/fleet/gateways', lifecycle: 'ACTIVE', owner: 'vehicle', description: '网关列表', usedByDashboard: false, safeToCallFromUi: true },
   { id: 'fleet-topology', domain: 'cloud_api', name: '车队拓扑', method: 'GET', path: '/api/v1/fleet/topology', lifecycle: 'ACTIVE', owner: 'vehicle', description: '车队拓扑结构', usedByDashboard: false, safeToCallFromUi: true },
   { id: 'fleet-live-status', domain: 'cloud_api', name: '实时状态', method: 'GET', path: '/api/v1/fleet/live-status', lifecycle: 'ACTIVE', owner: 'vehicle', description: '车队实时状态', usedByDashboard: false, safeToCallFromUi: true },

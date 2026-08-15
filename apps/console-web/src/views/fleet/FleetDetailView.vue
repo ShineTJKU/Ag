@@ -331,9 +331,9 @@ function resultColor(result: string): string {
   return result === 'PASS' ? COLOR_SUCCESS : COLOR_DANGER
 }
 
-const VEHICLE_STATUS_LABELS: Record<VehicleStatus, string> = { ACTIVE: '活跃', INACTIVE: '离线', MAINTENANCE: '维护中' }
-const RISK_LABELS: Record<RiskLevel, string> = { LOW: '低', MEDIUM: '中', HIGH: '高' }
-const OTA_STATUS_LABELS: Record<OtaStatus, string> = { PENDING: '待接收', RECEIVED: '已接收', INSTALLED: '已安装', UP_TO_DATE: '已最新', DENIED: '已拒绝', FAILED: '失败', SIMULATOR_UNAVAILABLE: '模拟器不可用' }
+const VEHICLE_STATUS_LABELS: Record<VehicleStatus, string> = { ACTIVE: '活跃', INACTIVE: '离线', MAINTENANCE: '维护中', UNKNOWN: '未知' }
+const RISK_LABELS: Record<RiskLevel, string> = { LOW: '低', MEDIUM: '中', HIGH: '高', UNKNOWN: '未知' }
+const OTA_STATUS_LABELS: Record<OtaStatus, string> = { PENDING: '待接收', RECEIVED: '已接收', INSTALLED: '已安装', UP_TO_DATE: '已最新', DENIED: '已拒绝', FAILED: '失败', SIMULATOR_UNAVAILABLE: '模拟器不可用', UNKNOWN: '未知' }
 const TRUST_LABELS: Record<TrustStatus, string> = { TRUSTED: '可信', UNTRUSTED: '不可信', UNVERIFIED: '未验证', PROFILE_STALE: 'Profile 过期' }
 const ANCHOR_LABELS: Record<AnchorStatus, string> = { PARTIAL: '部分锚定', ANCHORED: '已锚定', NONE: '未锚定' }
 

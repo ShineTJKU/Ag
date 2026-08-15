@@ -430,7 +430,8 @@ function vehicleStatusStyle(status: VehicleStatus): Record<string, string> {
   const styles: Record<VehicleStatus, { color: string; border: string }> = {
     ACTIVE: { color: '#22C55E', border: 'rgba(34,197,94,0.4)' },
     INACTIVE: { color: '#888888', border: 'rgba(136,136,136,0.4)' },
-    MAINTENANCE: { color: '#F59E0B', border: 'rgba(245,158,11,0.4)' }
+    MAINTENANCE: { color: '#F59E0B', border: 'rgba(245,158,11,0.4)' },
+    UNKNOWN: { color: '#888888', border: 'rgba(136,136,136,0.4)' }
   }
   const s = styles[status] ?? styles.ACTIVE
   return { color: s.color, borderColor: s.border }
@@ -450,7 +451,8 @@ function otaStatusStyle(status: OtaStatus): Record<string, string> {
     UP_TO_DATE: { color: '#22C55E', border: 'rgba(34,197,94,0.4)' },
     DENIED: { color: '#EF4444', border: 'rgba(239,68,68,0.4)' },
     FAILED: { color: '#EF4444', border: 'rgba(239,68,68,0.4)' },
-    SIMULATOR_UNAVAILABLE: { color: '#EF4444', border: 'rgba(239,68,68,0.4)' }
+    SIMULATOR_UNAVAILABLE: { color: '#EF4444', border: 'rgba(239,68,68,0.4)' },
+    UNKNOWN: { color: '#888888', border: 'rgba(136,136,136,0.4)' }
   }
   const s = styles[status] ?? styles.PENDING
   return { color: s.color, borderColor: s.border }
