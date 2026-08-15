@@ -1,0 +1,3 @@
+evidence/current/P4-INDEPENDENT-REPLAY/ (this replay archive)
+Runtime state: aegisdrive_p4_fresh (evidence_events/evidence_anchors new rows)
+Live chain: QBFT 20261209 blocks 8244-8246 replay anchors

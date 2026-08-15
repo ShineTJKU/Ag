@@ -1,0 +1,29 @@
+P4 INDEPENDENT REPLAY — fresh Evidence chain re-execution (not relying on first-pass narration)
+Timestamp: 2026-08-15 23:12:00 (+0800)
+Environment: same live stack (cloud-api 8000, Besu QBFT 8545 chain 20261209, MySQL 33308,
+  MinIO 9000, KERI 8600), fresh gateway + vehicle created for THIS replay.
+
+1. New vehicle/gateway (evidence-submit-tool):
+   vehicle=VEHICLE_EV_6665 gateway=GATEWAY_EV_6665 fingerprint=6202cc6a...
+   enroll -> 200 binding_status=PENDING (new DEC-07 enum), PoP verified
+2. Async activation via outbox chain registration:
+   gateway_identities GATEWAY_EV_6665 -> status=ACTIVE binding_status=BOUND
+   (real chain registration, not fabricated)
+3. Evidence submit (3 events, -resume-key) -> 200 each:
+   evidence_id 384c45b5-4b07-456d-99e6-d48d0280b041
+   evidence_id 6a27198a-1339-4ddb-9c52-b1b1b41fe997
+   evidence_id 83ed0398-773d-42ca-939e-7a87a0b6bb70
+4. evidence-worker batched each event; anchor-worker anchored:
+   BATCH-1786806678684031800 -> ANCHORED tx 0xe09aee7c... block 8244
+   BATCH-1786806679203070200 -> ANCHORED tx 0x6f445249... block 8245
+   BATCH-1786806679723479500 -> ANCHORED tx 0x43ef80b0... block 8246
+5. On-chain verification (eth_getTransactionReceipt):
+   all 3 txs status=0x1, blocks 0x2034/0x2035/0x2036 (8244/8245/8246)
+6. Merkle proof API for replayed event:
+   leaf_hash=cf35a9aca4a18cdf47b19f41bab34dd0c29e7244ab42cde04af7197f68a3a33e
+   merkle_root=cf35a9aca4a18cdf47b19f41bab34dd0c29e7244ab42cde04af7197f68a3a33e
+   is_legacy=false
+
+RESULT: PASS — Evidence create->batch->anchor->verify reproduces end-to-end on the
+live stack with fresh identities and fresh on-chain txs. Independent replay gate from
+the P4 acceptance list is satisfied (2026-08-15, dated evidence).

@@ -18,7 +18,7 @@ func TestManifestChainIdentityFailClosed(t *testing.T) {
 	}
 	rpcURL := os.Getenv("AEGIS_BESU_RPC_URL")
 	if rpcURL == "" {
-		rpcURL = "http://127.0.0.1:8555"
+		rpcURL = "http://127.0.0.1:8545" // P4 live QBFT RPC (chain 20261209)
 	}
 	repoRoot, err := repoRootDir()
 	if err != nil {
