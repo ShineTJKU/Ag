@@ -30,6 +30,8 @@ import (
 	"fmt"
 	"strings"
 	"time"
+
+	"github.com/go-sql-driver/mysql"
 )
 
 // Sentinel errors.
@@ -217,6 +219,10 @@ func (s *Service) CreateRequest(ctx context.Context, db *sql.DB, in CreateReques
 	if err != nil {
 		if isTableMissing(err) {
 			return nil, ErrTableMissing
+		}
+		// F-012: a duplicate request_id is a client conflict (409), not a 500.
+		if isDuplicateKeyErr(err) {
+			return nil, fmt.Errorf("%w: request_id %s already exists", ErrConflict, in.RequestID)
 		}
 		return nil, fmt.Errorf("digitalkeyopssvc: insert request: %w", err)
 	}
@@ -1034,4 +1040,14 @@ func isTableMissing(err error) bool {
 	msg := err.Error()
 	return strings.Contains(msg, "no such table") || strings.Contains(msg, "doesn't exist") ||
 		strings.Contains(msg, "Unknown table") || strings.Contains(msg, "Unknown column")
+}
+
+// isDuplicateKeyErr reports whether err is a MySQL duplicate-key error
+// (ER_DUP_ENTRY, MySQL error 1062 / SQLSTATE 23000).
+func isDuplicateKeyErr(err error) bool {
+	var me *mysql.MySQLError
+	if errors.As(err, &me) {
+		return me.Number == 1062
+	}
+	return strings.Contains(err.Error(), "1062") || strings.Contains(err.Error(), "Duplicate entry")
 }

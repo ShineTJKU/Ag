@@ -92,15 +92,23 @@ func (h *Handlers) CreateDigitalKeyAuthorization(w http.ResponseWriter, r *http.
 	scopes := strings.Join(payload.Scopes, ",")
 
 	var validFrom, validUntil sql.NullTime
+	// F-013: a non-empty but unparseable valid_from / valid_until is a client
+	// error (400 VALIDATION_ERROR), never a silent NULL + 200.
 	if payload.ValidFrom != "" {
-		if t, err := time.Parse(time.RFC3339, payload.ValidFrom); err == nil {
-			validFrom = sql.NullTime{Time: t, Valid: true}
+		t, err := time.Parse(time.RFC3339, payload.ValidFrom)
+		if err != nil {
+			response.Error(w, r, http.StatusBadRequest, "VALIDATION_ERROR", "valid_from must be RFC3339")
+			return
 		}
+		validFrom = sql.NullTime{Time: t, Valid: true}
 	}
 	if payload.ValidUntil != "" {
-		if t, err := time.Parse(time.RFC3339, payload.ValidUntil); err == nil {
-			validUntil = sql.NullTime{Time: t, Valid: true}
+		t, err := time.Parse(time.RFC3339, payload.ValidUntil)
+		if err != nil {
+			response.Error(w, r, http.StatusBadRequest, "VALIDATION_ERROR", "valid_until must be RFC3339")
+			return
 		}
+		validUntil = sql.NullTime{Time: t, Valid: true}
 	}
 
 	now := time.Now()
