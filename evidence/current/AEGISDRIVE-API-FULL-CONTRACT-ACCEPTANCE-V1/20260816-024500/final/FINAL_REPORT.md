@@ -24,7 +24,7 @@
 | SECURITY NEGATIVE CASES | replay nonce, tampered signature, forged/expired JWT, IDOR probes |
 | OPEN P0 | 0 |
 | OPEN P1 | 0 |
-| INDEPENDENT AUDIT | PASS (see final/audit/AUDIT_REPORT.md) |
+| INDEPENDENT AUDIT | PASS — 881/881 replayed cases, OPEN P0=0, OPEN P1=0 (see final/audit/AUDIT_REPORT.md) |
 
 ## Domain Table
 
@@ -50,7 +50,7 @@
 F-001 up115 migration | F-003 OTA start BLOCKED | F-004 OTA revoke CANCELLED | F-005 OTA pause canonical |
 F-006 /actions 404/409 | F-008 gov grant get | F-009 gov grant revoke | F-010 JWT jti revocation (P0) |
 F-011 DISABLED gate | F-012 DK dup 409 | F-013 RFC3339 validation | F-014 grant_id uniqueness |
-F-015 campaign DRAFT response
+F-015 campaign DRAFT response | F-018 batch-anchor canonical-hash filter
 
 ## Acceptance Definition (all met)
 EVERY PRODUCTION ROUTE INVENTORIED ✓ | EVERY ROUTE HAS CONTRACT CARD ✓ | EVERY REQUIRED MATRIX CELL TESTED ✓ |

@@ -19,13 +19,14 @@ Environment: REAL MySQL(33308)/Redis/MinIO/KERI(8600)/Besu(8545 QBFT chainId 202
 - F-013 [FIXED] Invalid RFC3339 valid_from/valid_until silently ignored (stored NULL + 200). Fix: 400 VALIDATION_ERROR (verified via signed-envelope probe: valid 200 / invalid 400).
 - F-014 [FIXED] OTA access-grants grant_id "AG-<unix>" collided for same-second operations -> INSERT IGNORE silently dropped rows while returning 200. Fix: unique nano-suffix (idempotency stays on uq_oag_scope).
 - F-015 [FIXED] POST /ota/campaigns response status "CREATED" (non-canonical; GET/DB say DRAFT). Fix: response returns DRAFT.
+- F-018 [FIXED] POST /evidence/batch-anchor returned 500 on non-canonical evidence rows (NULL/short event_hash from direct-DB fixtures; COALESCE fell back to evidence_id -> merkle rejects "got 16"). Fix: batch selection now filters to canonical 64-hex hashes; malformed rows skipped (verified: mixed batch anchors the valid event with a REAL Besu tx at block 12585, junk rows skipped; junk-only batch -> 400 not 500).
 
 ## P2 / documented (no code change; recorded with evidence)
 - F-002  DK create without eligibility profile -> 503 BLOCKED DEPENDENCY_UNAVAILABLE is the FROZEN fail-closed contract (RM2-06C DECISION 9), not a defect; E2E requires seeding the authority chain (eligibility/capability/risk/trust) — documented in SUMMARY.
 - F-007  /v2x/candidates/clear is in-memory (not durable across restart); 8h-skew claim NOT reproducible on the live stack (verified clear works with UTC consistent timestamps).
 - F-016  gateway-v2 (aegistrust-gateway-go) CANNOT be built offline: modernc.org/sqlite depends on modernc.org/libc which is not in the module cache and GOPROXY is off / network unreachable. Cloud contract of gateway execution is covered by /gateway/execution-result (SIMULATED provider enforced, 422 otherwise) + TestOTAE2E. GATEWAY_REAL_EXECUTION = NOT_ACCEPTED (honest, §80).
 - F-017  /api/v1/reports/latest 500 REPORT_DIR_ERROR is a CWD-relative REPORTS_DIR artifact (started from apps/cloud-api-go); /reports/runs + /reports/files contracts verified 200/400.
-- F-018  Minor response-shape nits reported by card agents (evidence empty-list null vs [], batches/pending swallow DB errors to 200-empty, merkle legacy 404 vs 409, besu propose-add/remove stubs, chain metrics label) — recorded in domain SUMMARY.md files; not P0/P1.
+- F-019  Minor response-shape nits reported by card agents (evidence empty-list null vs [], batches/pending swallow DB errors to 200-empty, merkle legacy 404 vs 409, besu propose-add/remove stubs, chain metrics label) — recorded in domain SUMMARY.md files; not P0/P1.
 
 ## Severity matrix (final)
 OPEN P0 = 0 | OPEN P1 = 0
