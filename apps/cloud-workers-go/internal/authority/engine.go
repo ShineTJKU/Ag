@@ -169,6 +169,34 @@ func checkTopicScope(req AuthorizationContext) AuthorizationDecision {
     return Allow()
 }
 
+// FastPathAuthorize is the telemetry/evidence fast path (ADR-017 §决策 5):
+// identity binding + governance projected state ONLY — no stale-key / epoch /
+// capability / replay checks. High-frequency telemetry must never trigger a
+// full 11-step evaluation or eth_call; full verification is reserved for
+// control-class messages (CURRENT mode).
+func (e *Engine) FastPathAuthorize(ctx context.Context, req AuthorizationContext) AuthorizationDecision {
+	if e.providers.Binding == nil || e.providers.Governance == nil {
+		return Deny(CodeErrorAuthorityUnavail, "missing fast-path provider")
+	}
+	// binding (vehicle ↔ AID ↔ subject)
+	bound, err := e.providers.Binding.ValidateBinding(ctx, req.VehicleID, req.AID, req.SubjectID)
+	if err != nil {
+		return Deny(CodeErrorAuthorityUnavail, "binding: %v", err)
+	}
+	if !bound {
+		return Deny(CodeDenyBindingMismatch, "vehicle %s not bound to aid %s", req.VehicleID, req.AID)
+	}
+	// governance projected state (cached; never a per-message eth_call)
+	state, err := e.providers.Governance.ControlState(ctx, req.SubjectID)
+	if err != nil {
+		return Deny(CodeErrorAuthorityUnavail, "governance: %v", err)
+	}
+	if state != "ACTIVE" {
+		return Deny(CodeDenyGovernanceRevoked, "governance state %q != ACTIVE", state)
+	}
+	return Allow()
+}
+
 // VerifySignature checks the envelope signature with the key resolved by the
 // KERI provider — the authoritative crypto check for MQTT inbound messages.
 func (e *Engine) VerifySignature(ctx context.Context, env *envelope.SignedEnvelopeV1) error {
