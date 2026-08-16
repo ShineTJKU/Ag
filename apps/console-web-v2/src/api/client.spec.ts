@@ -1,5 +1,8 @@
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { V2ApiClient } from './client'
+import { onAuthFailure } from '@/auth/events'
+
+afterEach(() => localStorage.clear())
 
 describe('V2ApiClient', () => {
   it('binds the browser fetch receiver when no custom fetcher is supplied', async () => {
@@ -31,6 +34,32 @@ describe('V2ApiClient', () => {
       expect(fetcher).toHaveBeenCalledWith('/api/health', expect.objectContaining({ headers: expect.objectContaining({ Authorization: 'Bearer test-token' }) }))
     } finally {
       localStorage.removeItem('aegisdrive_3d_token')
+    }
+  })
+
+  it('emits 401 and 403 separately without turning either into data success', async () => {
+    const events: number[] = []
+    const unsubscribe = onAuthFailure((status) => events.push(status))
+    const unauthorized = new V2ApiClient({ fetcher: vi.fn().mockResolvedValue(new Response('{}', { status: 401 })) })
+    const forbidden = new V2ApiClient({ fetcher: vi.fn().mockResolvedValue(new Response('{}', { status: 403 })) })
+    try {
+      await expect(unauthorized.get('/protected')).rejects.toMatchObject({ status: 401 })
+      await expect(forbidden.get('/protected')).rejects.toMatchObject({ status: 403 })
+      expect(events).toEqual([401, 403])
+    } finally {
+      unsubscribe()
+    }
+  })
+
+  it('suppresses auth failure events for the public login rejection', async () => {
+    const events: number[] = []
+    const unsubscribe = onAuthFailure((status) => events.push(status))
+    const client = new V2ApiClient({ fetcher: vi.fn().mockResolvedValue(new Response('{}', { status: 401 })) })
+    try {
+      await expect(client.request('/v1/auth/login', { method: 'POST', body: '{}' }, { skipAuth: true, suppressAuthFailure: true })).rejects.toMatchObject({ status: 401 })
+      expect(events).toEqual([])
+    } finally {
+      unsubscribe()
     }
   })
 })

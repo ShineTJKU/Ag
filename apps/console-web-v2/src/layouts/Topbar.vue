@@ -1,10 +1,19 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import AppIcon from '@/components/common/AppIcon.vue'
+import { authSession } from '@/auth/session'
 
 const route = useRoute()
+const router = useRouter()
 const title = computed(() => String(route.meta.title ?? 'Overview'))
+const identity = computed(() => authSession.user.value?.display_name || authSession.user.value?.username || 'Authenticated user')
+const identityInitials = computed(() => identity.value.slice(0, 2).toUpperCase())
+
+async function logout() {
+  await authSession.logout()
+  await router.replace({ name: 'login' })
+}
 </script>
 
 <template>
@@ -31,9 +40,10 @@ const title = computed(() => String(route.meta.title ?? 'Overview'))
       <button class="topbar__icon-button" type="button" aria-label="Help" disabled title="Help unavailable in M0">
         <AppIcon name="help" :size="17" />
       </button>
-      <div class="topbar__account" aria-label="Current account shell">
-        <span class="topbar__avatar">V2</span>
-        <span class="topbar__account-copy"><strong>Console</strong><small>candidate</small></span>
+      <div class="topbar__account" aria-label="Current authenticated account">
+        <span class="topbar__avatar">{{ identityInitials }}</span>
+        <span class="topbar__account-copy"><strong>{{ identity }}</strong><small>authenticated operator</small></span>
+        <button class="topbar__logout" type="button" @click="logout">Sign out</button>
       </div>
     </div>
   </header>
@@ -55,8 +65,9 @@ const title = computed(() => String(route.meta.title ?? 'Overview'))
 .topbar__account-copy { display: grid; gap: 0.05rem; }
 .topbar__account-copy strong { color: var(--color-text-secondary); font-size: var(--text-meta); font-weight: var(--weight-semibold); }
 .topbar__account-copy small { color: var(--color-text-faint); font-size: var(--text-micro); }
+.topbar__logout { margin-left: 0.35rem; padding: 0.32rem 0.5rem; color: var(--color-text-muted); background: transparent; border: 1px solid var(--color-border); border-radius: var(--radius-sm); font-size: var(--text-micro); cursor: pointer; }
+.topbar__logout:hover { color: var(--color-text); border-color: var(--color-border-strong); }
 
 @media (max-width: 980px) { .topbar__context-label, .topbar__account-copy, .topbar__control span { display: none; } .topbar__control { padding: 0 0.58rem; } }
 @media (max-width: 640px) { .topbar { padding-inline: 0.8rem; } .topbar__controls { gap: 0.25rem; } .topbar__control { display: none; } }
 </style>
-
