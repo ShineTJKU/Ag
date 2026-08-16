@@ -1,24 +1,27 @@
 <script setup lang="ts">
-import AppIcon from './AppIcon.vue'
-import StatusBadge from './StatusBadge.vue'
+import GlobalGlobe from '@/globe/GlobalGlobe.vue'
+import type { GlobeNode } from '@/globe/layers'
+
+defineProps<{ nodes?: GlobeNode[] }>()
 </script>
 
 <template>
   <section class="app-card globe-card">
     <header class="app-card__header">
-      <h2 class="app-card__title">Global Situation View</h2>
-      <StatusBadge label="M1 planned" tone="info" />
-    </header>
-    <div class="globe-panel">
-      <div class="globe-panel__content">
-        <div class="placeholder-copy">
-          <AppIcon name="globe" :size="27" />
-          <span class="placeholder-copy__title">3D Globe available in M1</span>
-          <p class="placeholder-copy__description">The dominant overview canvas is reserved without inventing global nodes or regions.</p>
-          <span class="placeholder-copy__meta">Design placeholder · no backend data</span>
-        </div>
+      <div>
+        <h2 class="app-card__title">Global Situation View</h2>
+        <span class="globe-card__meta">Geographic foundation · country boundaries · backend-bound node layers</span>
       </div>
-    </div>
+      <span class="globe-card__status">LIVE GEOGRAPHY</span>
+    </header>
+    <GlobalGlobe :nodes="nodes" />
   </section>
 </template>
 
+<style scoped>
+.globe-card { overflow: hidden; }
+.globe-card .app-card__header { align-items: flex-start; }
+.globe-card__meta { display: block; margin-top: 0.25rem; color: var(--color-text-faint); font-size: var(--text-micro); }
+.globe-card__status { flex: 0 0 auto; padding: 0.25rem 0.45rem; border: 1px solid rgba(52, 211, 153, 0.26); border-radius: 999px; color: var(--color-success); font-family: var(--font-mono); font-size: 0.55rem; letter-spacing: 0.08em; }
+@media (max-width: 620px) { .globe-card .app-card__header { gap: 0.6rem; } .globe-card__status { font-size: 0.5rem; } }
+</style>

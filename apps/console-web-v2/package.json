@@ -12,10 +12,18 @@
     "preview": "vite preview --host 0.0.0.0 --port 5174"
   },
   "dependencies": {
+    "d3-geo": "^3.1.1",
+    "three": "^0.185.1",
+    "three-globe": "^2.45.2",
+    "topojson-client": "^3.1.0",
     "vue": "^3.5.0",
-    "vue-router": "^4.4.0"
+    "vue-router": "^4.4.0",
+    "world-atlas": "^2.0.2"
   },
   "devDependencies": {
+    "@types/d3-geo": "^3.1.1",
+    "@types/three": "^0.185.4",
+    "@types/topojson-client": "^3.1.5",
     "@typescript-eslint/eslint-plugin": "^8.0.0",
     "@typescript-eslint/parser": "^8.0.0",
     "@vitejs/plugin-vue": "^5.1.0",
