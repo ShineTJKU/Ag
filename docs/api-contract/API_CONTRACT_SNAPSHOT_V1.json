@@ -1,10 +1,24 @@
 {
   "schema": "AEGISDRIVE_API_CONTRACT_SNAPSHOT_V1",
-  "generated_at": "2026-08-15T19:13:35.346Z",
+  "generated_at": "2026-08-16T04:12:32.754Z",
+  "regenerated_at": "2026-08-16T04:12:32.756Z",
+  "regenerated_reason": "post-fix regeneration — schema fingerprints + error codes + enums aligned with F-001..F-048 verified contract",
   "baseline_commit": "c2b1c981",
   "head_commit": "80e12063",
+  "acceptance_fix_commits": [
+    "8f4fb563",
+    "7bccb24c",
+    "2ed97df8",
+    "013760f1",
+    "1738f919",
+    "07de4c4f",
+    "a05badeb",
+    "bdc42343",
+    "700b43ca",
+    "3218eb81",
+    "76f432d5"
+  ],
   "production_route_count": 176,
-  "services": {},
   "routes": [
     {
       "api_id": "API-RUNTIMEHEALTH-001",
@@ -13,7 +27,8 @@
       "service": "cloud-api-go",
       "auth": "NONE",
       "permission": null,
-      "domain": "Runtime/Health"
+      "domain": "Runtime/Health",
+      "schema_fingerprint": "0ddbf2eca19dd91a"
     },
     {
       "api_id": "API-RUNTIMEHEALTH-002",
@@ -22,7 +37,8 @@
       "service": "cloud-api-go",
       "auth": "NONE",
       "permission": null,
-      "domain": "Runtime/Health"
+      "domain": "Runtime/Health",
+      "schema_fingerprint": "e0eabfbaecaca812"
     },
     {
       "api_id": "API-RUNTIMEHEALTH-003",
@@ -31,7 +47,8 @@
       "service": "cloud-api-go",
       "auth": "NONE",
       "permission": null,
-      "domain": "Runtime/Health"
+      "domain": "Runtime/Health",
+      "schema_fingerprint": "c6ef59e9b5118aea"
     },
     {
       "api_id": "API-RUNTIMEHEALTH-004",
@@ -40,7 +57,8 @@
       "service": "cloud-api-go",
       "auth": "NONE",
       "permission": null,
-      "domain": "Runtime/Health"
+      "domain": "Runtime/Health",
+      "schema_fingerprint": "9cdc55a073ac358c"
     },
     {
       "api_id": "API-RUNTIMEHEALTH-005",
@@ -49,7 +67,8 @@
       "service": "cloud-api-go",
       "auth": "NONE",
       "permission": null,
-      "domain": "Runtime/Health"
+      "domain": "Runtime/Health",
+      "schema_fingerprint": "eba51eff96218f97"
     },
     {
       "api_id": "API-RUNTIMEHEALTH-006",
@@ -58,7 +77,8 @@
       "service": "cloud-api-go",
       "auth": "NONE",
       "permission": null,
-      "domain": "Runtime/Health"
+      "domain": "Runtime/Health",
+      "schema_fingerprint": "02f497a7df1cd831"
     },
     {
       "api_id": "API-RUNTIMEHEALTH-007",
@@ -67,7 +87,8 @@
       "service": "cloud-api-go",
       "auth": "NONE",
       "permission": null,
-      "domain": "Runtime/Health"
+      "domain": "Runtime/Health",
+      "schema_fingerprint": "5680342daeeafed8"
     },
     {
       "api_id": "API-RUNTIMEHEALTH-008",
@@ -76,7 +97,8 @@
       "service": "cloud-api-go",
       "auth": "NONE",
       "permission": null,
-      "domain": "Runtime/Health"
+      "domain": "Runtime/Health",
+      "schema_fingerprint": "5aeb45e0a19e1498"
     },
     {
       "api_id": "API-RUNTIMEHEALTH-009",
@@ -85,7 +107,8 @@
       "service": "cloud-api-go",
       "auth": "NONE",
       "permission": null,
-      "domain": "Runtime/Health"
+      "domain": "Runtime/Health",
+      "schema_fingerprint": "e9a23594330ffe1a"
     },
     {
       "api_id": "API-RUNTIMEHEALTH-010",
@@ -94,7 +117,8 @@
       "service": "cloud-api-go",
       "auth": "NONE",
       "permission": null,
-      "domain": "Runtime/Health"
+      "domain": "Runtime/Health",
+      "schema_fingerprint": "f192ab86a7bfb61d"
     },
     {
       "api_id": "API-RUNTIMEHEALTH-011",
@@ -103,7 +127,8 @@
       "service": "cloud-api-go",
       "auth": "NONE",
       "permission": null,
-      "domain": "Runtime/Health"
+      "domain": "Runtime/Health",
+      "schema_fingerprint": "a0f773aedc9846d9"
     },
     {
       "api_id": "API-RUNTIMEHEALTH-012",
@@ -112,7 +137,8 @@
       "service": "cloud-api-go",
       "auth": "NONE",
       "permission": null,
-      "domain": "Runtime/Health"
+      "domain": "Runtime/Health",
+      "schema_fingerprint": "3d8055d9ef8464b6"
     },
     {
       "api_id": "API-RUNTIMEHEALTH-013",
@@ -121,7 +147,8 @@
       "service": "cloud-api-go",
       "auth": "NONE",
       "permission": null,
-      "domain": "Runtime/Health"
+      "domain": "Runtime/Health",
+      "schema_fingerprint": "da0d2b4c6eb1eaee"
     },
     {
       "api_id": "API-RUNTIMEHEALTH-014",
@@ -130,7 +157,8 @@
       "service": "cloud-api-go",
       "auth": "NONE",
       "permission": null,
-      "domain": "Runtime/Health"
+      "domain": "Runtime/Health",
+      "schema_fingerprint": "079507a8a103ff31"
     },
     {
       "api_id": "API-RUNTIMEHEALTH-015",
@@ -139,7 +167,8 @@
       "service": "cloud-api-go",
       "auth": "NONE",
       "permission": null,
-      "domain": "Runtime/Health"
+      "domain": "Runtime/Health",
+      "schema_fingerprint": "3db3c92200480158"
     },
     {
       "api_id": "API-RUNTIMEHEALTH-016",
@@ -148,7 +177,8 @@
       "service": "cloud-api-go",
       "auth": "NONE",
       "permission": null,
-      "domain": "Runtime/Health"
+      "domain": "Runtime/Health",
+      "schema_fingerprint": "bb6411146b5705e4"
     },
     {
       "api_id": "API-RUNTIMEHEALTH-017",
@@ -157,7 +187,8 @@
       "service": "cloud-api-go",
       "auth": "NONE",
       "permission": null,
-      "domain": "Runtime/Health"
+      "domain": "Runtime/Health",
+      "schema_fingerprint": "a5958a0044de21c4"
     },
     {
       "api_id": "API-RUNTIMEHEALTH-018",
@@ -166,7 +197,8 @@
       "service": "cloud-api-go",
       "auth": "NONE",
       "permission": null,
-      "domain": "Runtime/Health"
+      "domain": "Runtime/Health",
+      "schema_fingerprint": "9a40fbacdeae33f2"
     },
     {
       "api_id": "API-RUNTIMEHEALTH-019",
@@ -175,7 +207,8 @@
       "service": "cloud-api-go",
       "auth": "NONE",
       "permission": null,
-      "domain": "Runtime/Health"
+      "domain": "Runtime/Health",
+      "schema_fingerprint": "fd96fc2b9f00f15d"
     },
     {
       "api_id": "API-RUNTIMEHEALTH-020",
@@ -184,7 +217,8 @@
       "service": "cloud-api-go",
       "auth": "NONE",
       "permission": null,
-      "domain": "Runtime/Health"
+      "domain": "Runtime/Health",
+      "schema_fingerprint": "3c74857d497dd5f4"
     },
     {
       "api_id": "API-RUNTIMEHEALTH-021",
@@ -193,7 +227,8 @@
       "service": "cloud-api-go",
       "auth": "NONE",
       "permission": null,
-      "domain": "Runtime/Health"
+      "domain": "Runtime/Health",
+      "schema_fingerprint": "16f1eed8b3c2eab2"
     },
     {
       "api_id": "API-RUNTIMEHEALTH-022",
@@ -202,7 +237,8 @@
       "service": "cloud-api-go",
       "auth": "NONE",
       "permission": null,
-      "domain": "Runtime/Health"
+      "domain": "Runtime/Health",
+      "schema_fingerprint": "6cdf875a7fe79a28"
     },
     {
       "api_id": "API-RUNTIMEHEALTH-023",
@@ -211,7 +247,8 @@
       "service": "cloud-api-go",
       "auth": "NONE",
       "permission": null,
-      "domain": "Runtime/Health"
+      "domain": "Runtime/Health",
+      "schema_fingerprint": "317f744cb4949d32"
     },
     {
       "api_id": "API-GATEWAY-001",
@@ -220,7 +257,8 @@
       "service": "cloud-api-go",
       "auth": "NONE",
       "permission": null,
-      "domain": "Gateway"
+      "domain": "Gateway",
+      "schema_fingerprint": "13a48e702b70dfb4"
     },
     {
       "api_id": "API-GATEWAY-002",
@@ -229,7 +267,8 @@
       "service": "cloud-api-go",
       "auth": "OPTIONAL_GATEWAY_SIGNATURE",
       "permission": null,
-      "domain": "Gateway"
+      "domain": "Gateway",
+      "schema_fingerprint": "103a4f355df11fbf"
     },
     {
       "api_id": "API-OTA-001",
@@ -238,7 +277,8 @@
       "service": "cloud-api-go",
       "auth": "NONE",
       "permission": null,
-      "domain": "OTA"
+      "domain": "OTA",
+      "schema_fingerprint": "85e7e25d43e778de"
     },
     {
       "api_id": "API-OTA-002",
@@ -247,7 +287,8 @@
       "service": "cloud-api-go",
       "auth": "NONE",
       "permission": null,
-      "domain": "OTA"
+      "domain": "OTA",
+      "schema_fingerprint": "65655094867ecda8"
     },
     {
       "api_id": "API-OTA-003",
@@ -256,7 +297,8 @@
       "service": "cloud-api-go",
       "auth": "NONE",
       "permission": null,
-      "domain": "OTA"
+      "domain": "OTA",
+      "schema_fingerprint": "ada84e5bcf692506"
     },
     {
       "api_id": "API-GATEWAY-003",
@@ -265,7 +307,8 @@
       "service": "cloud-api-go",
       "auth": "GATEWAY_SIGNATURE",
       "permission": null,
-      "domain": "Gateway"
+      "domain": "Gateway",
+      "schema_fingerprint": "86ff9ba71deb9e64"
     },
     {
       "api_id": "API-EVIDENCE-001",
@@ -274,7 +317,8 @@
       "service": "cloud-api-go",
       "auth": "GATEWAY_SIGNATURE",
       "permission": null,
-      "domain": "Evidence"
+      "domain": "Evidence",
+      "schema_fingerprint": "f608cedb82a5fa8e"
     },
     {
       "api_id": "API-GATEWAY-004",
@@ -283,7 +327,8 @@
       "service": "cloud-api-go",
       "auth": "GATEWAY_SIGNATURE",
       "permission": null,
-      "domain": "Gateway"
+      "domain": "Gateway",
+      "schema_fingerprint": "ef07595c61641700"
     },
     {
       "api_id": "API-OTA-004",
@@ -292,7 +337,8 @@
       "service": "cloud-api-go",
       "auth": "GATEWAY_SIGNATURE",
       "permission": null,
-      "domain": "OTA"
+      "domain": "OTA",
+      "schema_fingerprint": "a6a8136a7ae02ade"
     },
     {
       "api_id": "API-OTA-005",
@@ -301,7 +347,8 @@
       "service": "cloud-api-go",
       "auth": "GATEWAY_SIGNATURE",
       "permission": null,
-      "domain": "OTA"
+      "domain": "OTA",
+      "schema_fingerprint": "f3e32f634d2425a7"
     },
     {
       "api_id": "API-AUTH-001",
@@ -310,7 +357,8 @@
       "service": "cloud-api-go",
       "auth": "NONE",
       "permission": null,
-      "domain": "Auth"
+      "domain": "Auth",
+      "schema_fingerprint": "617b6cb1bd046bd1"
     },
     {
       "api_id": "API-AUTH-002",
@@ -319,7 +367,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": null,
-      "domain": "Auth"
+      "domain": "Auth",
+      "schema_fingerprint": "a30c740935c269d8"
     },
     {
       "api_id": "API-AUTH-003",
@@ -328,7 +377,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": null,
-      "domain": "Auth"
+      "domain": "Auth",
+      "schema_fingerprint": "e53832563daf0ea0"
     },
     {
       "api_id": "API-AUTH-004",
@@ -337,7 +387,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "user:manage",
-      "domain": "Auth"
+      "domain": "Auth",
+      "schema_fingerprint": "1bdd28021ffa1b86"
     },
     {
       "api_id": "API-AUTH-005",
@@ -346,7 +397,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "user:manage",
-      "domain": "Auth"
+      "domain": "Auth",
+      "schema_fingerprint": "24e95829a034392c"
     },
     {
       "api_id": "API-AUTH-006",
@@ -355,7 +407,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "user:manage",
-      "domain": "Auth"
+      "domain": "Auth",
+      "schema_fingerprint": "9f387b02b9a29bc6"
     },
     {
       "api_id": "API-AUTH-007",
@@ -364,7 +417,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "user:manage",
-      "domain": "Auth"
+      "domain": "Auth",
+      "schema_fingerprint": "0b720482c0df7948"
     },
     {
       "api_id": "API-AUTH-008",
@@ -373,7 +427,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "user:manage",
-      "domain": "Auth"
+      "domain": "Auth",
+      "schema_fingerprint": "92fd36baed9af7dc"
     },
     {
       "api_id": "API-AUTH-009",
@@ -382,7 +437,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "user:manage",
-      "domain": "Auth"
+      "domain": "Auth",
+      "schema_fingerprint": "16800da4002bd83f"
     },
     {
       "api_id": "API-VEHICLE-001",
@@ -391,7 +447,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": null,
-      "domain": "Vehicle"
+      "domain": "Vehicle",
+      "schema_fingerprint": "494bf7ac4c72958a"
     },
     {
       "api_id": "API-VEHICLE-002",
@@ -400,7 +457,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "fleet:read",
-      "domain": "Vehicle"
+      "domain": "Vehicle",
+      "schema_fingerprint": "2bc0b94c829148c0"
     },
     {
       "api_id": "API-VEHICLE-003",
@@ -409,7 +467,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "fleet:read",
-      "domain": "Vehicle"
+      "domain": "Vehicle",
+      "schema_fingerprint": "2a301ff34a40111a"
     },
     {
       "api_id": "API-VEHICLE-004",
@@ -418,7 +477,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "fleet:read",
-      "domain": "Vehicle"
+      "domain": "Vehicle",
+      "schema_fingerprint": "b2e03a941f597bda"
     },
     {
       "api_id": "API-VEHICLE-005",
@@ -427,7 +487,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "fleet:read",
-      "domain": "Vehicle"
+      "domain": "Vehicle",
+      "schema_fingerprint": "fa3aefeba5fb7596"
     },
     {
       "api_id": "API-VEHICLE-006",
@@ -436,7 +497,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "fleet:read",
-      "domain": "Vehicle"
+      "domain": "Vehicle",
+      "schema_fingerprint": "bcc58b3ed8a46c8d"
     },
     {
       "api_id": "API-VEHICLE-007",
@@ -445,7 +507,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "fleet:read",
-      "domain": "Vehicle"
+      "domain": "Vehicle",
+      "schema_fingerprint": "30080365a1e907fc"
     },
     {
       "api_id": "API-VEHICLE-008",
@@ -454,7 +517,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "fleet:read",
-      "domain": "Vehicle"
+      "domain": "Vehicle",
+      "schema_fingerprint": "26b8eb6c3698c353"
     },
     {
       "api_id": "API-VEHICLE-009",
@@ -463,7 +527,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "fleet:read",
-      "domain": "Vehicle"
+      "domain": "Vehicle",
+      "schema_fingerprint": "cd66f1be5f1a84f8"
     },
     {
       "api_id": "API-GATEWAY-005",
@@ -472,7 +537,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "fleet:read",
-      "domain": "Gateway"
+      "domain": "Gateway",
+      "schema_fingerprint": "39bb06a3e871c670"
     },
     {
       "api_id": "API-RUNTIMEHEALTH-024",
@@ -481,7 +547,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "governance:read",
-      "domain": "Runtime/Health"
+      "domain": "Runtime/Health",
+      "schema_fingerprint": "80802c7623b25fb3"
     },
     {
       "api_id": "API-VX-001",
@@ -490,7 +557,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "v2x:read",
-      "domain": "V2X"
+      "domain": "V2X",
+      "schema_fingerprint": "48dc86a3cc29e3fb"
     },
     {
       "api_id": "API-VX-002",
@@ -499,7 +567,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "v2x:manage",
-      "domain": "V2X"
+      "domain": "V2X",
+      "schema_fingerprint": "0bf2f21743585884"
     },
     {
       "api_id": "API-VX-003",
@@ -508,7 +577,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "v2x:read",
-      "domain": "V2X"
+      "domain": "V2X",
+      "schema_fingerprint": "2a3c57c4464d3b69"
     },
     {
       "api_id": "API-DIGITALKEY-001",
@@ -517,7 +587,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "digital-key:read",
-      "domain": "Digital Key"
+      "domain": "Digital Key",
+      "schema_fingerprint": "e7bb57b94c81e422"
     },
     {
       "api_id": "API-RUNTIMEHEALTH-025",
@@ -526,7 +597,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "governance:read",
-      "domain": "Runtime/Health"
+      "domain": "Runtime/Health",
+      "schema_fingerprint": "ee3e99a77b445a7f"
     },
     {
       "api_id": "API-DIGITALKEY-002",
@@ -535,7 +607,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "digital-key:operate",
-      "domain": "Digital Key"
+      "domain": "Digital Key",
+      "schema_fingerprint": "b04a01c2978f8eb2"
     },
     {
       "api_id": "API-DIGITALKEY-003",
@@ -544,7 +617,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "digital-key:read",
-      "domain": "Digital Key"
+      "domain": "Digital Key",
+      "schema_fingerprint": "227805436935804c"
     },
     {
       "api_id": "API-DIGITALKEY-004",
@@ -553,7 +627,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "digital-key:revoke",
-      "domain": "Digital Key"
+      "domain": "Digital Key",
+      "schema_fingerprint": "feefa5056c1d9dad"
     },
     {
       "api_id": "API-DIGITALKEY-005",
@@ -562,7 +637,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "digital-key:operate",
-      "domain": "Digital Key"
+      "domain": "Digital Key",
+      "schema_fingerprint": "4dbd3ab743475d15"
     },
     {
       "api_id": "API-DIGITALKEY-006",
@@ -571,7 +647,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "digital-key:operate",
-      "domain": "Digital Key"
+      "domain": "Digital Key",
+      "schema_fingerprint": "ce7a30e4423f8b41"
     },
     {
       "api_id": "API-OTA-006",
@@ -580,7 +657,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "ota:upload",
-      "domain": "OTA"
+      "domain": "OTA",
+      "schema_fingerprint": "d8bdee429d245b14"
     },
     {
       "api_id": "API-OTA-007",
@@ -589,7 +667,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "ota:read",
-      "domain": "OTA"
+      "domain": "OTA",
+      "schema_fingerprint": "e29f44b132cafed7"
     },
     {
       "api_id": "API-OTA-008",
@@ -598,7 +677,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "ota:read",
-      "domain": "OTA"
+      "domain": "OTA",
+      "schema_fingerprint": "5d64c1d0baef2189"
     },
     {
       "api_id": "API-OTA-009",
@@ -607,7 +687,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "ota:read",
-      "domain": "OTA"
+      "domain": "OTA",
+      "schema_fingerprint": "af3e0f235d481ed1"
     },
     {
       "api_id": "API-OTA-010",
@@ -616,7 +697,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "ota:publish",
-      "domain": "OTA"
+      "domain": "OTA",
+      "schema_fingerprint": "d810c168384f1c11"
     },
     {
       "api_id": "API-OTA-011",
@@ -625,7 +707,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "ota:revoke",
-      "domain": "OTA"
+      "domain": "OTA",
+      "schema_fingerprint": "252bbd461d8125a4"
     },
     {
       "api_id": "API-OTA-012",
@@ -634,7 +717,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "ota:anchor",
-      "domain": "OTA"
+      "domain": "OTA",
+      "schema_fingerprint": "8529c5d1a7745b6c"
     },
     {
       "api_id": "API-OTA-013",
@@ -643,7 +727,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "ota:manage",
-      "domain": "OTA"
+      "domain": "OTA",
+      "schema_fingerprint": "718f44a52f603e65"
     },
     {
       "api_id": "API-OTA-014",
@@ -652,7 +737,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "ota:manage",
-      "domain": "OTA"
+      "domain": "OTA",
+      "schema_fingerprint": "020a059b8d09aa7b"
     },
     {
       "api_id": "API-OTA-015",
@@ -661,7 +747,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "ota:manage",
-      "domain": "OTA"
+      "domain": "OTA",
+      "schema_fingerprint": "2ac71f36d484399a"
     },
     {
       "api_id": "API-OTA-016",
@@ -670,7 +757,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "ota:manage",
-      "domain": "OTA"
+      "domain": "OTA",
+      "schema_fingerprint": "e639c2c5d4f33588"
     },
     {
       "api_id": "API-OTA-017",
@@ -679,7 +767,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "ota:manage",
-      "domain": "OTA"
+      "domain": "OTA",
+      "schema_fingerprint": "ada3bdc7dc722d4b"
     },
     {
       "api_id": "API-OTA-018",
@@ -688,7 +777,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "ota:manage",
-      "domain": "OTA"
+      "domain": "OTA",
+      "schema_fingerprint": "1963db426cda9952"
     },
     {
       "api_id": "API-OTA-019",
@@ -697,7 +787,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "ota:manage",
-      "domain": "OTA"
+      "domain": "OTA",
+      "schema_fingerprint": "955fd6a8ad491448"
     },
     {
       "api_id": "API-OTA-020",
@@ -706,7 +797,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "ota:manage",
-      "domain": "OTA"
+      "domain": "OTA",
+      "schema_fingerprint": "3315556cd1a2fbeb"
     },
     {
       "api_id": "API-OTA-021",
@@ -715,7 +807,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "ota:manage",
-      "domain": "OTA"
+      "domain": "OTA",
+      "schema_fingerprint": "2321fe2e3b08856d"
     },
     {
       "api_id": "API-OTA-022",
@@ -724,7 +817,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "ota:read",
-      "domain": "OTA"
+      "domain": "OTA",
+      "schema_fingerprint": "dbe90a95857ffae8"
     },
     {
       "api_id": "API-OTA-023",
@@ -733,7 +827,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "ota:manage",
-      "domain": "OTA"
+      "domain": "OTA",
+      "schema_fingerprint": "a7daf55468f24d29"
     },
     {
       "api_id": "API-OTA-024",
@@ -742,7 +837,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "ota:read",
-      "domain": "OTA"
+      "domain": "OTA",
+      "schema_fingerprint": "c33dea296b9b5e43"
     },
     {
       "api_id": "API-OTA-025",
@@ -751,7 +847,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "ota:manage",
-      "domain": "OTA"
+      "domain": "OTA",
+      "schema_fingerprint": "bdf9f5ff0cad4e70"
     },
     {
       "api_id": "API-OTA-026",
@@ -760,7 +857,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "ota:manage",
-      "domain": "OTA"
+      "domain": "OTA",
+      "schema_fingerprint": "717f0a6766d6e52d"
     },
     {
       "api_id": "API-OTA-027",
@@ -769,7 +867,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "ota:manage",
-      "domain": "OTA"
+      "domain": "OTA",
+      "schema_fingerprint": "6a4211d29cab3906"
     },
     {
       "api_id": "API-EVIDENCE-002",
@@ -778,7 +877,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "evidence:read",
-      "domain": "Evidence"
+      "domain": "Evidence",
+      "schema_fingerprint": "43844faf272fdb62"
     },
     {
       "api_id": "API-EVIDENCE-003",
@@ -787,7 +887,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "evidence:read",
-      "domain": "Evidence"
+      "domain": "Evidence",
+      "schema_fingerprint": "ad547908cbe9521a"
     },
     {
       "api_id": "API-EVIDENCE-004",
@@ -796,7 +897,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "evidence:read",
-      "domain": "Evidence"
+      "domain": "Evidence",
+      "schema_fingerprint": "399585cdac8dc849"
     },
     {
       "api_id": "API-EVIDENCE-005",
@@ -805,7 +907,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "evidence:read",
-      "domain": "Evidence"
+      "domain": "Evidence",
+      "schema_fingerprint": "e609d5032b70a667"
     },
     {
       "api_id": "API-EVIDENCE-006",
@@ -814,7 +917,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "evidence:read",
-      "domain": "Evidence"
+      "domain": "Evidence",
+      "schema_fingerprint": "4ac2a6ff8a62867d"
     },
     {
       "api_id": "API-EVIDENCE-007",
@@ -823,7 +927,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "evidence:read",
-      "domain": "Evidence"
+      "domain": "Evidence",
+      "schema_fingerprint": "a64a18ed3cb13796"
     },
     {
       "api_id": "API-EVIDENCE-008",
@@ -832,7 +937,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "evidence:write",
-      "domain": "Evidence"
+      "domain": "Evidence",
+      "schema_fingerprint": "4302c3dce99568d3"
     },
     {
       "api_id": "API-EVIDENCE-009",
@@ -841,7 +947,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "evidence:write",
-      "domain": "Evidence"
+      "domain": "Evidence",
+      "schema_fingerprint": "f36144be18fabb2d"
     },
     {
       "api_id": "API-EVIDENCE-010",
@@ -850,7 +957,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "evidence:write",
-      "domain": "Evidence"
+      "domain": "Evidence",
+      "schema_fingerprint": "e34c7be53636e549"
     },
     {
       "api_id": "API-EVIDENCE-011",
@@ -859,7 +967,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "evidence:read",
-      "domain": "Evidence"
+      "domain": "Evidence",
+      "schema_fingerprint": "30165bb531d9ba03"
     },
     {
       "api_id": "API-EVIDENCE-012",
@@ -868,7 +977,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "evidence:read",
-      "domain": "Evidence"
+      "domain": "Evidence",
+      "schema_fingerprint": "3916bd33012e4089"
     },
     {
       "api_id": "API-EVIDENCE-013",
@@ -877,7 +987,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "evidence:read",
-      "domain": "Evidence"
+      "domain": "Evidence",
+      "schema_fingerprint": "6db2c18d0edeca8a"
     },
     {
       "api_id": "API-EVIDENCE-014",
@@ -886,7 +997,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "evidence:read",
-      "domain": "Evidence"
+      "domain": "Evidence",
+      "schema_fingerprint": "eb1150eabc933157"
     },
     {
       "api_id": "API-GOVERNANCE-001",
@@ -895,7 +1007,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "audit:read",
-      "domain": "Governance"
+      "domain": "Governance",
+      "schema_fingerprint": "77167e8556365995"
     },
     {
       "api_id": "API-GOVERNANCE-002",
@@ -904,7 +1017,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "governance:write",
-      "domain": "Governance"
+      "domain": "Governance",
+      "schema_fingerprint": "c4ca821f3d825030"
     },
     {
       "api_id": "API-GOVERNANCE-003",
@@ -913,7 +1027,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "governance:read",
-      "domain": "Governance"
+      "domain": "Governance",
+      "schema_fingerprint": "acd69a8e25f50479"
     },
     {
       "api_id": "API-GOVERNANCE-004",
@@ -922,7 +1037,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "governance:write",
-      "domain": "Governance"
+      "domain": "Governance",
+      "schema_fingerprint": "9a023d64949351ec"
     },
     {
       "api_id": "API-GOVERNANCE-005",
@@ -931,7 +1047,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "governance:write",
-      "domain": "Governance"
+      "domain": "Governance",
+      "schema_fingerprint": "1dc0305454f208db"
     },
     {
       "api_id": "API-GOVERNANCE-006",
@@ -940,7 +1057,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "identity:read",
-      "domain": "Governance"
+      "domain": "Governance",
+      "schema_fingerprint": "ddb6f7cdd0c06fce"
     },
     {
       "api_id": "API-GOVERNANCE-007",
@@ -949,7 +1067,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "identity:read",
-      "domain": "Governance"
+      "domain": "Governance",
+      "schema_fingerprint": "10a36ec2bea93656"
     },
     {
       "api_id": "API-GOVERNANCE-008",
@@ -958,7 +1077,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "governance:read",
-      "domain": "Governance"
+      "domain": "Governance",
+      "schema_fingerprint": "6e64437c7a231a16"
     },
     {
       "api_id": "API-GOVERNANCE-009",
@@ -967,7 +1087,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "governance:read",
-      "domain": "Governance"
+      "domain": "Governance",
+      "schema_fingerprint": "662c159fa0e8d6c9"
     },
     {
       "api_id": "API-GOVERNANCE-010",
@@ -976,7 +1097,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "governance:read",
-      "domain": "Governance"
+      "domain": "Governance",
+      "schema_fingerprint": "ff8bacfa954ae3e9"
     },
     {
       "api_id": "API-GOVERNANCE-011",
@@ -985,7 +1107,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "governance:read",
-      "domain": "Governance"
+      "domain": "Governance",
+      "schema_fingerprint": "042fd414fc6ef2a1"
     },
     {
       "api_id": "API-GOVERNANCE-012",
@@ -994,7 +1117,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "binding:revoke",
-      "domain": "Governance"
+      "domain": "Governance",
+      "schema_fingerprint": "9467f364dc2ade98"
     },
     {
       "api_id": "API-GOVERNANCE-013",
@@ -1003,7 +1127,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "governance:read",
-      "domain": "Governance"
+      "domain": "Governance",
+      "schema_fingerprint": "9724213fb61c3d41"
     },
     {
       "api_id": "API-GOVERNANCE-014",
@@ -1012,7 +1137,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "governance:read",
-      "domain": "Governance"
+      "domain": "Governance",
+      "schema_fingerprint": "ac297f16287f0799"
     },
     {
       "api_id": "API-GOVERNANCE-015",
@@ -1021,7 +1147,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "audit:read",
-      "domain": "Governance"
+      "domain": "Governance",
+      "schema_fingerprint": "a42e459ef75b949f"
     },
     {
       "api_id": "API-GOVERNANCE-016",
@@ -1030,7 +1157,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "audit:read",
-      "domain": "Governance"
+      "domain": "Governance",
+      "schema_fingerprint": "af85bc81dd9ed835"
     },
     {
       "api_id": "API-GOVERNANCE-017",
@@ -1039,7 +1167,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "governance:write",
-      "domain": "Governance"
+      "domain": "Governance",
+      "schema_fingerprint": "12f039eb96472aa1"
     },
     {
       "api_id": "API-GOVERNANCE-018",
@@ -1048,7 +1177,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "governance:write",
-      "domain": "Governance"
+      "domain": "Governance",
+      "schema_fingerprint": "26c53fe0c7c498f5"
     },
     {
       "api_id": "API-OPERATIONSAUDIT-001",
@@ -1057,7 +1187,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "audit:read",
-      "domain": "Operations/Audit"
+      "domain": "Operations/Audit",
+      "schema_fingerprint": "b832be4f03717dd6"
     },
     {
       "api_id": "API-OPERATIONSAUDIT-002",
@@ -1066,7 +1197,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "audit:read",
-      "domain": "Operations/Audit"
+      "domain": "Operations/Audit",
+      "schema_fingerprint": "acf8596c35928b3b"
     },
     {
       "api_id": "API-OPERATIONSAUDIT-003",
@@ -1075,7 +1207,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "audit:read",
-      "domain": "Operations/Audit"
+      "domain": "Operations/Audit",
+      "schema_fingerprint": "acc3218ff47c4684"
     },
     {
       "api_id": "API-OPERATIONS-001",
@@ -1084,7 +1217,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "governance:read",
-      "domain": "Operations"
+      "domain": "Operations",
+      "schema_fingerprint": "0894bd882f0ae025"
     },
     {
       "api_id": "API-OPERATIONS-002",
@@ -1093,7 +1227,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "governance:read",
-      "domain": "Operations"
+      "domain": "Operations",
+      "schema_fingerprint": "ee278dd4eac3839c"
     },
     {
       "api_id": "API-RUNTIMEHEALTH-026",
@@ -1102,7 +1237,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "governance:read",
-      "domain": "Runtime/Health"
+      "domain": "Runtime/Health",
+      "schema_fingerprint": "51808ca897eff717"
     },
     {
       "api_id": "API-OTA-028",
@@ -1111,7 +1247,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "ota:manage",
-      "domain": "OTA"
+      "domain": "OTA",
+      "schema_fingerprint": "fa4493e2e46e26c9"
     },
     {
       "api_id": "API-OTA-029",
@@ -1120,7 +1257,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "ota:read",
-      "domain": "OTA"
+      "domain": "OTA",
+      "schema_fingerprint": "75213b7710be6cc2"
     },
     {
       "api_id": "API-OTA-030",
@@ -1129,7 +1267,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "ota:read",
-      "domain": "OTA"
+      "domain": "OTA",
+      "schema_fingerprint": "83296436f6853ac4"
     },
     {
       "api_id": "API-OTA-031",
@@ -1138,7 +1277,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "ota:manage",
-      "domain": "OTA"
+      "domain": "OTA",
+      "schema_fingerprint": "885af2acab37c595"
     },
     {
       "api_id": "API-DIGITALKEY-007",
@@ -1147,7 +1287,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "digital-key:read",
-      "domain": "Digital Key"
+      "domain": "Digital Key",
+      "schema_fingerprint": "7f2424fb128040dd"
     },
     {
       "api_id": "API-DIGITALKEY-008",
@@ -1156,7 +1297,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "digital-key:operate",
-      "domain": "Digital Key"
+      "domain": "Digital Key",
+      "schema_fingerprint": "db2453ff9be3d283"
     },
     {
       "api_id": "API-DIGITALKEY-009",
@@ -1165,7 +1307,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "digital-key:read",
-      "domain": "Digital Key"
+      "domain": "Digital Key",
+      "schema_fingerprint": "00d34b2e266e7163"
     },
     {
       "api_id": "API-DIGITALKEY-010",
@@ -1174,7 +1317,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "digital-key:operate",
-      "domain": "Digital Key"
+      "domain": "Digital Key",
+      "schema_fingerprint": "361a2db87c4df361"
     },
     {
       "api_id": "API-DIGITALKEY-011",
@@ -1183,7 +1327,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "digital-key:read",
-      "domain": "Digital Key"
+      "domain": "Digital Key",
+      "schema_fingerprint": "a654195199098751"
     },
     {
       "api_id": "API-DIGITALKEY-012",
@@ -1192,7 +1337,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "digital-key:read",
-      "domain": "Digital Key"
+      "domain": "Digital Key",
+      "schema_fingerprint": "ec5f494808314a96"
     },
     {
       "api_id": "API-DIGITALKEY-013",
@@ -1201,7 +1347,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "digital-key:revoke",
-      "domain": "Digital Key"
+      "domain": "Digital Key",
+      "schema_fingerprint": "7f6bbabc53575774"
     },
     {
       "api_id": "API-DIGITALKEY-014",
@@ -1210,7 +1357,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "audit:read",
-      "domain": "Digital Key"
+      "domain": "Digital Key",
+      "schema_fingerprint": "ebcdd7791163c413"
     },
     {
       "api_id": "API-VX-004",
@@ -1219,7 +1367,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "v2x:read",
-      "domain": "V2X"
+      "domain": "V2X",
+      "schema_fingerprint": "ae429cc5106e8163"
     },
     {
       "api_id": "API-VX-005",
@@ -1228,7 +1377,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "v2x:manage",
-      "domain": "V2X"
+      "domain": "V2X",
+      "schema_fingerprint": "d6c5d8ab4ca01cba"
     },
     {
       "api_id": "API-VX-006",
@@ -1237,7 +1387,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "v2x:read",
-      "domain": "V2X"
+      "domain": "V2X",
+      "schema_fingerprint": "d300cf388ad6913a"
     },
     {
       "api_id": "API-VX-007",
@@ -1246,7 +1397,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "v2x:manage",
-      "domain": "V2X"
+      "domain": "V2X",
+      "schema_fingerprint": "4f9a6c8e2dc9f78b"
     },
     {
       "api_id": "API-VX-008",
@@ -1255,7 +1407,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "v2x:manage",
-      "domain": "V2X"
+      "domain": "V2X",
+      "schema_fingerprint": "9bbbd85229c65e9b"
     },
     {
       "api_id": "API-VX-009",
@@ -1264,7 +1417,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "v2x:read",
-      "domain": "V2X"
+      "domain": "V2X",
+      "schema_fingerprint": "9dd2ca4bd49b437f"
     },
     {
       "api_id": "API-VX-010",
@@ -1273,7 +1427,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "v2x:read",
-      "domain": "V2X"
+      "domain": "V2X",
+      "schema_fingerprint": "9f9f4827ddeaee07"
     },
     {
       "api_id": "API-GOVERNANCE-019",
@@ -1282,7 +1437,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "governance:read",
-      "domain": "Governance"
+      "domain": "Governance",
+      "schema_fingerprint": "30aebb0c32dbd506"
     },
     {
       "api_id": "API-GOVERNANCE-020",
@@ -1291,7 +1447,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "governance:read",
-      "domain": "Governance"
+      "domain": "Governance",
+      "schema_fingerprint": "2ace8c8c7d1e5827"
     },
     {
       "api_id": "API-GOVERNANCE-021",
@@ -1300,7 +1457,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "governance:write",
-      "domain": "Governance"
+      "domain": "Governance",
+      "schema_fingerprint": "b4d8c53b42b23a54"
     },
     {
       "api_id": "API-GOVERNANCE-022",
@@ -1309,7 +1467,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "governance:write",
-      "domain": "Governance"
+      "domain": "Governance",
+      "schema_fingerprint": "bcfe4fbf7d4fd3d7"
     },
     {
       "api_id": "API-GOVERNANCE-023",
@@ -1318,7 +1477,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "governance:read",
-      "domain": "Governance"
+      "domain": "Governance",
+      "schema_fingerprint": "e5739614124671d0"
     },
     {
       "api_id": "API-GOVERNANCE-024",
@@ -1327,7 +1487,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "audit:read",
-      "domain": "Governance"
+      "domain": "Governance",
+      "schema_fingerprint": "fd4203b50312ac39"
     },
     {
       "api_id": "API-OPERATIONS-003",
@@ -1336,7 +1497,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "audit:read",
-      "domain": "Operations"
+      "domain": "Operations",
+      "schema_fingerprint": "fe74de21b1023934"
     },
     {
       "api_id": "API-OPERATIONS-004",
@@ -1345,7 +1507,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "audit:read",
-      "domain": "Operations"
+      "domain": "Operations",
+      "schema_fingerprint": "5b90f885f7bf3e94"
     },
     {
       "api_id": "API-OPERATIONS-005",
@@ -1354,7 +1517,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "audit:read",
-      "domain": "Operations"
+      "domain": "Operations",
+      "schema_fingerprint": "4b36522f91baf324"
     },
     {
       "api_id": "API-GOVERNANCEPROJECTION-001",
@@ -1363,7 +1527,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "identity:control",
-      "domain": "Governance/Projection"
+      "domain": "Governance/Projection",
+      "schema_fingerprint": "64f7b3ecbbbd034c"
     },
     {
       "api_id": "API-GOVERNANCEPROJECTION-002",
@@ -1372,7 +1537,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "identity:read",
-      "domain": "Governance/Projection"
+      "domain": "Governance/Projection",
+      "schema_fingerprint": "7eef0184cef2490a"
     },
     {
       "api_id": "API-GOVERNANCEPROJECTION-003",
@@ -1381,7 +1547,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "governance:read",
-      "domain": "Governance/Projection"
+      "domain": "Governance/Projection",
+      "schema_fingerprint": "5a86bd8110935077"
     },
     {
       "api_id": "API-GOVERNANCEPROJECTION-004",
@@ -1390,7 +1557,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "governance:read",
-      "domain": "Governance/Projection"
+      "domain": "Governance/Projection",
+      "schema_fingerprint": "657342c9c75d16e6"
     },
     {
       "api_id": "API-GOVERNANCEPROJECTION-005",
@@ -1399,7 +1567,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "governance:read",
-      "domain": "Governance/Projection"
+      "domain": "Governance/Projection",
+      "schema_fingerprint": "fc9ba993140ab889"
     },
     {
       "api_id": "API-GOVERNANCEPROJECTION-006",
@@ -1408,7 +1577,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "governance:read",
-      "domain": "Governance/Projection"
+      "domain": "Governance/Projection",
+      "schema_fingerprint": "c8a87f5173af4a65"
     },
     {
       "api_id": "API-GOVERNANCEPROJECTION-007",
@@ -1417,7 +1587,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "governance:read",
-      "domain": "Governance/Projection"
+      "domain": "Governance/Projection",
+      "schema_fingerprint": "0ccf63f254e38abf"
     },
     {
       "api_id": "API-GOVERNANCEPROJECTION-008",
@@ -1426,7 +1597,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "audit:read",
-      "domain": "Governance/Projection"
+      "domain": "Governance/Projection",
+      "schema_fingerprint": "22ccb7da846fc71c"
     },
     {
       "api_id": "API-CONSOLECPDL-001",
@@ -1435,7 +1607,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "governance:read",
-      "domain": "Console/CPDL"
+      "domain": "Console/CPDL",
+      "schema_fingerprint": "ff962f9c0d59a3b3"
     },
     {
       "api_id": "API-CONSOLECPDL-002",
@@ -1444,7 +1617,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "governance:read",
-      "domain": "Console/CPDL"
+      "domain": "Console/CPDL",
+      "schema_fingerprint": "534d39f50117b80e"
     },
     {
       "api_id": "API-CONSOLECPDL-003",
@@ -1453,7 +1627,8 @@
       "service": "cloud-api-go",
       "auth": "JWT",
       "permission": "governance:read",
-      "domain": "Console/CPDL"
+      "domain": "Console/CPDL",
+      "schema_fingerprint": "76cbff9ee488e608"
     },
     {
       "api_id": "API-GATEWAY-006",
@@ -1462,7 +1637,8 @@
       "service": "gateway-v2",
       "auth": "NONE",
       "permission": null,
-      "domain": "Gateway"
+      "domain": "Gateway",
+      "schema_fingerprint": "d063aec46c72de62"
     },
     {
       "api_id": "API-GATEWAY-007",
@@ -1471,7 +1647,8 @@
       "service": "gateway-v2",
       "auth": "NONE",
       "permission": null,
-      "domain": "Gateway"
+      "domain": "Gateway",
+      "schema_fingerprint": "737a9bc07b70c159"
     },
     {
       "api_id": "API-GATEWAY-008",
@@ -1480,7 +1657,8 @@
       "service": "gateway-v2",
       "auth": "NONE",
       "permission": null,
-      "domain": "Gateway"
+      "domain": "Gateway",
+      "schema_fingerprint": "1a14de1e47e66dfa"
     },
     {
       "api_id": "API-GATEWAY-009",
@@ -1489,7 +1667,8 @@
       "service": "gateway-v2",
       "auth": "NONE",
       "permission": null,
-      "domain": "Gateway"
+      "domain": "Gateway",
+      "schema_fingerprint": "d32362eb8678a983"
     },
     {
       "api_id": "API-GATEWAY-010",
@@ -1498,7 +1677,8 @@
       "service": "gateway-v2",
       "auth": "NONE",
       "permission": null,
-      "domain": "Gateway"
+      "domain": "Gateway",
+      "schema_fingerprint": "ff2542ac0ccd2eb0"
     },
     {
       "api_id": "API-VEHICLEINGRESS-001",
@@ -1507,7 +1687,8 @@
       "service": "vehicle-ingress-go",
       "auth": "NONE",
       "permission": null,
-      "domain": "Vehicle Ingress"
+      "domain": "Vehicle Ingress",
+      "schema_fingerprint": "5191c194ddaed67a"
     },
     {
       "api_id": "API-VEHICLEINGRESS-002",
@@ -1516,7 +1697,8 @@
       "service": "vehicle-ingress-go",
       "auth": "NONE",
       "permission": null,
-      "domain": "Vehicle Ingress"
+      "domain": "Vehicle Ingress",
+      "schema_fingerprint": "c17c19dcf8219064"
     },
     {
       "api_id": "API-VEHICLEINGRESS-003",
@@ -1525,7 +1707,8 @@
       "service": "vehicle-ingress-go",
       "auth": "NONE",
       "permission": null,
-      "domain": "Vehicle Ingress"
+      "domain": "Vehicle Ingress",
+      "schema_fingerprint": "f2bdb9dd4c727960"
     },
     {
       "api_id": "API-VEHICLEINGRESS-004",
@@ -1534,7 +1717,8 @@
       "service": "vehicle-ingress-go",
       "auth": "NONE",
       "permission": null,
-      "domain": "Vehicle Ingress"
+      "domain": "Vehicle Ingress",
+      "schema_fingerprint": "f49a67e44f221ef1"
     },
     {
       "api_id": "API-VEHICLEINGRESS-005",
@@ -1543,7 +1727,8 @@
       "service": "vehicle-ingress-go",
       "auth": "NONE",
       "permission": null,
-      "domain": "Vehicle Ingress"
+      "domain": "Vehicle Ingress",
+      "schema_fingerprint": "8a051b6f2fe75f78"
     },
     {
       "api_id": "API-VEHICLEINGRESS-006",
@@ -1552,7 +1737,8 @@
       "service": "vehicle-ingress-go",
       "auth": "NONE",
       "permission": null,
-      "domain": "Vehicle Ingress"
+      "domain": "Vehicle Ingress",
+      "schema_fingerprint": "eeac4e30657134db"
     },
     {
       "api_id": "API-KERIAUTHORITY-001",
@@ -1561,7 +1747,8 @@
       "service": "keri-verifier-go",
       "auth": "NONE",
       "permission": null,
-      "domain": "KERI/Authority"
+      "domain": "KERI/Authority",
+      "schema_fingerprint": "40a3daa0371479d1"
     },
     {
       "api_id": "API-KERIAUTHORITY-002",
@@ -1570,7 +1757,8 @@
       "service": "keri-verifier-go",
       "auth": "NONE",
       "permission": null,
-      "domain": "KERI/Authority"
+      "domain": "KERI/Authority",
+      "schema_fingerprint": "a638a79db53d97d9"
     },
     {
       "api_id": "API-KERIAUTHORITY-003",
@@ -1579,7 +1767,8 @@
       "service": "keri-verifier-go",
       "auth": "NONE",
       "permission": null,
-      "domain": "KERI/Authority"
+      "domain": "KERI/Authority",
+      "schema_fingerprint": "f6b6edeafb74e6d0"
     },
     {
       "api_id": "API-GOVERNANCEPROJECTION-009",
@@ -1588,7 +1777,8 @@
       "service": "projection-worker",
       "auth": "NONE",
       "permission": null,
-      "domain": "Governance/Projection"
+      "domain": "Governance/Projection",
+      "schema_fingerprint": "75e0b810e565d710"
     }
   ],
   "canonical_enums": {
@@ -1621,26 +1811,277 @@
       "DENIED",
       "BLOCKED"
     ],
+    "ota_access_grant_scope": [
+      "OTA_INSTALL",
+      "KEY_DECRYPT"
+    ],
     "evidence_anchor_status": [
       "PENDING",
       "ANCHORED",
       "PENDING_RECEIPT",
       "FAILED"
     ],
+    "dk_ops_request_state": [
+      "REQUEST_CREATED",
+      "PENDING_RISK_CHECK",
+      "PENDING_APPROVAL",
+      "APPROVED",
+      "REJECTED",
+      "FAILED",
+      "GRANT_CREATED"
+    ],
+    "dk_grant_state": [
+      "ACTIVE",
+      "EXPIRED",
+      "REVOKED",
+      "SUSPENDED"
+    ],
+    "v2x_candidate_state": [
+      "CANDIDATE_PENDING",
+      "THRESHOLD_REACHED",
+      "TRUSTED",
+      "REJECTED"
+    ],
+    "card_field_enums": {
+      "decision": [
+        "APPROVE",
+        "REJECT"
+      ],
+      "domain": [
+        "DIGITAL_KEY",
+        "OTA",
+        "V2X"
+      ],
+      "state": [
+        "EXECUTED",
+        "FAILED"
+      ],
+      "publisher": [
+        "OTA_PUBLISHER_* prefix mandatory"
+      ],
+      "encryption_mode": [
+        "aes-256-gcm"
+      ],
+      "identity_id": [
+        "OEM_APPROVER_* namespace mandatory",
+        "SUPPLIER_* namespace mandatory"
+      ],
+      "status": [
+        "ACTIVE",
+        "DISABLED",
+        "EXPIRED",
+        "RESTRICTED",
+        "REVOKED",
+        "SUSPENDED"
+      ],
+      "ecu_role": [
+        "ecu-adas",
+        "ecu-body",
+        "ecu-ivi"
+      ],
+      "scope_type": [
+        "campaign",
+        "model",
+        "vehicle"
+      ],
+      "strategy": [
+        "IMMEDIATE default"
+      ],
+      "action": [
+        "CLOSE",
+        "PAUSE",
+        "RESUME",
+        "RETRY_FAILED",
+        "REVOKE",
+        "START"
+      ]
+    },
     "error_codes": [
-      "OK",
-      "VALIDATION_ERROR",
-      "UNAUTHORIZED",
-      "FORBIDDEN",
-      "NOT_FOUND",
-      "CONFLICT",
-      "CAMPAIGN_STATE",
-      "STATE_CONFLICT",
-      "BLOCKED",
-      "DENY",
-      "INTERNAL_ERROR",
+      "ACCOUNT_DISABLED",
+      "ANCHORING_MOVED_TO_WORKER",
+      "AUDIT_WRITE_FAILED",
+      "AUTH_EXPIRED",
+      "AUTH_GATEWAY_MISMATCH",
+      "AUTH_NONCE_REPLAY",
+      "AUTH_REVOKED",
       "BACKEND_REQUIRED",
-      "NOT_IMPLEMENTED"
+      "BATCH_NOT_FOUND",
+      "BINDING_ALREADY_ACTIVE",
+      "BLOCKED",
+      "CAMPAIGN_STATE",
+      "CHAIN_UNAVAILABLE",
+      "CONFLICT",
+      "DB_UNAVAILABLE",
+      "DENY",
+      "DEPENDENCY_UNAVAILABLE",
+      "DUPLICATE_KEY_ID",
+      "ENTITY_NOT_FOUND",
+      "EVIDENCE_SIDE_EFFECT_REJECTED",
+      "FINGERPRINT_CONFLICT",
+      "FINGERPRINT_MISMATCH",
+      "FORBIDDEN",
+      "FREEZE",
+      "GATEWAY_ID_CONFLICT",
+      "GATEWAY_ID_MISMATCH",
+      "GATEWAY_KEY_WRAP_FAILED",
+      "GATEWAY_NOT_FOUND",
+      "GATEWAY_PUBLIC_KEY_MISMATCH",
+      "GATEWAY_PUBLIC_KEY_REQUIRED",
+      "GATEWAY_SIGNATURE_*",
+      "GATEWAY_SIGNATURE_ALGORITHM_UNSUPPORTED",
+      "GATEWAY_SIGNATURE_BINDING_NOT_ACTIVE",
+      "GATEWAY_SIGNATURE_BODY_READ_FAILED",
+      "GATEWAY_SIGNATURE_EXPIRED",
+      "GATEWAY_SIGNATURE_FINGERPRINT_MISMATCH",
+      "GATEWAY_SIGNATURE_IDENTITY_NOT_ACTIVE",
+      "GATEWAY_SIGNATURE_INVALID",
+      "GATEWAY_SIGNATURE_KEY_INVALID",
+      "GATEWAY_SIGNATURE_KEY_REVOKED",
+      "GATEWAY_SIGNATURE_KEY_UNAVAILABLE",
+      "GATEWAY_SIGNATURE_LOOKUP_FAILED",
+      "GATEWAY_SIGNATURE_MISSING",
+      "GATEWAY_SIGNATURE_NONCE_REPLAY",
+      "GATEWAY_SIGNATURE_REVOKED",
+      "GATEWAY_SIGNATURE_TIMESTAMP_INVALID",
+      "GATEWAY_SIGNATURE_TIMESTAMP_STALE",
+      "GATEWAY_SIGNATURE_TRUST_NOT_VERIFIED",
+      "GATEWAY_SIGNATURE_UNKNOWN_GATEWAY",
+      "IDENTITY_MISMATCH",
+      "INTERNAL",
+      "INTERNAL_ERROR",
+      "INVALID_FILENAME",
+      "INVALID_OPERATION_ID",
+      "INVALID_TERMINAL_STATE",
+      "KERI_EVENT_MATERIAL_REQUIRED",
+      "KERI_REJECTED",
+      "KERI_VERIFIER_ERROR",
+      "KERI_VERIFIER_UNAVAILABLE",
+      "KEY_GRANT_REVOKED",
+      "MERKLE_NOT_ENABLED",
+      "MERKLE_PROOF_NOT_FOUND",
+      "NOT_FOUND",
+      "NOT_IMPLEMENTED",
+      "OK",
+      "PROOF_OF_POSSESSION_REQUIRED",
+      "PUBLIC_KEY_CONFLICT",
+      "PUBLIC_KEY_INVALID",
+      "PUBLIC_KEY_REQUIRED",
+      "RECONCILE_FAILED",
+      "REPORT_DIR_ERROR",
+      "REPORT_FILE_NOT_FOUND",
+      "STATE_CONFLICT",
+      "STORAGE_UNAVAILABLE",
+      "SUBJECT_AID_MISMATCH",
+      "TOKEN_ALREADY_USED",
+      "TOKEN_EXPIRED",
+      "TOKEN_INVALID",
+      "TOKEN_REVOKED",
+      "UNAUTHENTICATED",
+      "UNAUTHORIZED",
+      "UNEXPECTED_EXECUTION_PROVIDER",
+      "UNSUPPORTED_DOMAIN",
+      "VALIDATION_ERROR",
+      "VEHICLE_ID_MISMATCH",
+      "proof_of_possession_failed"
+    ],
+    "reason_codes": [
+      "AUDIT_WRITE_FAILED",
+      "AUTH_EXPIRED",
+      "AUTH_GATEWAY_MISMATCH",
+      "AUTH_REVOKED",
+      "AUTH_SIGNATURE_INVALID",
+      "BACKEND_REQUIRED",
+      "BATCH_NOT_FOUND",
+      "BLOCKED",
+      "BOUND",
+      "CAMPAIGN_STATE",
+      "CHAIN_CLIENT_NOT_CONFIGURED",
+      "CHAIN_CONTRACT_UNAVAILABLE",
+      "CHAIN_REGISTRY_NOT_CONFIGURED",
+      "CHAIN_RETURNED_NIL_RECEIPT",
+      "CHAIN_UNAVAILABLE",
+      "CHECKPOINT_INVALID",
+      "CHECKPOINT_REQUIRED",
+      "CONFLICT",
+      "DB_UNAVAILABLE",
+      "DENY",
+      "DENY (CHECKPOINT_INVALID, PRE_STATE_INVALID, PRE_STATE_EXPIRED, ...)",
+      "DENY (ECU_BINDING_INVALID|ECU_TARGET_UNKNOWN|ECU_HARDWARE_MISMATCH|ECU_VERSION_MISMATCH|ECU_REPLAY_DETECTED)",
+      "DENY (PRE_STATE_INVALID, PRE_STATE_EXPIRED, DECISION_INVALID, DECISION_DENIED, TARGET_BINDING, APPROVAL_INVALID, SUPPLIER_REVOKED, OEM_REVOKED, CHECKPOINT_INVALID, CONTEXT_INCOMPLETE)",
+      "DEPENDENCY_UNAVAILABLE",
+      "DEVICE_KEY_UNAVAILABLE",
+      "DUPLICATE_KEY_ID",
+      "ELIGIBILITY_REVOKED",
+      "ENTITY_NOT_FOUND",
+      "EVIDENCE_SIDE_EFFECT_REJECTED",
+      "FREEZE",
+      "GATEWAY_ID_MISMATCH",
+      "GATEWAY_KEY_WRAP_FAILED",
+      "GATEWAY_PUBLIC_KEY_MISMATCH",
+      "GATEWAY_PUBLIC_KEY_REQUIRED",
+      "GATEWAY_SIGNATURE_ALGORITHM_UNSUPPORTED",
+      "GATEWAY_SIGNATURE_BINDING_NOT_ACTIVE",
+      "GATEWAY_SIGNATURE_BODY_READ_FAILED",
+      "GATEWAY_SIGNATURE_EXPIRED",
+      "GATEWAY_SIGNATURE_FINGERPRINT_MISMATCH",
+      "GATEWAY_SIGNATURE_IDENTITY_NOT_ACTIVE",
+      "GATEWAY_SIGNATURE_INVALID",
+      "GATEWAY_SIGNATURE_KEY_INVALID",
+      "GATEWAY_SIGNATURE_KEY_REVOKED",
+      "GATEWAY_SIGNATURE_KEY_UNAVAILABLE",
+      "GATEWAY_SIGNATURE_LOOKUP_FAILED",
+      "GATEWAY_SIGNATURE_MISSING",
+      "GATEWAY_SIGNATURE_NONCE_REPLAY",
+      "GATEWAY_SIGNATURE_REVOKED",
+      "GATEWAY_SIGNATURE_TIMESTAMP_INVALID",
+      "GATEWAY_SIGNATURE_TIMESTAMP_STALE",
+      "GATEWAY_SIGNATURE_TRUST_NOT_VERIFIED",
+      "GATEWAY_SIGNATURE_UNKNOWN_GATEWAY",
+      "IDENTITY_MISMATCH",
+      "IDENTITY_TYPE_MISMATCH",
+      "INTERNAL",
+      "INTERNAL_ERROR",
+      "INVALID_DEVICE_KEY_UNRESOLVED",
+      "INVALID_DEVICE_RECEIPT_BAD",
+      "INVALID_FILENAME",
+      "INVALID_GATEWAY_RECEIPT_BAD",
+      "INVALID_OPERATION_ID",
+      "INVALID_RECEIPT_FACTS_CONFLICT",
+      "INVALID_RECEIPT_MISSING",
+      "INVALID_SLOT_REJECTED",
+      "KERI_EVENT_MATERIAL_REQUIRED",
+      "KERI_REJECTED",
+      "KERI_VERIFIER_ERROR",
+      "KERI_VERIFIER_UNAVAILABLE",
+      "KEY_GRANT_REVOKED",
+      "MERKLE_NOT_ENABLED",
+      "MERKLE_PROOF_NOT_FOUND",
+      "NOT_FOUND",
+      "NOT_IMPLEMENTED",
+      "NO_PENDING_EVENTS",
+      "PENDING_RECEIPT_TIMEOUT",
+      "RECEIPT_FAILED",
+      "RECEIPT_WITHOUT_BLOCK_NUMBER",
+      "RECONCILED_MATCHED",
+      "RECONCILE_FAILED",
+      "RELEASE_MISMATCH",
+      "REPLAY_DETECTED",
+      "REPORT_DIR_ERROR",
+      "REPORT_FILE_NOT_FOUND",
+      "ROLE_CHECK_FAILED",
+      "STATE_CONFLICT",
+      "STORAGE_UNAVAILABLE",
+      "SUBJECT_AID_MISMATCH",
+      "VALIDATION_ERROR",
+      "VEHICLE_ID_MISMATCH",
+      "body_gateway_id_mismatch",
+      "body_vehicle_id_mismatch",
+      "invalid_state",
+      "malformed_body",
+      "malformed_operation_id",
+      "missing_verified_identity",
+      "provider_must_be_simulated",
+      "unsupported_domain"
     ]
   },
   "authz_permissions": [
@@ -1666,5 +2107,6 @@
     "user:manage",
     "v2x:manage",
     "v2x:read"
-  ]
+  ],
+  "snapshot_digest": "003be3d7546872b79c81ba59e59446e9bcc508fd5666e1b8002fc57d80d3b352"
 }

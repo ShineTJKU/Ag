@@ -2,6 +2,7 @@
 
 - 快照文件：`API_CONTRACT_SNAPSHOT_V1.json`（机器可读，CI 可 diff）
 - 来源：AEGISDRIVE-API-FULL-CONTRACT-ACCEPTANCE-V1（2026-08-16，独立审计 PASS 881/881）
+- 快照在全部验收修复（F-001..F-048）落地后**重建**（snapshot_digest=003be3d7...）；每路由含 schema_fingerprint（方法/路径/权限/参数/成功字段/错误码的 SHA-256 前 16 位），错误码/枚举从契约卡与实测聚合
 - 基线提交：`c2b1c981`（Runtime V1）｜验收 HEAD：`80e12063` + 验收修复提交
 
 ## 规则（Contract Drift CI 门禁）

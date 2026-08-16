@@ -66,5 +66,7 @@ Environment: REAL MySQL(33308)/Redis/MinIO/KERI(8600)/Besu(8545 QBFT chainId 202
 - F-048 [FIXED] Enrollment BINDING_ALREADY_ACTIVE gate checked only legacy ACTIVE/PENDING_RECEIPT and missed DEC-07 canonical BOUND/PENDING -> a bound vehicle could enroll a second gateway. Fix: gate covers BOUND/PENDING/ACTIVE/PENDING_RECEIPT; guard test added; live layers (token single-use 409, no duplicate register 409) also verified.
 - F-049  vehicles/register has no RBAC permission (any authenticated user can register vehicles and mint enrollment tokens) — product-policy decision, documented; vehicle register response fabricates id=0/created_at year-1; fleet topology active_bindings = COUNT(*) of all binding rows; gateway profile bind_tx_hash stays NULL post-anchor (worker never backfills); gateway-bindings list omits binding status; execution-result ingress not evidence-idempotent; BOUND_NO_GRANTS branch never fires for BOUND bindings (all P2, documented in vehicle-gateway-auth/SUMMARY.md).
 
+- 治理同步：API_CONTRACT_SNAPSHOT_V1.json 在全部修复落地后重建（docs/api-contract/ + final/ 双副本，含 per-route schema_fingerprint、86 错误码、KEY_DECRYPT scope 等枚举；snapshot_digest=003be3d7...）。
+
 ## Severity matrix (final)
 OPEN P0 = 0 | OPEN P1 = 0
