@@ -1,0 +1,103 @@
+{
+  "schema_version": "1.0",
+  "deployment_id": "AEGISDRIVE_RUNTIME_DEPLOYMENT_V1",
+  "status": "PENDING_FINAL_ACCEPTANCE",
+  "baseline_commit": "501fde37",
+  "baseline_commit_message": "chore(runtime-v1): add machine-readable runtime config registry",
+  "freeze_commits": [
+    "1bd41e8d",
+    "fe8e664c",
+    "501fde37",
+    "071eec68",
+    "8efc042b"
+  ],
+  "images": {
+    "aegisdrive-cloud-api-go": "v1-501fde37",
+    "aegisdrive-cloud-workers": "v1-501fde37",
+    "aegisdrive-keri-verifier-go": "v1-501fde37",
+    "aegisdrive-console-web": "v1-501fde37"
+  },
+  "image_identity": {
+    "label_spec": "org.opencontainers.image.revision=<git commit>; org.opencontainers.image.version=<immutable tag>",
+    "verified": true
+  },
+  "config_digest": "ae3460d7148c097f77a3a61cd1f7d8a620a639c2d9d0809b92ecb8b6fa1bf8c1",
+  "chain_instance": {
+    "chain_instance_id": "aegisdrive-besu-qbft-20261209-0xd39b74dc",
+    "chain_id": 20261209,
+    "genesis_hash": "0xd39b74dc6d5a6041c9afd68a213194c4edaf2b223e23bb01055bc03eb5740ddf",
+    "validators": 4,
+    "consensus": "qbft"
+  },
+  "contract_manifest": {
+    "path": "deploy/runtime-v1/generated/contracts/deployment-manifest.json",
+    "contract_count": 15,
+    "verified_on_chain": "15/15 eth_getCode != 0x",
+    "api_inventory": "15/15 manifest-driven, code_verified=true"
+  },
+  "migration": {
+    "max_version": 115,
+    "mode_application_containers": "verify-only",
+    "mode_migration_job": "apply",
+    "restart_test": "schema_migrations unchanged after cloud-api + workers restart"
+  },
+  "required_services": [
+    "mysql-v1",
+    "redis-v1",
+    "minio-v1",
+    "keri-verifier-v1",
+    "besu-v1-validator-1",
+    "besu-v1-validator-2",
+    "besu-v1-validator-3",
+    "besu-v1-validator-4",
+    "besu-v1-rpc",
+    "migration-runner-v1",
+    "cloud-api-v1",
+    "evidence-ingest-worker-v1",
+    "evidence-worker-v1",
+    "anchor-worker-v1",
+    "settlement-feedback-worker-v1",
+    "projection-worker-v1",
+    "console-web-v1"
+  ],
+  "ports": {
+    "mysql": "127.0.0.1:33310",
+    "redis": "127.0.0.1:6380",
+    "minio": "127.0.0.1:9100/9101",
+    "keri": "127.0.0.1:8601",
+    "besu_rpc": "127.0.0.1:9555",
+    "cloud_api": "127.0.0.1:8100",
+    "console": "127.0.0.1:8080"
+  },
+  "worker_set": [
+    "evidence-ingest-worker",
+    "evidence-worker",
+    "anchor-worker",
+    "settlement-feedback-worker",
+    "projection-worker"
+  ],
+  "keri_profile": {
+    "image": "aegisdrive-keri-verifier-go:v1-501fde37",
+    "port": 8600,
+    "db": "aegisdrive_v1",
+    "durable_kel": true
+  },
+  "storage_profile": {
+    "mysql_volume": "aegisdrive-runtime-v1_v1_mysql_data",
+    "redis_volume": "aegisdrive-runtime-v1_v1_redis_data",
+    "minio_volume": "aegisdrive-runtime-v1_v1_minio_data",
+    "besu_volumes": "aegisdrive-runtime-v1_v1_besu_*"
+  },
+  "evidence_run": "evidence/current/AEGISDRIVE-RUNTIME-DEPLOYMENT-REPRODUCIBILITY-V1/",
+  "verification_results": {
+    "fresh_deploy": "PASS",
+    "existing_upgrade_verify": "PASS (live chain read-only verified separately)",
+    "restart_stability": "PASS (migrations unchanged, contracts unchanged, genesis unchanged)",
+    "failure_injection": "PASS (wrong genesis / 10-contract manifest / wrong chain instance / wrong signer / missing+insecure secrets / apply-mode refusal all fail closed)",
+    "evidence_flow": "PASS (evidence -> batch -> merkle -> anchor -> Besu -> receipt -> readback -> API -> settlement SETTLED)"
+  },
+  "open_findings": {
+    "P0": 0,
+    "P1": 0
+  }
+}
