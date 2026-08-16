@@ -1,5 +1,5 @@
 import type { AuthorityState, FreshnessState } from '@/contracts/truth'
-import { apiClient, type V2ApiClient } from './client'
+import { cpdlClient, type V2ApiClient } from './client'
 
 export interface VehicleBindingDto {
   gateway_id: string
@@ -225,17 +225,17 @@ export function parseVehicleActivity(raw: unknown): VehicleActivityDto {
 
 export interface VehicleListRequest { limit?: number; cursor?: string; signal?: AbortSignal }
 
-export async function getVehiclePage(client: Pick<V2ApiClient, 'get'> = apiClient, request: VehicleListRequest = {}): Promise<VehiclePageDto> {
+export async function getVehiclePage(client: Pick<V2ApiClient, 'get'> = cpdlClient, request: VehicleListRequest = {}): Promise<VehiclePageDto> {
   const query = new URLSearchParams()
   query.set('limit', String(Math.min(100, Math.max(1, request.limit ?? 20))))
   if (request.cursor) query.set('cursor', request.cursor)
   return parseVehiclePage(await client.get<unknown>(`/console/vehicles?${query.toString()}`, { signal: request.signal }))
 }
 
-export async function getVehicle360(vehicleId: string, client: Pick<V2ApiClient, 'get'> = apiClient, signal?: AbortSignal): Promise<Vehicle360Dto> {
+export async function getVehicle360(vehicleId: string, client: Pick<V2ApiClient, 'get'> = cpdlClient, signal?: AbortSignal): Promise<Vehicle360Dto> {
   return parseVehicle360(await client.get<unknown>(`/console/vehicles/${encodeURIComponent(vehicleId)}`, { signal }))
 }
 
-export async function getVehicleActivity(vehicleId: string, client: Pick<V2ApiClient, 'get'> = apiClient, signal?: AbortSignal): Promise<VehicleActivityDto> {
+export async function getVehicleActivity(vehicleId: string, client: Pick<V2ApiClient, 'get'> = cpdlClient, signal?: AbortSignal): Promise<VehicleActivityDto> {
   return parseVehicleActivity(await client.get<unknown>(`/console/vehicles/${encodeURIComponent(vehicleId)}/activity`, { signal }))
 }

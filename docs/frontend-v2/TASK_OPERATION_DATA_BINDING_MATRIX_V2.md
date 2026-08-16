@@ -10,7 +10,7 @@ M3 只呈现后端已经暴露的操作事实。页面中的 `Task` 是跨域 UI
 
 | UI 能力 | 真实入口 | 契约事实 | 页面口径 |
 | --- | --- | --- | --- |
-| 当前可见操作列表 | `GET /api/console/vehicles?limit=20` + `GET /api/console/vehicles/{id}/activity` | CPDL vehicle page、`activity[].operation_id/domain/status/timestamp/evidence_count` | 仅覆盖当前 CPDL page；不是全局 operation 列表 |
+| 当前可见操作列表 | `GET /console/vehicles?limit=20` + `GET /console/vehicles/{id}/activity` | CPDL vehicle page、`activity[].operation_id/domain/status/timestamp/evidence_count` | 仅覆盖当前 CPDL page；不是全局 operation 列表 |
 | 操作详情 | `GET /api/v2/operations/{operation_id}/audit-bundle` | operation、stages、chain、governance（若后端返回） | canonical operation detail；缺失 stage 仍显示缺失 |
 | 车辆落点 | `activity[].operation_id` 的关联车辆 | CPDL activity 的 `vehicle_id` | 可回到 `/vehicles/:vehicleId` |
 | 证据入口 | operation stages / chain 中真实的 `evidence_ids`、`evidence_id` | 只显示存在的 ID | 可安全进入 `/evidence`，详情页标明 M6 是否完整 |

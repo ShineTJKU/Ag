@@ -12,7 +12,17 @@ export default defineConfig({
   server: {
     host: '0.0.0.0',
     port: 5174,
-    strictPort: true
+    strictPort: true,
+    proxy: {
+      '/api': {
+        target: 'http://127.0.0.1:8000',
+        changeOrigin: true
+      },
+      '/console': {
+        target: 'http://127.0.0.1:8000',
+        changeOrigin: true
+      }
+    }
   },
   build: {
     target: 'es2020',
@@ -24,4 +34,3 @@ export default defineConfig({
     setupFiles: ['./tests/setup.ts']
   }
 })
-

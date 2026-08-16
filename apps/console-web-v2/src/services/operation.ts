@@ -1,4 +1,4 @@
-import { ApiError, apiClient, type V2ApiClient } from '@/api/client'
+import { ApiError, apiClient, cpdlClient, type V2ApiClient } from '@/api/client'
 import { getOperationBundle, getOperationIndex } from '@/api/operation'
 import { buildOperationDetailViewModel, buildOperationsViewModel, createUnknownOperationDetailViewModel, createUnknownOperationsViewModel, type OperationDetailViewModel, type OperationsViewModel } from '@/view-models/operations'
 
@@ -15,7 +15,7 @@ export function classifyOperationError(error: unknown): OperationErrorKind {
   return 'ERROR'
 }
 
-export async function loadOperationsViewModel(client: Pick<V2ApiClient, 'get'> = apiClient, signal?: AbortSignal): Promise<OperationsViewModel> {
+export async function loadOperationsViewModel(client: Pick<V2ApiClient, 'get'> = cpdlClient, signal?: AbortSignal): Promise<OperationsViewModel> {
   try {
     return buildOperationsViewModel(await getOperationIndex(client, signal))
   } catch (error) {

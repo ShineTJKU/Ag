@@ -21,7 +21,7 @@ unknown.
 
 ```text
 V2ApiClient
-  ↓ /api/console/*
+  ↓ /console/* (CPDL root namespace)
 typed CPDL DTO parser
   ↓
 semantic vehicle normalizer

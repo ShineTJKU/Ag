@@ -1,10 +1,10 @@
 import { computed, onMounted, onUnmounted, ref } from 'vue'
-import { apiClient, type V2ApiClient } from '@/api/client'
+import { cpdlClient, type V2ApiClient } from '@/api/client'
 import { loadVehiclesViewModel } from '@/services/vehicle'
 import { createUnknownVehiclesViewModel, defaultVehicleFilters, filterFleetVehicles, type VehicleFilters, type VehiclesViewModel } from '@/view-models/vehicles'
 import { createVehicleQaFixture } from '@/dev/vehicle-fixtures'
 
-export function useVehiclesViewModel(client: Pick<V2ApiClient, 'get'> = apiClient) {
+export function useVehiclesViewModel(client: Pick<V2ApiClient, 'get'> = cpdlClient) {
   const viewModel = ref<VehiclesViewModel>(createUnknownVehiclesViewModel('LOADING'))
   const filters = ref<VehicleFilters>({ ...defaultVehicleFilters })
   const isLoading = ref(true)

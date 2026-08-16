@@ -21,7 +21,7 @@ export class V2ApiClient {
 
   constructor(options: ApiClientOptions = {}) {
     this.baseUrl = options.baseUrl ?? '/api'
-    this.fetcher = options.fetcher ?? fetch
+    this.fetcher = options.fetcher ?? fetch.bind(globalThis)
   }
 
   async get<T>(path: string, init: RequestInit = {}): Promise<T> {
@@ -29,11 +29,13 @@ export class V2ApiClient {
   }
 
   async request<T>(path: string, init: RequestInit = {}): Promise<T> {
+    const accessToken = readAccessToken()
     const response = await this.fetcher(`${this.baseUrl}${path}`, {
       ...init,
       credentials: 'include',
       headers: {
         Accept: 'application/json',
+        ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
         ...init.headers
       }
     })
@@ -46,5 +48,17 @@ export class V2ApiClient {
   }
 }
 
+function readAccessToken(): string | null {
+  try {
+    return typeof localStorage === 'undefined' ? null : localStorage.getItem('aegisdrive_3d_token')
+  } catch {
+    return null
+  }
+}
+
 export const apiClient = new V2ApiClient()
 
+// CPDL is registered at the Cloud API root (`/console/*`), outside the
+// versioned `/api` groups. Keep that boundary explicit instead of silently
+// rewriting a product endpoint to a different namespace.
+export const cpdlClient = new V2ApiClient({ baseUrl: '' })

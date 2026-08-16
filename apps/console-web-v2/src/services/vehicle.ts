@@ -1,4 +1,4 @@
-import { ApiError, apiClient, type V2ApiClient } from '@/api/client'
+import { ApiError, cpdlClient, type V2ApiClient } from '@/api/client'
 import { getVehicle360, getVehicleActivity, getVehiclePage } from '@/api/vehicle'
 import { buildVehicle360ViewModel, createUnknownVehicle360ViewModel, type Vehicle360ViewModel } from '@/view-models/vehicle360'
 import { buildVehiclesViewModel, createUnknownVehiclesViewModel, type VehiclesViewModel } from '@/view-models/vehicles'
@@ -16,7 +16,7 @@ export function classifyVehicleError(error: unknown): VehicleErrorKind {
   return 'ERROR'
 }
 
-export async function loadVehiclesViewModel(client: Pick<V2ApiClient, 'get'> = apiClient, signal?: AbortSignal): Promise<VehiclesViewModel> {
+export async function loadVehiclesViewModel(client: Pick<V2ApiClient, 'get'> = cpdlClient, signal?: AbortSignal): Promise<VehiclesViewModel> {
   try {
     const page = await getVehiclePage(client, { limit: 20, signal })
     return buildVehiclesViewModel(page)
@@ -26,7 +26,7 @@ export async function loadVehiclesViewModel(client: Pick<V2ApiClient, 'get'> = a
   }
 }
 
-export async function loadVehicle360ViewModel(vehicleId: string, client: Pick<V2ApiClient, 'get'> = apiClient, signal?: AbortSignal): Promise<{ model: Vehicle360ViewModel; error: VehicleErrorKind | null }> {
+export async function loadVehicle360ViewModel(vehicleId: string, client: Pick<V2ApiClient, 'get'> = cpdlClient, signal?: AbortSignal): Promise<{ model: Vehicle360ViewModel; error: VehicleErrorKind | null }> {
   try {
     const detail = await getVehicle360(vehicleId, client, signal)
     let activity = null

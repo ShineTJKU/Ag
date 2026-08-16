@@ -1,12 +1,12 @@
 import { onMounted, onUnmounted, ref } from 'vue'
-import { apiClient, type V2ApiClient } from '@/api/client'
+import { cpdlClient, type V2ApiClient } from '@/api/client'
 import { createOperationQaFixture } from '@/dev/operation-fixtures'
 import { loadOperationsViewModel } from '@/services/operation'
 import { createUnknownOperationsViewModel, type OperationsViewModel } from '@/view-models/operations'
 
 function useFixture() { return import.meta.env.DEV && new URLSearchParams(window.location.search).get('fixture') === '1' }
 
-export function useOperationsViewModel(client: Pick<V2ApiClient, 'get'> = apiClient) {
+export function useOperationsViewModel(client: Pick<V2ApiClient, 'get'> = cpdlClient) {
   const viewModel = ref<OperationsViewModel>(createUnknownOperationsViewModel('LOADING'))
   const isLoading = ref(true)
   const error = ref<string | null>(null)

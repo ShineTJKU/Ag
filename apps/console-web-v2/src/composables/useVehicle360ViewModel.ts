@@ -1,10 +1,10 @@
 import { onMounted, onUnmounted, ref, watch, type Ref } from 'vue'
-import { apiClient, type V2ApiClient } from '@/api/client'
+import { cpdlClient, type V2ApiClient } from '@/api/client'
 import { loadVehicle360ViewModel, type VehicleErrorKind } from '@/services/vehicle'
 import { createUnknownVehicle360ViewModel, type Vehicle360ViewModel } from '@/view-models/vehicle360'
 import { createVehicleQaFixture } from '@/dev/vehicle-fixtures'
 
-export function useVehicle360ViewModel(vehicleId: Ref<string>, client: Pick<V2ApiClient, 'get'> = apiClient) {
+export function useVehicle360ViewModel(vehicleId: Ref<string>, client: Pick<V2ApiClient, 'get'> = cpdlClient) {
   const viewModel = ref<Vehicle360ViewModel>(createUnknownVehicle360ViewModel(vehicleId.value, 'LOADING'))
   const isLoading = ref(true)
   const error = ref<VehicleErrorKind | null>(null)

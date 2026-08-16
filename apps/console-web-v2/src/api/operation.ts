@@ -1,5 +1,5 @@
 import type { AuthorityState, FreshnessState } from '@/contracts/truth'
-import { apiClient, type V2ApiClient } from './client'
+import { apiClient, cpdlClient, type V2ApiClient } from './client'
 import { getVehicleActivity, getVehiclePage, type VehicleActivityDto, type VehiclePageDto } from './vehicle'
 
 export interface OperationIndexItemDto {
@@ -153,7 +153,7 @@ export function parseOperationBundle(raw: unknown): OperationBundleDto {
   }
 }
 
-export async function getOperationIndex(client: Pick<V2ApiClient, 'get'> = apiClient, signal?: AbortSignal): Promise<OperationIndexDto> {
+export async function getOperationIndex(client: Pick<V2ApiClient, 'get'> = cpdlClient, signal?: AbortSignal): Promise<OperationIndexDto> {
   const page = await getVehiclePage(client, { limit: 20, signal })
   const activities = await Promise.all(page.items.map(async (vehicle) => ({
     vehicleId: vehicle.vehicle_id,
