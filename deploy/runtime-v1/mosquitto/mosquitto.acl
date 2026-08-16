@@ -1,0 +1,18 @@
+# AegisDrive MQTT broker ACL — transport isolation (ADR-016 §3).
+# Generated scope for the M1 acceptance vehicle VEH-001.
+# NOTE: with use_identity_as_username, the ACL username is the cert CN
+# (vehicle_VEH-001). Final authorization remains the Authority Engine (M2).
+
+user vehicle_VEH-001
+topic write aegisdrive/v1/vehicles/VEH-001/telemetry
+topic write aegisdrive/v1/vehicles/VEH-001/presence
+topic write aegisdrive/v1/vehicles/VEH-001/events/#
+topic write aegisdrive/v1/vehicles/VEH-001/v2x/#
+topic write aegisdrive/v1/vehicles/VEH-001/commands/result
+topic write aegisdrive/v1/vehicles/VEH-001/ota/#
+
+topic read aegisdrive/v1/vehicles/VEH-001/commands/request
+topic read aegisdrive/v1/vehicles/VEH-001/ota/notify
+topic read aegisdrive/v1/vehicles/VEH-001/policy/#
+topic read aegisdrive/v1/vehicles/VEH-001/credentials/#
+topic read aegisdrive/v1/vehicles/VEH-001/digital-key/#
