@@ -56,16 +56,19 @@ BASE_COMMIT = 994e1a17
 - 其他测试的参数与超时
 ```
 
-## 前置条件（环境事实，2026-08-16 勘察）
+## 前置条件（环境事实，2026-08-16 复勘）
 
-- 本机 `GOPROXY=off`，`proxy.golang.org:443` 与 `registry-1.docker.io:443` **均不可达**（与 STATUS.md
-  已知"alpine 软件源不可达（环境因素）"一致）；Go 模块缓存（`C:\Users\29170\go\pkg\mod`）当前
-  **无 paho/eclipse MQTT 库**；本地 **无 mosquitto 二进制与 eclipse-mosquitto 镜像**（docker 29.5.3 可用）。
-- 因此：新增 MQTT 客户端依赖（go get）与拉取 mosquitto 镜像属于**外部前置条件**。任务开始前必须
-  满足其一：a) 网络恢复；b) 人工将 paho 依赖导入模块缓存并将 mosquitto 镜像导入 docker。
-- **前置条件不满足时**：单元/静态验收可执行，但"real broker + real TLS"验收项必须记为
-  `BLOCKED_PRECONDITION`，**禁止**用本地 fake broker / 假 TLS 冒充 PASS（AGENTS.md 铁律：禁止
-  mock/fallback 掩盖缺失能力并声称完成）。
+- 本机网络**经系统代理 `http://127.0.0.1:7890` 可达**（Windows 系统代理 ProxyEnable=1；
+  实测 `proxy.golang.org` HTTP 200、`github.com` 200、`registry-1.docker.io` 401=可达）。
+- Go 依赖拉取实测：`GOPROXY=https://proxy.golang.org,direct` + `HTTPS_PROXY/HTTP_PROXY=http://127.0.0.1:7890`
+  下 `go mod download github.com/eclipse/paho.mqtt.golang@v1.4.3` → EXIT=0。
+- Docker 镜像实测：`docker pull eclipse-mosquitto:2.0` → 成功（digest
+  sha256:212f89e1eaeb2c322d6441b64396e3346026674db8fa9c27beac293405c32b3c）。
+- 因此 M1 的"real broker + real TLS"验收**无需降级**；执行时 Go 命令须带代理环境变量
+  （`$env:HTTPS_PROXY='http://127.0.0.1:7890'; $env:HTTP_PROXY='http://127.0.0.1:7890';
+  $env:GOPROXY='https://proxy.golang.org,direct'`），mosquitto 镜像可直接 docker pull。
+- 若执行时网络再次不可达：real-broker 项记为 `BLOCKED_PRECONDITION`，**禁止**用本地 fake
+  broker / 假 TLS 冒充 PASS（AGENTS.md 铁律）。
 
 ## 验收命令
 
