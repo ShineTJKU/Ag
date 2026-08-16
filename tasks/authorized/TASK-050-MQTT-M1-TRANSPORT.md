@@ -5,12 +5,12 @@
 | 字段 | 值 |
 |------|-----|
 | decision_status | RATIFIED（CR-16 AUTHORIZED 2026-08-16） |
-| implementation_status | NOT_STARTED |
-| validation_status | UNTESTED |
-| integration_status | NOT_COMMITTED |
-| acceptance_status | NOT_REVIEWED |
-| final_status | READY_FOR_COMMIT（验收通过后） |
-| commit | null |
+| implementation_status | COMPLETED |
+| validation_status | VALIDATED（2026-08-16，11/11 PASS，真实 broker+TLS） |
+| integration_status | COMMITTED |
+| acceptance_status | NOT_REVIEWED（待独立审计） |
+| final_status | COMMITTED |
+| commit | aec780df（实现）+ a3739ef7（证据） |
 | cr | CR-16 |
 | 能力切片 | vehicle-cloud-messaging（新建） |
 | base_commit | 994e1a17（M0 治理提交） |
@@ -64,6 +64,7 @@ BASE_COMMIT = 994e1a17
   下 `go mod download github.com/eclipse/paho.mqtt.golang@v1.4.3` → EXIT=0。
 - Docker 镜像实测：`docker pull eclipse-mosquitto:2.0` → 成功（digest
   sha256:212f89e1eaeb2c322d6441b64396e3346026674db8fa9c27beac293405c32b3c）。
+- **执行结果（2026-08-16）**：前置条件满足，M1 完整验收 11/11 PASS（证据 evidence/current/TASK-050-MQTT-M1-TRANSPORT/）。
 - 因此 M1 的"real broker + real TLS"验收**无需降级**；执行时 Go 命令须带代理环境变量
   （`$env:HTTPS_PROXY='http://127.0.0.1:7890'; $env:HTTP_PROXY='http://127.0.0.1:7890';
   $env:GOPROXY='https://proxy.golang.org,direct'`），mosquitto 镜像可直接 docker pull。
