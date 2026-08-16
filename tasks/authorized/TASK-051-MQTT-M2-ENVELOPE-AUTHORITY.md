@@ -5,12 +5,12 @@
 | 字段 | 值 |
 |------|-----|
 | decision_status | RATIFIED（CR-16 AUTHORIZED 2026-08-16） |
-| implementation_status | NOT_STARTED |
-| validation_status | UNTESTED |
-| integration_status | NOT_COMMITTED |
-| acceptance_status | NOT_REVIEWED |
-| final_status | READY_FOR_COMMIT（验收通过后） |
-| commit | null |
+| implementation_status | COMPLETED |
+| validation_status | VALIDATED（2026-08-16，8 场景决策矩阵 PASS + 真实 broker 信封传输） |
+| integration_status | COMMITTED |
+| acceptance_status | NOT_REVIEWED（待独立审计） |
+| final_status | COMMITTED |
+| commit | 7308b8ea（实现）+ a13e4b02（证据） |
 | cr | CR-16 |
 | 能力切片 | vehicle-cloud-messaging（新建） |
 | base_commit | aec780df（M1 实现提交；证据提交 a3739ef7 已并入同一分支） |
