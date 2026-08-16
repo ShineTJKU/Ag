@@ -1,0 +1,420 @@
+{
+  "schema_version": "1.0",
+  "deployment": "AEGISDRIVE_RUNTIME_DEPLOYMENT_V1",
+  "generated_from": "workers process inventory (apps/cloud-workers-go cmd/*), cloud-api-go, aegistrust-gateway-go, console-web",
+  "processes": [
+    {
+      "service": "mysql-v1",
+      "required": true,
+      "image": "mysql:8.4",
+      "command": "mysqld",
+      "config": "MYSQL_DATABASE/MYSQL_USER via secrets",
+      "secret_refs": [
+        "mysql_root_password",
+        "mysql_password"
+      ],
+      "dependencies": [],
+      "healthcheck": "mysqladmin ping",
+      "restart_policy": "unless-stopped",
+      "ports": [
+        "33310:3306"
+      ],
+      "owner": "infra",
+      "runtime_role": "schema authority (migration apply via migration-runner)"
+    },
+    {
+      "service": "redis-v1",
+      "required": true,
+      "image": "redis:7.4-alpine",
+      "command": "redis-server --appendonly yes",
+      "config": "REDIS_URL=redis://redis-v1:6379/0",
+      "secret_refs": [],
+      "dependencies": [],
+      "healthcheck": "redis-cli ping",
+      "restart_policy": "unless-stopped",
+      "ports": [
+        "6380:6379"
+      ],
+      "owner": "infra",
+      "runtime_role": "streams + cache (cache is NOT canonical business truth)"
+    },
+    {
+      "service": "minio-v1",
+      "required": true,
+      "image": "minio/minio:RELEASE.2025-04-22T22-12-26Z",
+      "command": "server /data --console-address :9001",
+      "config": "MINIO_ROOT_USER/PASSWORD via secret files",
+      "secret_refs": [
+        "minio_access_key",
+        "minio_secret_key"
+      ],
+      "dependencies": [],
+      "healthcheck": "mc ready",
+      "restart_policy": "unless-stopped",
+      "ports": [
+        "9100:9000",
+        "9101:9001"
+      ],
+      "owner": "infra",
+      "runtime_role": "object store (OTA packages, evidence payloads)"
+    },
+    {
+      "service": "keri-verifier-v1",
+      "required": true,
+      "image": "aegisdrive-keri-verifier-go:v1-*",
+      "command": "keri-verifier (LISTEN_ADDR :8600)",
+      "config": "KERI_GO_DSN (mysql-v1)",
+      "secret_refs": [],
+      "dependencies": [
+        "mysql-v1"
+      ],
+      "healthcheck": "wget /v1/aids/.../state",
+      "restart_policy": "unless-stopped",
+      "ports": [
+        "8601:8600"
+      ],
+      "owner": "keri",
+      "runtime_role": "KERI authority verifier; ONLY writer of verified control state"
+    },
+    {
+      "service": "besu-v1-validator-1..4",
+      "required": true,
+      "image": "aegisdrive/besu:24.5.2-qbft-final",
+      "command": "besu QBFT validator (frozen genesis + validator keys)",
+      "config": "deploy/besu/genesis.json + deploy/besu/validators/validator-{1..4}-key",
+      "secret_refs": [
+        "validator node keys (frozen authority assets)"
+      ],
+      "dependencies": [],
+      "healthcheck": "rpc unavailable (validators internal)",
+      "restart_policy": "unless-stopped",
+      "ports": [],
+      "owner": "chain",
+      "runtime_role": "canonical chain validators (chain instance 20261209 / genesis 0xd39b74dc)"
+    },
+    {
+      "service": "besu-v1-rpc",
+      "required": true,
+      "image": "aegisdrive/besu:24.5.2-qbft-final",
+      "command": "besu RPC node",
+      "config": "deploy/besu/genesis.json + rpc-node-key",
+      "secret_refs": [
+        "rpc node key"
+      ],
+      "dependencies": [
+        "besu-v1-validator-*"
+      ],
+      "healthcheck": "eth_chainId via host",
+      "restart_policy": "unless-stopped",
+      "ports": [
+        "9555:8545"
+      ],
+      "owner": "chain",
+      "runtime_role": "canonical chain RPC endpoint for all services"
+    },
+    {
+      "service": "migration-runner-v1",
+      "required": true,
+      "image": "aegisdrive-cloud-api-go:v1-*",
+      "command": "./migrate (MIGRATIONS_MODE=apply)",
+      "config": "DATABASE_URL, AEGIS_BOOTSTRAP_ADMIN_PASSWORD_FILE",
+      "secret_refs": [
+        "mysql_password",
+        "bootstrap_admin_password"
+      ],
+      "dependencies": [
+        "mysql-v1"
+      ],
+      "healthcheck": "one-shot (restart: no)",
+      "restart_policy": "no",
+      "ports": [],
+      "owner": "migration",
+      "runtime_role": "ONLY schema mutation authority (apply); runs before any application container"
+    },
+    {
+      "service": "cloud-api-v1",
+      "required": true,
+      "image": "aegisdrive-cloud-api-go:v1-*",
+      "command": "./cloud-api",
+      "config": "CONFIG_PROFILE=runtime-v1-acceptance, MIGRATIONS_MODE=verify-only, manifest fail-closed, EXPECTED_SIGNER_ADDRESS",
+      "secret_refs": [
+        "jwt_secret",
+        "mysql_password",
+        "minio_access_key",
+        "minio_secret_key",
+        "anchor_signer_private_key",
+        "ota_key_wrap_secret"
+      ],
+      "dependencies": [
+        "mysql-v1",
+        "minio-v1",
+        "redis-v1",
+        "keri-verifier-v1",
+        "besu-v1-rpc"
+      ],
+      "healthcheck": "curl /ready",
+      "restart_policy": "unless-stopped",
+      "ports": [
+        "8100:8000"
+      ],
+      "owner": "cloud-api",
+      "runtime_role": "API + chain read authority (manifest-driven 15/15 inventory)"
+    },
+    {
+      "service": "evidence-ingest-worker-v1",
+      "required": true,
+      "image": "aegisdrive-cloud-workers:v1-*",
+      "command": "evidence-ingest-worker",
+      "config": "REDIS streams, DATABASE_URL",
+      "secret_refs": [
+        "mysql_password"
+      ],
+      "dependencies": [
+        "mysql-v1",
+        "redis-v1"
+      ],
+      "healthcheck": "none (process liveness via compose)",
+      "restart_policy": "unless-stopped",
+      "ports": [],
+      "owner": "worker-evidence",
+      "runtime_role": "evidence ingress (Redis Stream -> evidence_events)"
+    },
+    {
+      "service": "evidence-worker-v1",
+      "required": true,
+      "image": "aegisdrive-cloud-workers:v1-*",
+      "command": "evidence-worker",
+      "config": "EVIDENCE_WORKER_BATCH_SIZE",
+      "secret_refs": [
+        "mysql_password"
+      ],
+      "dependencies": [
+        "mysql-v1"
+      ],
+      "healthcheck": "none",
+      "restart_policy": "unless-stopped",
+      "ports": [],
+      "owner": "worker-evidence",
+      "runtime_role": "evidence batching (Merkle tree) -> evidence_batches"
+    },
+    {
+      "service": "anchor-worker-v1",
+      "required": true,
+      "image": "aegisdrive-cloud-workers:v1-*",
+      "command": "anchor-worker",
+      "config": "CHAIN_RPC_URL=besu-v1-rpc, AEGIS_GATEWAY_EVIDENCE_ANCHOR_REGISTRY (canonical), ANCHOR_SIGNER_PRIVATE_KEY_FILE",
+      "secret_refs": [
+        "mysql_password",
+        "anchor_signer_private_key"
+      ],
+      "dependencies": [
+        "mysql-v1",
+        "besu-v1-rpc"
+      ],
+      "healthcheck": "none",
+      "restart_policy": "unless-stopped",
+      "ports": [],
+      "owner": "worker-evidence",
+      "runtime_role": "chain anchoring (canonical GatewayEvidenceAnchorRegistry) + settlement_outbox handoffs"
+    },
+    {
+      "service": "settlement-feedback-worker-v1",
+      "required": true,
+      "image": "aegisdrive-cloud-workers:v1-*",
+      "command": "settlement-feedback-worker",
+      "config": "CHAIN_RPC_URL, ANCHOR_SIGNER_PRIVATE_KEY_FILE",
+      "secret_refs": [
+        "mysql_password",
+        "anchor_signer_private_key"
+      ],
+      "dependencies": [
+        "mysql-v1",
+        "besu-v1-rpc"
+      ],
+      "healthcheck": "none",
+      "restart_policy": "unless-stopped",
+      "ports": [],
+      "owner": "worker-settlement",
+      "runtime_role": "settlement terminal (real-chain finality verification, never synthetic SETTLED)"
+    },
+    {
+      "service": "projection-worker-v1",
+      "required": true,
+      "image": "aegisdrive-cloud-workers:v1-*",
+      "command": "projection-worker",
+      "config": "PROJECTION_SOURCE_MODE=besu, PROJECTION_CONTRACT (canonical anchor registry)",
+      "secret_refs": [
+        "mysql_password"
+      ],
+      "dependencies": [
+        "mysql-v1",
+        "besu-v1-rpc"
+      ],
+      "healthcheck": "none",
+      "restart_policy": "unless-stopped",
+      "ports": [
+        "8201 (internal)"
+      ],
+      "owner": "worker-projection",
+      "runtime_role": "chain -> DB read model (governance_subject_projection, chain_event_inbox + projection_cursor)"
+    },
+    {
+      "service": "ota-worker-v1",
+      "required": false,
+      "image": "aegisdrive-cloud-workers:v1-*",
+      "command": "ota-worker",
+      "config": "REDIS streams, OTA_WORKER_STORAGE_MODE=mysql",
+      "secret_refs": [
+        "mysql_password"
+      ],
+      "dependencies": [
+        "mysql-v1",
+        "redis-v1"
+      ],
+      "healthcheck": "none",
+      "restart_policy": "unless-stopped",
+      "ports": [],
+      "owner": "worker-ota",
+      "runtime_role": "OTA result ingestion (domain worker; not on evidence-anchoring critical path)"
+    },
+    {
+      "service": "v2x-worker-v1",
+      "required": false,
+      "image": "aegisdrive-cloud-workers:v1-*",
+      "command": "v2x-worker",
+      "config": "REDIS streams",
+      "secret_refs": [
+        "mysql_password"
+      ],
+      "dependencies": [
+        "mysql-v1",
+        "redis-v1"
+      ],
+      "healthcheck": "none",
+      "restart_policy": "unless-stopped",
+      "ports": [],
+      "owner": "worker-v2x",
+      "runtime_role": "V2X decision pipeline (SIMULATED location provider is clearly labelled)"
+    },
+    {
+      "service": "digital-key-worker-v1",
+      "required": false,
+      "image": "aegisdrive-cloud-workers:v1-*",
+      "command": "digital-key-worker",
+      "config": "DIGITAL_KEY_*",
+      "secret_refs": [
+        "mysql_password"
+      ],
+      "dependencies": [
+        "mysql-v1"
+      ],
+      "healthcheck": "none",
+      "restart_policy": "unless-stopped",
+      "ports": [],
+      "owner": "worker-dk",
+      "runtime_role": "digital key lifecycle tasks"
+    },
+    {
+      "service": "telemetry-worker-v1",
+      "required": false,
+      "image": "aegisdrive-cloud-workers:v1-*",
+      "command": "telemetry-worker",
+      "config": "REDIS streams",
+      "secret_refs": [
+        "mysql_password"
+      ],
+      "dependencies": [
+        "mysql-v1",
+        "redis-v1"
+      ],
+      "healthcheck": "none",
+      "restart_policy": "unless-stopped",
+      "ports": [],
+      "owner": "worker-telemetry",
+      "runtime_role": "telemetry aggregation"
+    },
+    {
+      "service": "console-web-v1",
+      "required": true,
+      "image": "aegisdrive-console-web:v1-*",
+      "command": "nginx",
+      "config": "VITE_API_BASE_URL=/api/v1 (baked at build)",
+      "secret_refs": [],
+      "dependencies": [
+        "cloud-api-v1"
+      ],
+      "healthcheck": "wget /",
+      "restart_policy": "unless-stopped",
+      "ports": [
+        "8080:80"
+      ],
+      "owner": "console",
+      "runtime_role": "Cloud Console SPA"
+    },
+    {
+      "service": "gateway-v2-v1",
+      "required": false,
+      "image": "aegisdrive-gateway-v2:v1-*",
+      "command": "aegistrust-gateway",
+      "config": "AEGIS_* (simulator vehicle adapter)",
+      "secret_refs": [
+        "gateway exec result signer (test pem)"
+      ],
+      "dependencies": [
+        "cloud-api-v1",
+        "keri-verifier-v1"
+      ],
+      "healthcheck": "wget /health",
+      "restart_policy": "unless-stopped",
+      "ports": [
+        "8082:8080"
+      ],
+      "owner": "gateway-v2",
+      "runtime_role": "OPTIONAL in V1 (profile gateway-v2). Simulated vehicle adapter boundary documented; NOT required for cloud runtime"
+    },
+    {
+      "service": "command-worker",
+      "required": false,
+      "image": "N/A (PLANNED)",
+      "command": "command-worker",
+      "config": "none — PLANNED capability, no producer wired",
+      "secret_refs": [],
+      "dependencies": [],
+      "healthcheck": "N/A",
+      "restart_policy": "N/A",
+      "ports": [],
+      "owner": "worker-command",
+      "runtime_role": "PLANNED — NOT deployed in V1 (per process inventory)"
+    }
+  ],
+  "required_service_set": [
+    "mysql-v1",
+    "redis-v1",
+    "minio-v1",
+    "keri-verifier-v1",
+    "besu-v1-validator-1",
+    "besu-v1-validator-2",
+    "besu-v1-validator-3",
+    "besu-v1-validator-4",
+    "besu-v1-rpc",
+    "migration-runner-v1",
+    "cloud-api-v1",
+    "evidence-ingest-worker-v1",
+    "evidence-worker-v1",
+    "anchor-worker-v1",
+    "settlement-feedback-worker-v1",
+    "projection-worker-v1",
+    "console-web-v1"
+  ],
+  "optional_services": [
+    "ota-worker-v1",
+    "v2x-worker-v1",
+    "digital-key-worker-v1",
+    "telemetry-worker-v1",
+    "gateway-v2-v1"
+  ],
+  "excluded": [
+    "command-worker (PLANNED, no producer)",
+    "deploy_all / deploy_all_15 / deploy_anchor_registry / verify-onchain-merkle / p07-revoke-demo (one-shot tools, not runtime processes)"
+  ]
+}

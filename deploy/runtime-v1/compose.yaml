@@ -125,75 +125,159 @@ services:
   # (deploy/besu/). Genesis hash is IDENTICAL (0xd39b74dc...) so chain identity
   # verification passes; the chain state starts empty and contracts are
   # deployed by the explicit deploy-contracts phase.
+  # Canonical Besu topology cloned from deploy/besu/docker-compose.yml with V1
+  # network identity: same genesis (0xd39b74dc...), same validator keys (same
+  # enode IDs), V1 subnet 172.29.0.0/24 so the V1 chain never collides with the
+  # live chain (172.28.0.0/24). --min-gas-price=0 is REQUIRED so gasPrice=0
+  # anchor transactions are accepted (canonical chain behavior).
   besu-v1-validator-1: &besu-validator
     image: aegisdrive/besu:24.5.2-qbft-final
     container_name: aegisdrive-v1-besu-validator-1
+    user: "0:0"
     profiles: ["besu"]
     command:
       - --genesis-file=/config/genesis.json
       - --data-path=/opt/besu/data
-      - --node-private-key-file=/config/nodekey.hex
-      - --rpc-http-enabled=false
+      - --node-private-key-file=/config/nodekey
+      - --static-nodes-file=/config/static-nodes.json
       - --p2p-host=0.0.0.0
       - --p2p-port=30303
       - --host-allowlist=*
+      - --rpc-http-enabled=true
+      - --rpc-http-host=0.0.0.0
+      - --rpc-http-api=ETH,NET,WEB3,QBFT,TXPOOL,ADMIN
+      - --miner-enabled=true
+      - --miner-coinbase=0x068b8248b6fe684875730c0a7d7d5c61a469a98e
+      - --min-gas-price=0
+      - --sync-mode=FULL
+      - --logging=INFO
     volumes:
       - ../../deploy/besu/genesis.json:/config/genesis.json:ro
-      - ../../deploy/besu/validators/validator-1-key:/config/nodekey.hex:ro
-      - v1_besu_validator_1:/opt/besu
+      - ../../deploy/besu/validators/validator-1-key:/config/nodekey:ro
+      - ./besu/static-nodes-v1.json:/config/static-nodes.json:ro
+      - v1_besu_validator_1:/opt/besu/data
     networks:
-      - v1-qbft-net
+      v1-qbft-net:
+        ipv4_address: 172.29.0.11
 
   besu-v1-validator-2:
     <<: *besu-validator
     container_name: aegisdrive-v1-besu-validator-2
     profiles: ["besu"]
+    command:
+      - --genesis-file=/config/genesis.json
+      - --data-path=/opt/besu/data
+      - --node-private-key-file=/config/nodekey
+      - --static-nodes-file=/config/static-nodes.json
+      - --p2p-host=0.0.0.0
+      - --p2p-port=30303
+      - --host-allowlist=*
+      - --rpc-http-enabled=true
+      - --rpc-http-host=0.0.0.0
+      - --rpc-http-api=ETH,NET,WEB3,QBFT,TXPOOL,ADMIN
+      - --miner-enabled=true
+      - --miner-coinbase=0xba94b1a2e0bda5029dc97e5635c40cf6f75effc8
+      - --min-gas-price=0
+      - --sync-mode=FULL
+      - --logging=INFO
     volumes:
       - ../../deploy/besu/genesis.json:/config/genesis.json:ro
-      - ../../deploy/besu/validators/validator-2-key:/config/nodekey.hex:ro
-      - v1_besu_validator_2:/opt/besu
+      - ../../deploy/besu/validators/validator-2-key:/config/nodekey:ro
+      - ./besu/static-nodes-v1.json:/config/static-nodes.json:ro
+      - v1_besu_validator_2:/opt/besu/data
+    networks:
+      v1-qbft-net:
+        ipv4_address: 172.29.0.12
 
   besu-v1-validator-3:
     <<: *besu-validator
     container_name: aegisdrive-v1-besu-validator-3
     profiles: ["besu"]
+    command:
+      - --genesis-file=/config/genesis.json
+      - --data-path=/opt/besu/data
+      - --node-private-key-file=/config/nodekey
+      - --static-nodes-file=/config/static-nodes.json
+      - --p2p-host=0.0.0.0
+      - --p2p-port=30303
+      - --host-allowlist=*
+      - --rpc-http-enabled=true
+      - --rpc-http-host=0.0.0.0
+      - --rpc-http-api=ETH,NET,WEB3,QBFT,TXPOOL,ADMIN
+      - --miner-enabled=true
+      - --miner-coinbase=0x254501a4c5d61c547bc2e8eee0d26dbe7c03074f
+      - --min-gas-price=0
+      - --sync-mode=FULL
+      - --logging=INFO
     volumes:
       - ../../deploy/besu/genesis.json:/config/genesis.json:ro
-      - ../../deploy/besu/validators/validator-3-key:/config/nodekey.hex:ro
-      - v1_besu_validator_3:/opt/besu
+      - ../../deploy/besu/validators/validator-3-key:/config/nodekey:ro
+      - ./besu/static-nodes-v1.json:/config/static-nodes.json:ro
+      - v1_besu_validator_3:/opt/besu/data
+    networks:
+      v1-qbft-net:
+        ipv4_address: 172.29.0.13
 
   besu-v1-validator-4:
     <<: *besu-validator
     container_name: aegisdrive-v1-besu-validator-4
     profiles: ["besu"]
+    command:
+      - --genesis-file=/config/genesis.json
+      - --data-path=/opt/besu/data
+      - --node-private-key-file=/config/nodekey
+      - --static-nodes-file=/config/static-nodes.json
+      - --p2p-host=0.0.0.0
+      - --p2p-port=30303
+      - --host-allowlist=*
+      - --rpc-http-enabled=true
+      - --rpc-http-host=0.0.0.0
+      - --rpc-http-api=ETH,NET,WEB3,QBFT,TXPOOL,ADMIN
+      - --miner-enabled=true
+      - --miner-coinbase=0x9a35e3110cdd25776adb0302047c5f7b22b586da
+      - --min-gas-price=0
+      - --sync-mode=FULL
+      - --logging=INFO
     volumes:
       - ../../deploy/besu/genesis.json:/config/genesis.json:ro
-      - ../../deploy/besu/validators/validator-4-key:/config/nodekey.hex:ro
-      - v1_besu_validator_4:/opt/besu
+      - ../../deploy/besu/validators/validator-4-key:/config/nodekey:ro
+      - ./besu/static-nodes-v1.json:/config/static-nodes.json:ro
+      - v1_besu_validator_4:/opt/besu/data
+    networks:
+      v1-qbft-net:
+        ipv4_address: 172.29.0.14
 
   besu-v1-rpc:
     image: aegisdrive/besu:24.5.2-qbft-final
     container_name: aegisdrive-v1-besu-rpc
+    user: "0:0"
     profiles: ["besu"]
     command:
       - --genesis-file=/config/genesis.json
       - --data-path=/opt/besu/data
-      - --node-private-key-file=/config/nodekey.hex
-      - --rpc-http-enabled
+      - --node-private-key-file=/config/nodekey
+      - --static-nodes-file=/config/static-nodes.json
+      - --p2p-host=0.0.0.0
+      - --p2p-port=30303
+      - --host-allowlist=*
+      - --rpc-http-enabled=true
       - --rpc-http-host=0.0.0.0
       - --rpc-http-port=8545
-      - --rpc-http-api=ETH,NET,WEB3,QBFT,DEBUG,TXPOOL
+      - --rpc-http-api=ETH,NET,WEB3,QBFT,TXPOOL,ADMIN
       - --rpc-http-cors-origins=*
-      - --host-allowlist=*
-      - --p2p-port=30303
+      - --min-gas-price=0
+      - --sync-mode=FULL
+      - --logging=INFO
     volumes:
       - ../../deploy/besu/genesis.json:/config/genesis.json:ro
-      - ../../deploy/besu/validators/rpc-node-key:/config/nodekey.hex:ro
-      - v1_besu_rpc:/opt/besu
+      - ../../deploy/besu/validators/rpc-node-key:/config/nodekey:ro
+      - ./besu/static-nodes-v1.json:/config/static-nodes.json:ro
+      - v1_besu_rpc:/opt/besu/data
     ports:
       - "127.0.0.1:${BESU_HOST_PORT:-9555}:8545"
     networks:
-      - v1-qbft-net
+      v1-qbft-net:
+        ipv4_address: 172.29.0.21
 
   # ------------------------------------------------------ migration job -----
   # The ONLY process allowed to apply schema migrations.
@@ -546,3 +630,7 @@ networks:
     name: aegisdrive-runtime-v1-net
   v1-qbft-net:
     name: aegisdrive-runtime-v1-qbft-net
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.29.0.0/24
