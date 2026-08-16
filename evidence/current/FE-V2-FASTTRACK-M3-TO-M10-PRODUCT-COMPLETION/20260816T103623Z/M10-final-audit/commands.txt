@@ -1,0 +1,20 @@
+Command: git diff --name-only 57b7f05a..HEAD with allowed-scope filter
+Result: 149 changed paths; FORBIDDEN_SCOPE_PATHS=0
+
+Command: git status --porcelain; git diff --check
+Result: clean worktree; no whitespace errors before M10 evidence files
+
+Command: rg -n "Math.random|setInterval|innerHTML|v-html|fetch(|axios" apps/console-web-v2/src
+Result: NO_FORBIDDEN_RUNTIME_PATTERNS
+
+Command: npm.cmd test -- --run
+Result: PASS — 25 test files, 62 tests after final trim remediation
+
+Command: npm.cmd run typecheck
+Result: PASS
+
+Command: npm.cmd run lint
+Result: PASS
+
+Command: npm.cmd run build
+Result: PASS — production bundle built; existing chunk-size advisory only

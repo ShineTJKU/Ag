@@ -1,0 +1,4 @@
+apps/console-web-v2/**
+docs/frontend-v2/**
+tasks/active/FE-V2-FASTTRACK-M3-TO-M10-PRODUCT-COMPLETION.md
+evidence/current/FE-V2-FASTTRACK-M3-TO-M10-PRODUCT-COMPLETION/**
