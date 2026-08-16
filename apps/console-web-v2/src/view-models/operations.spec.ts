@@ -15,6 +15,11 @@ describe('operation truth view models', () => {
     expect(buildOperationDetailViewModel(bundle).chain.anchored).toBe(false)
   })
 
+  it('does not treat whitespace-only transaction hashes as receipts', () => {
+    const bundle = parseOperationBundle({ data: { operation_id: 'op-whitespace', operation: { operation_id: 'op-whitespace', status: 'EXECUTED' }, stages: [], chain: { operation_id: 'op-whitespace', evidence: [], anchor: { tx_hash: '   ', block_number: 42 }, settlement: [], transition: [] } } })
+    expect(buildOperationDetailViewModel(bundle).chain.anchored).toBe(false)
+  })
+
   it('marks a real operation list as connected only when activity exists', () => {
     const model = buildOperationsViewModel({ items: [], vehicle_page_count: 2, vehicle_page_has_more: true, authority: 'AUTHORITATIVE', freshness: 'CURRENT' })
     expect(model.sourceState).toBe('EMPTY')

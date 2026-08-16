@@ -112,7 +112,7 @@ export function createUnknownOperationsViewModel(sourceState: 'LOADING' | 'UNAVA
 export function buildOperationDetailViewModel(bundle: OperationBundleDto): OperationDetailViewModel {
   const chain = bundle.chain
   const anchor = chain?.anchor ?? {}
-  const txHash = typeof anchor.tx_hash === 'string' ? anchor.tx_hash : ''
+  const txHash = typeof anchor.tx_hash === 'string' ? anchor.tx_hash.trim() : ''
   const blockNumber = typeof anchor.block_number === 'number' && anchor.block_number > 0 ? String(anchor.block_number) : ''
   const evidenceIds = [
     ...bundle.stages.flatMap((stage) => stage.evidence_ids),
