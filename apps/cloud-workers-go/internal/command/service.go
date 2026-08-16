@@ -66,6 +66,7 @@ CREATE TABLE IF NOT EXISTS cloud_commands (
 	retry_count   INT NOT NULL DEFAULT 0,
 	worker_id     VARCHAR(64) NOT NULL DEFAULT '',
 	delivered_at  DATETIME NULL,
+	ack_received  TINYINT NOT NULL DEFAULT 0,
 	acked_at      DATETIME NULL,
 	ack_data      LONGBLOB NULL,
 	evidence_id   VARCHAR(64) NULL,

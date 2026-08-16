@@ -59,6 +59,9 @@ type Config struct {
 	MQTTKeyFile   string
 	MQTTClientID  string
 	MQTTSignerPub string
+	// MQTTSignerKey is the path to the hex Ed25519 SEED used to sign
+	// vehicle→cloud result envelopes (demo; empty = unsigned outbound).
+	MQTTSignerKey string
 }
 
 func Load(getenv func(string) string) (Config, error) {
@@ -83,6 +86,7 @@ func Load(getenv func(string) string) (Config, error) {
 		MQTTKeyFile:   getenv("AEGIS_MQTT_KEY_FILE"),
 		MQTTClientID:  getenv("AEGIS_MQTT_CLIENT_ID"),
 		MQTTSignerPub: getenv("AEGIS_MQTT_SIGNER_PUB"),
+	MQTTSignerKey: getenv("AEGIS_MQTT_SIGNER_KEY"),
 	}
 	if err := cfg.Validate(); err != nil {
 		return Config{}, err

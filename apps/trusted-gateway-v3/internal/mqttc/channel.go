@@ -73,6 +73,11 @@ type Config struct {
 	// the demo truth chain (which expects 7/3) can ALLOW. 0 = use envelope.
 	DemoKELSeq        int64
 	DemoControlEpoch  int64
+	// SignerKey signs vehicle→cloud result envelopes (Ed25519). When nil,
+	// outbound envelopes are published unsigned (demo convenience).
+	SignerKey ed25519.PrivateKey
+	// SignerAID is the issuer AID for outbound envelopes (hex pubkey).
+	SignerAID string
 }
 
 // Channel is the running MQTT vehicle channel.
@@ -276,9 +281,12 @@ func (c *Channel) handleOTA(topic string, payload []byte) {
 		return
 	}
 	c.log.Printf("ota: notify message_id=%s (install simulated via executor)", env.MessageID)
-	// report progress then result through the executor
-	c.Publish(context.Background(), "aegisdrive/v1/vehicles/"+c.cfg.VehicleID+"/ota/progress",
+	// report progress then result through the executor (signed envelopes)
+	prog := c.newEnvelope("ota.progress", env.CorrelationID,
 		mustJSON(map[string]any{"campaign_id": env.CorrelationID, "phase": "INSTALLING", "percent": 100}))
+	if err := c.signAndPublish("aegisdrive/v1/vehicles/"+c.cfg.VehicleID+"/ota/progress", prog); err != nil {
+		c.log.Printf("ota: progress publish error=%v", err)
+	}
 	if c.executor != nil {
 		_, _ = c.executor.Execute(context.Background(), vehicle.Operation{
 			OperationID: "op-ota-" + env.MessageID,
@@ -286,8 +294,12 @@ func (c *Channel) handleOTA(topic string, payload []byte) {
 			VehicleID: c.cfg.VehicleID, GatewayID: c.cfg.GatewayID, ActorID: env.Issuer.SubjectID,
 		})
 	}
-	c.Publish(context.Background(), "aegisdrive/v1/vehicles/"+c.cfg.VehicleID+"/ota/result",
+	res := c.newEnvelope("ota.result", env.CorrelationID,
 		mustJSON(map[string]any{"campaign_id": env.CorrelationID, "status": "SUCCESS"}))
+	if err := c.signAndPublish("aegisdrive/v1/vehicles/"+c.cfg.VehicleID+"/ota/result", res); err != nil {
+		c.log.Printf("ota: result publish error=%v", err)
+		return
+	}
 	c.log.Printf("ota: result SUCCESS message_id=%s", env.MessageID)
 }
 
@@ -305,7 +317,47 @@ func (c *Channel) handleRevoke(topic string, payload []byte) {
 	c.log.Printf("revoke: received message_id=%s type=%s (key revocation applied)", env.MessageID, env.MessageType)
 }
 
-// reportResult publishes the command result back to the cloud.
+// newEnvelope builds a vehicle→cloud SignedEnvelopeV1 view. It is signed at
+// publish time when a signer key is configured (vehicle→cloud direction).
+func (c *Channel) newEnvelope(messageType, correlationID string, payload []byte) *Envelope {
+	now := time.Now().UTC()
+	out := &Envelope{
+		Version:       "1",
+		MessageID:     fmt.Sprintf("MSG-%d", now.UnixNano()),
+		CorrelationID: correlationID,
+		MessageType:   messageType,
+		VehicleID:     c.cfg.VehicleID,
+		Payload:       payload,
+	}
+	out.Issuer.AID = c.cfg.SignerAID
+	out.Issuer.SubjectID = c.cfg.GatewayID
+	out.Authority.KELSequence = uint64(c.cfg.DemoKELSeq)
+	out.Authority.ControlEpoch = uint64(c.cfg.DemoControlEpoch)
+	out.Freshness.CreatedAt = now.Format(time.RFC3339)
+	out.Freshness.ExpiresAt = now.Add(5 * time.Minute).Format(time.RFC3339)
+	out.Freshness.Nonce = fmt.Sprintf("%d", now.UnixNano())
+	return out
+}
+
+// signAndPublish signs (when configured) and publishes a vehicle→cloud
+// SignedEnvelopeV1.
+func (c *Channel) signAndPublish(topic string, env *Envelope) error {
+	if c.cfg.SignerKey != nil {
+		if err := signEnvelope(env, c.cfg.SignerKey); err != nil {
+			return fmt.Errorf("sign: %w", err)
+		}
+	} else {
+		c.log.Printf("warn: no signer key — publishing unsigned envelope to %s", topic)
+	}
+	payload, err := json.Marshal(env)
+	if err != nil {
+		return err
+	}
+	return c.Publish(context.Background(), topic, payload)
+}
+
+// reportResult publishes the command result back to the cloud as a
+// gateway-signed SignedEnvelopeV1.
 func (c *Channel) reportResult(env *Envelope, ok bool, status, reason string) {
 	payload := mustJSON(map[string]any{
 		"command_id": env.CorrelationID,
@@ -313,7 +365,8 @@ func (c *Channel) reportResult(env *Envelope, ok bool, status, reason string) {
 		"status":     status,
 		"reason":     reason,
 	})
-	if err := c.Publish(context.Background(), "aegisdrive/v1/vehicles/"+c.cfg.VehicleID+"/commands/result", payload); err != nil {
+	out := c.newEnvelope("command.result", env.CorrelationID, payload)
+	if err := c.signAndPublish("aegisdrive/v1/vehicles/"+c.cfg.VehicleID+"/commands/result", out); err != nil {
 		c.log.Printf("result: publish error=%v", err)
 		return
 	}

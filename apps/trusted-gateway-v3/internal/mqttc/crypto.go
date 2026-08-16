@@ -82,3 +82,21 @@ func PublicKeyFromHex(hexStr string) (ed25519.PublicKey, error) {
 	}
 	return ed25519.PublicKey(raw), nil
 }
+
+// signEnvelope computes the payload digest (when missing) and the Ed25519
+// signature over the frozen canonical hash (ADR-015 §2), then fills the
+// signature block. Signing never covers the signature field or raw JSON.
+func signEnvelope(env *Envelope, key ed25519.PrivateKey) error {
+	if len(env.Payload) == 0 {
+		return fmt.Errorf("sign: empty payload")
+	}
+	if env.PayloadDigest == "" {
+		sum := sha256.Sum256(env.Payload)
+		env.PayloadDigest = hex.EncodeToString(sum[:])
+	}
+	sig := ed25519.Sign(key, canonicalHash(env))
+	env.Signature.Algorithm = "ed25519"
+	env.Signature.SignerIndex = 0
+	env.Signature.Value = hex.EncodeToString(sig)
+	return nil
+}

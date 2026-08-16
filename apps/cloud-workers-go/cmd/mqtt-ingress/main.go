@@ -21,6 +21,7 @@ import (
 	"log"
 	"os"
 	"os/signal"
+	"strings"
 	"syscall"
 	"time"
 
@@ -82,7 +83,19 @@ func main() {
 		logger.Fatalf("open inbox: %v", err)
 	}
 	var engine *authority.Engine
-	if signerPubHex := envOr("AEGIS_SIGNER_PUB", ""); signerPubHex != "" {
+	if signerKeyPath := envOr("AEGIS_SIGNER_KEY", ""); signerKeyPath != "" {
+		seedHex, err := os.ReadFile(signerKeyPath)
+		if err != nil {
+			logger.Fatalf("AEGIS_SIGNER_KEY: %v", err)
+		}
+		seed, derr := hex.DecodeString(strings.TrimSpace(string(seedHex)))
+		if derr != nil || len(seed) != ed25519.SeedSize {
+			logger.Fatalf("AEGIS_SIGNER_KEY: expected 32-byte hex ed25519 seed")
+		}
+		priv := ed25519.NewKeyFromSeed(seed)
+		engine = authority.NewDemoEngine(priv.Public().(ed25519.PublicKey))
+		logger.Printf("ingress: demo authority engine active (signer key file)")
+	} else if signerPubHex := envOr("AEGIS_SIGNER_PUB", ""); signerPubHex != "" {
 		raw, derr := hex.DecodeString(signerPubHex)
 		if derr != nil || len(raw) != ed25519.PublicKeySize {
 			logger.Fatalf("AEGIS_SIGNER_PUB: expected 32-byte hex ed25519 pubkey")

@@ -15,16 +15,18 @@ package main
 
 import (
 	"context"
+	"database/sql"
+	"encoding/json"
+	"fmt"
 	"log"
 	"os"
 	"os/signal"
+	"strings"
 	"syscall"
 	"time"
 
 	"aegisdrive/cloud-workers-go/internal/messaging/mqtt"
 	"aegisdrive/cloud-workers-go/internal/messaging/outbox"
-
-	"database/sql"
 
 	_ "github.com/go-sql-driver/mysql"
 )
@@ -79,10 +81,44 @@ func main() {
 	logger.Printf("connected to %s", brokerURL)
 
 	pub := outbox.NewPublisher(ob, func(c context.Context, topic string, payload []byte) error {
-		return client.PublishQoS1(c, topic, payload)
+		if err := client.PublishQoS1(c, topic, payload); err != nil {
+			return err
+		}
+		// Broker PUBACK received: a command.request is now on the vehicle
+		// channel — advance cloud_commands to DELIVERED so the result
+		// ingestor (which matches status='DELIVERED') can ACK it.
+		if strings.HasSuffix(topic, "/commands/request") {
+			if err := markCommandDelivered(c, db, payload); err != nil {
+				logger.Printf("publisher: mark command delivered error=%v", err)
+			}
+		}
+		return nil
 	}, workerID)
 	logger.Printf("publisher running worker_id=%s", workerID)
 	if err := pub.Run(ctx); err != nil {
 		logger.Fatalf("publisher stopped: %v", err)
 	}
+}
+
+// markCommandDelivered transitions cloud_commands PENDING → DELIVERED after
+// the broker acknowledged the command envelope publish (message_id ==
+// command_id, the codebase convention; see command.OutboxDispatcher).
+func markCommandDelivered(ctx context.Context, db *sql.DB, envelopeBytes []byte) error {
+	var id struct {
+		MessageID string `json:"message_id"`
+	}
+	if err := json.Unmarshal(envelopeBytes, &id); err != nil || id.MessageID == "" {
+		return fmt.Errorf("command envelope message_id missing")
+	}
+	res, err := db.ExecContext(ctx, `UPDATE cloud_commands
+SET status = ?, delivered_at = NOW(), updated_at = NOW()
+WHERE command_id = ? AND status = ?
+`, "DELIVERED", id.MessageID, "PENDING")
+	if err != nil {
+		return err
+	}
+	if n, _ := res.RowsAffected(); n == 0 {
+		return fmt.Errorf("command %s not PENDING (or unknown)", id.MessageID)
+	}
+	return nil
 }

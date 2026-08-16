@@ -183,6 +183,7 @@ Push-Location $workers
 try {
   $env:MQTT_VEHICLE_CERT = Join-Path $secrets 'vehicle-veh001.pem'
   $env:MQTT_VEHICLE_KEY = Join-Path $secrets 'vehicle-veh001.key'
+  $env:AEGIS_SIGNER_KEY = Join-Path $repo 'm8_demo_signer.key'
   $env:WORKER_ID = 'mqtt-ingress'
   $ingress = Start-Process -FilePath (Join-Path (Get-Location) 'cmd\mqtt-ingress\mqtt-ingress.exe') -WorkingDirectory (Join-Path $workers 'cmd\mqtt-ingress') -PassThru -WindowStyle Hidden -RedirectStandardOutput (Join-Path $procLogs 'ingress.log') -RedirectStandardError (Join-Path $procLogs 'ingress.err.log')
 } finally { Pop-Location }
@@ -201,6 +202,7 @@ $env:AEGIS_MQTT_CA_FILE = $env:MQTT_CA_FILE
 $env:AEGIS_MQTT_CERT_FILE = Join-Path $secrets 'gateway.pem'
 $env:AEGIS_MQTT_KEY_FILE = Join-Path $secrets 'gateway.key'
 $env:AEGIS_MQTT_CLIENT_ID = 'gateway-01'
+$env:AEGIS_MQTT_SIGNER_KEY = Join-Path $repo 'm8_demo_signer.key'
 Push-Location (Join-Path $repo 'apps\trusted-gateway-v3')
 try {
   $gateway = Start-Process -FilePath (Join-Path (Get-Location) 'gateway.exe') -WorkingDirectory (Join-Path $repo 'apps\trusted-gateway-v3') -PassThru -WindowStyle Hidden -RedirectStandardOutput (Join-Path $procLogs 'gateway.log') -RedirectStandardError (Join-Path $procLogs 'gateway.err.log')
@@ -229,6 +231,22 @@ Assert-Check 'gateway-decided' (($gatewayLog + $gatewayErr) -match 'command: dec
 Assert-Check 'gateway-reported-result' (($gatewayLog + $gatewayErr) -match 'result: published')
 Assert-Check 'ingress-ingested' (($ingressLog -match 'ingress: command.result decision='))
 
+# DB-level closed loop: cloud_commands must reach ACKED (the result was
+# ingested and the command terminal state persisted), and the result envelope
+# must be in message_inbox.
+$acked = $false
+$finalStatus = ''
+for ($i = 0; $i -lt 15; $i++) {
+  $finalStatus = (& docker exec $mysql mysql -uaegis_rm2_test -prm2_test_pw_2026 aegisdrive_rm2_test -N -e ('SELECT status FROM cloud_commands WHERE command_id = ' + "'" + $cmdResp.command_id + "'") 2>$null | Out-String).Trim()
+  if ($finalStatus -eq 'ACKED') { $acked = $true; break }
+  Start-Sleep -Seconds 1
+}
+Write-Host ('COMMAND_FINAL_STATUS: ' + $finalStatus)
+Assert-Check 'command-acked-db' $acked
+$inboxCnt = (& docker exec $mysql mysql -uaegis_rm2_test -prm2_test_pw_2026 aegisdrive_rm2_test -N -e "SELECT COUNT(*) FROM message_inbox WHERE topic = 'aegisdrive/v1/vehicles/VEH-001/commands/result' AND message_type = 'command.result'" 2>$null | Out-String).Trim()
+Write-Host ('INBOX_RESULT_ROWS: ' + $inboxCnt)
+Assert-Check 'inbox-has-result' ([int]$inboxCnt -ge 1)
+
 # ---- 7. E2E: OTA ----
 $otaBody = @{ release_id = 'REL-M8'; name = 'M8 Demo'; manifest_url = 'http://127.0.0.1:8301/manifest.json'; manifest_digest = 'deadbeef'; vehicle_id = 'VEH-001' } | ConvertTo-Json -Depth 3
 $otaResp = Invoke-RestMethod -Method Post -Uri ('http://127.0.0.1:' + $demoApiPort + '/ota/campaigns') -ContentType 'application/json' -Body $otaBody
@@ -241,6 +259,10 @@ Write-Host '--- gateway log (ota) ---'
 Write-Host ($gatewayLog2 + $gatewayErr2)
 Assert-Check 'gateway-ota-notify' (($gatewayLog2 + $gatewayErr2) -match 'ota: notify')
 Assert-Check 'gateway-ota-result' (($gatewayLog2 + $gatewayErr2) -match 'ota: result SUCCESS')
+# DB-level closed loop: the campaign must complete (result ingested).
+$otaState = (& docker exec $mysql mysql -uaegis_rm2_test -prm2_test_pw_2026 aegisdrive_rm2_test -N -e ('SELECT CONCAT(status, ":", completed_count) FROM ota_campaigns WHERE campaign_id = ' + "'" + $otaResp.campaign_id + "'") 2>$null | Out-String).Trim()
+Write-Host ('OTA_CAMPAIGN_DB: ' + $otaState)
+Assert-Check 'ota-completed-db' ($otaState -match '^COMPLETED:[1-9]')
 
 # ---- 8. web console regression ----
 $cons = Invoke-RestMethod -Method Get -Uri 'http://127.0.0.1:8090/' 2>$null
@@ -248,6 +270,16 @@ Assert-Check 'console-up' ($null -ne $cons)
 $decide = Invoke-RestMethod -Method Post -Uri 'http://127.0.0.1:8090/api/decide' -ContentType 'application/json' -Body (@{ scenario_id='normal-ota'; request=@{ gateway_id='gw-01'; vehicle_id='VEH-001'; actor_identity_id='operator'; domain='ota'; action='install'; resource_id='vehicle:VEH-001' } } | ConvertTo-Json -Depth 5) 2>$null
 Write-Host ('CONSOLE_DECIDE decision=' + $decide.decision)
 Assert-Check 'console-decide' ($decide.decision -eq 'ALLOW')
+
+# ---- 8.5 DB snapshots (acceptance evidence, captured before teardown) ----
+$snapDir = Join-Path $repo 'evidence/current/TASK-057-MQTT-M8-GATEWAY-DEMO'
+New-Item -ItemType Directory -Force -Path $snapDir | Out-Null
+$snapTables = 'cloud_commands','message_inbox','ota_campaigns','message_outbox'
+foreach ($t in $snapTables) {
+  & docker exec $mysql mysql -uaegis_rm2_test -prm2_test_pw_2026 aegisdrive_rm2_test -e ('SELECT * FROM ' + $t) 2>$null | Out-File -Encoding utf8 (Join-Path $snapDir ($t + '_snapshot.txt'))
+  Write-Host ('DB_SNAPSHOT ' + $t)
+}
+Copy-Item -Force (Join-Path $repo 'm8_acceptance_run.log') (Join-Path $snapDir 'acceptance_run.log') -ErrorAction SilentlyContinue
 
 # ---- 9. cleanup ----
 Stop-Process -Id $gateway.Id,$ingress.Id,$publisher.Id,$demoApi.Id -Force -ErrorAction SilentlyContinue
