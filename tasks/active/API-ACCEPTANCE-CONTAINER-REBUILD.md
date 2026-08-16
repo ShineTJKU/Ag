@@ -89,6 +89,14 @@ build log / image metadata / container metadata / health response / contract dif
 
 > 当前已知唯一阻塞点为 runtime stage 无法访问 Alpine package repository；恢复联网后仍须完成最终镜像构建及运行期验收，方可关闭任务。联网恢复不自动等于 PASS——以第 1..8 步证据为准。
 
+
+### NEGATIVE CHECK（旧实例/旧标签排查，2026-08-16）— 详见 final/DOCKER_INSTANCE_INVENTORY.md
+
+- FIXED 入口：127.0.0.1:8100 容器（行为验证 PASS）、console-web→内部 cloud-api-v1、IPv6:8100 原生验收实例
+- OLD 残留（已暴露）：端口 8000 旧原生实例（P4 worktree，pid 2404）；:latest 旧标签（已本地重打标为 FIXED 镜像 6fac238e）；旧容器 aegisdrive-cloud-api / cloud-api-rm2a-*（Exited，重启即旧代码）；:rm2-08h* / cloud-api-07d:rm2 旧标签
+- UNKNOWN：cloud-api-kb10（%TEMP%，pid 34044，未在常规端口监听）
+- 发布动作：停止 pid 2404；compose 以 AEGIS_IMAGE_TAG=v1-501fde37 启动（默认 v1-dev 本地不存在）；清理旧标签/旧容器；确认 kb10 用途
+
 ## 边界
 
 - 不修改生产代码与 Dockerfile（保持生产构建路径）
