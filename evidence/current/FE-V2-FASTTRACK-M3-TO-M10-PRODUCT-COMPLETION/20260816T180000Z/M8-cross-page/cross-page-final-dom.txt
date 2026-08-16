@@ -1,0 +1,224 @@
+- complementary "Primary navigation":
+  - strong: AegisDrive
+  - generic: CONSOLE V2
+  - navigation:
+    - link "Overview":
+      - /url: /overview
+      - generic: Overview
+      - generic: Overview
+    - link "Vehicles":
+      - /url: /vehicles
+      - generic: Vehicles
+      - generic: Vehicles
+    - link "Tasks":
+      - /url: /tasks
+      - generic: Tasks
+      - generic: Tasks
+    - link "Monitoring":
+      - /url: /monitoring
+      - generic: Monitoring
+      - generic: Monitoring
+    - link "Security Operations":
+      - /url: /security
+      - generic: Security Operations
+      - generic: Security Operations
+    - link "Evidence":
+      - /url: /evidence
+      - generic: Evidence
+      - generic: Evidence
+    - link "Chain / Network":
+      - /url: /chain
+      - generic: Chain / Network
+      - generic: Chain / Network
+  - generic: V2 candidate · M0
+  - button "Collapse navigation":
+    - generic: Collapse
+- banner:
+  - generic: AEGISDRIVE / CONSOLE V2
+  - generic: /
+  - generic: Vehicles
+  - button "Global scope" [disabled]:
+    - generic: Global scope
+  - button "24 hour window" [disabled]:
+    - generic: 24 hour window
+  - button "Notifications" [disabled]:
+  - button "Help" [disabled]:
+  - generic "Current account shell":
+    - generic: V2
+    - strong: Console
+    - generic: candidate
+- main:
+  - heading "Vehicles" [level=1]
+  - paragraph: Which vehicle is in what state, and why — registration, binding, availability, and authority stay separate.
+  - button "Refresh CPDL"
+  - article:
+    - generic: CPDL page records
+    - generic: "3"
+    - generic: bounded page
+    - generic: CONNECTED
+  - article:
+    - generic: Registered
+    - generic: "3"
+    - generic: registry presence
+    - generic: CONNECTED
+  - article:
+    - generic: Gateway bound
+    - generic: "2"
+    - generic: BOUND only
+    - generic: CONNECTED
+  - article:
+    - generic: Runtime unknown
+    - generic: "3"
+    - generic: no CPDL runtime field
+    - generic: CONNECTED
+  - article:
+    - generic: Effective authority
+    - generic: "0"
+    - generic: ALLOW only
+    - generic: CONNECTED
+  - article:
+    - generic: Blocked / deny
+    - generic: "0"
+    - generic: canonical decision
+    - generic: CONNECTED
+  - complementary:
+    - heading "Search / filter" [level=2]
+    - generic: CPDL PAGE
+    - generic: Search current page
+    - searchbox "Search current vehicle page"
+    - generic: Registration
+    - combobox "Registration filter":
+      - option "All registration states" [selected]
+      - option "REGISTERED"
+    - generic: Gateway binding
+    - combobox "Gateway binding filter":
+      - option "All binding states" [selected]
+      - option "BOUND"
+      - option "UNKNOWN"
+    - generic: Availability
+    - combobox "Availability filter":
+      - option "All availability states" [selected]
+      - option "AVAILABLE"
+      - option "UNAVAILABLE"
+      - option "UNKNOWN"
+    - generic: Effective authority
+    - combobox "Effective authority filter":
+      - option "All authority states" [selected]
+      - option "ALLOW"
+      - option "DENY"
+      - option "BLOCKED"
+      - option "UNKNOWN"
+    - button "Reset"
+    - generic: 3 / 3 shown
+    - heading "Fleet state distribution" [level=2]
+    - generic: CURRENT PAGE
+    - generic: REGISTERED
+    - strong: "3"
+    - generic: BOUND
+    - strong: "2"
+    - generic: AVAILABILITY UNKNOWN
+    - strong: "3"
+    - generic: AUTHORITY UNKNOWN
+    - strong: "3"
+    - strong: Truth boundary
+    - generic: Search and filters are bounded to this CPDL page. Unsupported global filters are not simulated.
+  - main:
+    - region "Vehicle distribution map":
+      - text: GLOBAL VEHICLE DISTRIBUTION
+      - heading "Fleet location truth" [level=2]
+      - generic: 3 records · current page
+      - img "World map showing authoritative vehicle locations"
+      - generic: ⌖
+      - strong: LOCATION = NOT_AVAILABLE
+      - generic: CPDL provides no vehicle coordinates, country, or region aggregate.
+      - generic: No vehicle markers rendered.
+      - generic: 177 country boundaries from M1
+      - generic: 0 exact locations
+      - generic: No pseudo-coordinates
+    - heading "Vehicle list" [level=2]
+    - generic: PAGE END
+    - table "Vehicles on the current bounded CPDL page":
+      - caption: Vehicles on the current bounded CPDL page
+      - rowgroup:
+        - row "Vehicle ID Registration Binding Availability Authority Gateway Operations Freshness Open":
+          - columnheader "Vehicle ID"
+          - columnheader "Registration"
+          - columnheader "Binding"
+          - columnheader "Availability"
+          - columnheader "Authority"
+          - columnheader "Gateway"
+          - columnheader "Operations"
+          - columnheader "Freshness"
+          - columnheader "Open":
+            - generic: Open
+      - rowgroup:
+        - row "veh-m2-bound Aegis-XT Pro REGISTERED BOUND UNKNOWN UNKNOWN gw-ap-01 4 CURRENT Open Vehicle360":
+          - cell "veh-m2-bound Aegis-XT Pro":
+            - button "veh-m2-bound"
+            - generic: Aegis-XT Pro
+          - cell "REGISTERED":
+            - generic: REGISTERED
+          - cell "BOUND":
+            - generic: BOUND
+          - cell "UNKNOWN":
+            - generic: UNKNOWN
+          - cell "UNKNOWN":
+            - generic: UNKNOWN
+          - cell "gw-ap-01"
+          - cell "4"
+          - cell "CURRENT":
+            - generic: CURRENT
+          - cell "Open Vehicle360":
+            - link "Open Vehicle360":
+              - /url: /vehicles/veh-m2-bound
+              - text: Open →
+        - row "veh-m2-unbound Aegis-M Patrol REGISTERED UNKNOWN UNKNOWN UNKNOWN NOT_AVAILABLE 0 CURRENT Open Vehicle360":
+          - cell "veh-m2-unbound Aegis-M Patrol":
+            - button "veh-m2-unbound"
+            - generic: Aegis-M Patrol
+          - cell "REGISTERED":
+            - generic: REGISTERED
+          - cell "UNKNOWN":
+            - generic: UNKNOWN
+          - cell "UNKNOWN":
+            - generic: UNKNOWN
+          - cell "UNKNOWN":
+            - generic: UNKNOWN
+          - cell "NOT_AVAILABLE"
+          - cell "0"
+          - cell "CURRENT":
+            - generic: CURRENT
+          - cell "Open Vehicle360":
+            - link "Open Vehicle360":
+              - /url: /vehicles/veh-m2-unbound
+              - text: Open →
+        - row "veh-m2-pending Aegis-T Mini REGISTERED BOUND UNKNOWN UNKNOWN gw-eu-07 1 CURRENT Open Vehicle360":
+          - cell "veh-m2-pending Aegis-T Mini":
+            - button "veh-m2-pending"
+            - generic: Aegis-T Mini
+          - cell "REGISTERED":
+            - generic: REGISTERED
+          - cell "BOUND":
+            - generic: BOUND
+          - cell "UNKNOWN":
+            - generic: UNKNOWN
+          - cell "UNKNOWN":
+            - generic: UNKNOWN
+          - cell "gw-eu-07"
+          - cell "1"
+          - cell "CURRENT":
+            - generic: CURRENT
+          - cell "Open Vehicle360":
+            - link "Open Vehicle360":
+              - /url: /vehicles/veh-m2-pending
+              - text: Open →
+  - complementary:
+    - heading "Selected vehicle" [level=2]
+    - generic: SELECT A ROW
+    - generic: ◎
+    - strong: Select a vehicle row
+    - paragraph: Vehicle identity and canonical state will appear here without promoting unknown fields.
+    - heading "Location boundary" [level=2]
+    - generic: NO GPS
+    - generic: NOT_AVAILABLE
+    - paragraph: No vehicle coordinates, country, or region aggregate are exposed by the accepted CPDL contract.
