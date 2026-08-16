@@ -1,0 +1,217 @@
+{
+  "AuthorizationAuditRegistry": "0xe9175e812ae95ff2874f9bf79c91fbcb58fec2d5",
+  "ContractUpgradeProposal": "0xb52ebf86d777c6ff6d51fb147382a0d1d5b34ae7",
+  "DigitalKeyAccessEvidenceRegistry": "0xbaf68c3e55ef31f60d1c0894c99f40b49badd53f",
+  "DigitalKeyGovernanceRegistry": "0x3531030b045862b7a936aa516ad3f7b980efeb40",
+  "DigitalKeyRegistry": "0xf10dc79fe19e50a623372315849bc0358d9057dc",
+  "EntityIdentityRegistry": "0xd2eccdb8b002dd2a69d7288bb38666f038a9bdfa",
+  "EventAuditLog": "0xace6f4c441232058e53c1472545989842ea1faf6",
+  "FirmwareReleaseRegistry": "0x6653e63c6794a85dd905d75f8850a437e1134ec6",
+  "GatewayEvidenceAnchorRegistry": "0x43eb99920875e40aa9ed3458901dad212d81c560",
+  "IdentityLifecycleRegistry": "0xfa7eade7cb5f00cc286b5da84a60a0314d0c3869",
+  "KeyStateCheckpointRegistry": "0x49e0adf32ed03d3749b41f304ad4de5a9174b083",
+  "OtaAccessGrantRegistry": "0x3bec579e5ba05d94c2bd5fda216d9ecc70883117",
+  "TrustGovernanceRegistry": "0x8ddf612b2ff2495ab45857a2039a0b9820f3bf25",
+  "V2XEventEvidenceRegistry": "0x45cbcbf4186de770a2a9f4ada21c74bcbe97b69c",
+  "V2XTrustRegistry": "0x9d9b063e490fb37773ad7e71c11b221b521ec409",
+  "anchor_signer": "0x7243198fe3a1d024ba9bc846c3052ca92860c463",
+  "chainId": 20261209,
+  "contracts": {
+    "AuthorizationAuditRegistry": "0xe9175e812ae95ff2874f9bf79c91fbcb58fec2d5",
+    "ContractUpgradeProposal": "0xb52ebf86d777c6ff6d51fb147382a0d1d5b34ae7",
+    "DigitalKeyAccessEvidenceRegistry": "0xbaf68c3e55ef31f60d1c0894c99f40b49badd53f",
+    "DigitalKeyGovernanceRegistry": "0x3531030b045862b7a936aa516ad3f7b980efeb40",
+    "DigitalKeyRegistry": "0xf10dc79fe19e50a623372315849bc0358d9057dc",
+    "EntityIdentityRegistry": "0xd2eccdb8b002dd2a69d7288bb38666f038a9bdfa",
+    "EventAuditLog": "0xace6f4c441232058e53c1472545989842ea1faf6",
+    "FirmwareReleaseRegistry": "0x6653e63c6794a85dd905d75f8850a437e1134ec6",
+    "GatewayEvidenceAnchorRegistry": "0x43eb99920875e40aa9ed3458901dad212d81c560",
+    "IdentityLifecycleRegistry": "0xfa7eade7cb5f00cc286b5da84a60a0314d0c3869",
+    "KeyStateCheckpointRegistry": "0x49e0adf32ed03d3749b41f304ad4de5a9174b083",
+    "OtaAccessGrantRegistry": "0x3bec579e5ba05d94c2bd5fda216d9ecc70883117",
+    "TrustGovernanceRegistry": "0x8ddf612b2ff2495ab45857a2039a0b9820f3bf25",
+    "V2XEventEvidenceRegistry": "0x45cbcbf4186de770a2a9f4ada21c74bcbe97b69c",
+    "V2XTrustRegistry": "0x9d9b063e490fb37773ad7e71c11b221b521ec409"
+  },
+  "deployedAt": "2026-08-16T02:15:52.7681554Z",
+  "deployer": "0x7243198fe3a1d024ba9bc846c3052ca92860c463",
+  "deployment_txs": {
+    "AuthorizationAuditRegistry": {
+      "block_number": 229,
+      "tx_hash": "0x2bdc7ba3c2a69ccaf900d1ee1ef256438f83ae358151a9d4ac7342234e735bef"
+    },
+    "ContractUpgradeProposal": {
+      "block_number": 235,
+      "tx_hash": "0xcfb70cc91445ae7f9d513e0f4621a265e4e71b8784dee7d48afbaff60efe08ec"
+    },
+    "DigitalKeyAccessEvidenceRegistry": {
+      "block_number": 225,
+      "tx_hash": "0xd857c274485a4b09734c5b1f310498bfcecdcbb342a5e013c3071d3f9f83db2b"
+    },
+    "DigitalKeyGovernanceRegistry": {
+      "block_number": 233,
+      "tx_hash": "0x651afb9957cd2555bf96e703a58b3a3014efb9142bf63bac1aa063a6377b9d13"
+    },
+    "DigitalKeyRegistry": {
+      "block_number": 224,
+      "tx_hash": "0x732baa65de2a5d29afedb556b089e69e5b64685a68481b5cad86ebf8bcdbdc41"
+    },
+    "EntityIdentityRegistry": {
+      "block_number": 221,
+      "tx_hash": "0x20c606c4ce800f3f832314c06c423dc046a6c0d0c337fdf8e7bb4687fb2bcd59"
+    },
+    "EventAuditLog": {
+      "block_number": 230,
+      "tx_hash": "0x31ffd6350046525932a2c14b8e5beb09185177f0d938f2ade0d0383c1b383247"
+    },
+    "FirmwareReleaseRegistry": {
+      "block_number": 222,
+      "tx_hash": "0xfb316b5bcae6c116d4fc7ca68af3b6102dccf33e68b76a44bf1a6f6a742446a2"
+    },
+    "GatewayEvidenceAnchorRegistry": {
+      "block_number": 228,
+      "tx_hash": "0x5ed15f0f53fc33408711f7605a39a07452de1a968a16a2b7570c879449af3cc9"
+    },
+    "IdentityLifecycleRegistry": {
+      "block_number": 234,
+      "tx_hash": "0x8bce905fafaab405c0b9790c397b277a7fef1ba2be724583198e86b217cdd9c7"
+    },
+    "KeyStateCheckpointRegistry": {
+      "block_number": 231,
+      "tx_hash": "0x9cfe93cfdd5e04da6cc494f870fc429ab4d33fc3687dc826d49511cad555ca4f"
+    },
+    "OtaAccessGrantRegistry": {
+      "block_number": 223,
+      "tx_hash": "0x972033707293a344831d8cdcf3ac43ff03874c3697425d5ebbb63e3b23e7ae5b"
+    },
+    "TrustGovernanceRegistry": {
+      "block_number": 232,
+      "tx_hash": "0x2ea2643706e3527c80fce5d542b6eca2cda03ee2fd15c552a1d48bdd399c2444"
+    },
+    "V2XEventEvidenceRegistry": {
+      "block_number": 227,
+      "tx_hash": "0xa4388e9b2557d168e2bb0873a9c4f68c12fb6b1e85058a0d0e155581eb3b0b0f"
+    },
+    "V2XTrustRegistry": {
+      "block_number": 226,
+      "tx_hash": "0xb2eeceacc566dbdaa9a615f891beb362635c93528532b870dde10af31cd2a176"
+    }
+  },
+  "multisig_address": null,
+  "network": "besu",
+  "provider": "besu",
+  "role_grants": {
+    "ANCHOR_WRITER_ROLE": {
+      "AuthorizationAuditRegistry": {
+        "address": "0xe9175e812ae95ff2874f9bf79c91fbcb58fec2d5",
+        "block_number": 244,
+        "grantee": "0x7243198fe3a1d024ba9bc846c3052ca92860c463",
+        "tx_hash": "0xb609425190709a99f930de3cf1ab9980447f26e6a256e8d0d23ba8a1d5d4c7a4"
+      },
+      "DigitalKeyAccessEvidenceRegistry": {
+        "address": "0xbaf68c3e55ef31f60d1c0894c99f40b49badd53f",
+        "block_number": 246,
+        "grantee": "0x7243198fe3a1d024ba9bc846c3052ca92860c463",
+        "tx_hash": "0xd4916500a549166313b2096cd50db569d05600651f9713ea95a0335211c21ae4"
+      },
+      "EventAuditLog": {
+        "address": "0xace6f4c441232058e53c1472545989842ea1faf6",
+        "block_number": 245,
+        "grantee": "0x7243198fe3a1d024ba9bc846c3052ca92860c463",
+        "tx_hash": "0x398bf532dc69b763b66f87a8e82335cf5f016c86e5369b8411b7566dabec463a"
+      },
+      "GatewayEvidenceAnchorRegistry": {
+        "address": "0x43eb99920875e40aa9ed3458901dad212d81c560",
+        "block_number": 248,
+        "grantee": "0x7243198fe3a1d024ba9bc846c3052ca92860c463",
+        "tx_hash": "0x49ee89d31456b2b952c5a566f122e43466c892b6d951b23fcf78606831d6b21e"
+      },
+      "V2XEventEvidenceRegistry": {
+        "address": "0x45cbcbf4186de770a2a9f4ada21c74bcbe97b69c",
+        "block_number": 247,
+        "grantee": "0x7243198fe3a1d024ba9bc846c3052ca92860c463",
+        "tx_hash": "0xf08c79ec7b5071a89e15b4a6072e0f7023ac399ea2b44f9a93a717395e356201"
+      }
+    },
+    "CHECKPOINT_WRITER_ROLE": {
+      "KeyStateCheckpointRegistry": {
+        "address": "0x49e0adf32ed03d3749b41f304ad4de5a9174b083",
+        "block_number": 240,
+        "grantee": "0x7243198fe3a1d024ba9bc846c3052ca92860c463",
+        "tx_hash": "0xd39ba135610243c208d034e71159ce84f1ecacd3d856fa962a89cb0358af82d6"
+      }
+    },
+    "GOVERNANCE_ROLE": {
+      "DigitalKeyRegistry": {
+        "address": "0xf10dc79fe19e50a623372315849bc0358d9057dc",
+        "block_number": 237,
+        "grantee": "0x7243198fe3a1d024ba9bc846c3052ca92860c463",
+        "tx_hash": "0x15ea25661dc3c177a393a90db45649ab952b698adc03e67cf597142b01ad89e2"
+      },
+      "EntityIdentityRegistry": {
+        "address": "0xd2eccdb8b002dd2a69d7288bb38666f038a9bdfa",
+        "block_number": 239,
+        "grantee": "0x7243198fe3a1d024ba9bc846c3052ca92860c463",
+        "tx_hash": "0x2dc6aa95823442466696381fcbc3457ef71b04b6bb941beb267294b0f5a830cd"
+      },
+      "OtaAccessGrantRegistry": {
+        "address": "0x3bec579e5ba05d94c2bd5fda216d9ecc70883117",
+        "block_number": 236,
+        "grantee": "0x7243198fe3a1d024ba9bc846c3052ca92860c463",
+        "tx_hash": "0xe361090045353c4de88e5551a12e9b11f9bf790f76f3b57833d52e28c9bf4e77"
+      },
+      "V2XTrustRegistry": {
+        "address": "0x9d9b063e490fb37773ad7e71c11b221b521ec409",
+        "block_number": 238,
+        "grantee": "0x7243198fe3a1d024ba9bc846c3052ca92860c463",
+        "tx_hash": "0x192e5ebdf452301d663cdec3d126b325e65839d626b6e6236c06a68ed6949b8c"
+      }
+    },
+    "OPERATOR_ROLE": {
+      "DigitalKeyGovernanceRegistry": {
+        "address": "0x3531030b045862b7a936aa516ad3f7b980efeb40",
+        "block_number": 242,
+        "grantee": "0x7243198fe3a1d024ba9bc846c3052ca92860c463",
+        "tx_hash": "0x5295001b1b3d9f5980696cafa2d359f16bf292d02056c3eb2dc1efb0de9d650c"
+      },
+      "IdentityLifecycleRegistry": {
+        "address": "0xfa7eade7cb5f00cc286b5da84a60a0314d0c3869",
+        "block_number": 243,
+        "grantee": "0x7243198fe3a1d024ba9bc846c3052ca92860c463",
+        "tx_hash": "0x952c71ebae66f7f7b5594a588e481d38983b0929062146d384a01f4967e67029"
+      },
+      "TrustGovernanceRegistry": {
+        "address": "0x8ddf612b2ff2495ab45857a2039a0b9820f3bf25",
+        "block_number": 241,
+        "grantee": "0x7243198fe3a1d024ba9bc846c3052ca92860c463",
+        "tx_hash": "0x37cb4686c161b631f7407235746ea6e402d90f70f4be86abb8e5d557f615ff54"
+      }
+    },
+    "OTA_PUBLISHER_ROLE": {
+      "FirmwareReleaseRegistry": {
+        "address": "0x6653e63c6794a85dd905d75f8850a437e1134ec6",
+        "block_number": 249,
+        "grantee": "0x7243198fe3a1d024ba9bc846c3052ca92860c463",
+        "tx_hash": "0x40a052b97f22e3e72c073987f52f2ca6c77c1101c7b8ba367bcc11bb0258134f"
+      }
+    }
+  },
+  "rpc_url": "http://127.0.0.1:9555",
+  "runtime_code_hashes": {
+    "AuthorizationAuditRegistry": "0x87a9bb39ea75dc24baca9fb67f803bca78b32887590653e1bbf5d9ff573117b1",
+    "ContractUpgradeProposal": "0x180c213e4b0ca745921fe62c954437c1542c4890a76f583337d5ba057502c62d",
+    "DigitalKeyAccessEvidenceRegistry": "0x7e25c66ebfb3596fccb932bc8aa7c8f73bffe25302eb7bbdce07e7e6ac91cc2b",
+    "DigitalKeyGovernanceRegistry": "0x8ce5a9a092f6bfee2073758838c7af79f0bb94c48503f3cb3aaec1d02da47b73",
+    "DigitalKeyRegistry": "0x6b553d2740c3909d06210524b139dfa043881738e2410e9513ccaf3ff2b5c4a0",
+    "EntityIdentityRegistry": "0x053161f7fee5e111f15e6412889920fbdf78a8ceabcb8e9e8df4d00bd6ff5035",
+    "EventAuditLog": "0x9a34bcba5950aa4be0c6741d139e85635122ad3a6c66676bb49481f0b94fa5fd",
+    "FirmwareReleaseRegistry": "0xfa71c29ab33d544d8e19a6b0ffb731aa6e572adbbec9b02444b6ec1a129c2d71",
+    "GatewayEvidenceAnchorRegistry": "0xa537ad8fa3809faeca5d7ff259b5aaef7cc7b24674e9df77af3d2a0cb4a566f3",
+    "IdentityLifecycleRegistry": "0x7d20ea66aa8b800484bb6cbcd2ce4801e4a0b4fc895ca5e8392eb7e7784184ab",
+    "KeyStateCheckpointRegistry": "0x23af3cd257c62b71885ccb777ba4fbc59960607f90082d178afdca5a20848849",
+    "OtaAccessGrantRegistry": "0xeb5a7b7bc8c4bc1c7f6c22d4da0a35e36a4b3a5b7cf4ecedf82134cea620ec00",
+    "TrustGovernanceRegistry": "0x425c6a9075a6c690fa7adcaa1f0586f4d13a8c4864d371507fa2d6bd9129af83",
+    "V2XEventEvidenceRegistry": "0xf157738b53b6781e86f793d1eaa320616c92e69f640c2fc80c7e4353cb369f11",
+    "V2XTrustRegistry": "0xf31201fbb49ffb818a43e05fa43a80de4301a0cb2f27e68fe5fbae02ce71ec6e"
+  }
+}
