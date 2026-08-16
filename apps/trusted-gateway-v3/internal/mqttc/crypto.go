@@ -1,11 +1,13 @@
 package mqttc
 
 import (
+	"bytes"
 	"crypto/ed25519"
 	"crypto/sha256"
 	"crypto/tls"
 	"crypto/x509"
 	"encoding/hex"
+	"encoding/json"
 	"fmt"
 	"os"
 )
@@ -89,6 +91,14 @@ func PublicKeyFromHex(hexStr string) (ed25519.PublicKey, error) {
 func signEnvelope(env *Envelope, key ed25519.PrivateKey) error {
 	if len(env.Payload) == 0 {
 		return fmt.Errorf("sign: empty payload")
+	}
+	// Compact so the digest covers exactly the transmitted bytes (json.Marshal
+	// compacts RawMessage on encode; mirrors envelope.Sign).
+	if len(env.Payload) > 0 {
+		var buf bytes.Buffer
+		if err := json.Compact(&buf, env.Payload); err == nil {
+			env.Payload = buf.Bytes()
+		}
 	}
 	if env.PayloadDigest == "" {
 		sum := sha256.Sum256(env.Payload)

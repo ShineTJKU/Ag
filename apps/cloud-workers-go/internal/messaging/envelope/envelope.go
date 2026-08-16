@@ -7,6 +7,7 @@
 package envelope
 
 import (
+    "bytes"
     "crypto/ed25519"
     "crypto/sha256"
     "encoding/hex"
@@ -164,6 +165,16 @@ func HashPayload(payload []byte) string {
 func Sign(e *SignedEnvelopeV1, key ed25519.PrivateKey, signerIndex int) ([]byte, error) {
     if len(key) != ed25519.PrivateKeySize {
         return nil, errors.New("envelope: invalid ed25519 private key")
+    }
+    // Canonicalize the payload bytes BEFORE hashing: json.Marshal compacts a
+    // RawMessage on encode, so the digest must cover exactly the bytes that
+    // will be transmitted. Without this, whitespace/newline-formatted
+    // payloads produce a digest that never matches on the receiver.
+    if len(e.Payload) > 0 {
+        var buf bytes.Buffer
+        if err := json.Compact(&buf, e.Payload); err == nil {
+            e.Payload = buf.Bytes()
+        }
     }
     if e.PayloadDigest == "" {
         e.PayloadDigest = HashPayload(e.Payload)
