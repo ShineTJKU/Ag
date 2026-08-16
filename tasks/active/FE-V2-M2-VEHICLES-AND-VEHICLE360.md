@@ -12,7 +12,7 @@
 
 `ec592fe078cc4da54f4b6679163480e7ee1acdb9`
 
-Target branch: `feature/console-v2-productization`  
+Target branch: `feature/console-v2-productization`
 Target worktree: `C:\Users\29170\Desktop\AegisDrive-CONSOLE-V2-WT`
 
 ## SCOPE
