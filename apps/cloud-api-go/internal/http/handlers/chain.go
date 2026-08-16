@@ -1,27 +1,55 @@
 package handlers
 
 import (
+	"context"
+	"encoding/hex"
+	"fmt"
 	"log/slog"
 	"net/http"
+	"strings"
 
+	appcrypto "aegisdrive/cloud-api-go/internal/infrastructure/crypto"
 	"aegisdrive/cloud-api-go/internal/http/response"
 	"aegisdrive/cloud-api-go/internal/infrastructure/besu"
 
 	"github.com/go-chi/chi/v5"
 )
 
+// GetChainContracts serves the CANONICAL contract inventory for the connected
+// chain instance. Runtime V1 (RUNTIME-CONFIG-01 §17/18): the response MUST come
+// from the currently loaded canonical manifest — never from the compiled
+// fallback, never a hardcoded subset, never historical deployments. Each entry
+// carries its deployment identity (tx hash, block) from the manifest and the
+// live verification state (eth_getCode + runtime bytecode hash match).
 func (h *Handlers) GetChainContracts(w http.ResponseWriter, r *http.Request) {
-	// BINDING CARD-06: contract deployment facts come from manifest + runtime
-	// code identity, never hardcoded. version/deployed_at are UNKNOWN unless
-	// verified; code_verified reflects a live eth_getCode probe.
+	// Source of truth: the loaded deployment manifest (canonical 15). If a
+	// runtime profile has no manifest, fall back to the global ContractNames
+	// (which the manifest loader has populated) and report the source.
 	contracts := []map[string]interface{}{}
 	var chainClient *besu.Client
 	if h.ChainRegistry != nil {
 		chainClient = h.ChainRegistry.Client()
 	}
-	for name, addr := range besu.ContractNames {
+
+	source := "manifest"
+	names := besu.CanonicalContractNames
+	addrOf := func(name string) string {
+		if h.DeploymentManifest != nil {
+			if mc, ok := h.DeploymentManifest.Contracts[name]; ok {
+				return mc.ContractAddress
+			}
+		}
+		return besu.ContractNames[name]
+	}
+	if h.DeploymentManifest == nil {
+		source = "compiled-fallback"
+	}
+
+	for _, name := range names {
+		addr := addrOf(name)
 		codeVerified := "UNKNOWN"
-		if chainClient != nil {
+		hashMatch := "UNKNOWN"
+		if chainClient != nil && addr != "" {
 			code, err := chainClient.GetCode(r.Context(), addr)
 			switch {
 			case err != nil:
@@ -30,18 +58,54 @@ func (h *Handlers) GetChainContracts(w http.ResponseWriter, r *http.Request) {
 				codeVerified = "false"
 			default:
 				codeVerified = "true"
+				if h.DeploymentManifest != nil {
+					if mc, ok := h.DeploymentManifest.Contracts[name]; ok && mc.RuntimeCodeHash != "" {
+						if onchain, ok2 := runtimeCodeHash(r.Context(), chainClient, addr); ok2 {
+							hashMatch = fmt.Sprintf("%t", strings.EqualFold(onchain, mc.RuntimeCodeHash))
+						}
+					}
+				}
 			}
 		}
-		contracts = append(contracts, map[string]interface{}{
-			"address":       addr,
-			"name":          name,
-			"version":       "UNKNOWN", // not hardcoded (CARD-06)
-			"deployed_at":   nil,
-			"chain_id":      nil,
-			"code_verified": codeVerified,
-		})
+		entry := map[string]interface{}{
+			"name":               name,
+			"address":            addr,
+			"version":            "UNKNOWN", // not hardcoded (CARD-06)
+			"deployed_at":        nil,
+			"chain_id":           nil,
+			"code_verified":      codeVerified,
+			"runtime_hash_match": hashMatch,
+			"source":             source,
+		}
+		if h.DeploymentManifest != nil {
+			if mc, ok := h.DeploymentManifest.Contracts[name]; ok {
+				entry["deployment_tx_hash"] = mc.DeployTxHash
+				entry["deployment_block"] = mc.DeployBlockNumber
+				entry["runtime_code_hash"] = mc.RuntimeCodeHash
+			}
+		}
+		contracts = append(contracts, entry)
 	}
 	response.Success(w, r, contracts)
+}
+
+// runtimeCodeHash recomputes keccak256(eth_getCode(address)) for the live
+// verification state. Returns (hash, ok).
+func runtimeCodeHash(ctx context.Context, client *besu.Client, addr string) (string, bool) {
+	code, err := client.GetCode(ctx, addr)
+	if err != nil {
+		return "", false
+	}
+	hexCode := strings.TrimPrefix(code, "0x")
+	if hexCode == "" {
+		return "", false
+	}
+	raw, err := hex.DecodeString(hexCode)
+	if err != nil {
+		return "", false
+	}
+	sum := appcrypto.Keccak256(raw)
+	return "0x" + hex.EncodeToString(sum), true
 }
 
 func (h *Handlers) GetChainBlockLatest(w http.ResponseWriter, r *http.Request) {

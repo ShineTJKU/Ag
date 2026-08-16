@@ -25,7 +25,12 @@ func NewRouter(h *handlers.Handlers, chainRegistry *besu.Registry, outboxWorker 
 	r.Use(chimiddleware.Recoverer)
 
 	// Health check (no auth)
+	// RUNTIME-CONFIG-01 §43: /health = liveness; /ready = can safely serve
+	// business traffic (schema verified, chain identity verified, deps up);
+	// /runtime/info = self identity (build/config/chain/manifest/migration).
 	r.Get("/health", h.HealthCheck)
+	r.Get("/ready", h.GetReadiness)
+	r.Get("/runtime/info", h.GetRuntimeInfo)
 	r.Get("/health/governance", handlers.GovernanceHealth(chainRegistry, outboxWorker))
 
 	// API v1 group

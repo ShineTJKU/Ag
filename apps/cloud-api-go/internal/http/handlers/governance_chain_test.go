@@ -216,20 +216,14 @@ func TestOutboxSubjectTypes(t *testing.T) {
 }
 
 // ---------------------------------------------------------------------------
-// Test: Contract names cover all 10 governance contracts
+// Test: Contract names cover the canonical 15 governance contracts
+// (RUNTIME-CONFIG-01: the static 10-contract subset was the root cause of
+// /api/v1/chain/contracts exposing only 10 of 15 canonical addresses).
 // ---------------------------------------------------------------------------
 func TestContractNamesCoverage(t *testing.T) {
-	expectedContracts := []string{
-		"EntityIdentityRegistry",
-		"FirmwareReleaseRegistry",
-		"OtaAccessGrantRegistry",
-		"DigitalKeyRegistry",
-		"DigitalKeyAccessEvidenceRegistry",
-		"V2XTrustRegistry",
-		"V2XEventEvidenceRegistry",
-		"GatewayEvidenceAnchorRegistry",
-		"AuthorizationAuditRegistry",
-		"EventAuditLog",
+	expectedContracts := besu.CanonicalContractNames
+	if len(expectedContracts) != 15 {
+		t.Fatalf("canonical contract set must be exactly 15, got %d: %v", len(expectedContracts), expectedContracts)
 	}
 
 	for _, name := range expectedContracts {
@@ -238,8 +232,8 @@ func TestContractNamesCoverage(t *testing.T) {
 		}
 	}
 
-	if len(besu.ContractNames) != 10 {
-		t.Fatalf("expected 10 contracts in ContractNames, got %d", len(besu.ContractNames))
+	if len(besu.ContractNames) != 15 {
+		t.Fatalf("expected 15 contracts in ContractNames, got %d", len(besu.ContractNames))
 	}
 }
 

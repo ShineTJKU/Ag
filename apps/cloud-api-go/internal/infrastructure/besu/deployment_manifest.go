@@ -122,6 +122,11 @@ func LoadDeploymentManifest(paths ...string) (*DeploymentManifest, error) {
 // This ensures VerifyContracts and role management operate on the real (QBFT)
 // contract set instead of the stale compiled fallback (which pointed at the
 // legacy Clique network).
+//
+// Runtime V1: the full canonical 15-contract set is applied — the previous
+// implementation only applied the first 10 known names, which is exactly how
+// a 15-contract manifest could be loaded while /api/v1/chain/contracts kept
+// exposing only 10 addresses.
 func applyManifestContractAddresses(contracts map[string]ManifestContract) {
 	addrByName := make(map[string]string, len(contracts))
 	for _, mc := range contracts {
@@ -131,32 +136,80 @@ func applyManifestContractAddresses(contracts map[string]ManifestContract) {
 		addrByName[mc.ContractName] = mc.ContractAddress
 	}
 	for _, name := range contractAddressNames() {
-		if addr, ok := addrByName[name]; ok && strings.HasPrefix(addr, "0x") {
-			switch name {
-			case "EntityIdentityRegistry":
-				AddrEntityIdentityRegistry = addr
-			case "FirmwareReleaseRegistry":
-				AddrFirmwareReleaseRegistry = addr
-			case "OtaAccessGrantRegistry":
-				AddrOtaAccessGrantRegistry = addr
-			case "DigitalKeyRegistry":
-				AddrDigitalKeyRegistry = addr
-			case "DigitalKeyAccessEvidenceRegistry":
-				AddrDigitalKeyAccessEvidenceReg = addr
-			case "V2XTrustRegistry":
-				AddrV2XTrustRegistry = addr
-			case "V2XEventEvidenceRegistry":
-				AddrV2XEventEvidenceRegistry = addr
-			case "GatewayEvidenceAnchorRegistry":
-				AddrGatewayEvidenceAnchorReg = addr
-			case "AuthorizationAuditRegistry":
-				AddrAuthorizationAuditRegistry = addr
-			case "EventAuditLog":
-				AddrEventAuditLog = addr
-			}
+		addr, ok := addrByName[name]
+		if !ok || !strings.HasPrefix(addr, "0x") {
+			continue
+		}
+		switch name {
+		case "EntityIdentityRegistry":
+			AddrEntityIdentityRegistry = addr
+		case "FirmwareReleaseRegistry":
+			AddrFirmwareReleaseRegistry = addr
+		case "OtaAccessGrantRegistry":
+			AddrOtaAccessGrantRegistry = addr
+		case "DigitalKeyRegistry":
+			AddrDigitalKeyRegistry = addr
+		case "DigitalKeyAccessEvidenceRegistry":
+			AddrDigitalKeyAccessEvidenceReg = addr
+		case "V2XTrustRegistry":
+			AddrV2XTrustRegistry = addr
+		case "V2XEventEvidenceRegistry":
+			AddrV2XEventEvidenceRegistry = addr
+		case "GatewayEvidenceAnchorRegistry":
+			AddrGatewayEvidenceAnchorReg = addr
+		case "AuthorizationAuditRegistry":
+			AddrAuthorizationAuditRegistry = addr
+		case "EventAuditLog":
+			AddrEventAuditLog = addr
+		case "KeyStateCheckpointRegistry":
+			AddrKeyStateCheckpointRegistry = addr
+		case "TrustGovernanceRegistry":
+			AddrTrustGovernanceRegistry = addr
+		case "DigitalKeyGovernanceRegistry":
+			AddrDigitalKeyGovernanceRegistry = addr
+		case "IdentityLifecycleRegistry":
+			AddrIdentityLifecycleRegistry = addr
+		case "ContractUpgradeProposal":
+			AddrContractUpgradeProposal = addr
 		}
 	}
 	rebuildContractMaps()
+}
+
+// ExpectedContractSetDrift compares a manifest's contract set against the
+// frozen canonical 15-contract inventory. It returns a list of mismatches
+// (missing canonical names, unexpected extra names). Runtime V1: a manifest
+// that does not contain EXACTLY the canonical set is BLOCKED
+// (EXPECTED_CONTRACT_SET_MISMATCH) — a historical 10-contract manifest or a
+// foreign 20-contract manifest must never be accepted as runtime authority.
+func ExpectedContractSetDrift(contracts map[string]ManifestContract) []string {
+	var drift []string
+	got := map[string]bool{}
+	for name, mc := range contracts {
+		if mc.ContractName != "" {
+			got[mc.ContractName] = true
+		} else {
+			got[name] = true
+		}
+	}
+	for _, name := range CanonicalContractNames {
+		if !got[name] {
+			drift = append(drift, fmt.Sprintf("manifest missing canonical contract %s", name))
+		}
+	}
+	for name := range got {
+		found := false
+		for _, c := range CanonicalContractNames {
+			if c == name {
+				found = true
+				break
+			}
+		}
+		if !found {
+			drift = append(drift, fmt.Sprintf("manifest contains unexpected contract %s (not in canonical set)", name))
+		}
+	}
+	return drift
 }
 
 // ContractCheck holds per-contract results so callers can produce a clear

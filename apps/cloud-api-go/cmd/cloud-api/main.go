@@ -9,6 +9,7 @@ import (
 	"os"
 	"os/signal"
 	"strconv"
+	"strings"
 	"syscall"
 	"time"
 
@@ -26,6 +27,7 @@ import (
 	"aegisdrive/cloud-api-go/internal/application/otasvc"
 	"aegisdrive/cloud-api-go/internal/application/reputationsvc"
 	"aegisdrive/cloud-api-go/internal/application/v2xopssvc"
+	"aegisdrive/cloud-api-go/internal/buildinfo"
 	"aegisdrive/cloud-api-go/internal/config"
 	"aegisdrive/cloud-api-go/internal/domain/evidence"
 	apphttp "aegisdrive/cloud-api-go/internal/http"
@@ -52,9 +54,39 @@ func main() {
 		log.Fatal(err.Error())
 	}
 	cfg := config.Load()
+
+	// RUNTIME-CONFIG-01: fail closed on missing/empty/insecure required secrets.
+	if err := config.ValidateRequiredSecrets(cfg); err != nil {
+		log.Fatal(err.Error())
+	}
+
+	// RUNTIME-CONFIG-01 §24: an application container must NEVER apply
+	// migrations. MIGRATIONS_MODE=apply is reserved for the dedicated
+	// migration-runner job; cloud-api refuses to start in that mode so a
+	// misconfigured deployment cannot mutate the shared schema.
+	if cfg.MigrationMode == config.MigrationModeApply {
+		log.Fatal("configuration: cloud-api refuses to start with MIGRATIONS_MODE=apply — schema migration is owned by the dedicated migration-runner job (cmd/migrate); set MIGRATIONS_MODE=verify-only for application containers (RUNTIME-CONFIG-01)")
+	}
 	if cfg.JWTSecret == "" {
 		log.Fatal("configuration: JWT_SECRET must be set")
 	}
+
+	// ---- Build / runtime identity (RUNTIME-CONFIG-01 §44/47) ----
+	slog.Info("runtime identity",
+		"git_commit", buildinfo.GitCommit,
+		"version", buildinfo.Version,
+		"build_time", buildinfo.BuildTime,
+		"config_profile", cfg.ConfigProfile,
+		"migration_mode", cfg.MigrationMode,
+		"config_digest", cfg.ConfigDigest,
+		"chain_rpc", cfg.BesuRPCURL,
+		"chain_id", cfg.ChainID,
+		"manifest_path", cfg.DeploymentManifestPath,
+		"contract_addresses_path", cfg.ContractAddressesPath,
+		"require_manifest", cfg.RequireChainManifest,
+		"require_contract_addresses", cfg.RequireContractAddresses,
+		"secret_sources", secretSourceSummary(cfg.SecretSource),
+	)
 	slog.Info("configuration loaded")
 
 	// ---- MySQL ----
@@ -63,16 +95,30 @@ func main() {
 		log.Fatalf("mysql: %v", err)
 	}
 	defer db.Close()
-	slog.Info("mysql connected")
+	slog.Info("mysql connected", "database", databaseNameFromDSN(cfg.DSN))
 
-	// ---- Database migrations ----
-	if err := migrations.RunMigrations(db); err != nil {
-		log.Fatalf("migrations: %v", err)
+	// ---- Database migrations (RUNTIME-CONFIG-01 §23-26) ----
+	// Application containers are verify-only by default: startup verifies the
+	// schema state and NEVER mutates it. Schema mutation happens only in the
+	// explicit migration-runner job (MIGRATIONS_MODE=apply, cmd/migrate).
+	switch cfg.MigrationMode {
+	case config.MigrationModeVerifyOnly:
+		state, err := migrations.CheckMigrationState(db)
+		if err != nil {
+			log.Fatalf("migrations: %v", err)
+		}
+		if !state.Complete {
+			log.Fatalf("migrations: schema state verification FAILED (MIGRATIONS_MODE=verify-only): %s", strings.Join(state.Drift, "; "))
+		}
+		slog.Info("migrations verified (verify-only, no schema writes)",
+			"max_applied", state.MaxApplied,
+			"max_expected", state.MaxExpected,
+			"applied_count", len(state.AppliedVersions))
+	case config.MigrationModeDisabled:
+		slog.Warn("migrations disabled by configuration (MIGRATIONS_MODE=disabled) — caller is responsible for schema state")
+	default:
+		log.Fatalf("configuration: invalid MIGRATIONS_MODE %q", cfg.MigrationMode)
 	}
-	if err := migrations.EnsureBootstrapAdmin(db); err != nil {
-		log.Fatalf("bootstrap admin: %v", err)
-	}
-	slog.Info("migrations applied")
 
 	// BACKEND-BUGFIX-WAVE-A A06: JWT revocation is durable — the revoked_tokens
 	// table (migration 109) must exist before the store is wired.
@@ -130,30 +176,45 @@ func main() {
 	v2xOpsSvc := v2xopssvc.NewService(reputationAdapter, &v2xEvidenceWriterAdapter{svc: evidenceSvc})
 
 	operationsSvc := operationssvc.NewService()
-	// ---- Besu Blockchain Client ----
+	// ---- Besu Blockchain Client (RUNTIME-CONFIG-01: fail-closed identity) ----
 	var chainRegistry *besu.Registry
+	var deploymentManifest *besu.DeploymentManifest
 	if cfg.BesuRPCURL != "" {
 		chainIDInt, err := strconv.ParseInt(cfg.ChainID, 10, 64)
 		if err != nil || chainIDInt == 0 {
 			chainIDInt = 20261209
 		}
 
+		// Contract addresses: the canonical manifest file is the single source.
+		// In runtime profiles this is REQUIRED — a missing file must BLOCK
+		// startup instead of silently falling back to compiled addresses
+		// (which is exactly how a stale 10-contract set survived before V1).
 		if err := besu.LoadContractAddresses(cfg.ContractAddressesPath, "/app/configs/chain/contract_addresses.besu.json", "configs/chain/contract_addresses.besu.json"); err != nil {
 			slog.Error("failed to load besu contract addresses", "error", err)
-			if os.Getenv("AEGIS_REQUIRE_CONTRACT_ADDRESSES") == "true" {
-				os.Exit(1)
+			if cfg.RequireContractAddresses {
+				log.Fatal("BLOCKED: contract address file is required by this runtime profile but failed to load (RUNTIME-CONFIG-01)")
 			}
 		}
 
 		// ---- Chain/contract deployment manifest (fail-closed identity) ----
-		var deploymentManifest *besu.DeploymentManifest
-		if dm, derr := besu.LoadDeploymentManifest(cfg.DeploymentManifestPath); derr != nil {
+		var derr error
+		deploymentManifest, derr = besu.LoadDeploymentManifest(cfg.DeploymentManifestPath)
+		if derr != nil {
 			slog.Error("failed to load deployment manifest", "error", derr)
-			if os.Getenv("AEGIS_REQUIRE_CHAIN_MANIFEST") == "true" {
-				os.Exit(1)
+			if cfg.RequireChainManifest {
+				log.Fatal("BLOCKED: deployment manifest is required by this runtime profile but failed to load (RUNTIME-CONFIG-01)")
 			}
-		} else {
-			deploymentManifest = dm
+		} else if deploymentManifest != nil {
+			// Contract-set identity (task §17/18): the loaded manifest must be
+			// EXACTLY the frozen canonical 15-contract set. A historical
+			// 10-contract manifest or any other foreign set is BLOCKED.
+			if drift := besu.ExpectedContractSetDrift(deploymentManifest.Contracts); len(drift) > 0 {
+				log.Fatalf("BLOCKED: manifest contract set mismatch (EXPECTED_CONTRACT_SET_MISMATCH): %s", strings.Join(drift, "; "))
+			}
+			slog.Info("deployment manifest loaded",
+				"chain_id", deploymentManifest.ChainID,
+				"genesis_hash", deploymentManifest.GenesisHash,
+				"contracts", len(deploymentManifest.Contracts))
 		}
 
 		besuClient, err := besu.NewClient(cfg.BesuRPCURL, chainIDInt, cfg.AnchorSignerPrivateKey)
@@ -161,6 +222,17 @@ func main() {
 			slog.Error("failed to create besu client", "error", err)
 		} else {
 			chainRegistry = besu.NewRegistry(besuClient)
+
+			// SIGNER_ID check (task §31): derive the public address from the
+			// injected private key and compare with EXPECTED_SIGNER_ADDRESS.
+			// Mismatch is BLOCKED — the signer identity must come from the
+			// deployment source, not from whatever key a shell happened to export.
+			if cfg.ExpectedSignerAddress != "" {
+				if !strings.EqualFold(besuClient.SignerAddress(), cfg.ExpectedSignerAddress) {
+					log.Fatalf("BLOCKED: signer identity mismatch — derived address %s != expected %s (SIGNER_ID, RUNTIME-CONFIG-01)", besuClient.SignerAddress(), cfg.ExpectedSignerAddress)
+				}
+				slog.Info("signer identity verified", "signer_addr", besuClient.SignerAddress())
+			}
 
 			// Fail-closed chain identity: if a deployment manifest is configured,
 			// the connected chain MUST match manifest chain_id + genesis_hash, every
@@ -229,7 +301,14 @@ func main() {
 	}
 
 	// ---- HTTP Handlers ----
+	var migrationState *migrations.MigrationState
+	if cfg.MigrationMode == config.MigrationModeVerifyOnly {
+		if st, serr := migrations.CheckMigrationState(db); serr == nil {
+			migrationState = st
+		}
+	}
 	h := handlers.NewHandlers(db, cfg, storage, authSvc, otaSvc, keyGrantSvc, evidenceSvc, chainRegistry,
+		deploymentManifest, migrationState,
 		opsSvc, auditUnifiedSvc, audStatusSvc, healthMatrixSvc, otaPrecheckSvc, otaInstallTaskSvc,
 		reputationSvc, digitalKeyOpsSvc, v2xOpsSvc,
 		operationsSvc)
@@ -271,6 +350,30 @@ func main() {
 	}
 
 	slog.Info("server stopped")
+}
+
+// secretSourceSummary renders the secret REFERENCE identities (presence +
+// source type) for startup logs — never the values themselves.
+func secretSourceSummary(src map[string]string) map[string]string {
+	out := map[string]string{}
+	for name, source := range src {
+		out[name] = source
+	}
+	return out
+}
+
+// databaseNameFromDSN extracts the database name from a go-sql-driver DSN for
+// identity logging (host/db only — no credentials).
+func databaseNameFromDSN(dsn string) string {
+	idx := strings.LastIndex(dsn, "/")
+	if idx < 0 || idx >= len(dsn)-1 {
+		return "?"
+	}
+	dbPart := dsn[idx+1:]
+	if q := strings.Index(dbPart, "?"); q > 0 {
+		dbPart = dbPart[:q]
+	}
+	return dbPart
 }
 
 // reputationClientAdapter wraps *reputationsvc.Service to satisfy the

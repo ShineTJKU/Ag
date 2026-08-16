@@ -21,6 +21,7 @@ import (
 	"aegisdrive/cloud-api-go/internal/application/v2xopssvc"
 	"aegisdrive/cloud-api-go/internal/config"
 	"aegisdrive/cloud-api-go/internal/infrastructure/besu"
+	"aegisdrive/cloud-api-go/internal/infrastructure/migrations"
 	miniowrap "aegisdrive/cloud-api-go/internal/infrastructure/minio"
 )
 
@@ -34,6 +35,14 @@ type Handlers struct {
 	KeyGrantService     *keygrantsvc.KeyGrantService
 	EvidenceService     *evidencesvc.EvidenceService
 	ChainRegistry       *besu.Registry
+	// DeploymentManifest is the loaded canonical chain/contract manifest
+	// (nil when not configured). /chain/contracts and /runtime/info read it so
+	// the API always serves the frozen canonical contract set.
+	DeploymentManifest *besu.DeploymentManifest
+	// MigrationState is the read-only schema migration snapshot captured at
+	// startup (verify-only). /ready uses it to gate readiness on schema
+	// integrity without performing any write.
+	MigrationState *migrations.MigrationState
 	OpsService          *opssvc.Service             // Entity Panorama aggregation
 	AuditUnifiedService *auditunifiedsvc.Service    // Unified Audit timeline aggregation
 	AudStatusService    *audstatussvc.Service       // AUD acceptance status + release gate
@@ -64,6 +73,8 @@ func NewHandlers(
 	keyGrantSvc *keygrantsvc.KeyGrantService,
 	evidenceSvc *evidencesvc.EvidenceService,
 	chainRegistry *besu.Registry,
+	deploymentManifest *besu.DeploymentManifest,
+	migrationState *migrations.MigrationState,
 	opsSvc *opssvc.Service,
 	auditUnifiedSvc *auditunifiedsvc.Service,
 	audStatusSvc *audstatussvc.Service,
@@ -84,6 +95,8 @@ func NewHandlers(
 		KeyGrantService:     keyGrantSvc,
 		EvidenceService:     evidenceSvc,
 		ChainRegistry:       chainRegistry,
+		DeploymentManifest:  deploymentManifest,
+		MigrationState:      migrationState,
 		OpsService:          opsSvc,
 		AuditUnifiedService: auditUnifiedSvc,
 		AudStatusService:    audStatusSvc,
