@@ -106,3 +106,36 @@
 - **前端**: `apps/console-web/src/config/apiRegistry.ts`
 - **类型**: `ApiRegistryEntry` (id, domain, name, method, path, lifecycle, owner, description, usedByDashboard, safeToCallFromUi, notes)
 - **分组函数**: `getApisByDomain()`, `getApisByLifecycle()`, `getDashboardApis()`
+
+
+---
+
+## 七、Verified Contract Deltas（AEGISDRIVE-API-FULL-CONTRACT-ACCEPTANCE-V1，2026-08-16）
+
+> 本注册表 v1.0（2026-06-27）的接口统计（96/124）已过时：生产 Router 现注册 **176** 条
+> 可达路由（cloud-api-go 161 + gateway-v2 5 + vehicle-ingress 6 + keri-verifier 3 +
+> projection-worker 1）。**执行事实来源 = 生产 Router**（apps/cloud-api-go/internal/http/router.go），
+> 机器可读快照见 `docs/api-contract/API_CONTRACT_SNAPSHOT_V1.json`（CI diff 基线，规则见
+> `docs/api-contract/README.md`）。
+
+验收修复产生的**行为契约变更**（全部经实时验证 + 独立审计重放 881/881 PASS）：
+
+| 接口 | 变更后契约 |
+|---|---|
+| POST /api/v1/ota/campaigns/{id}/start | 无 grant → 403 BLOCKED（reason=NO_GRANT），campaign 保持 READY |
+| POST /api/v1/ota/campaigns/{id}/revoke | 200 status=CANCELLED（规范终态；不再返回 REVOKED） |
+| POST /api/v1/ota/campaigns/{id}/pause | 非法状态转移 → 409 CAMPAIGN_STATE（收敛至 otacampaignsvc.Transition） |
+| POST /api/v1/ota/campaigns/{id}/actions | 未知 campaign → 404；状态机违例 → 409 CAMPAIGN_STATE |
+| POST /api/v1/ota/campaigns | 响应 status=DRAFT（规范枚举） |
+| POST /api/v1/ota/access-grants | 新增可选 scope（OTA_INSTALL|KEY_DECRYPT，默认 OTA_INSTALL） |
+| GET /api/v1/governance/authorizations/{grantId} | 修复（legacy key-grant 分支不再引用不存在列） |
+| POST /api/v1/governance/authorizations/{id}/revoke | 支持 governance_authorization_grants 撤销（→ REVOKED） |
+| POST /api/v1/auth/login | DISABLED 账号 → 403 ACCOUNT_DISABLED |
+| POST /api/v1/auth/logout | 生效：同一 JWT 在 logout 后 → 401（token 现携带 jti） |
+| POST /api/v1/digital-key/ops/requests | 重复 request_id → 409 CONFLICT |
+| POST /api/v1/digital-key/authorizations | 非法 valid_from/valid_until → 400 VALIDATION_ERROR |
+| POST /api/v1/gateways/enroll | 绑定冲突门禁覆盖 BOUND/PENDING（DEC-07 规范状态） |
+| POST /api/v1/evidence/batch-anchor | 非规范（非 64-hex）哈希行被跳过，不再 500 |
+
+完整缺陷登记（F-001..F-049，含 P2 观察）与修复提交见：
+`evidence/current/AEGISDRIVE-API-FULL-CONTRACT-ACCEPTANCE-V1/20260816-024500/final/FINDINGS.md`。

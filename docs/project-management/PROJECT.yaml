@@ -93,3 +93,22 @@ rules:
   - "公共边界变化必须先 CR"
   - "权威源优先级：基线 > CR/ADR > 政策 > 任务包 > 契约 > 测试证据 > README > Agent 报告"
   - "max_remediation_rounds=2，超出暂停并出根因报告"
+
+
+# 验收记录（2026-08-16 追加）— 由 dated 证据驱动，禁止手写
+acceptances:
+  API_CONTRACT_ACCEPTANCE_V1:
+    objective: "AEGISDRIVE-API-FULL-CONTRACT-ACCEPTANCE-V1：全生产接口契约验收"
+    verdict: ACCEPTED
+    verdict_at: "2026-08-16"
+    baseline_commit: "c2b1c981"
+    head_commit: "80e12063"
+    acceptance_evidence: "evidence/current/AEGISDRIVE-API-FULL-CONTRACT-ACCEPTANCE-V1/20260816-024500/"
+    production_routes: 176
+    matrix_rounds: "831/831 PASS x2（round1/round2）"
+    independent_audit: "881/881 PASS（final/audit/AUDIT_REPORT.md）"
+    open_p0: 0
+    open_p1: 0
+    fixes: "F-001..F-049（P0x1+P1x15 全部修复；P2x33 留档）— final/FINDINGS.md"
+    snapshot: "docs/api-contract/API_CONTRACT_SNAPSHOT_V1.json"
+    notes: "gateway-v2 GATEWAY_REAL_EXECUTION=NOT_ACCEPTED（离线构建阻塞，诚实记录）；前端兼容漂移 22 条见 final/FRONTEND_API_COMPAT_REPORT.md"

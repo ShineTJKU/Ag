@@ -139,3 +139,22 @@ Failure injection → 无 false 200 / ACTIVE / ANCHORED PASS
 | Wave-A 合入 | ⏭ P0 |
 | Besu contracts 部署 | ⏭ P0（需真实环境） |
 | Vehicle/OTA/DK/T6/workers/E2E | ⏭ P2-P4 |
+
+---
+
+## P5 — API Full-Contract Acceptance（2026-08-16，Owner 指令）
+
+AEGISDRIVE-API-FULL-CONTRACT-ACCEPTANCE-V1 已完成并 ACCEPTED：
+
+- 176 条生产路由清单 + 契约卡 + 831/831×2 矩阵 + 独立审计重放 881/881 PASS（OPEN P0=0，P1=0）
+- 16 个验收修复提交（F-001..F-049；P0×1 / P1×15 全部修复闭环）：
+  F-001 up115 迁移｜F-003 OTA start BLOCKED｜F-004 revoke→CANCELLED｜F-005 pause 收敛｜
+  F-006 actions 404/409｜F-008/009 governance grant 读/撤｜F-010 JWT jti 撤销（P0）｜
+  F-011 DISABLED 403｜F-012 DK dup 409｜F-013 RFC3339 400｜F-014 grant_id 唯一｜
+  F-015 DRAFT 响应｜F-018 batch-anchor 规范行过滤｜F-039 KEY_DECRYPT scope｜F-048 enroll BOUND 门禁
+- 新增资产：docs/api-contract/API_CONTRACT_SNAPSHOT_V1.json（CI contract diff 基线）、
+  FRONTEND_API_COMPAT_REPORT（22 条前端漂移路径，供 console-web WIP）
+- 诚实记录：gateway-v2 GATEWAY_REAL_EXECUTION=NOT_ACCEPTED（离线构建阻塞）；P2 观察 F-020..F-049 留档
+- 证据：evidence/current/AEGISDRIVE-API-FULL-CONTRACT-ACCEPTANCE-V1/20260816-024500/
+
+RUNTIME 状态更新：AEGISDRIVE_BACKEND_RUNTIME_V1 补充能力 API_CONTRACT_ACCEPTANCE = ACCEPTED。
