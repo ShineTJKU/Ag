@@ -1,0 +1,3 @@
+vehicle_id	evidence_id	payload_ref
+VEH-001	EVD-001	http://127.0.0.1:59329/blob
+
