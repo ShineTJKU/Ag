@@ -1,5 +1,5 @@
 *.exe
 *.test
-runtime/
+runtime/tmp/
 coverage.out
 .env

@@ -24,11 +24,16 @@ LABEL org.opencontainers.image.title="AegisDrive KERI Verifier (Go)" \
       org.opencontainers.image.version="${VERSION}" \
       org.opencontainers.image.created="${BUILD_TIME}"
 # CA certificates for TLS MySQL connections (KERI_GO_DSN).
-RUN apk add --no-cache ca-certificates tzdata wget
+RUN apk add --no-cache ca-certificates tzdata wget sed
 RUN adduser -D -u 10001 verifier
-USER verifier
 COPY bin/keri-verifier /usr/local/bin/keri-verifier
+# Runtime V1 entrypoint: materializes KERI_GO_DSN from the mounted MySQL
+# password secret.
+COPY runtime/entrypoint.sh /usr/local/bin/entrypoint.sh
+RUN chmod +x /usr/local/bin/entrypoint.sh
+USER verifier
 EXPOSE 8600
 HEALTHCHECK --interval=30s --timeout=10s --retries=3 --start-period=20s \
   CMD wget -q -O /dev/null http://127.0.0.1:8600/v1/aids/nonexistent/state || exit 1
-ENTRYPOINT ["/usr/local/bin/keri-verifier"]
+ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
+CMD ["/usr/local/bin/keri-verifier"]

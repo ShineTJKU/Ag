@@ -112,7 +112,8 @@ services:
         GIT_COMMIT: ${AEGIS_BUILD_COMMIT:-unknown}
         VERSION: ${AEGIS_IMAGE_TAG:-v1-dev}
     environment:
-      KERI_GO_DSN: ${KERI_GO_DSN:-aegis_v1:unused@tcp(mysql-v1:3306)/${MYSQL_DATABASE:-aegisdrive_v1}?parseTime=true&multiStatements=true}
+      MYSQL_PASSWORD_FILE: /run/secrets/mysql_password
+      KERI_GO_DSN: ${KERI_GO_DSN:-aegis_v1:__MYSQL_PASSWORD__@mysql-v1:3306/${MYSQL_DATABASE:-aegisdrive_v1}?parseTime=true&multiStatements=true}
       LISTEN_ADDR: "0.0.0.0:8600"
     depends_on:
       mysql-v1:
@@ -285,11 +286,12 @@ services:
     image: aegisdrive-cloud-api-go:${AEGIS_IMAGE_TAG:-v1-dev}
     container_name: aegisdrive-v1-migration-runner
     profiles: ["migration"]
-    entrypoint: ["./migrate"]
+    command: ["./migrate"]
     env_file:
       - ./env/runtime-v1.example.env
     environment:
-      DATABASE_URL: mysql+pymysql://${MYSQL_USER:-aegis_v1}:$$(cat /run/secrets/mysql_password)@tcp(mysql-v1:3306)/${MYSQL_DATABASE:-aegisdrive_v1}
+      DATABASE_URL: mysql+pymysql://${MYSQL_USER:-aegis_v1}:__MYSQL_PASSWORD__@mysql-v1:3306/${MYSQL_DATABASE:-aegisdrive_v1}
+      MYSQL_PASSWORD_FILE: /run/secrets/mysql_password
       MIGRATIONS_MODE: apply
       AEGIS_BOOTSTRAP_ADMIN_PASSWORD_FILE: /run/secrets/bootstrap_admin_password
     secrets:
@@ -316,7 +318,8 @@ services:
       - ./env/runtime-v1.example.env
     environment:
       SERVER_PORT: "8000"
-      DATABASE_URL: mysql+pymysql://${MYSQL_USER:-aegis_v1}:$$(cat /run/secrets/mysql_password)@tcp(mysql-v1:3306)/${MYSQL_DATABASE:-aegisdrive_v1}
+      DATABASE_URL: mysql+pymysql://${MYSQL_USER:-aegis_v1}:__MYSQL_PASSWORD__@mysql-v1:3306/${MYSQL_DATABASE:-aegisdrive_v1}
+      MYSQL_PASSWORD_FILE: /run/secrets/mysql_password
       MIGRATIONS_MODE: verify-only
       CONFIG_PROFILE: runtime-v1-acceptance
       BESU_RPC_URL: http://besu-v1-rpc:8545
@@ -379,12 +382,13 @@ services:
       - ./env/runtime-v1.example.env
     environment:
       WORKER_NAME: evidence-ingest-worker
-      DATABASE_URL: mysql+pymysql://${MYSQL_USER:-aegis_v1}:$$(cat /run/secrets/mysql_password)@tcp(mysql-v1:3306)/${MYSQL_DATABASE:-aegisdrive_v1}
+      MYSQL_PASSWORD_FILE: /run/secrets/mysql_password
+      DATABASE_URL: mysql+pymysql://${MYSQL_USER:-aegis_v1}:__MYSQL_PASSWORD__@mysql-v1:3306/${MYSQL_DATABASE:-aegisdrive_v1}
       REDIS_URL: redis://redis-v1:6379/0
       EVIDENCE_STREAM: vehicle.evidence.raw
       EVIDENCE_GROUP: evidence-ingest-group
       EVIDENCE_DEAD_LETTER_STREAM: vehicle.evidence.dead_letter
-    entrypoint: ["evidence-ingest-worker"]
+    command: ["evidence-ingest-worker"]
     secrets:
       - mysql_password
     depends_on:
@@ -398,9 +402,10 @@ services:
     container_name: aegisdrive-v1-evidence-worker
     environment:
       WORKER_NAME: evidence-worker
-      DATABASE_URL: mysql+pymysql://${MYSQL_USER:-aegis_v1}:$$(cat /run/secrets/mysql_password)@tcp(mysql-v1:3306)/${MYSQL_DATABASE:-aegisdrive_v1}
+      MYSQL_PASSWORD_FILE: /run/secrets/mysql_password
+      DATABASE_URL: mysql+pymysql://${MYSQL_USER:-aegis_v1}:__MYSQL_PASSWORD__@mysql-v1:3306/${MYSQL_DATABASE:-aegisdrive_v1}
       EVIDENCE_WORKER_BATCH_SIZE: "64"
-    entrypoint: ["evidence-worker"]
+    command: ["evidence-worker"]
     depends_on:
       mysql-v1:
         condition: service_healthy
@@ -410,14 +415,15 @@ services:
     container_name: aegisdrive-v1-anchor-worker
     environment:
       WORKER_NAME: anchor-worker
-      DATABASE_URL: mysql+pymysql://${MYSQL_USER:-aegis_v1}:$$(cat /run/secrets/mysql_password)@tcp(mysql-v1:3306)/${MYSQL_DATABASE:-aegisdrive_v1}
+      MYSQL_PASSWORD_FILE: /run/secrets/mysql_password
+      DATABASE_URL: mysql+pymysql://${MYSQL_USER:-aegis_v1}:__MYSQL_PASSWORD__@mysql-v1:3306/${MYSQL_DATABASE:-aegisdrive_v1}
       CHAIN_RPC_URL: http://besu-v1-rpc:8545
       CHAIN_ID: "20261209"
       ANCHOR_SIGNER_PRIVATE_KEY_FILE: /run/secrets/anchor_signer_private_key
       AEGIS_GATEWAY_EVIDENCE_ANCHOR_REGISTRY: ${V1_GATEWAY_EVIDENCE_ANCHOR_REGISTRY:?set after deploy-contracts}
       ANCHOR_WORKER_BATCH_SIZE: "8"
       ANCHOR_RECEIPT_TIMEOUT_MINUTES: "60"
-    entrypoint: ["anchor-worker"]
+    command: ["anchor-worker"]
     secrets:
       - mysql_password
       - anchor_signer_private_key
@@ -433,13 +439,15 @@ services:
     container_name: aegisdrive-v1-settlement-feedback-worker
     environment:
       WORKER_NAME: settlement-feedback-worker
-      DATABASE_URL: mysql+pymysql://${MYSQL_USER:-aegis_v1}:$$(cat /run/secrets/mysql_password)@tcp(mysql-v1:3306)/${MYSQL_DATABASE:-aegisdrive_v1}
+      MYSQL_PASSWORD_FILE: /run/secrets/mysql_password
+      DATABASE_URL: mysql+pymysql://${MYSQL_USER:-aegis_v1}:__MYSQL_PASSWORD__@mysql-v1:3306/${MYSQL_DATABASE:-aegisdrive_v1}
       CHAIN_RPC_URL: http://besu-v1-rpc:8545
       CHAIN_ID: "20261209"
+      AEGIS_GATEWAY_EVIDENCE_ANCHOR_REGISTRY: ${V1_GATEWAY_EVIDENCE_ANCHOR_REGISTRY:?set after deploy-contracts}
       ANCHOR_SIGNER_PRIVATE_KEY_FILE: /run/secrets/anchor_signer_private_key
       OTA_WORKER_BATCH_SIZE: "8"
       OTA_WORKER_POLL_MS: "2500"
-    entrypoint: ["settlement-feedback-worker"]
+    command: ["settlement-feedback-worker"]
     secrets:
       - mysql_password
       - anchor_signer_private_key
@@ -455,7 +463,8 @@ services:
     container_name: aegisdrive-v1-projection-worker
     environment:
       WORKER_NAME: projection-worker
-      DATABASE_URL: mysql+pymysql://${MYSQL_USER:-aegis_v1}:$$(cat /run/secrets/mysql_password)@tcp(mysql-v1:3306)/${MYSQL_DATABASE:-aegisdrive_v1}
+      MYSQL_PASSWORD_FILE: /run/secrets/mysql_password
+      DATABASE_URL: mysql+pymysql://${MYSQL_USER:-aegis_v1}:__MYSQL_PASSWORD__@mysql-v1:3306/${MYSQL_DATABASE:-aegisdrive_v1}
       PROJECTION_SOURCE_MODE: besu
       PROJECTION_CONTRACT: ${V1_GATEWAY_EVIDENCE_ANCHOR_REGISTRY:?set after deploy-contracts}
       PROJECTION_QUERY_ADDR: "0.0.0.0:8201"
@@ -463,7 +472,7 @@ services:
       CHAIN_RPC_URL: http://besu-v1-rpc:8545
       CHAIN_ID: "20261209"
       OTA_WORKER_POLL_MS: "2500"
-    entrypoint: ["projection-worker"]
+    command: ["projection-worker"]
     secrets:
       - mysql_password
     depends_on:
@@ -478,13 +487,14 @@ services:
     container_name: aegisdrive-v1-ota-worker
     environment:
       WORKER_NAME: ota-worker
-      DATABASE_URL: mysql+pymysql://${MYSQL_USER:-aegis_v1}:$$(cat /run/secrets/mysql_password)@tcp(mysql-v1:3306)/${MYSQL_DATABASE:-aegisdrive_v1}
+      MYSQL_PASSWORD_FILE: /run/secrets/mysql_password
+      DATABASE_URL: mysql+pymysql://${MYSQL_USER:-aegis_v1}:__MYSQL_PASSWORD__@mysql-v1:3306/${MYSQL_DATABASE:-aegisdrive_v1}
       REDIS_URL: redis://redis-v1:6379/0
       OTA_WORKER_STREAM: vehicle.ota.result
       OTA_WORKER_GROUP: ota-worker
       OTA_WORKER_STORAGE_MODE: mysql
       WORKER_DEAD_LETTER_STREAM: vehicle.dead_letter
-    entrypoint: ["ota-worker"]
+    command: ["ota-worker"]
     secrets:
       - mysql_password
     depends_on:
@@ -498,12 +508,13 @@ services:
     container_name: aegisdrive-v1-v2x-worker
     environment:
       WORKER_NAME: v2x-worker
-      DATABASE_URL: mysql+pymysql://${MYSQL_USER:-aegis_v1}:$$(cat /run/secrets/mysql_password)@tcp(mysql-v1:3306)/${MYSQL_DATABASE:-aegisdrive_v1}
+      MYSQL_PASSWORD_FILE: /run/secrets/mysql_password
+      DATABASE_URL: mysql+pymysql://${MYSQL_USER:-aegis_v1}:__MYSQL_PASSWORD__@mysql-v1:3306/${MYSQL_DATABASE:-aegisdrive_v1}
       REDIS_URL: redis://redis-v1:6379/0
       V2X_STREAM: vehicle.v2x.decision
       V2X_GROUP: v2x-worker
       V2X_DEAD_LETTER_STREAM: vehicle.v2x.dead_letter
-    entrypoint: ["v2x-worker"]
+    command: ["v2x-worker"]
     secrets:
       - mysql_password
     depends_on:
@@ -517,10 +528,11 @@ services:
     container_name: aegisdrive-v1-digital-key-worker
     environment:
       WORKER_NAME: digital-key-worker
-      DATABASE_URL: mysql+pymysql://${MYSQL_USER:-aegis_v1}:$$(cat /run/secrets/mysql_password)@tcp(mysql-v1:3306)/${MYSQL_DATABASE:-aegisdrive_v1}
+      MYSQL_PASSWORD_FILE: /run/secrets/mysql_password
+      DATABASE_URL: mysql+pymysql://${MYSQL_USER:-aegis_v1}:__MYSQL_PASSWORD__@mysql-v1:3306/${MYSQL_DATABASE:-aegisdrive_v1}
       DIGITAL_KEY_BATCH_SIZE: "32"
       DIGITAL_KEY_SCAN_INTERVAL_SEC: "60"
-    entrypoint: ["digital-key-worker"]
+    command: ["digital-key-worker"]
     secrets:
       - mysql_password
     depends_on:
@@ -532,12 +544,13 @@ services:
     container_name: aegisdrive-v1-telemetry-worker
     environment:
       WORKER_NAME: telemetry-worker
-      DATABASE_URL: mysql+pymysql://${MYSQL_USER:-aegis_v1}:$$(cat /run/secrets/mysql_password)@tcp(mysql-v1:3306)/${MYSQL_DATABASE:-aegisdrive_v1}
+      MYSQL_PASSWORD_FILE: /run/secrets/mysql_password
+      DATABASE_URL: mysql+pymysql://${MYSQL_USER:-aegis_v1}:__MYSQL_PASSWORD__@mysql-v1:3306/${MYSQL_DATABASE:-aegisdrive_v1}
       REDIS_URL: redis://redis-v1:6379/0
       TELEMETRY_STREAM: vehicle.telemetry.raw
       TELEMETRY_GROUP: telemetry-worker
       TELEMETRY_DEAD_LETTER_STREAM: vehicle.telemetry.dead_letter
-    entrypoint: ["telemetry-worker"]
+    command: ["telemetry-worker"]
     secrets:
       - mysql_password
     depends_on:

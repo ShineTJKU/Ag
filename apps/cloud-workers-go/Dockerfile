@@ -54,8 +54,12 @@ LABEL org.opencontainers.image.title="AegisDrive Cloud Workers" \
       org.opencontainers.image.created="${BUILD_TIME}"
 # CA certificates: the previous scratch runtime shipped none, breaking any TLS
 # (MySQL/Redis TLS, HTTPS RPC). alpine provides a working cert store.
-RUN apk add --no-cache ca-certificates tzdata
+RUN apk add --no-cache ca-certificates tzdata sed
 WORKDIR /app
+# Runtime V1 entrypoint: materializes DATABASE_URL from the mounted MySQL
+# password secret (RUNTIME-CONFIG-01 §6/§27).
+COPY runtime/entrypoint.sh /usr/local/bin/entrypoint.sh
+RUN chmod +x /usr/local/bin/entrypoint.sh
 COPY --from=build /out/ota-worker /usr/local/bin/ota-worker
 COPY --from=build /out/evidence-worker /usr/local/bin/evidence-worker
 COPY --from=build /out/anchor-worker /usr/local/bin/anchor-worker
@@ -67,5 +71,6 @@ COPY --from=build /out/command-worker /usr/local/bin/command-worker
 COPY --from=build /out/settlement-feedback-worker /usr/local/bin/settlement-feedback-worker
 COPY --from=build /out/projection-worker /usr/local/bin/projection-worker
 USER 65532:65532
-ENTRYPOINT ["ota-worker"]
+ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
+CMD ["ota-worker"]
 

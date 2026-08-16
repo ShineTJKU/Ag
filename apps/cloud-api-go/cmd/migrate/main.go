@@ -21,6 +21,7 @@ import (
 	"fmt"
 	"log"
 	"os"
+	"strings"
 
 	_ "github.com/go-sql-driver/mysql"
 
@@ -41,6 +42,17 @@ func main() {
 	defer db.Close()
 	if err := db.Ping(); err != nil {
 		log.Fatalf("migrate: ping mysql: %v", err)
+	}
+
+	// Materialize the bootstrap admin password from the mounted secret file
+	// (AEGIS_BOOTSTRAP_ADMIN_PASSWORD_FILE, docker-secret pattern) into the env
+	// variable the migration chain expects (up22 / EnsureBootstrapAdmin).
+	if f := os.Getenv("AEGIS_BOOTSTRAP_ADMIN_PASSWORD_FILE"); f != "" {
+		if b, err := os.ReadFile(f); err == nil {
+			if pw := strings.TrimSpace(string(b)); pw != "" {
+				os.Setenv("AEGIS_BOOTSTRAP_ADMIN_PASSWORD", pw)
+			}
+		}
 	}
 
 	log.Printf("migrate job identity: git_commit=%s version=%s build_time=%s profile=%s",

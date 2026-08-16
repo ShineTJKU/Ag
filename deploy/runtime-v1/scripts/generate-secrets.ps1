@@ -5,7 +5,7 @@
 param([switch]$Force)
 
 $ErrorActionPreference = 'Stop'
-$dir = Join-Path $PSScriptRoot '..' 'secrets'
+$dir = Join-Path (Join-Path $PSScriptRoot '..') 'secrets'
 New-Item -ItemType Directory -Force -Path $dir | Out-Null
 
 function New-SecretFile {
@@ -13,7 +13,7 @@ function New-SecretFile {
   $path = Join-Path $dir $name
   if ((Test-Path $path) -and -not $Force) { Write-Host ("keep " + $name + " (exists)"); return }
   $bytes = New-Object byte[] $len
-  [System.Security.Cryptography.RandomNumberGenerator]::Fill($bytes)
+  $rng = New-Object System.Security.Cryptography.RNGCryptoServiceProvider; $rng.GetBytes($bytes)
   $hex = [System.BitConverter]::ToString($bytes).Replace('-','').ToLower()
   Set-Content -Path $path -Value $hex -NoNewline -Encoding ASCII
   Write-Host ("generated " + $name)
@@ -34,7 +34,7 @@ New-SecretFile -name 'bootstrap_admin_password' -len 24
 $signer = Join-Path $dir 'anchor_signer_private_key'
 if (-not (Test-Path $signer) -or $Force) {
   $bytes = New-Object byte[] 32
-  [System.Security.Cryptography.RandomNumberGenerator]::Fill($bytes)
+  $rng = New-Object System.Security.Cryptography.RNGCryptoServiceProvider; $rng.GetBytes($bytes)
   $hex = [System.BitConverter]::ToString($bytes).Replace('-','').ToLower()
   Set-Content -Path $signer -Value $hex -NoNewline -Encoding ASCII
   Write-Host 'generated anchor_signer_private_key'

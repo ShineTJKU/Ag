@@ -36,14 +36,19 @@ LABEL org.opencontainers.image.title="AegisDrive Go Cloud API" \
       org.opencontainers.image.revision="${GIT_COMMIT}" \
       org.opencontainers.image.version="${VERSION}" \
       org.opencontainers.image.created="${BUILD_TIME}"
-RUN apk add --no-cache ca-certificates tzdata curl
+RUN apk add --no-cache ca-certificates tzdata curl sed
 WORKDIR /app
 COPY --from=builder /app/cloud-api .
 COPY --from=builder /app/migrate .
+# Runtime V1 entrypoint: materializes DATABASE_URL from the mounted MySQL
+# password secret (RUNTIME-CONFIG-01 §6/§27).
+COPY runtime/entrypoint.sh /app/entrypoint.sh
+RUN chmod +x /app/entrypoint.sh
 # Non-root runtime user (image identity audit finding).
 RUN adduser -D -u 10001 aegis && chown -R aegis:aegis /app
 USER aegis
 EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=10s --retries=3 --start-period=15s \
   CMD curl -f http://127.0.0.1:8000/health || exit 1
-ENTRYPOINT ["./cloud-api"]
+ENTRYPOINT ["/app/entrypoint.sh"]
+CMD ["./cloud-api"]
