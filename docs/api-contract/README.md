@@ -5,6 +5,16 @@
 - 快照在全部验收修复（F-001..F-048）落地后**重建**（snapshot_digest=003be3d7...）；每路由含 schema_fingerprint（方法/路径/权限/参数/成功字段/错误码的 SHA-256 前 16 位），错误码/枚举从契约卡与实测聚合
 - 基线提交：`c2b1c981`（Runtime V1）｜验收 HEAD：`80e12063` + 验收修复提交
 
+## 部署同步（发布门禁提醒，2026-08-16）
+
+验收修复（F-001..F-048）已提交到 `feature/backend-runtime-convergence-v1` HEAD，但**未构建/发布任何应用容器镜像**（验收为原生构建运行；应用镜像不存在，基础设施容器不涉及）。
+
+发布时必须以 HEAD 源码重建应用镜像：
+
+- cloud-api / workers / ingress：`docker compose -f infra/docker/docker-compose.qbft-final.yml up -d --build`（或等价构建命令）
+- cloud-api-go/Dockerfile 注意：构建上下文需 `--build-context packages=packages`（go.mod replace aegisdrive/canonical 等指向 ../../packages）
+- 重建后镜像应包含全部修复提交（F-001..F-048），并以 `docs/api-contract/API_CONTRACT_SNAPSHOT_V1.json` 校验运行期契约
+
 ## 规则（Contract Drift CI 门禁）
 
 以下变化**必须**显式更新本快照（禁止 silent API drift）：
