@@ -25,6 +25,7 @@ gate evidence, runtime validation, frontend/backend closure, and packaging.
 | Capacity stress test | NOT_DONE | High-concurrency code may be ready, but 100 / 500 / 1000 gateway capacity runs are not recorded as PASS. |
 | Command worker | PLANNED | AUD-09, AUD-10, AUD-11 remain PLANNED and must not be reported as PASS/CLOSED. |
 | Capability acceptance | 0 / 27 ACCEPTED | All 27 capability slices are only CLAIMED_IMPLEMENTED; none are VALIDATED or ACCEPTED with dated independent evidence (see `capabilities.yaml`). |
+| Container image release readiness | BLOCKED | SOURCE FIX PASS / LINUX TARGET BUILD PASS / CONTAINER BUILDER STAGE PASS / CONTAINER RUNTIME IMAGE BUILD BLOCKED（alpine 软件源不可达，环境因素）/ DEPLOYMENT IMAGE ACCEPTANCE BLOCKED / PRODUCTION RELEASE READINESS NOT YET ACCEPTED。任务：`tasks/active/API-ACCEPTANCE-CONTAINER-REBUILD.md`（联网重建 + 真实运行 + /health + contract diff + image ID 校验后方可 CLOSED）。 |
 | **API contract acceptance** | **ACCEPTED** | **AEGISDRIVE-API-FULL-CONTRACT-ACCEPTANCE-V1 PASS 2026-08-16: 176 production routes, contract cards, matrix 831/831 x2, independent audit 881/881, OPEN P0=0 P1=0. Evidence: `evidence/current/AEGISDRIVE-API-FULL-CONTRACT-ACCEPTANCE-V1/20260816-024500/`. Snapshot: `docs/api-contract/API_CONTRACT_SNAPSHOT_V1.json`.** |
 | Documentation | PARTIAL | Many reports exist, but project-control docs were missing before this folder. |
 | Gateway V2 proposal | GOVERNANCE_AUTHORIZED | CR-004 authorized at `c9b2793`; TASK-013 is AUTHORIZED from base `e5b3fff`; implementation remains NOT_STARTED. |

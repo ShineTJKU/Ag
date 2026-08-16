@@ -16,6 +16,21 @@
 - 重建后镜像应包含全部修复提交（F-001..F-048），并以 `docs/api-contract/API_CONTRACT_SNAPSHOT_V1.json` 校验运行期契约
 - 已验证（2026-08-16，离线环境）：linux 交叉编译 PASS；docker build builder 阶段（修复代码编译）PASS；runtime 阶段 `apk add` 因 dl-cdn.alpinelinux.org 不可达 BLOCKED（纯环境因素）→ 镜像重建任务已登记：`tasks/active/API-ACCEPTANCE-CONTAINER-REBUILD.md`
 
+## 发布状态链（Owner 收口 2026-08-16）
+
+```text
+SOURCE FIX                    = PASS
+LINUX TARGET BUILD            = PASS
+CONTAINER BUILDER STAGE       = PASS
+CONTAINER RUNTIME IMAGE BUILD = BLOCKED（alpine 软件源不可达，环境因素）
+DEPLOYMENT IMAGE ACCEPTANCE   = BLOCKED（依赖 API-ACCEPTANCE-CONTAINER-REBUILD）
+PRODUCTION RELEASE READINESS  = NOT YET ACCEPTED
+```
+
+builder PASS ≠ 发布镜像 PASS；最终镜像必须重建、真实启动、/health 通过、contract 与快照严格 diff，且
+运行容器 `.Image` 与新建镜像 ID 一致（防旧容器/旧 tag/旧 binary）。验收闭环见
+`tasks/active/API-ACCEPTANCE-CONTAINER-REBUILD.md`。
+
 ## 规则（Contract Drift CI 门禁）
 
 以下变化**必须**显式更新本快照（禁止 silent API drift）：
