@@ -26,6 +26,7 @@ import (
 	"aegisdrive/trusted-gateway-v3/internal/config"
 	"aegisdrive/trusted-gateway-v3/internal/console"
 	"aegisdrive/trusted-gateway-v3/internal/gate"
+	"aegisdrive/trusted-gateway-v3/internal/mqttc"
 	"aegisdrive/trusted-gateway-v3/internal/truth"
 	"aegisdrive/trusted-gateway-v3/internal/vehicle"
 )
@@ -42,12 +43,13 @@ func main() {
 	}
 
 	var srv *console.Server
+	var httpProviders *gate.Providers
 	if cfg.DemoTruth {
 		state := truth.NewDemoState()
 		srv = console.NewDemoServer(state, executor, cfg.GatewayID, cfg.VehicleID)
 		log.Printf("trusted-gateway: DEMO TRUTH mode (source=simulated) — decisions are NOT cloud-verified")
 	} else {
-		httpProviders := &gate.Providers{
+		httpProviders = &gate.Providers{
 			Keri:       &truth.KeriHTTPProvider{BaseURL: cfg.KeriVerifierURL},
 			Governance: &truth.GovernanceHTTPProvider{BaseURL: cfg.ChainGovernanceURL},
 			Binding:    &truth.CloudBindingTrustPolicyProvider{BaseURL: cfg.CloudAPIBaseURL},
@@ -60,6 +62,45 @@ func main() {
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
+
+	// M8: MQTT vehicle channel (parallel to the HTTP decide API). When the
+	// broker URL is configured, the gateway serves commands/OTA over MQTT.
+	var mqttChan *mqttc.Channel
+	if cfg.MQTTBrokerURL != "" {
+		clientID := cfg.MQTTClientID
+		if clientID == "" {
+			clientID = "gateway-" + cfg.GatewayID
+		}
+		var chain *gate.Chain
+		var source string
+		if cfg.DemoTruth {
+			chain = gate.New(gate.Providers{
+				Keri:       truth.NewDemoProvider(srv.DemoState),
+				Governance: truth.NewDemoProvider(srv.DemoState),
+				Binding:    truth.NewDemoProvider(srv.DemoState),
+				Trust:      truth.NewDemoProvider(srv.DemoState),
+				Policy:     truth.NewDemoProvider(srv.DemoState),
+			}, "simulated")
+			source = "simulated"
+		} else {
+			chain = gate.New(*httpProviders, "cloud")
+			source = "cloud"
+		}
+		mqttChan = mqttc.New(mqttc.Config{
+			BrokerURL:       cfg.MQTTBrokerURL,
+			CAFile:          cfg.MQTTCAFile,
+			CertFile:        cfg.MQTTCertFile,
+			KeyFile:         cfg.MQTTKeyFile,
+			ClientID:        clientID,
+			GatewayID:       cfg.GatewayID,
+			VehicleID:       cfg.VehicleID,
+			SignerPublicKey: cfg.MQTTSignerPub,
+		}, chain, executor, source, log.Default())
+		if err := mqttChan.Connect(ctx); err != nil {
+			log.Fatalf("trusted-gateway: mqtt connect: %v", err)
+		}
+		log.Printf("trusted-gateway v3 MQTT channel on %s (vehicle=%s)", cfg.MQTTBrokerURL, cfg.VehicleID)
+	}
 
 	server := &http.Server{Addr: cfg.ListenAddr, Handler: srv.Handler()}
 	go func() {
