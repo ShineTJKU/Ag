@@ -6,11 +6,11 @@
 |------|-----|
 | decision_status | RATIFIED（CR-16 AUTHORIZED 2026-08-16；用户拍板 M8 = 完整闭环 + 网关嵌入 OVB） |
 | implementation_status | COMPLETED |
-| validation_status | VALIDATED（2026-08-16：OVB package validate VALID；v3 网关 OVB_ECU_READY + 演示平台 200；AegisDrive 侧 build/vet/回归绿） |
+| validation_status | VALIDATED（2026-08-16：OVB package validate VALID；v3 网关 OVB_ECU_READY + 演示平台 200；AegisDrive 侧 build/vet/回归绿；2026-08-16 补充：AegisDrive 全闭环 24/24 PASS + OVB 骨架 E2E PASS + 云/车端独立密钥交叉配对验证 PASS） |
 | integration_status | COMMITTED |
 | acceptance_status | NOT_REVIEWED（待独立审计） |
 | final_status | COMMITTED |
-| commit | AegisDrive: 9c8fa87a+36c3c44f+5a86ede5；OVB: 433cc5f |
+| commit | AegisDrive: 9c8fa87a+36c3c44f+5a86ede5+6f1a2818+429a99fb+0fddb4cd；OVB: 433cc5f+c8e33f9+76f156a+f0346e2+05fe9bd+3cf294f |
 | cr | CR-16 |
 | 能力切片 | vehicle-cloud-messaging（新建） |
 | base_commit | f077ebd4（M7 分支末） |
@@ -62,7 +62,10 @@ Web Console → HTTPS POST /ota/campaigns（或 /commands）→ Cloud 业务对�
 5. **配置注入**：publisher/ingress 通过 env（broker URL、证书路径、MySQL DSN）
    装配，不硬编码。
 
-### B. 车侧（trusted-gateway-v3）
+### B. 车侧网关（2026-08-16 用户裁决：**网关正式归属 OVB**——正式实现在
+`apps/aegis-gateway-v3`（OVB 仓库，作为 `native_process` ECU 节点承载，
+含决策链/控制台/wire 协议，E2E PASS）；AegisDrive `apps/trusted-gateway-v3`
+为同源历史原型（M8 演示与云侧闭环仍引用其语义，不再作为网关正式代码库））
 6. **MQTT 车辆通道** `apps/trusted-gateway-v3/internal/mqttc`（新建，Go paho）：
    TLS（CA+车端证书，client_id=gateway-{id}）连接 broker；订阅云→车
    （commands/request、ota/notify、credentials/revoke、digital-key/notify）；
