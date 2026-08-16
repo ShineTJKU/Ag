@@ -22,14 +22,13 @@
 SOURCE FIX                    = PASS
 LINUX TARGET BUILD            = PASS
 CONTAINER BUILDER STAGE       = PASS
-CONTAINER RUNTIME IMAGE BUILD = BLOCKED（alpine 软件源不可达，环境因素）
-DEPLOYMENT IMAGE ACCEPTANCE   = BLOCKED（依赖 API-ACCEPTANCE-CONTAINER-REBUILD）
+CONTAINER RUNTIME IMAGE BUILD = PASS（runtime-v1 栈构建 v1-501fde37，含全部修复；容器 .Image 与镜像 ID 一致）
+DEPLOYMENT IMAGE ACCEPTANCE   = IN_PROGRESS（cloud-api 容器行为验证 PASS：F-001/010/011/015/004；keri/projection 健康 + contract diff 待办）
 PRODUCTION RELEASE READINESS  = NOT YET ACCEPTED
 ```
 
-builder PASS ≠ 发布镜像 PASS；最终镜像必须重建、真实启动、/health 通过、contract 与快照严格 diff，且
-运行容器 `.Image` 与新建镜像 ID 一致（防旧容器/旧 tag/旧 binary）。验收闭环见
-`tasks/active/API-ACCEPTANCE-CONTAINER-REBUILD.md`。
+builder PASS ≠ 发布镜像 PASS。2026-08-16：镜像已重建（v1-501fde37，含修复）并真实运行，cloud-api 容器行为验证 + 镜像身份校验通过；
+剩余 keri/projection 健康、contract 与快照严格 diff、证据归档见 `tasks/active/API-ACCEPTANCE-CONTAINER-REBUILD.md`。
 
 ## 规则（Contract Drift CI 门禁）
 

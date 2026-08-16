@@ -1,6 +1,6 @@
 # TASK — API-ACCEPTANCE-CONTAINER-REBUILD — 容器镜像重建与发布验收（Owner 收口）
 
-STATUS          = ACTIVE（发布同步节点；Owner 2026-08-16 收口确认）
+STATUS          = IN_PROGRESS（2026-08-16 更新：runtime-v1 栈镜像已构建并运行，cloud-api 容器行为级验证 PASS；剩余 keri/projection 健康 + contract diff 归档）
 BASE_COMMIT     = ca46be65 及之后（验收 HEAD 含 F-001..F-048 全部修复）
 GENERATED       = 2026-08-16
 MAX_REMEDIATION = 2
@@ -11,12 +11,12 @@ MAX_REMEDIATION = 2
 SOURCE FIX                        = PASS          （F-001..F-048，独立审计 881/881）
 LINUX TARGET BUILD                = PASS          （CGO_ENABLED=0 GOOS=linux go build，exit 0）
 CONTAINER BUILDER STAGE           = PASS          （docker build builder 阶段编译修复源码成功）
-CONTAINER RUNTIME IMAGE BUILD     = BLOCKED       （reason = external package repository unreachable: dl-cdn.alpinelinux.org）
-DEPLOYMENT IMAGE ACCEPTANCE       = BLOCKED       （dependency = 本任务）
+CONTAINER RUNTIME IMAGE BUILD     = PASS          （runtime-v1 栈构建 aegisdrive-cloud-api-go:v1-501fde37，提交 501fde37 含全部修复；容器 .Image=6fac238e.. 与镜像 ID 一致）
+DEPLOYMENT IMAGE ACCEPTANCE       = IN_PROGRESS   （cloud-api 容器行为验证 PASS：F-001/010/011/015/004；剩余 keri/projection 健康 + contract diff + 证据归档）
 PRODUCTION RELEASE READINESS      = NOT YET ACCEPTED
 ```
 
-> 约束：当前能证明的是"修复代码具备进入镜像的能力"；**尚未证明**最终镜像已重建、真实启动并包含该修复。
+> 2026-08-16 更新：最终镜像**已构建并真实运行**（runtime-v1 栈，v1-501fde37），且运行容器行为级验证 F-001/010/011/015/004 全部 PASS；镜像身份校验（容器 .Image == 镜像 ID）通过。剩余事项见下方清单。
 > 禁止：为让本机 PASS 修改 Dockerfile、移除 apk add、换临时基础镜像、伪造镜像验证。
 > 禁止：因 builder PASS 而把 DEPLOYMENT IMAGE ACCEPTANCE 写作 PASS。
 
@@ -64,7 +64,18 @@ docker inspect <container> --format '{{.Image}}'
 ```
 运行容器的 `.Image` 必须等于第 3 步刚构建的 image ID；同时确认 `docker ps` 中无旧容器名残留。
 
-### 8. FINAL EVIDENCE
+### 8. FINAL EVIDENCE（2026-08-16 已部分完成）
+
+已核验（记录于 2026-08-16）：
+- 镜像 = aegisdrive-cloud-api-go:v1-501fde37（sha256:6fac238edf737194f0f810eca12513a30871574a755ecd818870ea947ff6f92e），构建提交 501fde37 含全部 F-001..F-048（git 祖先链 10/10）
+- 运行容器 aegisdrive-v1-cloud-api .Image = 6fac238e.. == 镜像 ID（无旧容器/旧 tag）
+- 容器行为级：F-001 create user 200 / F-010 logout→401 / F-011 DISABLED→403 / F-015 campaign DRAFT / F-004 revoke DRAFT→409（原 500）全部 PASS；/health healthy
+
+剩余待办：
+- aegisdrive-v1-keri-verifier（unhealthy）、aegisdrive-v1-projection-worker（Exited 1）——栈内组件健康
+- 运行中容器契约 vs API_CONTRACT_SNAPSHOT_V1.json 的正式 diff + 证据归档
+- workers / ingress / console-web 容器运行核验（同镜像构建源）
+
 build log / image metadata / container metadata / health response / contract diff / 运行期抽样语义结果，
 归档到 `evidence/current/AEGISDRIVE-API-FULL-CONTRACT-ACCEPTANCE-V1/`（或发布记录），并更新本任务为 CLOSED。
 
