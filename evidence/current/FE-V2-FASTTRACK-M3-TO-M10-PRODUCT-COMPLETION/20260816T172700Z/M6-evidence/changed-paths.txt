@@ -1,0 +1,9 @@
+apps/console-web-v2/src/pages/EvidencePage.vue
+apps/console-web-v2/src/api/evidence.spec.ts
+apps/console-web-v2/src/api/evidence.ts
+apps/console-web-v2/src/composables/useEvidenceViewModel.ts
+apps/console-web-v2/src/dev/evidence-fixtures.ts
+apps/console-web-v2/src/services/evidence.ts
+apps/console-web-v2/src/view-models/evidence.spec.ts
+apps/console-web-v2/src/view-models/evidence.ts
+docs/frontend-v2/EVIDENCE_DATA_BINDING_MATRIX_V2.md
