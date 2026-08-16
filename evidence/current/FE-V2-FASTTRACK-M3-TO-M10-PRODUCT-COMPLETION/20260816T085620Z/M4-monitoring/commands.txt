@@ -1,0 +1,6 @@
+npm run typecheck = PASS
+npm run test = PASS (17 test files, 48 tests)
+npm run lint = PASS
+npm run build = PASS (Vite production build; chunk-size advisory only)
+Browser real target = /monitoring
+Browser QA target = /monitoring?fixture=1

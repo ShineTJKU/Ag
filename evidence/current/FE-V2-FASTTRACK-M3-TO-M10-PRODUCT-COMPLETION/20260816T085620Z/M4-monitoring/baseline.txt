@@ -1,0 +1,5 @@
+TASK: FE-V2-FASTTRACK-M3-TO-M10-PRODUCT-COMPLETION / M4 Monitoring
+BASE FOR M4 IMPLEMENTATION: 1141e6a452d682cf00e23712068e6b5bd339fbce
+FROZEN PRODUCT BASELINE: 57b7f05a039fb6e4b87baaffb1b31c3f8f3c1cfa
+BRANCH: feature/console-v2-productization
+M3 REGRESSION: Tasks / Operation360 remains on the preceding commit and was not redesigned.
