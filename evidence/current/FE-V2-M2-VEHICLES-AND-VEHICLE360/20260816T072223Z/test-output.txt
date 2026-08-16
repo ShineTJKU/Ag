@@ -22,4 +22,3 @@
       Tests  38 passed (38)
    Start at  15:30:45
    Duration  19.28s (transform 2.29s, setup 385ms, collect 87.35s, tests 794ms, environment 9.69s, prepare 2.23s)
-
