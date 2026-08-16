@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AegisDrive Trusted Vehicle Gateway — 车内决策演示</title>
+<style>
+  :root {
+    --bg: #0d1117; --panel: #161b22; --line: #30363d;
+    --green: #3fb950; --red: #f85149; --amber: #d29922; --blue: #58a6ff;
+    --text: #e6edf3; --muted: #9aa4b2;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { font-size: 17px; }
+  body { background: var(--bg); color: var(--text);
+    font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+    line-height: 1.55; }
+  header { padding: 18px 28px; border-bottom: 1px solid var(--line);
+    display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+  header h1 { font-size: 22px; font-weight: 700; letter-spacing: .01em; }
+  .tag { font-size: 12.5px; padding: 4px 12px; border-radius: 12px;
+    border: 1px solid var(--line); color: var(--muted); }
+  .tag.live { color: var(--green); border-color: var(--green); font-weight: 600; }
+  main { display: grid; grid-template-columns: 400px 1fr; gap: 0;
+    min-height: calc(100vh - 66px); }
+  .panel { padding: 24px 26px; border-right: 1px solid var(--line); overflow-y: auto; }
+  .panel h2 { font-size: 15px; color: var(--muted); text-transform: uppercase;
+    letter-spacing: .1em; margin: 20px 0 10px; font-weight: 600; }
+  .panel h2:first-child { margin-top: 0; }
+  button.scn { display: block; width: 100%; text-align: left; padding: 13px 15px;
+    margin: 8px 0; background: var(--panel); border: 1px solid var(--line);
+    border-radius: 10px; color: var(--text); cursor: pointer;
+    font-size: 15.5px; line-height: 1.5; }
+  button.scn:hover { border-color: var(--blue); }
+  button.scn small { display: block; color: var(--muted); font-size: 12.5px; margin-top: 2px; }
+  .field { margin: 10px 0; }
+  .field label { display: block; font-size: 13.5px; color: var(--muted); margin-bottom: 5px; }
+  .field select, .field input { width: 100%; padding: 9px 11px; background: var(--bg);
+    border: 1px solid var(--line); border-radius: 8px; color: var(--text); font-size: 15px; }
+  .runbar { margin-top: 20px; }
+  button.run { width: 100%; padding: 15px; font-size: 17px; font-weight: 700; color: #fff;
+    background: #1f6feb; border: none; border-radius: 10px; cursor: pointer; }
+  button.run:disabled { background: #21262d; color: var(--muted); cursor: not-allowed; }
+  .stage { padding: 26px 32px; overflow-y: auto; }
+  .chain { display: flex; flex-direction: column; gap: 0; max-width: 1040px; }
+  .gate { display: flex; flex-wrap: wrap; align-items: center; gap: 16px;
+    padding: 16px 20px; border-left: 4px solid var(--line); background: var(--panel);
+    margin: 0 0 12px 0; border-radius: 0 10px 10px 0;
+    opacity: .4; transition: opacity .3s, border-color .3s; }
+  .gate.active { opacity: 1; }
+  .gate.pass { border-left-color: var(--green); }
+  .gate.fail { border-left-color: var(--red); }
+  .gate.block { border-left-color: var(--amber); }
+  .gate .idx { font-size: 13px; color: var(--muted); width: 22px; }
+  .gate .name { font-weight: 700; font-size: 17px; width: 150px; }
+  .gate .status { font-size: 14px; width: 110px; text-align: center;
+    padding: 4px 0; border-radius: 12px; font-weight: 800; letter-spacing: .06em; }
+  .status.pass { color: var(--green); }
+  .status.fail { color: var(--red); }
+  .status.block { color: var(--amber); }
+  .status.wait { color: var(--muted); }
+  .gate .detail { flex: 1; min-width: 260px; font-size: 14px; color: var(--muted);
+    word-break: break-all; }
+  .gate .steps { width: 100%; margin-top: 12px; padding-top: 12px;
+    border-top: 1px dashed var(--line); }
+  .step { display: flex; align-items: baseline; gap: 12px; font-size: 14.5px;
+    padding: 4px 0; }
+  .step .mark { width: 20px; font-weight: 800; font-size: 15px; }
+  .step.pass .mark { color: var(--green); }
+  .step.fail .mark { color: var(--red); }
+  .step.block .mark { color: var(--amber); }
+  .step .sname { width: 250px; color: var(--text); flex-shrink: 0; font-weight: 500; }
+  .step .sdetail { color: var(--muted); }
+  .step.fail .sdetail { color: var(--red); font-weight: 500; }
+  .step .ev { color: var(--blue); font-family: Consolas, "Cascadia Mono", monospace;
+    font-size: 13px; word-break: break-all; }
+  .opts { cursor: pointer; color: var(--muted); font-size: 14px; margin: 10px 0; }
+  .verdict { margin-top: 24px; padding: 26px 30px; border-radius: 12px;
+    border: 1px solid var(--line); background: var(--panel); max-width: 1040px; }
+  .verdict .big { font-size: 40px; font-weight: 800; letter-spacing: .06em; }
+  .verdict .big.allow { color: var(--green); }
+  .verdict .big.deny { color: var(--red); }
+  .verdict .big.block { color: var(--amber); }
+  .verdict .reason { font-size: 17px; margin-top: 6px; color: var(--text); }
+  .verdict .meta { color: var(--muted); font-size: 13.5px; margin-top: 12px; }
+  .vehicle { margin-top: 18px; padding: 20px 22px; border-radius: 12px;
+    border: 1px dashed var(--line); background: rgba(22,27,34,.6); max-width: 1040px; }
+  .vehicle h3 { font-size: 15px; color: var(--muted); margin-bottom: 10px; }
+  .vehicle pre { font-size: 14px; color: var(--text); white-space: pre-wrap; word-break: break-all; }
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+    background: #21262d; border: 1px solid var(--line); padding: 14px 22px;
+    border-radius: 10px; font-size: 15px; display: none; z-index: 9; }
+  .reqbox { margin-top: 22px; max-width: 1040px; }
+  .reqbox summary { cursor: pointer; color: var(--muted); font-size: 14px; }
+  .reqbox pre { font-size: 13px; color: var(--muted); white-space: pre-wrap;
+    background: var(--panel); padding: 16px; border-radius: 10px;
+    margin-top: 8px; word-break: break-all; }
+  @media (max-width: 1100px) {
+    main { grid-template-columns: 340px 1fr; }
+    html { font-size: 15px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>🛡 AegisDrive Trusted Vehicle Gateway</h1>
+  <span class="tag">KERI + 链上治理双状态确认</span>
+  <span class="tag" id="backend-tag">backend: …</span>
+  <span class="tag" id="source-tag">source: …</span>
+  <span class="tag live">● LIVE</span>
+</header>
+<main>
+  <div class="panel">
+    <h2>演示场景</h2>
+    <div id="scenarios"></div>
+    <h2>自定义请求参数</h2>
+    <div class="field"><label>Gateway ID</label><input id="f-gw" value="gw-02"></div>
+    <div class="field"><label>Vehicle ID</label><input id="f-veh" value="vehicle-01"></div>
+    <div class="field"><label>Actor ID</label><input id="f-actor" value="aid-controller-1"></div>
+    <div class="field"><label>业务域</label>
+      <select id="f-domain">
+        <option value="OTA">OTA</option>
+        <option value="DIGITAL_KEY">Digital Key</option>
+        <option value="V2X">V2X</option>
+      </select>
+    </div>
+    <div class="field"><label>操作</label><input id="f-action" value="install"></div>
+    <div class="field"><label>资源</label><input id="f-resource" value="release-1"></div>
+    <details>
+      <summary class="opts">自定义状态覆盖（demo 模式，可选）</summary>
+      <div class="field"><label>KERI 状态</label>
+        <select id="f-keri"><option value="">(默认)</option><option>ACTIVE</option><option>REVOKED</option><option>ROTATING</option><option>FORKED</option></select>
+      </div>
+      <div class="field"><label>链治理状态</label>
+        <select id="f-chain"><option value="">(默认)</option><option>ACTIVE</option><option>SUSPENDED</option><option>PENDING_GOVERNANCE</option><option>FORKED</option></select>
+      </div>
+      <div class="field"><label>Trust 分数</label><input id="f-trust" type="number" value="" placeholder="默认 92"></div>
+      <div class="field"><label>期望绑定 Gateway（留空=默认 gw-01）</label><input id="f-bindgw" value="" placeholder="gw-01"></div>
+      <div class="field"><label>KEL 头 SAID</label>
+        <select id="f-kerisaid"><option value="">(默认)</option><option value="none">缺失（无法与链比对）</option></select>
+      </div>
+      <div class="field"><label>链上最终性回执</label>
+        <select id="f-receipt"><option value="">(默认 SUCCESS)</option><option value="FAILED">FAILED</option><option value="PENDING">PENDING</option></select>
+      </div>
+    </details>
+    <div class="runbar"><button class="run" id="run-btn">▶ 发起真实请求</button></div>
+  </div>
+  <div class="stage">
+    <div class="chain" id="chain"></div>
+    <div class="verdict" id="verdict" style="display:none">
+      <div class="big"></div>
+      <div class="reason"></div>
+      <div class="meta"></div>
+    </div>
+    <div class="vehicle" id="vehicle" style="display:none">
+      <h3>车辆执行结果</h3>
+      <pre></pre>
+    </div>
+    <details class="reqbox" id="reqbox"><summary>请求详情</summary><pre id="reqjson"></pre></details>
+  </div>
+</main>
+<div class="toast" id="toast"></div>
+<script src="/static/app.js"></script>
+</body>
+</html>
