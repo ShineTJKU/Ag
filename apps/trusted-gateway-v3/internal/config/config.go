@@ -49,6 +49,19 @@ type Config struct {
 	// true, decisions carry source=simulated and are never presented as
 	// cloud-verified. Default false (fail closed).
 	DemoTruth bool
+
+	// MQTT vehicle channel (M8). When MQTTBrokerURL is set, the gateway
+	// connects to the broker as the vehicle identity and serves commands/OTA
+	// over MQTT in addition to the HTTP decide API.
+	MQTTBrokerURL string
+	MQTTCAFile    string
+	MQTTCertFile  string
+	MQTTKeyFile   string
+	MQTTClientID  string
+	MQTTSignerPub string
+	// MQTTSignerKey is the path to the hex Ed25519 SEED used to sign
+	// vehicle→cloud result envelopes (demo; empty = unsigned outbound).
+	MQTTSignerKey string
 }
 
 func Load(getenv func(string) string) (Config, error) {
@@ -66,6 +79,14 @@ func Load(getenv func(string) string) (Config, error) {
 		VehicleBackend:     firstNonEmpty(getenv("AEGIS_VEHICLE_BACKEND"), "simulator"),
 		OVBBridgeURL:       strings.TrimRight(getenv("AEGIS_OVB_BRIDGE_URL"), "/"),
 		DemoTruth:          getenv("AEGIS_DEMO_TRUTH") == "1" || getenv("AEGIS_DEMO_TRUTH") == "true",
+
+		MQTTBrokerURL: getenv("AEGIS_MQTT_BROKER_URL"),
+		MQTTCAFile:    getenv("AEGIS_MQTT_CA_FILE"),
+		MQTTCertFile:  getenv("AEGIS_MQTT_CERT_FILE"),
+		MQTTKeyFile:   getenv("AEGIS_MQTT_KEY_FILE"),
+		MQTTClientID:  getenv("AEGIS_MQTT_CLIENT_ID"),
+		MQTTSignerPub: getenv("AEGIS_MQTT_SIGNER_PUB"),
+	MQTTSignerKey: getenv("AEGIS_MQTT_SIGNER_KEY"),
 	}
 	if err := cfg.Validate(); err != nil {
 		return Config{}, err

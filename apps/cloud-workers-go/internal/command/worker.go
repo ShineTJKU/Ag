@@ -63,6 +63,7 @@ import (
 	_ "github.com/go-sql-driver/mysql"
 
 	"aegisdrive/cloud-workers-go/internal/config"
+	"aegisdrive/cloud-workers-go/internal/messaging/outbox"
 )
 
 // Persisted status values for cloud_commands.status.
@@ -115,11 +116,40 @@ func FromConfig(cfg config.Config) CommandConfig {
 
 // Worker periodically claims pending cloud commands, simulates delivery to the
 // gateway, processes acks, recovers stuck rows, and times out stale commands.
+// CommandDispatcher delivers a command to the vehicle over the real MQTT
+// channel (TASK-054 M5). The M5 production implementation enqueues the signed
+// envelope into the outbox (real broker); tests may inject a recording double.
+type CommandDispatcher interface {
+	// Dispatch delivers the command envelope bytes for commandID/vehicleID.
+	Dispatch(ctx context.Context, commandID, vehicleID string, envelopeBytes []byte) error
+}
+
+// OutboxDispatcher publishes through the MQTT outbox (real downstream).
+type OutboxDispatcher struct {
+	ob *outbox.Outbox
+}
+
+// NewOutboxDispatcher builds the real dispatcher.
+func NewOutboxDispatcher(ob *outbox.Outbox) *OutboxDispatcher {
+	return &OutboxDispatcher{ob: ob}
+}
+
+// Dispatch enqueues the command envelope into the outbox (message_id =
+// command_id; the publisher delivers it over real MQTT).
+func (d *OutboxDispatcher) Dispatch(ctx context.Context, commandID, vehicleID string, envelopeBytes []byte) error {
+	_, err := d.ob.Enqueue(ctx, outbox.Message{
+		MessageID: commandID, Topic: "aegisdrive/v1/vehicles/" + vehicleID + "/commands/request",
+		MessageType: "command.request", VehicleID: vehicleID, Payload: envelopeBytes, QoS: 1,
+	})
+	return err
+}
+
 type Worker struct {
-	cfg      CommandConfig
-	db       *sql.DB
-	log      *log.Logger
-	workerID string
+	cfg        CommandConfig
+	db         *sql.DB
+	log        *log.Logger
+	workerID   string
+	dispatcher CommandDispatcher
 }
 
 // NewWorker creates a Worker, opens and pings the database connection.
@@ -148,6 +178,12 @@ func NewWorker(ctx context.Context, cfg config.Config, logger *log.Logger) (*Wor
 		log:      logger,
 		workerID: workerID,
 	}, nil
+}
+
+// SetDispatcher injects the command delivery dispatcher (M5). Without it the
+// worker keeps the legacy simulated-delivery path (tests / old deployments).
+func (w *Worker) SetDispatcher(d CommandDispatcher) {
+	w.dispatcher = d
 }
 
 // Close releases the database connection pool.
@@ -428,6 +464,17 @@ func (w *Worker) processCommand(ctx context.Context, c cloudCommand) error {
 	timeoutAt := c.TimeoutAt
 	if !timeoutAt.Valid || timeoutAt.Time.IsZero() {
 		timeoutAt = sql.NullTime{Time: time.Now().UTC().Add(time.Duration(w.cfg.TimeoutSec) * time.Second), Valid: true}
+	}
+
+	// M5: when a dispatcher is injected, deliver the command envelope over the
+	// REAL MQTT channel (outbox -> broker -> vehicle). The row is marked
+	// DELIVERED only after the envelope is successfully dispatched; a dispatch
+	// failure surfaces as a processing error so recordFailure retries it.
+	if w.dispatcher != nil {
+		payload := []byte(c.Payload)
+		if err := w.dispatcher.Dispatch(ctx, c.CommandID, c.VehicleID, payload); err != nil {
+			return fmt.Errorf("command dispatch: %w", err)
+		}
 	}
 
 	if _, err := w.db.ExecContext(ctx, `

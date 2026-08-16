@@ -581,6 +581,27 @@ services:
       cloud-api-v1:
         condition: service_healthy
 
+  # ------------------------------------------------------ messaging ---
+  mqtt-broker:
+    image: eclipse-mosquitto:2.0
+    container_name: aegisdrive-v1-mqtt-broker
+    ports:
+      - "127.0.0.1:${MQTT_BROKER_HOST_PORT:-8883}:8883"
+    volumes:
+      - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - ./mosquitto/mosquitto.acl:/mosquitto/config/mosquitto.acl:ro
+      - ./secrets/mqtt/ca.pem:/mosquitto/config/ca.pem:ro
+      - ./secrets/mqtt/broker.pem:/mosquitto/config/broker.pem:ro
+      - ./secrets/mqtt/broker.key:/mosquitto/config/broker.key:ro
+    healthcheck:
+      test: ["CMD", "mosquitto_sub", "-h", "127.0.0.1", "-p", "8883", "--cafile", "/mosquitto/config/ca.pem", "-t", "aegisdrive/v1/vehicles/VEH-001/presence", "-C", "1", "-W", "2"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+    restart: unless-stopped
+
+
   # ------------------------------------------------------------ optional ---
   gateway-v2-v1:
     image: aegisdrive-gateway-v2:${AEGIS_IMAGE_TAG:-v1-dev}

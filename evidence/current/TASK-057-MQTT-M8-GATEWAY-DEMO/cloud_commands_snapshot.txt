@@ -1,0 +1,4 @@
+id	command_id	vehicle_id	gateway_id	command_type	payload	status	retry_count	worker_id	delivered_at	ack_received	acked_at	ack_data	evidence_id	timeout_at	updated_at
+1	CMD-1786891398095929900	VEH-001		door.unlock	{
+\n    "action": "door.unlock"
+\n  }	ACKED	0		2026-08-16 14:43:18	1	2026-08-16 14:43:18	{"command_id":"CMD-1786891398095929900","success":true,"reason":"provider=simulator"}	NULL	2026-08-16 14:48:18	2026-08-16 14:43:18

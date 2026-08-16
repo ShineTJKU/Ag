@@ -1,0 +1,3 @@
+vehicle_id	event_id	event_type	severity
+VEH-001	EVT-001	spoofing	HIGH
+
