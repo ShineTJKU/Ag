@@ -1,0 +1,16 @@
+=== RUNBOOK RE-VERIFICATION after Docker Desktop engine recovery (2026-08-16) ===
+
+1. V1 chain identity: chainId=0x1352959 genesis=0xd39b74dc6d5a6041c9afd68a213194c4edaf2b223e23bb01055bc03eb5740ddf latestBlock=0x886
+   expected: 0x1352959 / 0xd39b74dc6d5a6041c9afd68a213194c4edaf2b223e23bb01055bc03eb5740ddf
+
+2. /ready: ready=True chain_contracts=15 genesis=0xd39b74dc6d db_migration=115/115 storage=True keri=True
+
+3. /runtime/info: git_commit=501fde37 profile=runtime-v1-acceptance migration_mode=verify-only contract_count=15
+
+4. /chain/contracts: count=15 unverified=0
+
+5. schema_migrations rows/max: (105, 115) (expected 105/115, unchanged)
+
+6. evidence batches via API: count=6 anchored=6
+
+=== END RUNBOOK RE-VERIFICATION ===
