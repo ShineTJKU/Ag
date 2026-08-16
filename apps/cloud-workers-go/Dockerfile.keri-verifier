@@ -34,6 +34,6 @@ RUN chmod +x /usr/local/bin/entrypoint.sh
 USER verifier
 EXPOSE 8600
 HEALTHCHECK --interval=30s --timeout=10s --retries=3 --start-period=20s \
-  CMD wget -q -O /dev/null http://127.0.0.1:8600/v1/aids/nonexistent/state || exit 1
+  CMD wget -Y off -q -O /dev/null http://127.0.0.1:8600/v1/aids/nonexistent/state || exit 1
 ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
 CMD ["/usr/local/bin/keri-verifier"]

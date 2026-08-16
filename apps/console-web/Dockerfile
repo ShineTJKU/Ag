@@ -35,8 +35,9 @@ COPY nginx.conf /etc/nginx/conf.d/default.conf
 EXPOSE 80
 
 # nginx:alpine ships busybox wget — real healthcheck for the compose dependency
-# graph (was missing; compose used an invalid node -e probe).
+# graph (was missing; compose used an invalid node -e probe). -Y off bypasses
+# any injected HTTP proxy (Docker Desktop) so the probe always hits nginx.
 HEALTHCHECK --interval=30s --timeout=10s --retries=3 --start-period=10s \
-  CMD wget -q -O /dev/null http://127.0.0.1/ || exit 1
+  CMD wget -Y off -q -O /dev/null http://127.0.0.1/ || exit 1
 
 CMD ["nginx", "-g", "daemon off;"]

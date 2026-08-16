@@ -113,8 +113,10 @@ services:
         VERSION: ${AEGIS_IMAGE_TAG:-v1-dev}
     environment:
       MYSQL_PASSWORD_FILE: /run/secrets/mysql_password
-      KERI_GO_DSN: ${KERI_GO_DSN:-aegis_v1:__MYSQL_PASSWORD__@mysql-v1:3306/${MYSQL_DATABASE:-aegisdrive_v1}?parseTime=true&multiStatements=true}
+      KERI_GO_DSN: ${KERI_GO_DSN:-aegis_v1:__MYSQL_PASSWORD__@tcp(mysql-v1:3306)/${MYSQL_DATABASE:-aegisdrive_v1}?parseTime=true&multiStatements=true}
       LISTEN_ADDR: "0.0.0.0:8600"
+    secrets:
+      - mysql_password
     depends_on:
       mysql-v1:
         condition: service_healthy
