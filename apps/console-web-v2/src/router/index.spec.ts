@@ -5,7 +5,7 @@ describe('Console V2 route map', () => {
   it('exposes the M0 product routes, Vehicle360, and a 404 route', () => {
     const paths = routeRecords.map((route) => route.path)
 
-    expect(paths).toEqual(['/','/overview','/vehicles','/vehicles/:vehicleId','/tasks','/monitoring','/security','/evidence','/chain','/:pathMatch(.*)*'])
+    expect(paths).toEqual(['/','/overview','/vehicles','/vehicles/:vehicleId','/tasks','/tasks/:operationId','/monitoring','/security','/evidence','/chain','/:pathMatch(.*)*'])
     expect(routeRecords.find((route) => route.name === 'not-found')?.component).toBeDefined()
   })
 
