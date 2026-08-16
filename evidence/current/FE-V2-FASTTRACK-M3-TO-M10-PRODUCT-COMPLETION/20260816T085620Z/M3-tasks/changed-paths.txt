@@ -1,0 +1,14 @@
+apps/console-web-v2/src/api/operation.spec.ts
+apps/console-web-v2/src/api/operation.ts
+apps/console-web-v2/src/composables/useOperationDetailViewModel.ts
+apps/console-web-v2/src/composables/useOperationsViewModel.ts
+apps/console-web-v2/src/dev/operation-fixtures.ts
+apps/console-web-v2/src/pages/OperationDetailPage.vue
+apps/console-web-v2/src/pages/TasksPage.vue
+apps/console-web-v2/src/router/index.spec.ts
+apps/console-web-v2/src/router/index.ts
+apps/console-web-v2/src/services/operation.spec.ts
+apps/console-web-v2/src/services/operation.ts
+apps/console-web-v2/src/view-models/operations.spec.ts
+apps/console-web-v2/src/view-models/operations.ts
+docs/frontend-v2/TASK_OPERATION_DATA_BINDING_MATRIX_V2.md
