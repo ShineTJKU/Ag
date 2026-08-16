@@ -1,0 +1,9 @@
+apps/console-web-v2/src/api/security.spec.ts
+apps/console-web-v2/src/api/security.ts
+apps/console-web-v2/src/composables/useSecurityViewModel.ts
+apps/console-web-v2/src/dev/security-fixtures.ts
+apps/console-web-v2/src/pages/SecurityOperationsPage.vue
+apps/console-web-v2/src/services/security.ts
+apps/console-web-v2/src/view-models/security.spec.ts
+apps/console-web-v2/src/view-models/security.ts
+docs/frontend-v2/SECURITY_OPERATIONS_DATA_BINDING_MATRIX_V2.md
