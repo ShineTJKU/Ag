@@ -1,0 +1,2 @@
+id	campaign_id	release_id	name	status	strategy	target_count	completed_count	failed_count	started_at	completed_at	created_at
+1	CAMP-1786891406483403100	REL-M8	M8 Demo	COMPLETED	IMMEDIATE	1	1	0	NULL	2026-08-16 14:43:27	2026-08-16 14:43:26
