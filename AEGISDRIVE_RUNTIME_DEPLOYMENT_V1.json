@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "deployment_id": "AEGISDRIVE_RUNTIME_DEPLOYMENT_V1",
-  "status": "PENDING_FINAL_ACCEPTANCE",
+  "status": "ACCEPTED",
   "baseline_commit": "501fde37",
   "baseline_commit_message": "chore(runtime-v1): add machine-readable runtime config registry",
   "freeze_commits": [
@@ -9,7 +9,8 @@
     "fe8e664c",
     "501fde37",
     "071eec68",
-    "8efc042b"
+    "8efc042b",
+    "56afed1f"
   ],
   "images": {
     "aegisdrive-cloud-api-go": "v1-501fde37",
@@ -99,5 +100,11 @@
   "open_findings": {
     "P0": 0,
     "P1": 0
+  },
+  "audit": {
+    "agent": "independent audit agent (52be37dc)",
+    "verdict": "PASS",
+    "checks": "9/9 PASS",
+    "secrets_leaked": []
   }
 }
