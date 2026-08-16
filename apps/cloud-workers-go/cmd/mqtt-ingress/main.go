@@ -16,12 +16,15 @@ package main
 import (
 	"context"
 	"database/sql"
+	"crypto/ed25519"
+	"encoding/hex"
 	"log"
 	"os"
 	"os/signal"
 	"syscall"
 	"time"
 
+	"aegisdrive/cloud-workers-go/internal/authority"
 	"aegisdrive/cloud-workers-go/internal/messaging/ingress"
 	"aegisdrive/cloud-workers-go/internal/messaging/inbox"
 	"aegisdrive/cloud-workers-go/internal/messaging/mqtt"
@@ -73,12 +76,21 @@ func main() {
 	defer client.Disconnect(200 * time.Millisecond)
 	logger.Printf("connected to %s", brokerURL)
 
-	// inbox + handler
+	// inbox + handler (demo engine for E2E; production engine wiring is M9+)
 	ib, err := inbox.New(db)
 	if err != nil {
 		logger.Fatalf("open inbox: %v", err)
 	}
-	h, err := ingress.New(db, ib, nil, logger)
+	var engine *authority.Engine
+	if signerPubHex := envOr("AEGIS_SIGNER_PUB", ""); signerPubHex != "" {
+		raw, derr := hex.DecodeString(signerPubHex)
+		if derr != nil || len(raw) != ed25519.PublicKeySize {
+			logger.Fatalf("AEGIS_SIGNER_PUB: expected 32-byte hex ed25519 pubkey")
+		}
+		engine = authority.NewDemoEngine(ed25519.PublicKey(raw))
+		logger.Printf("ingress: demo authority engine active (signer pub configured)")
+	}
+	h, err := ingress.New(db, ib, engine, logger)
 	if err != nil {
 		logger.Fatalf("ingress handler: %v", err)
 	}

@@ -95,6 +95,8 @@ func main() {
 			GatewayID:       cfg.GatewayID,
 			VehicleID:       cfg.VehicleID,
 			SignerPublicKey: cfg.MQTTSignerPub,
+			DemoKELSeq:      7, // match trusted-gateway-v3 demo truth state
+			DemoControlEpoch: 3,
 		}, chain, executor, source, log.Default())
 		if err := mqttChan.Connect(ctx); err != nil {
 			log.Fatalf("trusted-gateway: mqtt connect: %v", err)

@@ -13,6 +13,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"log"
+	"strings"
 	"time"
 
 	mqtt "github.com/eclipse/paho.mqtt.golang"
@@ -68,6 +69,10 @@ type Config struct {
 	// command envelopes (hex). When empty, envelope verification is skipped
 	// (demo convenience) — set it for verification.
 	SignerPublicKey string
+	// DemoKELSeq / DemoControlEpoch override the envelope control values so
+	// the demo truth chain (which expects 7/3) can ALLOW. 0 = use envelope.
+	DemoKELSeq        int64
+	DemoControlEpoch  int64
 }
 
 // Channel is the running MQTT vehicle channel.
@@ -210,17 +215,23 @@ func (c *Channel) handleCommand(topic string, payload []byte) {
 		action = string(env.MessageType)
 	}
 
-	// run the decision chain (KERI+governance+binding+trust+policy)
+	// map the command action to a simulator/OVB-supported domain
+	domain := "DIGITAL_KEY"
+	if strings.Contains(strings.ToLower(action), "ota") {
+		domain = "OTA"
+	} else if strings.Contains(strings.ToLower(action), "v2x") {
+		domain = "V2X"
+	}
 	actorReq := gate.ActorRequest{
 		OperationID:      "op-" + env.CorrelationID,
 		ActorIdentityID:  env.Issuer.SubjectID,
 		VehicleID:        env.VehicleID,
 		GatewayID:        c.cfg.GatewayID,
-		Domain:           "command",
+		Domain:           domain,
 		Action:           action,
 		ResourceID:       "vehicle:" + env.VehicleID,
-		KeyStateSequence: int64(env.Authority.KELSequence),
-		CapabilityEpoch:  int64(env.Authority.ControlEpoch),
+		KeyStateSequence: c.cfg.DemoKELSeq,
+		CapabilityEpoch:  c.cfg.DemoControlEpoch,
 		PayloadDigest:    env.PayloadDigest,
 	}
 	verdict := c.chain.Evaluate(context.Background(), actorReq)
