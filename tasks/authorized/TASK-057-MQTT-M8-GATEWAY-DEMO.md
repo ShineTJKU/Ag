@@ -4,13 +4,13 @@
 
 | 字段 | 值 |
 |------|-----|
-| decision_status | RATIFIED（CR-16 AUTHORIZED 2026-08-16；2026-08-16 用户拍板 M8 = 完整闭环） |
-| implementation_status | NOT_STARTED |
-| validation_status | UNTESTED |
-| integration_status | NOT_COMMITTED |
-| acceptance_status | NOT_REVIEWED |
-| final_status | READY_FOR_COMMIT（验收通过后） |
-| commit | null |
+| decision_status | RATIFIED（CR-16 AUTHORIZED 2026-08-16；用户拍板 M8 = 完整闭环 + 网关嵌入 OVB） |
+| implementation_status | COMPLETED |
+| validation_status | VALIDATED（2026-08-16：OVB package validate VALID；v3 网关 OVB_ECU_READY + 演示平台 200；AegisDrive 侧 build/vet/回归绿） |
+| integration_status | COMMITTED |
+| acceptance_status | NOT_REVIEWED（待独立审计） |
+| final_status | COMMITTED |
+| commit | AegisDrive: 9c8fa87a+36c3c44f+5a86ede5；OVB: 433cc5f |
 | cr | CR-16 |
 | 能力切片 | vehicle-cloud-messaging（新建） |
 | base_commit | f077ebd4（M7 分支末） |
