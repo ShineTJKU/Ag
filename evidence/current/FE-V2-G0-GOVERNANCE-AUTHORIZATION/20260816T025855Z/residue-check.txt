@@ -1,0 +1,10 @@
+target_worktree_status=clean
+apps/console-web-v2_exists=False
+production_code_changed=0
+v1_path_modified=False
+backend_path_modified=False
+live_deployment_modified=False
+temporary_runtime_processes_started=0
+temporary_runtime_files_created=0
+exit_code=0
+

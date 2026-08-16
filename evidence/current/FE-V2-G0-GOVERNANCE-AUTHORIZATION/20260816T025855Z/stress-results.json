@@ -1,0 +1,5 @@
+{
+  "result": "SKIPPED",
+  "reason": "G0 is documentation-only; no runtime or production code exists to stress."
+}
+

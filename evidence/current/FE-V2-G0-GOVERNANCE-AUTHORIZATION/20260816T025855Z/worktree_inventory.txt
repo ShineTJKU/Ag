@@ -1,0 +1,14 @@
+TARGET:
+worktree C:/Users/29170/Desktop/AegisDrive-CONSOLE-V2-WT
+HEAD f3ad63a8721a0239ce5a437553a680b2446e0070
+branch refs/heads/feature/console-v2-productization
+
+ORIGINAL DIRTY WORKTREE:
+worktree C:/Users/29170/Desktop/AegisDrive
+HEAD 8efc042bbc9b66d5059577eb9b1da41371bd017c
+branch refs/heads/feature/backend-runtime-convergence-v1
+
+OTHER WORKTREES:
+Present and preserved. The full inventory was read with `git worktree list
+--porcelain`; no existing worktree was reused for V2.
+

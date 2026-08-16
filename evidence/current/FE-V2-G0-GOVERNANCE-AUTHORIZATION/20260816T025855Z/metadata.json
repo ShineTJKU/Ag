@@ -1,0 +1,29 @@
+{
+  "task": "FE-V2-G0-GOVERNANCE-AUTHORIZATION",
+  "cr": "NONE",
+  "base_commit": "8efc042bbc9b66d5059577eb9b1da41371bd017c",
+  "candidate_commit": "f3ad63a8721a0239ce5a437553a680b2446e0070",
+  "result": "PASS",
+  "started_at": "2026-08-16T02:58:55Z",
+  "completed_at": "2026-08-16T03:00:30Z",
+  "changed_paths": [
+    "docs/frontend-v2/AEGISDRIVE_CONSOLE_V2_ARCHITECTURE.md",
+    "docs/frontend-v2/AEGISDRIVE_CONSOLE_V2_GOVERNANCE.md",
+    "docs/frontend-v2/AEGISDRIVE_CONSOLE_V2_IMPLEMENTATION_PLAN.md",
+    "docs/frontend-v2/AEGISDRIVE_CONSOLE_V2_VISUAL_SYSTEM.md",
+    "docs/frontend-v2/CONSOLE_V2_BACKEND_BINDING_POLICY.md",
+    "docs/frontend-v2/VISUAL_REFERENCE_MAP_V2.md",
+    "tasks/active/FE-V2-G0-GOVERNANCE-AUTHORIZATION.md",
+    "tasks/active/FE-V2-OWNER-AUTHORIZATION.md"
+  ],
+  "failed_checks": [],
+  "environment": {
+    "os": "Windows PowerShell",
+    "node": "v24.16.0",
+    "npm": "11.13.0",
+    "pnpm": "11.21.0",
+    "frontend_framework_reference": "Vue 3 + Vite + TypeScript",
+    "package_manager_policy": "V1 npm app convention; root pnpm workspace; no G0 root change"
+  }
+}
+

@@ -1,0 +1,5 @@
+NEW_CONSOLE_V2_PATH=apps/console-web-v2
+V2_PATH_EXISTS_AT_G0=False
+DECISION=FROZEN_FOR_NEXT_MILESTONE_ONLY
+RATIONALE=The repository uses apps/*, the existing accepted frontend is apps/console-web, and the governance package requires an independent application without copying or modifying V1.
+

@@ -1,0 +1,4 @@
+result=SKIPPED
+reason=No Vue/React application, CSS, production component, or build configuration is authorized in G0.
+V1 build was not run because G0 made no root or V1 change.
+

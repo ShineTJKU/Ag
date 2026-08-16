@@ -1,0 +1,9 @@
+REPO_ROOT=C:\Users\29170\Desktop\AegisDrive
+ORIGINAL_WORKTREE_STATE=dirty at G0 start; preserved and not modified
+CURRENT_BRANCH=feature/console-v2-productization
+CURRENT_HEAD=f3ad63a8721a0239ce5a437553a680b2446e0070
+BASE_COMMIT=8efc042bbc9b66d5059577eb9b1da41371bd017c
+TARGET_WORKTREE=C:\Users\29170\Desktop\AegisDrive-CONSOLE-V2-WT
+TARGET_WORKTREE_STATE=clean
+GOVERNANCE_COMMIT_MESSAGE=docs(frontend-v2): authorize independent console v2 productization
+
