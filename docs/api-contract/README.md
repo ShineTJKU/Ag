@@ -14,6 +14,7 @@
 - cloud-api / workers / ingress：`docker compose -f infra/docker/docker-compose.qbft-final.yml up -d --build`（或等价构建命令）
 - cloud-api-go/Dockerfile 注意：构建上下文需 `--build-context packages=packages`（go.mod replace aegisdrive/canonical 等指向 ../../packages）
 - 重建后镜像应包含全部修复提交（F-001..F-048），并以 `docs/api-contract/API_CONTRACT_SNAPSHOT_V1.json` 校验运行期契约
+- 已验证（2026-08-16，离线环境）：linux 交叉编译 PASS；docker build builder 阶段（修复代码编译）PASS；runtime 阶段 `apk add` 因 dl-cdn.alpinelinux.org 不可达 BLOCKED（纯环境因素）→ 镜像重建任务已登记：`tasks/active/API-ACCEPTANCE-CONTAINER-REBUILD.md`
 
 ## 规则（Contract Drift CI 门禁）
 
