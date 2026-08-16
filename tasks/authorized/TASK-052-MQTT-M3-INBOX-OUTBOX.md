@@ -5,12 +5,12 @@
 | 字段 | 值 |
 |------|-----|
 | decision_status | RATIFIED（CR-16 AUTHORIZED 2026-08-16） |
-| implementation_status | NOT_STARTED |
-| validation_status | UNTESTED |
-| integration_status | NOT_COMMITTED |
-| acceptance_status | NOT_REVIEWED |
-| final_status | READY_FOR_COMMIT（验收通过后） |
-| commit | null |
+| implementation_status | COMPLETED |
+| validation_status | VALIDATED（2026-08-16，7/7 PASS：broker-down 重试不丢消息 + QoS1 去重不重复执行） |
+| integration_status | COMMITTED |
+| acceptance_status | NOT_REVIEWED（待独立审计） |
+| final_status | COMMITTED |
+| commit | 833d74f2（实现）+ d3d33075（证据） |
 | cr | CR-16 |
 | 能力切片 | vehicle-cloud-messaging（新建） |
 | base_commit | 7308b8ea（M2 实现提交；证据 a13e4b02 已并入同分支） |
