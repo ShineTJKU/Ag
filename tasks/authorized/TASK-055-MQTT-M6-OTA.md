@@ -5,12 +5,12 @@
 | 字段 | 值 |
 |------|-----|
 | decision_status | RATIFIED（CR-16 AUTHORIZED 2026-08-16） |
-| implementation_status | NOT_STARTED |
-| validation_status | UNTESTED |
-| integration_status | NOT_COMMITTED |
-| acceptance_status | NOT_REVIEWED |
-| final_status | READY_FOR_COMMIT（验收通过后） |
-| commit | null |
+| implementation_status | COMPLETED |
+| validation_status | VALIDATED（2026-08-16，11/11 PASS：控制面/数据面分离，campaign 经 MQTT result 达 COMPLETED） |
+| integration_status | COMMITTED |
+| acceptance_status | NOT_REVIEWED（待独立审计） |
+| final_status | COMMITTED |
+| commit | 0c05e2bf（实现）+ d06dbdf0（证据） |
 | cr | CR-16 |
 | 能力切片 | vehicle-cloud-messaging（新建） |
 | base_commit | 4212c98d（M5 实现提交；证据 94055de5 已并入同分支） |
