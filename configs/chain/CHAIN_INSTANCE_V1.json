@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.0",
+  "chain_instance_id": "aegisdrive-besu-qbft-20261209-0xd39b74dc",
+  "chain_id": 20261209,
+  "chain_id_hex": "0x1352959",
+  "genesis_hash": "0xd39b74dc6d5a6041c9afd68a213194c4edaf2b223e23bb01055bc03eb5740ddf",
+  "network": "besu-4-validator-qbft",
+  "consensus": "qbft",
+  "validator_count": 4,
+  "validator_addresses": [
+    "0x068b8248b6fe684875730c0a7d7d5c61a469a98e",
+    "0xba94b1a2e0bda5029dc97e5635c40cf6f75effc8",
+    "0x254501a4c5d61c547bc2e8eee0d26dbe7c03074f",
+    "0x9a35e3110cdd25776adb0302047c5f7b22b586da"
+  ],
+  "validator_key_files": [
+    "deploy/besu/validators/validator-1-key",
+    "deploy/besu/validators/validator-2-key",
+    "deploy/besu/validators/validator-3-key",
+    "deploy/besu/validators/validator-4-key"
+  ],
+  "rpc_node_key_file": "deploy/besu/validators/rpc-node-key",
+  "rpc_node_address": "0x57724c2390ece5d8691c2bcb4021f116fc3f1050",
+  "genesis_file": "deploy/besu/genesis.json",
+  "expected_rpc": "http://127.0.0.1:8545",
+  "verification": {
+    "method": "eth_chainId + eth_getBlockByNumber(0x0).hash + eth_getCode for every canonical contract",
+    "chain_id_match": true,
+    "genesis_hash_match": true,
+    "contracts_with_code": "15/15",
+    "verified_at": "2026-08-16T02:00:00Z",
+    "verified_by": "AEGISDRIVE-RUNTIME-DEPLOYMENT-REPRODUCIBILITY-V1"
+  },
+  "canonical_deployment": {
+    "deployment_id": "2026-08-15T14:31:03.722Z",
+    "deployer": "0xb415faf4139fa65032dff3482cfda7cabc42e15f",
+    "deploy_blocks": "6689-6719",
+    "contract_manifest": "deploy/contracts/deployment-manifest.json",
+    "contract_address_file": "configs/chain/contract_addresses.besu.json",
+    "notes": "CURRENT CANONICAL DEPLOYMENT for chain instance 20261209. Historical deployments (e.g. blocks 10509-10537, deployer 0x7e42dee4...) are NOT runtime authority; /api/v1/chain/contracts must serve only this canonical set."
+  },
+  "runtime_rule": {
+    "startup_verification": "cloud-api fail-closed: chain_id + genesis_hash + 15/15 contract code + manifest set identity. Any mismatch = BLOCKED (process not READY).",
+    "no_auto_redeploy": "READ FAILURE MUST NOT AUTO-TRIGGER CONTRACT REDEPLOYMENT. deploy-contracts is an explicit separate phase.",
+    "restart_stability": "normal restart (container/image/process) MUST NOT change chain identity, contract addresses, or contract code."
+  }
+}

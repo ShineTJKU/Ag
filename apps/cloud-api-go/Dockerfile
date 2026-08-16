@@ -11,16 +11,38 @@ COPY go.mod go.sum ./
 COPY --from=packages . ../../packages/
 RUN go mod download
 COPY . .
-RUN CGO_ENABLED=0 GOOS=linux go build -o cloud-api ./cmd/cloud-api
+
+# Build identity injected at link time (RUNTIME-CONFIG-01 §7/§44).
+ARG GIT_COMMIT=unknown
+ARG VERSION=dev
+ARG BUILD_TIME=unknown
+RUN CGO_ENABLED=0 GOOS=linux go build -buildvcs=false \
+      -ldflags "-X aegisdrive/cloud-api-go/internal/buildinfo.GitCommit=${GIT_COMMIT} -X aegisdrive/cloud-api-go/internal/buildinfo.Version=${VERSION} -X aegisdrive/cloud-api-go/internal/buildinfo.BuildTime=${BUILD_TIME}" \
+      -o cloud-api ./cmd/cloud-api
+# migration-runner job binary (RUNTIME-CONFIG-01 §23-26): the ONLY schema
+# writer; application containers run verify-only.
+RUN CGO_ENABLED=0 GOOS=linux go build -buildvcs=false \
+      -ldflags "-X aegisdrive/cloud-api-go/internal/buildinfo.GitCommit=${GIT_COMMIT} -X aegisdrive/cloud-api-go/internal/buildinfo.Version=${VERSION} -X aegisdrive/cloud-api-go/internal/buildinfo.BuildTime=${BUILD_TIME}" \
+      -o migrate ./cmd/migrate
 
 # Stage 2: Runtime
 FROM alpine:3.21
+ARG GIT_COMMIT=unknown
+ARG VERSION=dev
+ARG BUILD_TIME=unknown
 LABEL org.opencontainers.image.title="AegisDrive Go Cloud API" \
       org.opencontainers.image.description="AegisDrive blockchain-anchored vehicle security cloud service" \
-      org.opencontainers.image.vendor="AegisDrive"
+      org.opencontainers.image.vendor="AegisDrive" \
+      org.opencontainers.image.revision="${GIT_COMMIT}" \
+      org.opencontainers.image.version="${VERSION}" \
+      org.opencontainers.image.created="${BUILD_TIME}"
 RUN apk add --no-cache ca-certificates tzdata curl
 WORKDIR /app
 COPY --from=builder /app/cloud-api .
+COPY --from=builder /app/migrate .
+# Non-root runtime user (image identity audit finding).
+RUN adduser -D -u 10001 aegis && chown -R aegis:aegis /app
+USER aegis
 EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=10s --retries=3 --start-period=15s \
   CMD curl -f http://127.0.0.1:8000/health || exit 1

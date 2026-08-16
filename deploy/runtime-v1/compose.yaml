@@ -1,0 +1,548 @@
+# ============================================================================
+# AegisDrive Runtime Deployment V1 — CANONICAL compose (single deployment
+# source of truth for the runtime-v1 deployment unit).
+#
+# Path: deploy/runtime-v1/compose.yaml
+# Freeze: AEGISDRIVE_RUNTIME_DEPLOYMENT_V1
+#
+# THIS is the only compose that claims runtime canonical. All other compose
+# files (infra/docker/*) are DEV / LEGACY / TEST / EXPERIMENTAL and MUST NOT
+# be used for a runtime deployment.
+#
+# Deployment unit (CODE -> IMAGE -> CONFIG -> SECRET -> CHAIN -> CONTRACTS ->
+# DB -> WORKERS -> API -> CONSOLE):
+#   1. git checkout <accepted commit>
+#   2. deploy/runtime-v1/scripts/generate-secrets.ps1  (creates secret files)
+#   3. docker compose -f deploy/runtime-v1/compose.yaml build (immutable tags)
+#   4. docker compose -f deploy/runtime-v1/compose.yaml --profile migration run
+#      migration-runner  (MIGRATIONS_MODE=apply — the ONLY schema writer)
+#   5. deploy/runtime-v1/scripts/deploy-contracts (explicit contract phase,
+#      generates the per-instance manifest; never auto-run)
+#   6. docker compose -f deploy/runtime-v1/compose.yaml up -d
+#   7. verify: /health /ready /runtime/info /api/v1/chain/contracts
+#
+# Chain identity (frozen): chain_id=20261209 genesis=0xd39b74dc...
+#   see configs/chain/CHAIN_INSTANCE_V1.json
+# Migration ownership: application containers run MIGRATIONS_MODE=verify-only;
+#   the migration-runner job is the ONLY apply path.
+# Secrets: mounted files under deploy/runtime-v1/secrets/ (git-ignored),
+#   referenced via *_FILE env (docker-secret pattern). Missing/empty/insecure
+#   secrets -> cloud-api startup FAIL.
+#
+# Profiles:
+#   (default)   runtime services
+#   migration   one-shot migration-runner job
+#   besu        bring up a FRESH chain instance (same genesis) — fresh
+#               deployments only; never for restart of an existing instance
+#   gateway-v2  optional gateway-v2 (simulated vehicle adapter)
+# ============================================================================
+
+name: aegisdrive-runtime-v1
+
+x-image-tag: &image_tag ${AEGIS_IMAGE_TAG:-v1-${AEGIS_BUILD_COMMIT:-dev}}
+
+services:
+
+  # ---------------------------------------------------------------- infra --
+  mysql-v1:
+    image: mysql:8.4
+    container_name: aegisdrive-v1-mysql
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci --log-bin-trust-function-creators=1
+    environment:
+      MYSQL_ROOT_PASSWORD_FILE: /run/secrets/mysql_root_password
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-aegisdrive_v1}
+      MYSQL_USER: ${MYSQL_USER:-aegis_v1}
+      MYSQL_PASSWORD_FILE: /run/secrets/mysql_password
+    secrets:
+      - mysql_root_password
+      - mysql_password
+    ports:
+      - "127.0.0.1:${MYSQL_HOST_PORT:-33310}:3306"
+    volumes:
+      - v1_mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u$${MYSQL_USER} -p$$(cat /run/secrets/mysql_password) --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+  redis-v1:
+    image: redis:7.4-alpine
+    container_name: aegisdrive-v1-redis
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "127.0.0.1:${REDIS_HOST_PORT:-6380}:6379"
+    volumes:
+      - v1_redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  minio-v1:
+    image: minio/minio:RELEASE.2025-04-22T22-12-26Z
+    container_name: aegisdrive-v1-minio
+    command: ["server", "/data", "--console-address", ":9001"]
+    environment:
+      MINIO_ROOT_USER_FILE: /run/secrets/minio_access_key
+      MINIO_ROOT_PASSWORD_FILE: /run/secrets/minio_secret_key
+    secrets:
+      - minio_access_key
+      - minio_secret_key
+    ports:
+      - "127.0.0.1:${MINIO_HOST_PORT:-9100}:9000"
+      - "127.0.0.1:${MINIO_CONSOLE_PORT:-9101}:9001"
+    volumes:
+      - v1_minio_data:/data
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+  keri-verifier-v1:
+    image: aegisdrive-keri-verifier-go:${AEGIS_IMAGE_TAG:-v1-dev}
+    container_name: aegisdrive-v1-keri-verifier
+    build:
+      context: ../../apps/cloud-workers-go
+      dockerfile: Dockerfile.keri-verifier
+      args:
+        GIT_COMMIT: ${AEGIS_BUILD_COMMIT:-unknown}
+        VERSION: ${AEGIS_IMAGE_TAG:-v1-dev}
+    environment:
+      KERI_GO_DSN: ${KERI_GO_DSN:-aegis_v1:unused@tcp(mysql-v1:3306)/${MYSQL_DATABASE:-aegisdrive_v1}?parseTime=true&multiStatements=true}
+      LISTEN_ADDR: "0.0.0.0:8600"
+    depends_on:
+      mysql-v1:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${KERI_HOST_PORT:-8601}:8600"
+
+  # -------------------------------------------------------- chain (fresh) ---
+  # A fresh chain instance built from the frozen genesis + validator keys
+  # (deploy/besu/). Genesis hash is IDENTICAL (0xd39b74dc...) so chain identity
+  # verification passes; the chain state starts empty and contracts are
+  # deployed by the explicit deploy-contracts phase.
+  besu-v1-validator-1: &besu-validator
+    image: aegisdrive/besu:24.5.2-qbft-final
+    container_name: aegisdrive-v1-besu-validator-1
+    profiles: ["besu"]
+    command:
+      - --genesis-file=/config/genesis.json
+      - --data-path=/opt/besu/data
+      - --node-private-key-file=/config/nodekey.hex
+      - --rpc-http-enabled=false
+      - --p2p-host=0.0.0.0
+      - --p2p-port=30303
+      - --host-allowlist=*
+    volumes:
+      - ../../deploy/besu/genesis.json:/config/genesis.json:ro
+      - ../../deploy/besu/validators/validator-1-key:/config/nodekey.hex:ro
+      - v1_besu_validator_1:/opt/besu
+    networks:
+      - v1-qbft-net
+
+  besu-v1-validator-2:
+    <<: *besu-validator
+    container_name: aegisdrive-v1-besu-validator-2
+    profiles: ["besu"]
+    volumes:
+      - ../../deploy/besu/genesis.json:/config/genesis.json:ro
+      - ../../deploy/besu/validators/validator-2-key:/config/nodekey.hex:ro
+      - v1_besu_validator_2:/opt/besu
+
+  besu-v1-validator-3:
+    <<: *besu-validator
+    container_name: aegisdrive-v1-besu-validator-3
+    profiles: ["besu"]
+    volumes:
+      - ../../deploy/besu/genesis.json:/config/genesis.json:ro
+      - ../../deploy/besu/validators/validator-3-key:/config/nodekey.hex:ro
+      - v1_besu_validator_3:/opt/besu
+
+  besu-v1-validator-4:
+    <<: *besu-validator
+    container_name: aegisdrive-v1-besu-validator-4
+    profiles: ["besu"]
+    volumes:
+      - ../../deploy/besu/genesis.json:/config/genesis.json:ro
+      - ../../deploy/besu/validators/validator-4-key:/config/nodekey.hex:ro
+      - v1_besu_validator_4:/opt/besu
+
+  besu-v1-rpc:
+    image: aegisdrive/besu:24.5.2-qbft-final
+    container_name: aegisdrive-v1-besu-rpc
+    profiles: ["besu"]
+    command:
+      - --genesis-file=/config/genesis.json
+      - --data-path=/opt/besu/data
+      - --node-private-key-file=/config/nodekey.hex
+      - --rpc-http-enabled
+      - --rpc-http-host=0.0.0.0
+      - --rpc-http-port=8545
+      - --rpc-http-api=ETH,NET,WEB3,QBFT,DEBUG,TXPOOL
+      - --rpc-http-cors-origins=*
+      - --host-allowlist=*
+      - --p2p-port=30303
+    volumes:
+      - ../../deploy/besu/genesis.json:/config/genesis.json:ro
+      - ../../deploy/besu/validators/rpc-node-key:/config/nodekey.hex:ro
+      - v1_besu_rpc:/opt/besu
+    ports:
+      - "127.0.0.1:${BESU_HOST_PORT:-9555}:8545"
+    networks:
+      - v1-qbft-net
+
+  # ------------------------------------------------------ migration job -----
+  # The ONLY process allowed to apply schema migrations.
+  migration-runner-v1:
+    image: aegisdrive-cloud-api-go:${AEGIS_IMAGE_TAG:-v1-dev}
+    container_name: aegisdrive-v1-migration-runner
+    profiles: ["migration"]
+    entrypoint: ["./migrate"]
+    env_file:
+      - ./env/runtime-v1.example.env
+    environment:
+      DATABASE_URL: mysql+pymysql://${MYSQL_USER:-aegis_v1}:$$(cat /run/secrets/mysql_password)@tcp(mysql-v1:3306)/${MYSQL_DATABASE:-aegisdrive_v1}
+      MIGRATIONS_MODE: apply
+      AEGIS_BOOTSTRAP_ADMIN_PASSWORD_FILE: /run/secrets/bootstrap_admin_password
+    secrets:
+      - mysql_password
+      - bootstrap_admin_password
+    depends_on:
+      mysql-v1:
+        condition: service_healthy
+    restart: "no"
+
+  # ------------------------------------------------------------ services ---
+  cloud-api-v1:
+    image: aegisdrive-cloud-api-go:${AEGIS_IMAGE_TAG:-v1-dev}
+    container_name: aegisdrive-v1-cloud-api
+    build:
+      context: ../../apps/cloud-api-go
+      dockerfile: Dockerfile
+      args:
+        GIT_COMMIT: ${AEGIS_BUILD_COMMIT:-unknown}
+        VERSION: ${AEGIS_IMAGE_TAG:-v1-dev}
+      additional_contexts:
+        packages: ../../packages
+    env_file:
+      - ./env/runtime-v1.example.env
+    environment:
+      SERVER_PORT: "8000"
+      DATABASE_URL: mysql+pymysql://${MYSQL_USER:-aegis_v1}:$$(cat /run/secrets/mysql_password)@tcp(mysql-v1:3306)/${MYSQL_DATABASE:-aegisdrive_v1}
+      MIGRATIONS_MODE: verify-only
+      CONFIG_PROFILE: runtime-v1-acceptance
+      BESU_RPC_URL: http://besu-v1-rpc:8545
+      CHAIN_RPC_URL: http://besu-v1-rpc:8545
+      CHAIN_ID: "20261209"
+      DEPLOYMENT_MANIFEST_PATH: /app/deploy/contracts/deployment-manifest.json
+      AEGIS_REQUIRE_CHAIN_MANIFEST: "true"
+      AEGIS_REQUIRE_CONTRACT_ADDRESSES: "true"
+      EXPECTED_SIGNER_ADDRESS: ${EXPECTED_SIGNER_ADDRESS:?set EXPECTED_SIGNER_ADDRESS}
+      JWT_SECRET_FILE: /run/secrets/jwt_secret
+      MINIO_ACCESS_KEY_FILE: /run/secrets/minio_access_key
+      MINIO_SECRET_KEY_FILE: /run/secrets/minio_secret_key
+      ANCHOR_SIGNER_PRIVATE_KEY_FILE: /run/secrets/anchor_signer_private_key
+      OTA_KEY_WRAP_SECRET_FILE: /run/secrets/ota_key_wrap_secret
+      MINIO_ENDPOINT: minio-v1:9000
+      KERI_VERIFIER_URL: http://keri-verifier-v1:8600
+      REPORTS_DIR: /app/reports
+    secrets:
+      - jwt_secret
+      - mysql_password
+      - minio_access_key
+      - minio_secret_key
+      - anchor_signer_private_key
+      - ota_key_wrap_secret
+    ports:
+      - "127.0.0.1:${API_HOST_PORT:-8100}:8000"
+    volumes:
+      - ./generated/contracts:/app/deploy/contracts:ro
+      - ./generated/chain:/app/configs/chain:ro
+    depends_on:
+      mysql-v1:
+        condition: service_healthy
+      minio-v1:
+        condition: service_healthy
+      redis-v1:
+        condition: service_healthy
+      keri-verifier-v1:
+        condition: service_started
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://127.0.0.1:8000/ready || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 30s
+    networks:
+      - default
+      - v1-qbft-net
+
+  # ------------------------------------------------------------- workers ---
+  evidence-ingest-worker-v1: &worker-base
+    image: aegisdrive-cloud-workers:${AEGIS_IMAGE_TAG:-v1-dev}
+    container_name: aegisdrive-v1-evidence-ingest-worker
+    build:
+      context: ../../apps/cloud-workers-go
+      dockerfile: Dockerfile
+      args:
+        GIT_COMMIT: ${AEGIS_BUILD_COMMIT:-unknown}
+        VERSION: ${AEGIS_IMAGE_TAG:-v1-dev}
+    env_file:
+      - ./env/runtime-v1.example.env
+    environment:
+      WORKER_NAME: evidence-ingest-worker
+      DATABASE_URL: mysql+pymysql://${MYSQL_USER:-aegis_v1}:$$(cat /run/secrets/mysql_password)@tcp(mysql-v1:3306)/${MYSQL_DATABASE:-aegisdrive_v1}
+      REDIS_URL: redis://redis-v1:6379/0
+      EVIDENCE_STREAM: vehicle.evidence.raw
+      EVIDENCE_GROUP: evidence-ingest-group
+      EVIDENCE_DEAD_LETTER_STREAM: vehicle.evidence.dead_letter
+    entrypoint: ["evidence-ingest-worker"]
+    secrets:
+      - mysql_password
+    depends_on:
+      mysql-v1:
+        condition: service_healthy
+      redis-v1:
+        condition: service_healthy
+
+  evidence-worker-v1:
+    <<: *worker-base
+    container_name: aegisdrive-v1-evidence-worker
+    environment:
+      WORKER_NAME: evidence-worker
+      DATABASE_URL: mysql+pymysql://${MYSQL_USER:-aegis_v1}:$$(cat /run/secrets/mysql_password)@tcp(mysql-v1:3306)/${MYSQL_DATABASE:-aegisdrive_v1}
+      EVIDENCE_WORKER_BATCH_SIZE: "64"
+    entrypoint: ["evidence-worker"]
+    depends_on:
+      mysql-v1:
+        condition: service_healthy
+
+  anchor-worker-v1:
+    <<: *worker-base
+    container_name: aegisdrive-v1-anchor-worker
+    environment:
+      WORKER_NAME: anchor-worker
+      DATABASE_URL: mysql+pymysql://${MYSQL_USER:-aegis_v1}:$$(cat /run/secrets/mysql_password)@tcp(mysql-v1:3306)/${MYSQL_DATABASE:-aegisdrive_v1}
+      CHAIN_RPC_URL: http://besu-v1-rpc:8545
+      CHAIN_ID: "20261209"
+      ANCHOR_SIGNER_PRIVATE_KEY_FILE: /run/secrets/anchor_signer_private_key
+      AEGIS_GATEWAY_EVIDENCE_ANCHOR_REGISTRY: ${V1_GATEWAY_EVIDENCE_ANCHOR_REGISTRY:?set after deploy-contracts}
+      ANCHOR_WORKER_BATCH_SIZE: "8"
+      ANCHOR_RECEIPT_TIMEOUT_MINUTES: "60"
+    entrypoint: ["anchor-worker"]
+    secrets:
+      - mysql_password
+      - anchor_signer_private_key
+    depends_on:
+      mysql-v1:
+        condition: service_healthy
+    networks:
+      - default
+      - v1-qbft-net
+
+  settlement-feedback-worker-v1:
+    <<: *worker-base
+    container_name: aegisdrive-v1-settlement-feedback-worker
+    environment:
+      WORKER_NAME: settlement-feedback-worker
+      DATABASE_URL: mysql+pymysql://${MYSQL_USER:-aegis_v1}:$$(cat /run/secrets/mysql_password)@tcp(mysql-v1:3306)/${MYSQL_DATABASE:-aegisdrive_v1}
+      CHAIN_RPC_URL: http://besu-v1-rpc:8545
+      CHAIN_ID: "20261209"
+      ANCHOR_SIGNER_PRIVATE_KEY_FILE: /run/secrets/anchor_signer_private_key
+      OTA_WORKER_BATCH_SIZE: "8"
+      OTA_WORKER_POLL_MS: "2500"
+    entrypoint: ["settlement-feedback-worker"]
+    secrets:
+      - mysql_password
+      - anchor_signer_private_key
+    depends_on:
+      mysql-v1:
+        condition: service_healthy
+    networks:
+      - default
+      - v1-qbft-net
+
+  projection-worker-v1:
+    <<: *worker-base
+    container_name: aegisdrive-v1-projection-worker
+    environment:
+      WORKER_NAME: projection-worker
+      DATABASE_URL: mysql+pymysql://${MYSQL_USER:-aegis_v1}:$$(cat /run/secrets/mysql_password)@tcp(mysql-v1:3306)/${MYSQL_DATABASE:-aegisdrive_v1}
+      PROJECTION_SOURCE_MODE: besu
+      PROJECTION_CONTRACT: ${V1_GATEWAY_EVIDENCE_ANCHOR_REGISTRY:?set after deploy-contracts}
+      PROJECTION_QUERY_ADDR: "0.0.0.0:8201"
+      PROJECTION_GOVERNANCE_INTERVAL_SECONDS: "30"
+      CHAIN_RPC_URL: http://besu-v1-rpc:8545
+      CHAIN_ID: "20261209"
+      OTA_WORKER_POLL_MS: "2500"
+    entrypoint: ["projection-worker"]
+    secrets:
+      - mysql_password
+    depends_on:
+      mysql-v1:
+        condition: service_healthy
+    networks:
+      - default
+      - v1-qbft-net
+
+  ota-worker-v1:
+    <<: *worker-base
+    container_name: aegisdrive-v1-ota-worker
+    environment:
+      WORKER_NAME: ota-worker
+      DATABASE_URL: mysql+pymysql://${MYSQL_USER:-aegis_v1}:$$(cat /run/secrets/mysql_password)@tcp(mysql-v1:3306)/${MYSQL_DATABASE:-aegisdrive_v1}
+      REDIS_URL: redis://redis-v1:6379/0
+      OTA_WORKER_STREAM: vehicle.ota.result
+      OTA_WORKER_GROUP: ota-worker
+      OTA_WORKER_STORAGE_MODE: mysql
+      WORKER_DEAD_LETTER_STREAM: vehicle.dead_letter
+    entrypoint: ["ota-worker"]
+    secrets:
+      - mysql_password
+    depends_on:
+      mysql-v1:
+        condition: service_healthy
+      redis-v1:
+        condition: service_healthy
+
+  v2x-worker-v1:
+    <<: *worker-base
+    container_name: aegisdrive-v1-v2x-worker
+    environment:
+      WORKER_NAME: v2x-worker
+      DATABASE_URL: mysql+pymysql://${MYSQL_USER:-aegis_v1}:$$(cat /run/secrets/mysql_password)@tcp(mysql-v1:3306)/${MYSQL_DATABASE:-aegisdrive_v1}
+      REDIS_URL: redis://redis-v1:6379/0
+      V2X_STREAM: vehicle.v2x.decision
+      V2X_GROUP: v2x-worker
+      V2X_DEAD_LETTER_STREAM: vehicle.v2x.dead_letter
+    entrypoint: ["v2x-worker"]
+    secrets:
+      - mysql_password
+    depends_on:
+      mysql-v1:
+        condition: service_healthy
+      redis-v1:
+        condition: service_healthy
+
+  digital-key-worker-v1:
+    <<: *worker-base
+    container_name: aegisdrive-v1-digital-key-worker
+    environment:
+      WORKER_NAME: digital-key-worker
+      DATABASE_URL: mysql+pymysql://${MYSQL_USER:-aegis_v1}:$$(cat /run/secrets/mysql_password)@tcp(mysql-v1:3306)/${MYSQL_DATABASE:-aegisdrive_v1}
+      DIGITAL_KEY_BATCH_SIZE: "32"
+      DIGITAL_KEY_SCAN_INTERVAL_SEC: "60"
+    entrypoint: ["digital-key-worker"]
+    secrets:
+      - mysql_password
+    depends_on:
+      mysql-v1:
+        condition: service_healthy
+
+  telemetry-worker-v1:
+    <<: *worker-base
+    container_name: aegisdrive-v1-telemetry-worker
+    environment:
+      WORKER_NAME: telemetry-worker
+      DATABASE_URL: mysql+pymysql://${MYSQL_USER:-aegis_v1}:$$(cat /run/secrets/mysql_password)@tcp(mysql-v1:3306)/${MYSQL_DATABASE:-aegisdrive_v1}
+      REDIS_URL: redis://redis-v1:6379/0
+      TELEMETRY_STREAM: vehicle.telemetry.raw
+      TELEMETRY_GROUP: telemetry-worker
+      TELEMETRY_DEAD_LETTER_STREAM: vehicle.telemetry.dead_letter
+    entrypoint: ["telemetry-worker"]
+    secrets:
+      - mysql_password
+    depends_on:
+      mysql-v1:
+        condition: service_healthy
+      redis-v1:
+        condition: service_healthy
+
+  # ------------------------------------------------------------- console ---
+  console-web-v1:
+    image: aegisdrive-console-web:${AEGIS_IMAGE_TAG:-v1-dev}
+    container_name: aegisdrive-v1-console-web
+    build:
+      context: ../../apps/console-web
+      dockerfile: Dockerfile
+      args:
+        GIT_COMMIT: ${AEGIS_BUILD_COMMIT:-unknown}
+        VERSION: ${AEGIS_IMAGE_TAG:-v1-dev}
+    environment:
+      VITE_API_BASE_URL: /api/v1
+    ports:
+      - "127.0.0.1:${CONSOLE_HOST_PORT:-8080}:80"
+    depends_on:
+      cloud-api-v1:
+        condition: service_healthy
+
+  # ------------------------------------------------------------ optional ---
+  gateway-v2-v1:
+    image: aegisdrive-gateway-v2:${AEGIS_IMAGE_TAG:-v1-dev}
+    container_name: aegisdrive-v1-gateway-v2
+    profiles: ["gateway-v2"]
+    build:
+      context: ../../apps/aegistrust-gateway-go
+      dockerfile: ../../infra/docker/Dockerfile.gateway-v2
+      args:
+        GIT_COMMIT: ${AEGIS_BUILD_COMMIT:-unknown}
+        VERSION: ${AEGIS_IMAGE_TAG:-v1-dev}
+      additional_contexts:
+        authorityprotocol: ../../packages/authorityprotocol
+        canonical: ../../packages/canonical
+    environment:
+      AEGIS_GATEWAY_LISTEN_ADDR: "0.0.0.0:8080"
+      AEGIS_GATEWAY_DATABASE_PATH: /var/lib/aegis/gateway.db
+      AEGIS_GATEWAY_ID: ${AEGIS_GATEWAY_ID:-gateway-v2-v1-demo}
+      AEGIS_AUTHORITY_TRUST_ANCHOR: ${AEGIS_AUTHORITY_TRUST_ANCHOR:-}
+      AEGIS_KERI_VERIFIER_URL: http://keri-verifier-v1:8600
+      AEGIS_VEHICLE_ADAPTER: simulator
+      AEGIS_GATEWAY_KEY_PROVIDER: file-explicit
+      AEGIS_CLOUD_BASE_URL: http://cloud-api-v1:8000
+      AEGIS_GATEWAY_EXECUTION_SIGNER_PRIVATE_KEY_PATH: /app/configs/keys/gwv2_exec_result_signer_test.pem
+    ports:
+      - "127.0.0.1:${GATEWAY_V2_HOST_PORT:-8082}:8080"
+    volumes:
+      - v1_gateway_v2_data:/var/lib/aegis
+    depends_on:
+      cloud-api-v1:
+        condition: service_healthy
+
+secrets:
+  mysql_root_password:
+    file: ./secrets/mysql_root_password
+  mysql_password:
+    file: ./secrets/mysql_password
+  jwt_secret:
+    file: ./secrets/jwt_secret
+  minio_access_key:
+    file: ./secrets/minio_access_key
+  minio_secret_key:
+    file: ./secrets/minio_secret_key
+  anchor_signer_private_key:
+    file: ./secrets/anchor_signer_private_key
+  ota_key_wrap_secret:
+    file: ./secrets/ota_key_wrap_secret
+  bootstrap_admin_password:
+    file: ./secrets/bootstrap_admin_password
+
+volumes:
+  v1_mysql_data:
+  v1_redis_data:
+  v1_minio_data:
+  v1_besu_validator_1:
+  v1_besu_validator_2:
+  v1_besu_validator_3:
+  v1_besu_validator_4:
+  v1_besu_rpc:
+  v1_gateway_v2_data:
+
+networks:
+  default:
+    name: aegisdrive-runtime-v1-net
+  v1-qbft-net:
+    name: aegisdrive-runtime-v1-qbft-net
