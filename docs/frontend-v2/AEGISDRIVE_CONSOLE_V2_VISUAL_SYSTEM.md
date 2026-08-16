@@ -26,6 +26,12 @@ control room, not a game HUD.
 M0 must centralize these values in design tokens. Pages may not create private
 color systems or semantic mappings.
 
+The implementation source is `apps/console-web-v2/src/styles/tokens.css` and
+`apps/console-web-v2/src/styles/global.css`. It also centralizes opacity,
+motion, z-index, sidebar, topbar, and content-width tokens. Page-level styles
+only describe composition-specific geometry; they do not redefine semantic
+colors.
+
 ## Typography
 
 Use a readable sans-serif UI family with a tabular/numeric companion for IDs,
@@ -51,6 +57,49 @@ Do not animate every card or run continuous decorative loops. Respect
 `prefers-reduced-motion`. Globe motion belongs to M1 and is paused/cleaned up
 under its own performance gate.
 
+M0 interaction motion is limited to sidebar width, topbar surface, active
+navigation, focus, and button hover. `prefers-reduced-motion` disables these
+transitions. The M0 globe, map, chart, and topology surfaces are CSS design
+placeholders; they contain no WebGL, polling loop, fake nodes, or chart data.
+
+## Component treatment
+
+- `AppCard`, `KpiCard`, `MetricValue`, and `SectionHeader` establish the shared
+  surface hierarchy and numeric rhythm.
+- `StatusBadge`, `TruthStateBadge`, and `SimulationBadge` keep operational
+  status separate from truth metadata and data origin.
+- `DataTableShell`, `TimelineShell`, `ChartPanel`, `MapPanel`, and
+  `GlobePanel` expose stable regions for later bindings while showing explicit
+  empty or unavailable states in M0.
+- Buttons have one shared variant system: primary, secondary, ghost, and
+  danger, each with small, medium, and large sizing.
+- Icons are local SVG path definitions in `AppIcon.vue`; no emoji or random
+  icon library is used.
+
+## Truth visibility
+
+The M0 UI uses four independent dimensions whenever a field is shown:
+
+| Dimension | Supported visible values |
+|---|---|
+| Availability | `AVAILABLE`, `UNAVAILABLE`, `UNKNOWN` |
+| Freshness | `CURRENT`, `STALE`, `UNKNOWN` |
+| Authority | `AUTHORITATIVE`, `DERIVED`, `AGGREGATED`, `CONFIGURED`, `UNKNOWN` |
+| Data origin | `REAL`, `LIVE_TELEMETRY`, `CHAIN_DERIVED`, `BACKEND_DERIVED`, `SIMULATED`, `DEMO_CONFIG`, `UNKNOWN` |
+
+When a binding is absent, the UI uses `—`, `UNKNOWN`, `NOT AVAILABLE`, or
+`DESIGN STRUCTURE ONLY`; it never substitutes a production-looking number.
+
+## Responsive and accessibility baseline
+
+The canonical baseline is desktop-first with a 15rem expanded sidebar and a
+4.75rem collapsed sidebar. At 1180px the four-column KPI strip becomes two
+columns; at 820px the navigation becomes a bottom rail and workspace grids
+collapse to one column. Every navigation item has an accessible label, the
+collapse control is keyboard reachable, focus-visible rings use the cyan
+accent, and disabled capability shells expose a title/aria label explaining
+why they are unavailable.
+
 ## Page Composition Rules
 
 | Page | Signature composition |
@@ -65,4 +114,3 @@ under its own performance gate.
 
 The visual references establish these compositions; backend values and status
 meanings come only from the truth adapter.
-
