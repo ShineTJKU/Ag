@@ -1,0 +1,7 @@
+import { onMounted, onUnmounted, ref } from 'vue'
+import { apiClient, type V2ApiClient } from '@/api/client'
+import { createSecurityQaFixture } from '@/dev/security-fixtures'
+import { loadSecurityViewModel } from '@/services/security'
+import { createUnknownSecurityViewModel, type SecurityViewModel } from '@/view-models/security'
+function useFixture() { return import.meta.env.DEV && new URLSearchParams(window.location.search).get('fixture') === '1' }
+export function useSecurityViewModel(client: Pick<V2ApiClient, 'get'> = apiClient) { const viewModel = ref<SecurityViewModel>(createUnknownSecurityViewModel('LOADING')); const isLoading = ref(true); const error = ref<string | null>(null); let controller: AbortController | null = null; async function reload() { controller?.abort(); controller = new AbortController(); isLoading.value = true; error.value = null; try { if (useFixture()) { viewModel.value = createSecurityQaFixture(); return } viewModel.value = await loadSecurityViewModel(client, controller.signal); if (viewModel.value.sourceState === 'ERROR') error.value = 'Unable to load security events' } catch (cause) { if ((cause as DOMException).name !== 'AbortError') error.value = 'Unable to load security events' } finally { if (!controller.signal.aborted) isLoading.value = false } } onMounted(reload); onUnmounted(() => controller?.abort()); return { viewModel, isLoading, error, reload } }
