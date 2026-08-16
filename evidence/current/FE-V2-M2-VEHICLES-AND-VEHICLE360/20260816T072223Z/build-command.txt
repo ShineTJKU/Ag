@@ -1,0 +1,4 @@
+cd apps/console-web-v2
+npm run typecheck
+npm run lint
+npm run build

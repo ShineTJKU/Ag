@@ -1,0 +1,1 @@
+At evidence creation: evidence directory was the only uncommitted path; implementation candidate is committed at eeb02a23be8440e1c553aaa44cd5ad9bb8f2e38d.

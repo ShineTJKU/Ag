@@ -1,0 +1,43 @@
+{
+  "task": "FE-V2-M2-VEHICLES-AND-VEHICLE360",
+  "base_commit": "ec592fe078cc4da54f4b6679163480e7ee1acdb9",
+  "candidate_commit": "7b0f3095eb7d091d226739186c70210002d98406",
+  "browser": "Codex In-app Browser",
+  "urls": [
+    "http://localhost:5174/vehicles?fixture=1",
+    "http://localhost:5174/vehicles/veh-m2-bound?fixture=1",
+    "http://localhost:5174/overview",
+    "http://localhost:5174/vehicles/missing-vehicle"
+  ],
+  "fixture_boundary": "Development-only explicit ?fixture=1; production code path calls only /console/*.",
+  "checks": [
+    "Vehicles page rendered 3 bounded records with REGISTERED=3, BOUND=2, Availability UNKNOWN=3, Authority UNKNOWN=3.",
+    "Search 'unbound' reduced the current page to veh-m2-unbound only.",
+    "Selecting veh-m2-bound exposed gw-ap-01, operations=4, Digital Key grants=2, V2X candidates=1, and location NOT_AVAILABLE.",
+    "Open Vehicle360 preserved the explicit QA query and loaded /vehicles/veh-m2-bound?fixture=1.",
+    "Vehicle360 Overview kept KERI control VALID separate from Effective Authority UNKNOWN.",
+    "Identity & Key, OTA, Evidence, and Activity tabs rendered; OTA/V2X were SIMULATED, evidence anchor was NOT_AVAILABLE, activity used operation_id.",
+    "Unavailable API state rendered UNAVAILABLE with unknown truth; service unit tests cover 403, 404, and 503 classifications.",
+    "Overview regression retained 3,284 land particles, 177 country boundaries, four backend-bound layer controls, and no application console errors."
+  ],
+  "viewports": [
+    "default browser viewport",
+    "1366x768",
+    "390x844"
+  ],
+  "screenshots": [
+    "vehicles-global.png",
+    "vehicles-filtered.png",
+    "vehicles-selected.png",
+    "vehicles-1366x768.png",
+    "vehicle360-overview.png",
+    "vehicle360-identity.png",
+    "vehicle360-ota.png",
+    "vehicle360-evidence.png",
+    "vehicle360-activity.png",
+    "vehicle360-390x844.png",
+    "overview-regression.png"
+  ],
+  "app_console_logs": "No application error/warn entries were returned by tab.dev.logs during the final Overview and missing-vehicle checks.",
+  "known_harness_noise": "The browser harness emitted an external Statsig registration timeout; it was not an application log and did not affect rendered state."
+}

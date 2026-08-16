@@ -1,0 +1,25 @@
+
+> aegisdrive-console-v2@0.1.0 test
+> vitest run --run
+
+
+ RUN  v1.6.1 C:/Users/29170/Desktop/AegisDrive-CONSOLE-V2-WT/apps/console-web-v2
+
+ ✓ src/semantics/truth.spec.ts  (2 tests) 6ms
+ ✓ src/view-models/overview.spec.ts  (3 tests) 22ms
+ ✓ src/view-models/vehicles.spec.ts  (3 tests) 7ms
+ ✓ src/api/vehicle.spec.ts  (3 tests) 7ms
+ ✓ src/view-models/vehicle360.spec.ts  (5 tests) 12ms
+ ✓ src/services/vehicle.spec.ts  (3 tests) 9ms
+ ✓ src/components/common/shared.spec.ts  (3 tests) 37ms
+ ✓ src/globe/geography.spec.ts  (2 tests) 266ms
+ ✓ src/pages/pages.spec.ts  (8 tests) 279ms
+ ✓ src/globe/WorldMapFallback.spec.ts  (1 test) 100ms
+ ✓ src/layouts/Sidebar.spec.ts  (2 tests) 44ms
+ ✓ src/router/index.spec.ts  (3 tests) 5ms
+
+ Test Files  12 passed (12)
+      Tests  38 passed (38)
+   Start at  15:30:45
+   Duration  19.28s (transform 2.29s, setup 385ms, collect 87.35s, tests 794ms, environment 9.69s, prepare 2.23s)
+

@@ -1,0 +1,2 @@
+cd apps/console-web-v2
+npm run test -- --run
