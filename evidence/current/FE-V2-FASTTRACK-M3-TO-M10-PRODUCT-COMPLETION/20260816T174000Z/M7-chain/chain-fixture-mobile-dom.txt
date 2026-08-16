@@ -1,0 +1,175 @@
+- complementary "Primary navigation":
+  - navigation:
+    - link "Overview":
+      - /url: /overview
+      - generic: Overview
+    - link "Vehicles":
+      - /url: /vehicles
+      - generic: Vehicles
+    - link "Tasks":
+      - /url: /tasks
+      - generic: Tasks
+    - link "Monitoring":
+      - /url: /monitoring
+      - generic: Monitoring
+    - link "Security Operations":
+      - /url: /security
+      - generic: Security Operations
+    - link "Evidence":
+      - /url: /evidence
+      - generic: Evidence
+    - link "Chain / Network":
+      - /url: /chain
+      - generic: Chain / Network
+- banner:
+  - generic: /
+  - generic: Chain / Network
+  - button "Notifications" [disabled]:
+  - button "Help" [disabled]:
+  - generic "Current account shell":
+    - generic: V2
+- main:
+  - heading "Chain / Network" [level=1]
+  - paragraph: Inspect chain identity, consensus, validators, peers, and contract verification from observed read APIs.
+  - button "Refresh chain snapshot"
+  - article:
+    - generic: Block height
+    - generic: "1178380"
+    - generic: latest block
+    - generic: CONNECTED
+  - article:
+    - generic: Latest block tx
+    - generic: "143"
+    - generic: current block only
+    - generic: CONNECTED
+  - article:
+    - generic: Validators observed
+    - generic: "3"
+    - generic: returned addresses
+    - generic: CONNECTED
+  - article:
+    - generic: Peer count
+    - generic: "3"
+    - generic: count only
+    - generic: CONNECTED
+  - article:
+    - generic: Contracts verified
+    - generic: 2/3
+    - generic: runtime code check
+    - generic: CONNECTED
+  - article:
+    - generic: Throughput
+    - generic: —
+    - generic: no time-series read API
+    - generic: NOT_AVAILABLE
+  - main:
+    - heading "Chain identity" [level=2]
+    - generic: CHAIN STATUS + BLOCK + BESU NETWORK + VALIDATORS + CONTRACTS
+    - generic: Chain ID
+    - strong: "1337"
+    - generic: Network ID
+    - strong: "1337"
+    - generic: Chain mode
+    - strong: besu
+    - generic: Protocol
+    - strong: eth
+    - generic: Consensus
+    - generic: QBFT
+    - generic: RPC source
+    - generic: CONNECTED
+    - heading "Global network topology" [level=2]
+    - generic: NO GEOMETRY CONTRACT
+    - strong: QBFT
+    - generic: observed consensus
+    - generic: Validator identities
+    - strong: "3"
+    - generic: returned from Besu
+    - generic: Peer count
+    - strong: "3"
+    - generic: count only
+    - generic: Network geometry
+    - strong: NOT_AVAILABLE
+    - generic: no coordinates / edges
+    - generic: active
+    - code: 0xvalidator-…or-eu-01
+    - generic: active
+    - code: 0xvalidator-…or-na-02
+    - generic: active
+    - code: 0xvalidator-…or-ap-03
+    - heading "Contract registry / status" [level=2]
+    - generic: 3 rows returned
+    - table:
+      - rowgroup:
+        - row "Contract Address Code Runtime hash Source":
+          - columnheader "Contract"
+          - columnheader "Address"
+          - columnheader "Code"
+          - columnheader "Runtime hash"
+          - columnheader "Source"
+      - rowgroup:
+        - row "AegisToken UNKNOWN 0xcontract-t…ct-token true true manifest":
+          - cell "AegisToken UNKNOWN":
+            - strong: AegisToken
+            - generic: UNKNOWN
+          - cell "0xcontract-t…ct-token":
+            - code: 0xcontract-t…ct-token
+          - cell "true":
+            - generic: "true"
+          - cell "true":
+            - generic: "true"
+          - cell "manifest"
+        - row "AegisStaking UNKNOWN 0xcontract-s…-staking true UNKNOWN manifest":
+          - cell "AegisStaking UNKNOWN":
+            - strong: AegisStaking
+            - generic: UNKNOWN
+          - cell "0xcontract-s…-staking":
+            - code: 0xcontract-s…-staking
+          - cell "true":
+            - generic: "true"
+          - cell "UNKNOWN":
+            - generic: UNKNOWN
+          - cell "manifest"
+        - row "UpgradeManager UNKNOWN 0xcontract-u…-upgrade UNKNOWN UNKNOWN manifest":
+          - cell "UpgradeManager UNKNOWN":
+            - strong: UpgradeManager
+            - generic: UNKNOWN
+          - cell "0xcontract-u…-upgrade":
+            - code: 0xcontract-u…-upgrade
+          - cell "UNKNOWN":
+            - generic: UNKNOWN
+          - cell "UNKNOWN":
+            - generic: UNKNOWN
+          - cell "manifest"
+  - complementary:
+    - heading "Latest block" [level=2]
+    - generic: "#1178380"
+    - term: Height
+    - definition: "1178380"
+    - term: Hash
+    - definition: 0xblock-1178…-1178380
+    - term: Parent hash
+    - definition: 0xblock-1178…-1178379
+    - term: Transactions
+    - definition: "143"
+    - term: Miner
+    - definition: 0xvalidator-…or-eu-01
+    - term: Observed
+    - definition: 8月16日 15:12
+    - heading "Consensus state" [level=2]
+    - generic: QBFT
+    - strong: QBFT
+    - generic: observed
+    - generic: CURRENT SNAPSHOT
+    - generic: Validator rows
+    - generic: "3"
+    - generic: Peer identities
+    - generic: NOT_AVAILABLE
+    - heading "Peer observation" [level=2]
+    - generic: COUNT ONLY
+    - strong: "3"
+    - generic: connected peer count
+    - paragraph: The accepted chain peers contract exposes a count but no peer identities, latency, region, or topology edges. No peer rows are fabricated.
+    - heading "Recent activity" [level=2]
+    - generic: BOUNDARY
+    - generic: LATEST BLOCK ONLY
+    - paragraph: Recent block history and transaction history require list endpoints. This page does not repeat one latest block as a trend or invent transaction rows.

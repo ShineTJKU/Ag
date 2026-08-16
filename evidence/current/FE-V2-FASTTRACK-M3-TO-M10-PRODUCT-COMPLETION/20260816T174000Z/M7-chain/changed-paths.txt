@@ -1,0 +1,9 @@
+apps/console-web-v2/src/api/chain.ts
+apps/console-web-v2/src/api/chain.spec.ts
+apps/console-web-v2/src/view-models/chain.ts
+apps/console-web-v2/src/view-models/chain.spec.ts
+apps/console-web-v2/src/services/chain.ts
+apps/console-web-v2/src/dev/chain-fixtures.ts
+apps/console-web-v2/src/composables/useChainViewModel.ts
+apps/console-web-v2/src/pages/ChainNetworkPage.vue
+docs/frontend-v2/CHAIN_NETWORK_DATA_BINDING_MATRIX_V2.md

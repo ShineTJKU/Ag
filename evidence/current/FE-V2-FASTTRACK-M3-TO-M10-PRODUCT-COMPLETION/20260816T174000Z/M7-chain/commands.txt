@@ -1,0 +1,5 @@
+npm run typecheck -> PASS
+npm run lint -> PASS
+npm test -> PASS (23 files, 57 tests)
+npm run build -> PASS (Vite chunk-size advisory only)
+Browser QA -> PASS (fixture and unavailable state, no fake peer ids, 390px viewport)
