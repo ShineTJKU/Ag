@@ -1,0 +1,5 @@
+PASS 1440x900: stable globe rendered, no horizontal overflow.
+PASS 1920x1080: stable globe rendered after frame warm-up.
+PASS 1366x768: stable globe rendered, no horizontal overflow.
+PASS collapsed sidebar: Overview grid expanded into the available content width; globe remained visible.
+Screenshots: overview-global.png, overview-country-selected.png, overview-server-layer.png, overview-sidebar-collapsed.png, overview-1366.png.

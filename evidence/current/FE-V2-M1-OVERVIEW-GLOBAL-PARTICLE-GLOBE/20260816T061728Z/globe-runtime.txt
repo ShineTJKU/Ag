@@ -1,0 +1,10 @@
+Browser: Codex In-app Browser
+URL: http://localhost:5174/overview
+Viewport runs: default, 1440x900, 1920x1080, 1366x768
+3D canvas count: 1
+Particle count: 3284
+Country boundaries: 177
+Warm-up frame samples: 41 at 1440; 25 on a fresh default run; 30 on a stable 1920 capture; 15 on stable 1366 capture
+Placeholder text present: false
+3D fallback visible in normal route: false
+Application console errors after fresh country selection: 0

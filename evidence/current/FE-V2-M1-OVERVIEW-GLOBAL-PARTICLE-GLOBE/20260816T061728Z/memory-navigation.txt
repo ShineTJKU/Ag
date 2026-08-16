@@ -1,0 +1,4 @@
+PASS: GlobeCanvas removes animation loop, visibility listener, WebGL context listener, pointer listeners, ResizeObserver, OrbitControls, renderer, scene children, geometries, and materials during cleanup.
+PASS: fresh Overview route has one globe canvas.
+PASS: route navigation away and back does not create a duplicate canvas.
+PASS: context-loss and retry paths remove old pointer listeners before reinitialization.

@@ -1,0 +1,10 @@
+PASS: /overview heading and Global Situation View render.
+PASS: one canvas is present in a fresh 3D route.
+PASS: particle count is 3284 and is greater than zero.
+PASS: old M0 text "3D Globe available in M1" is absent.
+PASS: Servers, Vehicles, Security, and Chain layer buttons expose aria-pressed state; Vehicles toggled to true.
+PASS: Zoom in and Reset globe view controls are clickable.
+PASS: CUA click on the visible globe selected Argentina; country detail showed World Atlas · ISO numeric 032.
+PASS: selected country boundary highlighted and Focus country control appeared.
+PASS: Overview → Vehicles → Overview route lifecycle returned exactly one canvas.
+PASS: fresh return route had no fallback and no local application console errors.

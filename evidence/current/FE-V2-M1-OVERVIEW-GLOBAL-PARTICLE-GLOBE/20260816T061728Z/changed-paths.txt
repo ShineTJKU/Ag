@@ -1,0 +1,19 @@
+44a65f53 feat(console-v2): implement overview particle globe
+461c3dde docs(console-v2): document overview globe architecture
+
+Changed implementation paths:
+- apps/console-web-v2/package.json
+- apps/console-web-v2/package-lock.json
+- apps/console-web-v2/src/components/common/GlobePanel.vue
+- apps/console-web-v2/src/composables/useOverviewViewModel.ts
+- apps/console-web-v2/src/globe/**
+- apps/console-web-v2/src/pages/OverviewPage.vue
+- apps/console-web-v2/src/pages/pages.spec.ts
+- apps/console-web-v2/src/view-models/overview.ts
+- apps/console-web-v2/src/view-models/overview.spec.ts
+
+Changed documentation paths:
+- docs/frontend-v2/OVERVIEW_ARCHITECTURE_V2.md
+- docs/frontend-v2/OVERVIEW_DATA_BINDING_MATRIX_V2.md
+- docs/frontend-v2/GLOBE_INTERACTION_SPEC_V2.md
+- docs/frontend-v2/GLOBE_PERFORMANCE_REPORT_V2.md

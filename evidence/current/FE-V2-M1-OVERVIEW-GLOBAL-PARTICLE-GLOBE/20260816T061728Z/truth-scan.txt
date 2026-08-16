@@ -1,0 +1,3 @@
+Command: rg -n -i "3D Globe available|1,247,893|98,765|23|98.7|96.3" apps/console-web-v2/src/globe apps/console-web-v2/src/components/common/GlobePanel.vue apps/console-web-v2/src/pages/OverviewPage.vue
+Result: no M0 globe placeholder or owner-reference business sample values in the M1 implementation surface.
+Static geography is explicitly identified as geography in the UI and architecture docs.

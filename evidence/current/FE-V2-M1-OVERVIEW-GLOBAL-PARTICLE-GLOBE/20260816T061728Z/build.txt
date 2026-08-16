@@ -1,0 +1,4 @@
+Command: npm run build
+Result: PASS — Vite 5.4.21; 489 modules transformed; production output emitted successfully.
+Outputs: index CSS 41.93 kB; application JS 894.00 kB; three-globe chunk 1,172.53 kB.
+The chunk-size advisory is non-blocking; no build error occurred.
