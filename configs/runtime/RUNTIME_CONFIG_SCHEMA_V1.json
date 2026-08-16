@@ -1,0 +1,302 @@
+{
+  "schema_version": "1.0",
+  "name": "AegisDrive Runtime Config Registry V1",
+  "description": "Single machine-readable registry of every runtime configuration item. NON_SECRET_CONFIG, SECRET_REFERENCE and RUNTIME_DISCOVERED_FACT are separated and never mixed (RUNTIME-CONFIG-01 §5). Discovered facts are never written back into canonical config.",
+  "categories": {
+    "NON_SECRET_CONFIG": [
+      {
+        "name": "CHAIN_RPC_URL",
+        "service": [
+          "cloud-api",
+          "anchor-worker",
+          "settlement-feedback-worker",
+          "projection-worker"
+        ],
+        "required": true,
+        "default": "http://127.0.0.1:8545",
+        "fail_closed": true
+      },
+      {
+        "name": "CHAIN_ID",
+        "service": [
+          "cloud-api",
+          "anchor-worker",
+          "settlement-feedback-worker"
+        ],
+        "required": true,
+        "default": "20261209",
+        "fail_closed": true
+      },
+      {
+        "name": "EXPECTED_GENESIS",
+        "service": [
+          "cloud-api"
+        ],
+        "required": true,
+        "default": "0xd39b74dc6d5a6041c9afd68a213194c4edaf2b223e23bb01055bc03eb5740ddf",
+        "source": "CHAIN_INSTANCE_V1.json",
+        "fail_closed": true
+      },
+      {
+        "name": "CONTRACT_MANIFEST_PATH / DEPLOYMENT_MANIFEST_PATH",
+        "service": [
+          "cloud-api"
+        ],
+        "required": true,
+        "default": "deploy/contracts/deployment-manifest.json",
+        "fail_closed": true
+      },
+      {
+        "name": "CONTRACT_ADDRESSES_PATH",
+        "service": [
+          "cloud-api",
+          "anchor-worker"
+        ],
+        "required": true,
+        "default": "configs/chain/contract_addresses.besu.json",
+        "fail_closed": true
+      },
+      {
+        "name": "DATABASE_URL",
+        "service": [
+          "cloud-api",
+          "all workers"
+        ],
+        "required": true,
+        "secret_part": "password (handled as secret reference)",
+        "fail_closed": true
+      },
+      {
+        "name": "MYSQL_HOST",
+        "service": [
+          "compose"
+        ],
+        "required": true,
+        "default": "mysql"
+      },
+      {
+        "name": "MYSQL_PORT",
+        "service": [
+          "compose"
+        ],
+        "required": true,
+        "default": "3306"
+      },
+      {
+        "name": "MYSQL_DATABASE",
+        "service": [
+          "compose"
+        ],
+        "required": true,
+        "default": "aegisdrive_v1"
+      },
+      {
+        "name": "MINIO_ENDPOINT",
+        "service": [
+          "cloud-api"
+        ],
+        "required": true,
+        "default": "minio:9000"
+      },
+      {
+        "name": "MINIO_BUCKET",
+        "service": [
+          "cloud-api"
+        ],
+        "required": true,
+        "default": "aegisdrive-ota"
+      },
+      {
+        "name": "KERI_ENDPOINT / KERI_VERIFIER_URL",
+        "service": [
+          "cloud-api",
+          "gateway-v2"
+        ],
+        "required": true,
+        "default": "http://keri-verifier:8600"
+      },
+      {
+        "name": "REDIS_ENDPOINT / REDIS_URL",
+        "service": [
+          "evidence-ingest-worker",
+          "ota-worker",
+          "v2x-worker",
+          "telemetry-worker",
+          "vehicle-ingress"
+        ],
+        "required": true,
+        "default": "redis://redis:6379/0"
+      },
+      {
+        "name": "LOG_LEVEL",
+        "service": [
+          "all"
+        ],
+        "required": false,
+        "default": "info"
+      },
+      {
+        "name": "SERVER_PORT",
+        "service": [
+          "cloud-api"
+        ],
+        "required": true,
+        "default": "8000"
+      },
+      {
+        "name": "CONFIG_PROFILE",
+        "service": [
+          "cloud-api"
+        ],
+        "required": true,
+        "default": "runtime-v1-acceptance"
+      },
+      {
+        "name": "MIGRATIONS_MODE",
+        "service": [
+          "cloud-api",
+          "workers"
+        ],
+        "required": true,
+        "default": "verify-only",
+        "allowed": [
+          "apply",
+          "verify-only",
+          "disabled"
+        ],
+        "fail_closed": true
+      },
+      {
+        "name": "EXPECTED_SIGNER_ADDRESS",
+        "service": [
+          "cloud-api"
+        ],
+        "required": true,
+        "fail_closed": true
+      }
+    ],
+    "SECRET_REFERENCE": [
+      {
+        "name": "JWT_SECRET",
+        "service": [
+          "cloud-api"
+        ],
+        "required": true,
+        "source": "env or mounted file (JWT_SECRET_FILE)",
+        "fail_closed": true,
+        "note": "restart must not change it; rotation is an explicit operation"
+      },
+      {
+        "name": "MYSQL_PASSWORD",
+        "service": [
+          "mysql",
+          "cloud-api",
+          "workers"
+        ],
+        "required": true,
+        "source": "secret file"
+      },
+      {
+        "name": "MINIO_ACCESS_KEY",
+        "service": [
+          "minio",
+          "cloud-api"
+        ],
+        "required": true,
+        "source": "secret file",
+        "fail_closed": true
+      },
+      {
+        "name": "MINIO_SECRET_KEY",
+        "service": [
+          "minio",
+          "cloud-api"
+        ],
+        "required": true,
+        "source": "secret file",
+        "fail_closed": true
+      },
+      {
+        "name": "ANCHOR_SIGNER_PRIVATE_KEY",
+        "service": [
+          "cloud-api",
+          "anchor-worker",
+          "settlement-feedback-worker"
+        ],
+        "required": true,
+        "source": "secret file (ANCHOR_SIGNER_PRIVATE_KEY_FILE)",
+        "fail_closed": true,
+        "note": "must derive EXPECTED_SIGNER_ADDRESS; mismatch = BLOCKED"
+      },
+      {
+        "name": "OTA_KEY_WRAP_SECRET",
+        "service": [
+          "cloud-api"
+        ],
+        "required": true,
+        "source": "secret file"
+      },
+      {
+        "name": "AEGIS_BOOTSTRAP_ADMIN_PASSWORD",
+        "service": [
+          "migration-runner"
+        ],
+        "required": true,
+        "source": "secret file"
+      },
+      {
+        "name": "OTA_PERMIT_SIGNER_PRIVATE_KEY",
+        "service": [
+          "cloud-api"
+        ],
+        "required": false,
+        "source": "secret file"
+      },
+      {
+        "name": "VALIDATOR_NODE_PRIVATE_KEYS",
+        "service": [
+          "besu"
+        ],
+        "required": true,
+        "source": "deploy/besu/validators/* (frozen chain authority assets)"
+      }
+    ],
+    "RUNTIME_DISCOVERED_FACT": [
+      {
+        "name": "current_block",
+        "service": [
+          "cloud-api"
+        ],
+        "note": "read-only; never written back to canonical config"
+      },
+      {
+        "name": "peer_count",
+        "service": [
+          "cloud-api"
+        ],
+        "note": "read-only"
+      },
+      {
+        "name": "runtime_pid",
+        "service": [
+          "ops"
+        ],
+        "note": "read-only"
+      },
+      {
+        "name": "container_id",
+        "service": [
+          "ops"
+        ],
+        "note": "read-only"
+      },
+      {
+        "name": "schema_migrations_state",
+        "service": [
+          "cloud-api"
+        ],
+        "note": "verify-only read; never mutated by application containers"
+      }
+    ]
+  }
+}
