@@ -9,6 +9,7 @@ import StatusBadge from '@/components/common/StatusBadge.vue'
 import UnavailableState from '@/components/common/UnavailableState.vue'
 import { useOperationsViewModel } from '@/composables/useOperationsViewModel'
 import type { OperationItemViewModel, OperationLifecycle } from '@/view-models/operations'
+import { contextRoute } from '@/router/context'
 
 const { viewModel, isLoading, error, reload } = useOperationsViewModel()
 const activeView = ref<'Board' | 'Timeline' | 'Calendar'>('Board')
@@ -40,10 +41,10 @@ function tone(value: OperationLifecycle | string) {
 }
 function boardItems(column: OperationLifecycle) { return filteredItems.value.filter((item) => item.lifecycle === column) }
 function operationRoute(operationId: string) {
-  return { path: `/tasks/${encodeURIComponent(operationId)}`, query: import.meta.env.DEV && new URLSearchParams(window.location.search).get('fixture') === '1' ? { fixture: '1' } : undefined }
+  return contextRoute(`/tasks/${encodeURIComponent(operationId)}`)
 }
 function vehicleRoute(vehicleId: string) {
-  return { path: `/vehicles/${encodeURIComponent(vehicleId)}`, query: import.meta.env.DEV && new URLSearchParams(window.location.search).get('fixture') === '1' ? { fixture: '1' } : undefined }
+  return contextRoute(`/vehicles/${encodeURIComponent(vehicleId)}`)
 }
 function select(item: OperationItemViewModel) { selectedId.value = item.operationId }
 function formatTime(value: string) { return value ? new Date(value).toLocaleString(undefined, { month: 'short', day: '2-digit', hour: '2-digit', minute: '2-digit' }) : 'NOT_AVAILABLE' }

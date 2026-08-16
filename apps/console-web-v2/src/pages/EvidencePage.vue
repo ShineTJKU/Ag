@@ -8,6 +8,7 @@ import PageShell from '@/components/common/PageShell.vue'
 import StatusBadge from '@/components/common/StatusBadge.vue'
 import UnavailableState from '@/components/common/UnavailableState.vue'
 import { useEvidenceViewModel } from '@/composables/useEvidenceViewModel'
+import { contextRoute } from '@/router/context'
 import type { EvidenceRecordViewModel } from '@/view-models/evidence'
 import { evidenceTone } from '@/view-models/evidence'
 
@@ -30,7 +31,7 @@ function display(value: string | number | null | undefined) { return value === n
 function formatTime(value: string) { return value ? new Date(value).toLocaleString(undefined, { month: 'short', day: '2-digit', hour: '2-digit', minute: '2-digit' }) : 'NOT_AVAILABLE' }
 function shorten(value: string) { return value ? `${value.slice(0, 12)}…${value.slice(-8)}` : 'NOT_AVAILABLE' }
 function select(record: EvidenceRecordViewModel) { selectedId.value = record.id }
-function route(path: string) { return { path, query: import.meta.env.DEV && new URLSearchParams(window.location.search).get('fixture') === '1' ? { fixture: '1' } : undefined } }
+function route(path: string) { return contextRoute(path) }
 </script>
 
 <template>

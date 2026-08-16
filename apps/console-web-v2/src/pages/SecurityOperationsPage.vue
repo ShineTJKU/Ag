@@ -8,6 +8,7 @@ import PageShell from '@/components/common/PageShell.vue'
 import StatusBadge from '@/components/common/StatusBadge.vue'
 import UnavailableState from '@/components/common/UnavailableState.vue'
 import { useSecurityViewModel } from '@/composables/useSecurityViewModel'
+import { contextRoute } from '@/router/context'
 import type { SecurityEventViewModel } from '@/view-models/security'
 import { securityTone } from '@/view-models/security'
 
@@ -21,7 +22,7 @@ const filteredItems = computed(() => viewModel.value.items.filter((item) => { co
 const selected = computed(() => filteredItems.value.find((item) => item.id === selectedId.value) ?? filteredItems.value[0] ?? null)
 function metric(value: number) { return connected.value ? value : '—' }
 function formatTime(value: string) { return value ? new Date(value).toLocaleString(undefined, { month: 'short', day: '2-digit', hour: '2-digit', minute: '2-digit' }) : 'NOT_AVAILABLE' }
-function vehicleRoute(vehicleId: string) { return { path: `/vehicles/${encodeURIComponent(vehicleId)}`, query: import.meta.env.DEV && new URLSearchParams(window.location.search).get('fixture') === '1' ? { fixture: '1' } : undefined } }
+function vehicleRoute(vehicleId: string) { return contextRoute(`/vehicles/${encodeURIComponent(vehicleId)}`) }
 function select(item: SecurityEventViewModel) { selectedId.value = item.id }
 </script>
 

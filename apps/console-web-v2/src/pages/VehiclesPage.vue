@@ -11,6 +11,7 @@ import VehicleTable from '@/components/vehicle/VehicleTable.vue'
 import FleetDistributionMap from '@/components/vehicle/FleetDistributionMap.vue'
 import VehicleStateStrip from '@/components/vehicle/VehicleStateStrip.vue'
 import { useVehiclesViewModel } from '@/composables/useVehiclesViewModel'
+import { contextRoute } from '@/router/context'
 import type { FleetVehicleViewModel } from '@/view-models/vehicles'
 
 const { viewModel, filters, filteredItems, isLoading, error, reload, resetFilters } = useVehiclesViewModel()
@@ -24,7 +25,7 @@ function displayMetric(value: number) { return hasConnectedPage.value ? value : 
 function selectVehicle(item: FleetVehicleViewModel) { selectedVehicleId.value = item.vehicleId }
 function clearSelection() { selectedVehicleId.value = null }
 function vehicle360Route(vehicleId: string) {
-  return { path: `/vehicles/${encodeURIComponent(vehicleId)}`, query: import.meta.env.DEV && new URLSearchParams(window.location.search).get('fixture') === '1' ? { fixture: '1' } : undefined }
+  return contextRoute(`/vehicles/${encodeURIComponent(vehicleId)}`)
 }
 </script>
 

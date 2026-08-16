@@ -8,22 +8,22 @@ import StatusBadge from '@/components/common/StatusBadge.vue'
 import UnavailableState from '@/components/common/UnavailableState.vue'
 import { useOperationDetailViewModel } from '@/composables/useOperationDetailViewModel'
 import type { OperationLifecycle } from '@/view-models/operations'
+import { contextRoute } from '@/router/context'
 
 const route = useRoute()
 const operationId = computed(() => String(route.params.operationId || ''))
 const { viewModel, isLoading, error, reload } = useOperationDetailViewModel(operationId.value)
 
 function tone(value: OperationLifecycle | string) { if (value === 'SETTLED') return 'success' as const; if (value === 'FAILED') return 'danger' as const; if (value === 'RUNNING') return 'info' as const; if (value === 'AUTHORIZED') return 'warning' as const; return 'unknown' as const }
-function fixtureQuery() { return import.meta.env.DEV && new URLSearchParams(window.location.search).get('fixture') === '1' ? { fixture: '1' } : undefined }
-function vehicleRoute(vehicleId: string) { return { path: `/vehicles/${encodeURIComponent(vehicleId)}`, query: fixtureQuery() } }
-function evidenceRoute() { return { path: '/evidence', query: fixtureQuery() } }
+function vehicleRoute(vehicleId: string) { return contextRoute(`/vehicles/${encodeURIComponent(vehicleId)}`) }
+function evidenceRoute() { return contextRoute('/evidence') }
 function formatTime(value: string) { return value ? new Date(value).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : 'NOT_AVAILABLE' }
 function short(value: string) { return value ? `${value.slice(0, 10)}…${value.slice(-6)}` : 'NOT_AVAILABLE' }
 </script>
 
 <template>
   <PageShell :title="`Operation360 · ${operationId}`" subtitle="One operation_id across authorization, execution, evidence, anchor, settlement, and transition.">
-    <template #actions><RouterLink class="detail-action detail-action--ghost" :to="{ path: '/tasks', query: fixtureQuery() }">Back to Tasks</RouterLink><button class="detail-action" type="button" :disabled="isLoading" @click="reload">Refresh bundle</button></template>
+    <template #actions><RouterLink class="detail-action detail-action--ghost" :to="contextRoute('/tasks')">Back to Tasks</RouterLink><button class="detail-action" type="button" :disabled="isLoading" @click="reload">Refresh bundle</button></template>
     <div v-if="isLoading" class="detail-loading">Loading operation bundle…</div>
     <UnavailableState v-else-if="error && viewModel.sourceState === 'UNAVAILABLE'" />
     <div v-else-if="viewModel.sourceState === 'NOT_FOUND'" class="detail-empty"><EmptyState title="Operation not found" description="The requested operation_id is not present in the accepted backend ledger." /></div>

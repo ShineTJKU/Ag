@@ -9,6 +9,7 @@ import SectionHeader from '@/components/common/SectionHeader.vue'
 import StatusBadge from '@/components/common/StatusBadge.vue'
 import TruthStateBadge from '@/components/common/TruthStateBadge.vue'
 import { useOverviewViewModel } from '@/composables/useOverviewViewModel'
+import { contextRoute } from '@/router/context'
 import type { OverviewMetric } from '@/view-models/overview'
 
 const { viewModel, isLoading } = useOverviewViewModel()
@@ -42,13 +43,13 @@ function metricContext(metric: OverviewMetric) {
             <div class="side-list__item"><span class="side-list__label">Available</span><TruthStateBadge kind="availability" :state="viewModel.metrics.vehicles.truth.availability" /></div>
             <div class="side-list__item"><span class="side-list__label">Freshness</span><TruthStateBadge kind="freshness" :state="viewModel.metrics.vehicles.truth.freshness" /></div>
           </div>
-          <RouterLink class="overview-link" to="/vehicles">Open vehicles →</RouterLink>
+          <RouterLink class="overview-link" :to="contextRoute('/vehicles')">Open vehicles →</RouterLink>
         </AppCard>
         <AppCard title="Regional / server health" :meta="sourceLabel">
           <div class="overview-unknown-list">
             <div v-for="item in ['Region status', 'Server status', 'Gateway latency']" :key="item" class="overview-unknown-list__item"><span>{{ item }}</span><StatusBadge :label="sourceLabel" :tone="sourceTone" /></div>
           </div>
-          <RouterLink class="overview-link" to="/monitoring">Open monitoring →</RouterLink>
+          <RouterLink class="overview-link" :to="contextRoute('/monitoring')">Open monitoring →</RouterLink>
         </AppCard>
       </div>
 
@@ -57,12 +58,12 @@ function metricContext(metric: OverviewMetric) {
       <div class="overview-layout__right">
         <AppCard title="Security summary" :meta="viewModel.metrics.security.truth.availability">
           <div class="overview-alert-empty"><StatusBadge :label="viewModel.metrics.security.truth.availability" :tone="sourceTone" /><p>Incident volume and response state are shown only when the security binding returns supported fields.</p></div>
-          <RouterLink class="overview-link" to="/security">Open security operations →</RouterLink>
+          <RouterLink class="overview-link" :to="contextRoute('/security')">Open security operations →</RouterLink>
         </AppCard>
         <AppCard title="Evidence summary" :meta="viewModel.metrics.evidence.truth.availability">
           <div class="overview-evidence-meter"><span>{{ displayMetric(viewModel.metrics.evidence) }}</span><small>integrity rate</small></div>
           <div class="side-list__item"><span class="side-list__label">Anchor state</span><StatusBadge :label="viewModel.metrics.evidence.truth.availability" :tone="sourceTone" /></div>
-          <RouterLink class="overview-link" to="/evidence">Open evidence →</RouterLink>
+          <RouterLink class="overview-link" :to="contextRoute('/evidence')">Open evidence →</RouterLink>
         </AppCard>
       </div>
 
@@ -70,7 +71,7 @@ function metricContext(metric: OverviewMetric) {
         <AppCard title="Chain / network health" :meta="sourceLabel">
           <SectionHeader title="Trusted infrastructure" meta="Geography is static; chain facts remain backend-bound" />
           <div class="chain-strip">
-            <div v-for="item in [{ label: 'Chain identity', route: '/chain' }, { label: 'Consensus', route: '/chain' }, { label: 'Contracts', route: '/chain' }, { label: 'Anchor activity', route: '/evidence' }]" :key="item.label" class="chain-strip__item"><span>{{ item.label }}</span><strong>—</strong><small>{{ sourceLabel }}</small><RouterLink :to="item.route">Inspect →</RouterLink></div>
+            <div v-for="item in [{ label: 'Chain identity', route: '/chain' }, { label: 'Consensus', route: '/chain' }, { label: 'Contracts', route: '/chain' }, { label: 'Anchor activity', route: '/evidence' }]" :key="item.label" class="chain-strip__item"><span>{{ item.label }}</span><strong>—</strong><small>{{ sourceLabel }}</small><RouterLink :to="contextRoute(item.route)">Inspect →</RouterLink></div>
           </div>
         </AppCard>
       </div>
