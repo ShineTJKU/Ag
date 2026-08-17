@@ -1,0 +1,11 @@
+TASK=FE-V2-M1-OVERVIEW-GLOBAL-PARTICLE-GLOBE
+RUN_ID=20260816T061728Z
+UTC=2026-08-16T06:17:28Z
+WORKTREE=C:\Users\29170\Desktop\AegisDrive-CONSOLE-V2-WT
+BRANCH=feature/console-v2-productization
+BASE_M0=809bd643 chore(console-v2): archive M0 acceptance evidence
+IMPLEMENTATION_COMMIT=44a65f53 feat(console-v2): implement overview particle globe
+DOC_COMMIT=461c3dde docs(console-v2): document overview globe architecture
+git status --short --branch:
+## feature/console-v2-productization
+V1_AND_BACKEND_DIFF_FROM_M0_BASE=EMPTY

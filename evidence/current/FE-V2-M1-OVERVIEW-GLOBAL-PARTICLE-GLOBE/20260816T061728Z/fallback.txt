@@ -1,0 +1,7 @@
+QA trigger: http://localhost:5174/overview?forceFallback=1 (DEV-only deterministic switch)
+PASS: 2D world map rendered with 177 country paths.
+PASS: fallback label "3D visualization unavailable" was visible.
+PASS: canvas host remained in the DOM without a duplicate renderer.
+PASS: keyboard Enter on a focused SVG country selected the country and opened the same detail panel.
+PASS: Retry 3D view control was visible.
+Screenshot: overview-webgl-fallback.png.

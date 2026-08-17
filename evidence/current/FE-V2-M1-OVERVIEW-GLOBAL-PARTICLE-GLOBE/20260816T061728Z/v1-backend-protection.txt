@@ -1,0 +1,5 @@
+Command: git diff --name-only 809bd643 -- apps/console-web apps/cloud-api-go apps/cloud-workers-go gateway-cpp
+Result: empty
+V1 frozen path: apps/console-web/** unchanged.
+Backend paths: apps/cloud-api-go/**, apps/cloud-workers-go/**, gateway-cpp/** unchanged.
+Protocol, baseline, governance, archive, and completed-task paths unchanged.

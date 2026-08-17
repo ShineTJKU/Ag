@@ -1,0 +1,3 @@
+Command: npm run test
+Result: PASS — 8 test files, 23 tests passed.
+Covered geography conversion/particle cap, Overview normalization, SVG fallback selection, page mounts, routing, and sidebar behavior.

@@ -1,0 +1,5 @@
+Ports checked after QA: 5174, 5175, 5176 — no listeners.
+Temporary QA sidecars:
+- m2-qa-proxy.mjs — removed
+- m2-fixture-vite.config.mjs — removed
+Development server and proxy processes used for QA — stopped after screenshots.

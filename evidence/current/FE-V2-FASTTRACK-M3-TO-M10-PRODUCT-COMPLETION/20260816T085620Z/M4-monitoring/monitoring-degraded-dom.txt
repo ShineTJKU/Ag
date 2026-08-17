@@ -1,0 +1,85 @@
+- complementary "Primary navigation":
+  - strong: AegisDrive
+  - generic: CONSOLE V2
+  - navigation:
+    - link "Overview":
+      - /url: /overview
+      - generic: Overview
+      - generic: Overview
+    - link "Vehicles":
+      - /url: /vehicles
+      - generic: Vehicles
+      - generic: Vehicles
+    - link "Tasks":
+      - /url: /tasks
+      - generic: Tasks
+      - generic: Tasks
+    - link "Monitoring":
+      - /url: /monitoring
+      - generic: Monitoring
+      - generic: Monitoring
+    - link "Security Operations":
+      - /url: /security
+      - generic: Security Operations
+      - generic: Security Operations
+    - link "Evidence":
+      - /url: /evidence
+      - generic: Evidence
+      - generic: Evidence
+    - link "Chain / Network":
+      - /url: /chain
+      - generic: Chain / Network
+      - generic: Chain / Network
+  - generic: V2 candidate · M0
+  - button "Collapse navigation":
+    - generic: Collapse
+- banner:
+  - generic: AEGISDRIVE / CONSOLE V2
+  - generic: /
+  - generic: Monitoring
+  - button "Global scope" [disabled]:
+    - generic: Global scope
+  - button "24 hour window" [disabled]:
+    - generic: 24 hour window
+  - button "Notifications" [disabled]:
+  - button "Help" [disabled]:
+  - generic "Current account shell":
+    - generic: V2
+    - strong: Console
+    - generic: candidate
+- main:
+  - heading "Monitoring" [level=1]
+  - paragraph: Runtime observability from accepted service probes, fleet status, and topology facts.
+  - button "Refresh runtime snapshot"
+  - article:
+    - generic: Services observed
+    - generic: —
+    - generic: runtime matrix
+    - generic: UNAVAILABLE
+  - article:
+    - generic: Healthy probes
+    - generic: —
+    - generic: PASS / OK only
+    - generic: UNAVAILABLE
+  - article:
+    - generic: Failed probes
+    - generic: —
+    - generic: FAIL / ERROR only
+    - generic: UNAVAILABLE
+  - article:
+    - generic: Max probe latency
+    - generic: —
+    - generic: current snapshot
+    - generic: UNAVAILABLE
+  - article:
+    - generic: Vehicles online
+    - generic: —
+    - generic: fleet status
+    - generic: UNAVAILABLE
+  - article:
+    - generic: Gateways online
+    - generic: —
+    - generic: fleet status
+    - generic: UNAVAILABLE
+  - heading "Unavailable" [level=3]
+  - paragraph: This capability is not available in the current binding.

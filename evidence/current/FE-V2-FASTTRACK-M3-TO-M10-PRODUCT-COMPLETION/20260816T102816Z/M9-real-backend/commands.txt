@@ -1,0 +1,27 @@
+Command: GET local Cloud API read endpoints with Accept: application/json and no credentials
+Output:
+/health                                      200 application/json
+/api/v1/chain/status                         200 application/json
+/api/v1/chain/block/latest                   200 application/json
+/api/v1/besu/network                         200 application/json
+/api/v1/chain/peers                          200 application/json
+/api/v1/besu/validators                      200 application/json
+/api/v1/chain/contracts                      200 application/json
+/api/v1/runtime/matrix                       401
+/api/v1/fleet/status                         401
+/api/v1/fleet/security-stream                401
+/api/v1/evidence/status                      401
+/console/vehicles?limit=20                  401
+/api/v2/operations/op-ota-0007/audit-bundle  401
+
+Command: npm.cmd test -- --run
+Result: PASS — 25 test files, 61 tests
+
+Command: npm.cmd run typecheck
+Result: PASS
+
+Command: npm.cmd run lint
+Result: PASS
+
+Command: npm.cmd run build
+Result: PASS — Vite production build completed; existing chunk-size advisory only

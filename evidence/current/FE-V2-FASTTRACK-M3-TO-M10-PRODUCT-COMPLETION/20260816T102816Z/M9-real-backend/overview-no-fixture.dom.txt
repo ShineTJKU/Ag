@@ -1,0 +1,163 @@
+- complementary "Primary navigation":
+  - strong: AegisDrive
+  - generic: CONSOLE V2
+  - navigation:
+    - link "Overview":
+      - /url: /overview
+      - generic: Overview
+      - generic: Overview
+    - link "Vehicles":
+      - /url: /vehicles
+      - generic: Vehicles
+      - generic: Vehicles
+    - link "Tasks":
+      - /url: /tasks
+      - generic: Tasks
+      - generic: Tasks
+    - link "Monitoring":
+      - /url: /monitoring
+      - generic: Monitoring
+      - generic: Monitoring
+    - link "Security Operations":
+      - /url: /security
+      - generic: Security Operations
+      - generic: Security Operations
+    - link "Evidence":
+      - /url: /evidence
+      - generic: Evidence
+      - generic: Evidence
+    - link "Chain / Network":
+      - /url: /chain
+      - generic: Chain / Network
+      - generic: Chain / Network
+  - generic: V2 candidate · M0
+  - button "Collapse navigation":
+    - generic: Collapse
+- banner:
+  - generic: AEGISDRIVE / CONSOLE V2
+  - generic: /
+  - generic: Overview
+  - button "Global scope" [disabled]:
+    - generic: Global scope
+  - button "24 hour window" [disabled]:
+    - generic: 24 hour window
+  - button "Notifications" [disabled]:
+  - button "Help" [disabled]:
+  - generic "Current account shell":
+    - generic: V2
+    - strong: Console
+    - generic: candidate
+- main:
+  - heading "Overview" [level=1]
+  - paragraph: Global operating context with geographic truth, backend-bound layers, and explicit unavailable states.
+  - article:
+    - generic: Fleet state
+    - generic: —
+    - generic: Awaiting backend binding
+    - generic: UNKNOWN
+  - article:
+    - generic: Gateway state
+    - generic: —
+    - generic: Awaiting backend binding
+    - generic: UNKNOWN
+  - article:
+    - generic: Security queue
+    - generic: —
+    - generic: Awaiting backend binding
+    - generic: UNKNOWN
+  - article:
+    - generic: Evidence integrity
+    - generic: —
+    - generic: Awaiting backend binding
+    - generic: UNKNOWN
+  - heading "Fleet status" [level=2]
+  - generic: UNKNOWN
+  - generic: —
+  - generic: vehicle binding
+  - generic: Available
+  - generic: UNKNOWN
+  - generic: Freshness
+  - generic: UNKNOWN
+  - link "Open vehicles →":
+    - /url: /vehicles
+  - heading "Regional / server health" [level=2]
+  - generic: LOADING
+  - generic: Region status
+  - generic: LOADING
+  - generic: Server status
+  - generic: LOADING
+  - generic: Gateway latency
+  - generic: LOADING
+  - link "Open monitoring →":
+    - /url: /monitoring
+  - heading "Global Situation View" [level=2]
+  - generic: Geographic foundation · country boundaries · backend-bound node layers
+  - generic: LIVE GEOGRAPHY
+  - generic "Globe data layers":
+    - generic: Layers
+    - button "Servers layer enabled" [pressed]:
+      - generic: Servers
+      - generic: "ON"
+    - button "Vehicles layer disabled":
+      - generic: Vehicles
+      - generic: "OFF"
+    - button "Security layer disabled":
+      - generic: Security
+      - generic: "OFF"
+    - button "Chain layer disabled":
+      - generic: Chain
+      - generic: "OFF"
+  - generic "Interactive particle earth with country boundaries"
+  - generic "Globe controls":
+    - button "Zoom in": +
+    - button "Zoom out": −
+    - button "Reset globe view": ⌂
+  - generic: Drag to rotate
+  - generic: •
+  - generic: Scroll to zoom
+  - generic: •
+  - generic: Click a country
+  - complementary "Selected country details":
+    - generic: Country drilldown
+    - paragraph: Click a country boundary to inspect its geography. Business fields remain unavailable until an authorized location binding exists.
+  - generic: 3,284 land particles
+  - generic: 177 country boundaries
+  - generic: "Business nodes: NOT_AVAILABLE"
+  - heading "Security summary" [level=2]
+  - generic: UNKNOWN
+  - generic: UNKNOWN
+  - paragraph: Incident volume and response state are shown only when the security binding returns supported fields.
+  - link "Open security operations →":
+    - /url: /security
+  - heading "Evidence summary" [level=2]
+  - generic: UNKNOWN
+  - generic: —
+  - generic: integrity rate
+  - generic: Anchor state
+  - generic: UNKNOWN
+  - link "Open evidence →":
+    - /url: /evidence
+  - heading "Chain / network health" [level=2]
+  - generic: LOADING
+  - heading "Trusted infrastructure" [level=2]
+  - generic: Geography is static; chain facts remain backend-bound
+  - generic: Chain identity
+  - strong: —
+  - generic: LOADING
+  - link "Inspect →":
+    - /url: /chain
+  - generic: Consensus
+  - strong: —
+  - generic: LOADING
+  - link "Inspect →":
+    - /url: /chain
+  - generic: Contracts
+  - strong: —
+  - generic: LOADING
+  - link "Inspect →":
+    - /url: /chain
+  - generic: Anchor activity
+  - strong: —
+  - generic: LOADING
+  - link "Inspect →":
+    - /url: /evidence

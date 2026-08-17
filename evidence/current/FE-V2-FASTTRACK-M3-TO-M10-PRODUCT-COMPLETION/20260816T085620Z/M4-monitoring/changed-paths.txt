@@ -1,0 +1,10 @@
+apps/console-web-v2/src/api/monitoring.spec.ts
+apps/console-web-v2/src/api/monitoring.ts
+apps/console-web-v2/src/composables/useMonitoringViewModel.ts
+apps/console-web-v2/src/dev/monitoring-fixtures.ts
+apps/console-web-v2/src/pages/MonitoringPage.vue
+apps/console-web-v2/src/services/monitoring.ts
+apps/console-web-v2/src/view-models/monitoring.spec.ts
+apps/console-web-v2/src/view-models/monitoring.ts
+apps/console-web-v2/src/pages/pages.spec.ts
+docs/frontend-v2/MONITORING_DATA_BINDING_MATRIX_V2.md

@@ -1,0 +1,57 @@
+- complementary "Primary navigation":
+  - strong: AegisDrive
+  - generic: CONSOLE V2
+  - navigation:
+    - link "Overview":
+      - /url: /overview
+      - generic: Overview
+      - generic: Overview
+    - link "Vehicles":
+      - /url: /vehicles
+      - generic: Vehicles
+      - generic: Vehicles
+    - link "Tasks":
+      - /url: /tasks
+      - generic: Tasks
+      - generic: Tasks
+    - link "Monitoring":
+      - /url: /monitoring
+      - generic: Monitoring
+      - generic: Monitoring
+    - link "Security Operations":
+      - /url: /security
+      - generic: Security Operations
+      - generic: Security Operations
+    - link "Evidence":
+      - /url: /evidence
+      - generic: Evidence
+      - generic: Evidence
+    - link "Chain / Network":
+      - /url: /chain
+      - generic: Chain / Network
+      - generic: Chain / Network
+  - generic: V2 candidate · M0
+  - button "Collapse navigation":
+    - generic: Collapse
+- banner:
+  - generic: AEGISDRIVE / CONSOLE V2
+  - generic: /
+  - generic: Operation360
+  - button "Global scope" [disabled]:
+    - generic: Global scope
+  - button "24 hour window" [disabled]:
+    - generic: 24 hour window
+  - button "Notifications" [disabled]:
+  - button "Help" [disabled]:
+  - generic "Current account shell":
+    - generic: V2
+    - strong: Console
+    - generic: candidate
+- main:
+  - heading "Operation360 · op-ota-0007" [level=1]
+  - paragraph: One operation_id across authorization, execution, evidence, anchor, settlement, and transition.
+  - link "Back to Tasks":
+    - /url: /tasks
+  - button "Refresh bundle"
+  - heading "Unavailable" [level=3]
+  - paragraph: This capability is not available in the current binding.

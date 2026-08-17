@@ -1,0 +1,2 @@
+Command: npm run typecheck
+Result: PASS — vue-tsc --noEmit exited 0.

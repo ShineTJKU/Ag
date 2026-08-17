@@ -1,0 +1,177 @@
+- complementary "Primary navigation":
+  - strong: AegisDrive
+  - generic: CONSOLE V2
+  - navigation:
+    - link "Overview":
+      - /url: /overview
+      - generic: Overview
+      - generic: Overview
+    - link "Vehicles":
+      - /url: /vehicles
+      - generic: Vehicles
+      - generic: Vehicles
+    - link "Tasks":
+      - /url: /tasks
+      - generic: Tasks
+      - generic: Tasks
+    - link "Monitoring":
+      - /url: /monitoring
+      - generic: Monitoring
+      - generic: Monitoring
+    - link "Security Operations":
+      - /url: /security
+      - generic: Security Operations
+      - generic: Security Operations
+    - link "Evidence":
+      - /url: /evidence
+      - generic: Evidence
+      - generic: Evidence
+    - link "Chain / Network":
+      - /url: /chain
+      - generic: Chain / Network
+      - generic: Chain / Network
+  - generic: V2 candidate · M0
+  - button "Collapse navigation":
+    - generic: Collapse
+- banner:
+  - generic: AEGISDRIVE / CONSOLE V2
+  - generic: /
+  - generic: Security Operations
+  - button "Global scope" [disabled]:
+    - generic: Global scope
+  - button "24 hour window" [disabled]:
+    - generic: 24 hour window
+  - button "Notifications" [disabled]:
+  - button "Help" [disabled]:
+  - generic "Current account shell":
+    - generic: V2
+    - strong: Console
+    - generic: candidate
+- main:
+  - heading "Security Operations" [level=1]
+  - paragraph: Triage backend security events without inventing incidents, scores, or response outcomes.
+  - button "Refresh security stream"
+  - article:
+    - generic: Events observed
+    - generic: "4"
+    - generic: recent stream
+    - generic: CONNECTED
+  - article:
+    - generic: High risk
+    - generic: "1"
+    - generic: backend risk_level
+    - generic: CONNECTED
+  - article:
+    - generic: Medium risk
+    - generic: "1"
+    - generic: backend risk_level
+    - generic: CONNECTED
+  - article:
+    - generic: Failed results
+    - generic: "1"
+    - generic: FAILED / REVERTED
+    - generic: CONNECTED
+  - article:
+    - generic: Vehicles affected
+    - generic: "2"
+    - generic: observed IDs
+    - generic: CONNECTED
+  - article:
+    - generic: Incident ledger
+    - generic: —
+    - generic: no accepted incident contract
+    - generic: NOT_AVAILABLE
+  - main:
+    - heading "Security event queue" [level=2]
+    - text: RECENT SECURITY STREAM
+    - searchbox "Search security events"
+    - combobox "Filter security risk":
+      - option "All risk" [selected]
+      - option "HIGH"
+      - option "MEDIUM"
+      - option "LOW"
+    - table:
+      - rowgroup:
+        - row "Severity Event / message Vehicle Gateway Result Observed":
+          - columnheader "Severity"
+          - columnheader "Event / message"
+          - columnheader "Vehicle"
+          - columnheader "Gateway"
+          - columnheader "Result"
+          - columnheader "Observed"
+      - rowgroup:
+        - row "LOW gateway_trust_check Gateway trust check completed veh-m2-bound gw-ap-01 PASS 8月16日 15:58":
+          - cell "LOW":
+            - generic: LOW
+          - cell "gateway_trust_check Gateway trust check completed":
+            - strong: gateway_trust_check
+            - generic: Gateway trust check completed
+          - cell "veh-m2-bound":
+            - link "veh-m2-bound":
+              - /url: /vehicles/veh-m2-bound?fixture=1
+          - cell "gw-ap-01"
+          - cell "PASS":
+            - generic: PASS
+          - cell "8月16日 15:58"
+        - row "HIGH unauthorized_command Unauthorized command rejected veh-m2-pending gw-eu-07 FAILED 8月16日 15:42":
+          - cell "HIGH":
+            - generic: HIGH
+          - cell "unauthorized_command Unauthorized command rejected":
+            - strong: unauthorized_command
+            - generic: Unauthorized command rejected
+          - cell "veh-m2-pending":
+            - link "veh-m2-pending":
+              - /url: /vehicles/veh-m2-pending?fixture=1
+          - cell "gw-eu-07"
+          - cell "FAILED":
+            - generic: FAILED
+          - cell "8月16日 15:42"
+        - row "MEDIUM certificate_check Certificate freshness requires review veh-m2-bound gw-ap-01 PARTIAL 8月16日 15:30":
+          - cell "MEDIUM":
+            - generic: MEDIUM
+          - cell "certificate_check Certificate freshness requires review":
+            - strong: certificate_check
+            - generic: Certificate freshness requires review
+          - cell "veh-m2-bound":
+            - link "veh-m2-bound":
+              - /url: /vehicles/veh-m2-bound?fixture=1
+          - cell "gw-ap-01"
+          - cell "PARTIAL":
+            - generic: PARTIAL
+          - cell "8月16日 15:30"
+        - row "LOW evidence_anchor Evidence anchor receipt pending veh-m2-pending gw-eu-07 PENDING 8月16日 15:18":
+          - cell "LOW":
+            - generic: LOW
+          - cell "evidence_anchor Evidence anchor receipt pending":
+            - strong: evidence_anchor
+            - generic: Evidence anchor receipt pending
+          - cell "veh-m2-pending":
+            - link "veh-m2-pending":
+              - /url: /vehicles/veh-m2-pending?fixture=1
+          - cell "gw-eu-07"
+          - cell "PENDING":
+            - generic: PENDING
+          - cell "8月16日 15:18"
+    - heading "Response boundary" [level=2]
+    - generic: NO MUTATIONS
+    - generic: READ_ONLY
+    - paragraph: Isolation, IOC blocking, kill sessions, and evidence collection require an accepted security operation contract. This page does not simulate a response.
+    - button "Response actions unavailable" [disabled]
+  - complementary:
+    - heading "Selected event" [level=2]
+    - generic: EVENT FACTS
+    - generic: LOW
+    - heading "gateway_trust_check" [level=3]
+    - paragraph: Gateway trust check completed
+    - term: Result
+    - definition: PASS
+    - term: Vehicle
+    - definition: veh-m2-bound
+    - term: Gateway
+    - definition: gw-ap-01
+    - term: Observed
+    - definition: 8月16日 15:58
+    - link "Open Vehicle360":
+      - /url: /vehicles/veh-m2-bound?fixture=1
+    - generic: NO THREAT MAP
+    - paragraph: No security coordinates, incident geometry, or backend risk score are exposed by the accepted read contract. The page stays as an event queue.

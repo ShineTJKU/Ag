@@ -1,0 +1,231 @@
+- complementary "Primary navigation":
+  - navigation:
+    - link "Overview":
+      - /url: /overview
+      - generic: Overview
+    - link "Vehicles":
+      - /url: /vehicles
+      - generic: Vehicles
+    - link "Tasks":
+      - /url: /tasks
+      - generic: Tasks
+    - link "Monitoring":
+      - /url: /monitoring
+      - generic: Monitoring
+    - link "Security Operations":
+      - /url: /security
+      - generic: Security Operations
+    - link "Evidence":
+      - /url: /evidence
+      - generic: Evidence
+    - link "Chain / Network":
+      - /url: /chain
+      - generic: Chain / Network
+- banner:
+  - generic: /
+  - generic: Evidence
+  - button "Notifications" [disabled]:
+  - button "Help" [disabled]:
+  - generic "Current account shell":
+    - generic: V2
+- main:
+  - heading "Evidence" [level=1]
+  - paragraph: "Read the evidence chain as returned: event records, batch state, receipt completeness, and proof boundaries."
+  - button "Refresh evidence chain"
+  - article:
+    - generic: Evidence records
+    - generic: "4"
+    - generic: backend status total
+    - generic: CONNECTED
+  - article:
+    - generic: Receipt-complete
+    - generic: "1"
+    - generic: tx_hash + block_number
+    - generic: CONNECTED
+  - article:
+    - generic: Pending receipt
+    - generic: "1"
+    - generic: tx_hash without receipt
+    - generic: CONNECTED
+  - article:
+    - generic: Batched / pending
+    - generic: "1"
+    - generic: not anchored
+    - generic: CONNECTED
+  - article:
+    - generic: Failed / broken
+    - generic: "1"
+    - generic: returned event state
+    - generic: CONNECTED
+  - article:
+    - generic: Chain read
+    - generic: OBSERVED
+    - generic: RPC observation
+    - generic: CONNECTED
+  - main:
+    - heading "Evidence lifecycle" [level=2]
+    - generic: EVENTS + STATUS + BATCHES + PENDING
+    - generic: "1"
+    - strong: EVENT
+    - generic: "4"
+    - generic: backend status total
+    - generic: "2"
+    - strong: BATCH
+    - generic: "2"
+    - generic: batch registry
+    - generic: "3"
+    - strong: MERKLE ROOT
+    - generic: "2"
+    - generic: returned roots
+    - generic: "4"
+    - strong: ON-CHAIN ANCHOR
+    - generic: "1"
+    - generic: receipt complete
+    - generic: "5"
+    - strong: SETTLEMENT
+    - generic: —
+    - generic: no evidence settlement field
+    - generic: CHAIN OF CUSTODY
+    - generic: Only backend-returned transitions are shown. Settlement is not inferred from an event or batch row.
+    - heading "Evidence records" [level=2]
+    - text: 4 rows returned · EVENTS + STATUS + BATCHES + PENDING
+    - searchbox "Search evidence records"
+    - table:
+      - rowgroup:
+        - row "Created Event / entity Vehicle / gateway Operation Anchor state":
+          - columnheader "Created"
+          - columnheader "Event / entity"
+          - columnheader "Vehicle / gateway"
+          - columnheader "Operation"
+          - columnheader "Anchor state"
+      - rowgroup:
+        - row "8月16日 15:09 OTA_EXECUTION_RECORDED ev-anchored-001 · vehicle / veh-m2-bound veh-m2-bound gw-ap-01 op-ota-0007 ANCHORED":
+          - cell "8月16日 15:09"
+          - cell "OTA_EXECUTION_RECORDED ev-anchored-001 · vehicle / veh-m2-bound":
+            - strong: OTA_EXECUTION_RECORDED
+            - generic: ev-anchored-001 · vehicle / veh-m2-bound
+          - cell "veh-m2-bound gw-ap-01":
+            - link "veh-m2-bound":
+              - /url: /vehicles/veh-m2-bound?fixture=1
+            - generic: gw-ap-01
+          - cell "op-ota-0007":
+            - link "op-ota-0007":
+              - /url: /tasks/op-ota-0007?fixture=1
+          - cell "ANCHORED":
+            - generic: ANCHORED
+        - row "8月16日 15:05 DIGITAL_KEY_RESULT ev-receipt-002 · vehicle / veh-m2-pending veh-m2-pending gw-eu-07 op-dk-0002 PENDING_RECEIPT RECEIPT PENDING":
+          - cell "8月16日 15:05"
+          - cell "DIGITAL_KEY_RESULT ev-receipt-002 · vehicle / veh-m2-pending":
+            - strong: DIGITAL_KEY_RESULT
+            - generic: ev-receipt-002 · vehicle / veh-m2-pending
+          - cell "veh-m2-pending gw-eu-07":
+            - link "veh-m2-pending":
+              - /url: /vehicles/veh-m2-pending?fixture=1
+            - generic: gw-eu-07
+          - cell "op-dk-0002":
+            - link "op-dk-0002":
+              - /url: /tasks/op-dk-0002?fixture=1
+          - cell "PENDING_RECEIPT RECEIPT PENDING":
+            - generic: PENDING_RECEIPT
+            - generic: RECEIPT PENDING
+        - row "8月16日 15:00 V2X_SETTLEMENT_RECORDED ev-batched-003 · vehicle / veh-m2-bound veh-m2-bound gw-ap-01 NOT_AVAILABLE BATCHED":
+          - cell "8月16日 15:00"
+          - cell "V2X_SETTLEMENT_RECORDED ev-batched-003 · vehicle / veh-m2-bound":
+            - strong: V2X_SETTLEMENT_RECORDED
+            - generic: ev-batched-003 · vehicle / veh-m2-bound
+          - cell "veh-m2-bound gw-ap-01":
+            - link "veh-m2-bound":
+              - /url: /vehicles/veh-m2-bound?fixture=1
+            - generic: gw-ap-01
+          - cell "NOT_AVAILABLE"
+          - cell "BATCHED":
+            - generic: BATCHED
+        - row "8月16日 14:55 CHAIN_ANCHOR_FAILED ev-failed-004 · gateway / gw-eu-07 NOT_AVAILABLE gw-eu-07 NOT_AVAILABLE FAILED":
+          - cell "8月16日 14:55"
+          - cell "CHAIN_ANCHOR_FAILED ev-failed-004 · gateway / gw-eu-07":
+            - strong: CHAIN_ANCHOR_FAILED
+            - generic: ev-failed-004 · gateway / gw-eu-07
+          - cell "NOT_AVAILABLE gw-eu-07":
+            - text: NOT_AVAILABLE
+            - generic: gw-eu-07
+          - cell "NOT_AVAILABLE"
+          - cell "FAILED":
+            - generic: FAILED
+    - heading "Batch registry" [level=2]
+    - generic: 2 rows returned
+    - table:
+      - rowgroup:
+        - row "Batch Events Merkle root State Receipt":
+          - columnheader "Batch"
+          - columnheader "Events"
+          - columnheader "Merkle root"
+          - columnheader "State"
+          - columnheader "Receipt"
+      - rowgroup:
+        - 'row "batch-20260816-001 8月16日 15:08 1 root-anchore…hored-01 ANCHORED 0xabc123…0xabc123 · #18765432"':
+          - cell "batch-20260816-001 8月16日 15:08":
+            - strong: batch-20260816-001
+            - generic: 8月16日 15:08
+          - cell "1"
+          - cell "root-anchore…hored-01"
+          - cell "ANCHORED":
+            - generic: ANCHORED
+          - 'cell "0xabc123…0xabc123 · #18765432"'
+        - row "batch-20260816-002 8月16日 15:04 2 root-pending…nding-02 PENDING_RECEIPT PENDING_RECEIPT":
+          - cell "batch-20260816-002 8月16日 15:04":
+            - strong: batch-20260816-002
+            - generic: 8月16日 15:04
+          - cell "2"
+          - cell "root-pending…nding-02"
+          - cell "PENDING_RECEIPT":
+            - generic: PENDING_RECEIPT
+          - cell "PENDING_RECEIPT"
+  - complementary:
+    - heading "Selected evidence" [level=2]
+    - generic: EVENT FACTS
+    - generic: ANCHORED
+    - strong: ev-anchored-001
+    - heading "OTA_EXECUTION_RECORDED" [level=3]
+    - term: Module / entity
+    - definition: vehicle / veh-m2-bound
+    - term: Vehicle
+    - definition: veh-m2-bound
+    - term: Gateway
+    - definition: gw-ap-01
+    - term: Operation
+    - definition: op-ota-0007
+    - term: Created
+    - definition: 8月16日 15:09
+    - term: Actor
+    - definition: gw-ap-01
+    - generic: Current hash
+    - code: hash-current…rrent-01
+    - generic: Previous hash
+    - code: hash-prev-00…-prev-00
+    - generic: Transaction
+    - code: 0xabc123…0xabc123
+    - generic: Block
+    - code: "18765432"
+    - link "Open Vehicle360 →":
+      - /url: /vehicles/veh-m2-bound?fixture=1
+      - text: Open Vehicle360
+      - generic: →
+    - link "Open Operation360 →":
+      - /url: /tasks/op-ota-0007?fixture=1
+      - text: Open Operation360
+      - generic: →
+    - heading "Integrity summary" [level=2]
+    - generic: OBSERVED
+    - strong: 1/4
+    - generic: receipt complete
+    - generic: Current rows
+    - strong: "4"
+    - generic: Pending receipt
+    - strong: "1"
+    - generic: Last anchor
+    - strong: 8月16日 15:10
+    - heading "Merkle proof viewer" [level=2]
+    - generic: READ CONTRACT BOUNDARY
+    - generic: PROOF NOT_AVAILABLE
+    - paragraph: The accepted event response does not expose an event-to-batch identifier or proof path. No Merkle path is synthesized. Batch roots remain visible in the registry.
+    - generic: GET merkle-proof requires batch_id + evidence_id

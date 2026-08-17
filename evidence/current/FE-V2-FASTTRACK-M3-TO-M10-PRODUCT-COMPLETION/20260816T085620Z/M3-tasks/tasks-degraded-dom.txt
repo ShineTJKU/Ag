@@ -1,0 +1,127 @@
+- complementary "Primary navigation":
+  - strong: AegisDrive
+  - generic: CONSOLE V2
+  - navigation:
+    - link "Overview":
+      - /url: /overview
+      - generic: Overview
+      - generic: Overview
+    - link "Vehicles":
+      - /url: /vehicles
+      - generic: Vehicles
+      - generic: Vehicles
+    - link "Tasks":
+      - /url: /tasks
+      - generic: Tasks
+      - generic: Tasks
+    - link "Monitoring":
+      - /url: /monitoring
+      - generic: Monitoring
+      - generic: Monitoring
+    - link "Security Operations":
+      - /url: /security
+      - generic: Security Operations
+      - generic: Security Operations
+    - link "Evidence":
+      - /url: /evidence
+      - generic: Evidence
+      - generic: Evidence
+    - link "Chain / Network":
+      - /url: /chain
+      - generic: Chain / Network
+      - generic: Chain / Network
+  - generic: V2 candidate · M0
+  - button "Collapse navigation":
+    - generic: Collapse
+- banner:
+  - generic: AEGISDRIVE / CONSOLE V2
+  - generic: /
+  - generic: Tasks
+  - button "Global scope" [disabled]:
+    - generic: Global scope
+  - button "24 hour window" [disabled]:
+    - generic: 24 hour window
+  - button "Notifications" [disabled]:
+  - button "Help" [disabled]:
+  - generic "Current account shell":
+    - generic: V2
+    - strong: Console
+    - generic: candidate
+- main:
+  - heading "Tasks" [level=1]
+  - paragraph: Plan, authorize, execute, and reconcile operations while keeping the backend lifecycle visible.
+  - button "Refresh CPDL activity"
+  - article:
+    - generic: Visible operations
+    - generic: —
+    - generic: CPDL vehicle page
+    - generic: UNAVAILABLE
+  - article:
+    - generic: Planned
+    - generic: —
+    - generic: DERIVED projection
+    - generic: UNAVAILABLE
+  - article:
+    - generic: Authorized
+    - generic: —
+    - generic: raw AUTHORIZED
+    - generic: UNAVAILABLE
+  - article:
+    - generic: Running
+    - generic: —
+    - generic: EXECUTING → evidence
+    - generic: UNAVAILABLE
+  - article:
+    - generic: Settled
+    - generic: —
+    - generic: terminal success
+    - generic: UNAVAILABLE
+  - article:
+    - generic: Failed / blocked
+    - generic: —
+    - generic: raw exception states
+    - generic: UNAVAILABLE
+  - complementary:
+    - heading "Filters" [level=2]
+    - generic: READ ONLY
+    - generic: Search operation / vehicle
+    - searchbox "Search operations"
+    - generic: Domain
+    - combobox "Filter operation domain":
+      - option "All domains" [selected]
+    - generic: Lifecycle projection
+    - combobox "Filter lifecycle":
+      - option "All projections" [selected]
+      - option "PLANNED"
+      - option "AUTHORIZED"
+      - option "RUNNING"
+      - option "SETTLED"
+      - option "FAILED"
+    - button "Reset filters"
+    - heading "Coverage" [level=2]
+    - generic: PAGE BOUNDED
+    - generic: Vehicle records read
+    - strong: —
+    - generic: Operation list source
+    - strong: CPDL activity
+    - generic: Coordinates
+    - strong: NOT AVAILABLE
+    - paragraph: The accepted backend exposes operation detail by ID, not a global operation list. This board never invents rows outside the CPDL page.
+  - main:
+    - heading "Operation board" [level=2]
+    - button "Board"
+    - button "Timeline"
+    - button "Calendar"
+    - heading "Unavailable" [level=3]
+    - paragraph: This capability is not available in the current binding.
+    - heading "Operation records" [level=2]
+    - generic: 0 visible
+    - heading "Unavailable" [level=3]
+    - paragraph: This capability is not available in the current binding.
+  - complementary:
+    - heading "Operation detail" [level=2]
+    - generic: SELECT A RECORD
+    - strong: Select an operation
+    - paragraph: "The detail route will load the canonical bundle by `operation_id`."
+    - generic: READ_ONLY
+    - paragraph: Task mutations are not enabled in M3. The page only reads CPDL activity and operation bundle facts.

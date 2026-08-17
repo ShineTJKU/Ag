@@ -1,0 +1,10 @@
+SOURCE_PACKAGE=world-atlas@2.0.2
+SOURCE_ASSET=world-atlas/countries-110m.json
+SOURCE_REPOSITORY=https://github.com/topojson/world-atlas
+SOURCE_LICENSE=ISC (package metadata)
+CONVERSION=topojson-client feature(topology, topology.objects.countries)
+ACCEPTANCE_FEATURE_COUNT=177
+PARTICLE_GENERATION=deterministic land lattice over GeoJSON country collection
+PARTICLE_COUNT=3284
+PARTICLE_CAP=18000
+REMOTE_TILES=NONE

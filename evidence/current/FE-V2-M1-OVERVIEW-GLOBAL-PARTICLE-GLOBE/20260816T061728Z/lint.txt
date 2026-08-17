@@ -1,0 +1,2 @@
+Command: npm run lint
+Result: PASS — eslint . --ext .vue,.ts exited 0 with no warnings.

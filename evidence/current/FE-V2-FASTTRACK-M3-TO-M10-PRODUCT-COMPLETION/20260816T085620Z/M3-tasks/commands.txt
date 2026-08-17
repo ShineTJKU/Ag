@@ -1,0 +1,8 @@
+npm run typecheck = PASS
+npm run test = PASS (15 test files, 44 tests)
+npm run lint = PASS (0 errors, 0 warnings)
+npm run build = PASS (Vite production build; chunk-size advisory only)
+Browser app target = http://localhost:5174
+Browser app degraded target = /tasks
+Browser app QA target = /tasks?fixture=1
+Browser detail QA target = /tasks/op-ota-0007?fixture=1

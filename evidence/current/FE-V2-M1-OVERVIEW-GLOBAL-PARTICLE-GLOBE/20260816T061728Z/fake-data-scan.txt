@@ -1,0 +1,5 @@
+PASS: no random node generation.
+PASS: no fabricated fleet, gateway, incident, evidence, validator, or chain values in the Overview implementation.
+PASS: nodes render only when backend responses provide a supported coordinate pair.
+PASS: unsupported backend fields show — / UNKNOWN / NOT_AVAILABLE.
+PASS: unit-test fixtures are isolated to overview view-model tests and are not production data.

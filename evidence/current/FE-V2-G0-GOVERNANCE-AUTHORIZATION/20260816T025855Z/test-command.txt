@@ -1,0 +1,10 @@
+git status --porcelain
+git diff --check
+git rev-parse HEAD
+git branch --show-current
+git diff --name-only 8efc042bbc9b66d5059577eb9b1da41371bd017c..HEAD
+Test-Path apps/console-web
+Test-Path apps/console-web-v2
+rg -n "VREF-01|VREF-07|/overview|/chain" docs/frontend-v2/VISUAL_REFERENCE_MAP_V2.md
+rg -n "UNKNOWN.*must not become success|tx_hash.*ANCHORED|SIMULATED|V2-M10" docs/frontend-v2
+

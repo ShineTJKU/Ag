@@ -1,0 +1,10 @@
+apps/console-web-v2/src/router/context.ts
+apps/console-web-v2/src/router/context.spec.ts
+apps/console-web-v2/src/pages/OverviewPage.vue
+apps/console-web-v2/src/pages/VehiclesPage.vue
+apps/console-web-v2/src/pages/TasksPage.vue
+apps/console-web-v2/src/pages/SecurityOperationsPage.vue
+apps/console-web-v2/src/pages/EvidencePage.vue
+apps/console-web-v2/src/pages/OperationDetailPage.vue
+apps/console-web-v2/src/pages/Vehicle360Page.vue
+docs/frontend-v2/CROSS_PAGE_INTEGRATION_MATRIX_V2.md

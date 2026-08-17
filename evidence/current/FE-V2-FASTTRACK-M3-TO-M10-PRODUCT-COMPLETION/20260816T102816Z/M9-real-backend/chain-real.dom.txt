@@ -1,0 +1,273 @@
+- complementary "Primary navigation":
+  - strong: AegisDrive
+  - generic: CONSOLE V2
+  - navigation:
+    - link "Overview":
+      - /url: /overview
+      - generic: Overview
+      - generic: Overview
+    - link "Vehicles":
+      - /url: /vehicles
+      - generic: Vehicles
+      - generic: Vehicles
+    - link "Tasks":
+      - /url: /tasks
+      - generic: Tasks
+      - generic: Tasks
+    - link "Monitoring":
+      - /url: /monitoring
+      - generic: Monitoring
+      - generic: Monitoring
+    - link "Security Operations":
+      - /url: /security
+      - generic: Security Operations
+      - generic: Security Operations
+    - link "Evidence":
+      - /url: /evidence
+      - generic: Evidence
+      - generic: Evidence
+    - link "Chain / Network":
+      - /url: /chain
+      - generic: Chain / Network
+      - generic: Chain / Network
+  - generic: V2 candidate · M0
+  - button "Collapse navigation":
+    - generic: Collapse
+- banner:
+  - generic: AEGISDRIVE / CONSOLE V2
+  - generic: /
+  - generic: Chain / Network
+  - button "Global scope" [disabled]:
+    - generic: Global scope
+  - button "24 hour window" [disabled]:
+    - generic: 24 hour window
+  - button "Notifications" [disabled]:
+  - button "Help" [disabled]:
+  - generic "Current account shell":
+    - generic: V2
+    - strong: Console
+    - generic: candidate
+- main:
+  - heading "Chain / Network" [level=1]
+  - paragraph: Inspect chain identity, consensus, validators, peers, and contract verification from observed read APIs.
+  - button "Refresh chain snapshot"
+  - article:
+    - generic: Block height
+    - generic: "37598"
+    - generic: latest block
+    - generic: CONNECTED
+  - article:
+    - generic: Latest block tx
+    - generic: "0"
+    - generic: current block only
+    - generic: CONNECTED
+  - article:
+    - generic: Validators observed
+    - generic: "4"
+    - generic: returned addresses
+    - generic: CONNECTED
+  - article:
+    - generic: Peer count
+    - generic: "4"
+    - generic: count only
+    - generic: CONNECTED
+  - article:
+    - generic: Contracts verified
+    - generic: 10/10
+    - generic: runtime code check
+    - generic: CONNECTED
+  - article:
+    - generic: Throughput
+    - generic: —
+    - generic: no time-series read API
+    - generic: NOT_AVAILABLE
+  - main:
+    - heading "Chain identity" [level=2]
+    - generic: CHAIN STATUS + BLOCK + BESU NETWORK + VALIDATORS + CONTRACTS
+    - generic: Chain ID
+    - strong: "20261209"
+    - generic: Network ID
+    - strong: "20261209"
+    - generic: Chain mode
+    - strong: local
+    - generic: Protocol
+    - strong: eth
+    - generic: Consensus
+    - generic: QBFT
+    - generic: RPC source
+    - generic: CONNECTED
+    - heading "Global network topology" [level=2]
+    - generic: NO GEOMETRY CONTRACT
+    - strong: QBFT
+    - generic: observed consensus
+    - generic: Validator identities
+    - strong: "4"
+    - generic: returned from Besu
+    - generic: Peer count
+    - strong: "4"
+    - generic: count only
+    - generic: Network geometry
+    - strong: NOT_AVAILABLE
+    - generic: no coordinates / edges
+    - generic: active
+    - code: 0x068b8248b6…a469a98e
+    - generic: active
+    - code: 0x254501a4c5…7c03074f
+    - generic: active
+    - code: 0x9a35e3110c…22b586da
+    - generic: active
+    - code: 0xba94b1a2e0…f75effc8
+    - heading "Contract registry / status" [level=2]
+    - generic: 10 rows returned
+    - table:
+      - rowgroup:
+        - row "Contract Address Code Runtime hash Source":
+          - columnheader "Contract"
+          - columnheader "Address"
+          - columnheader "Code"
+          - columnheader "Runtime hash"
+          - columnheader "Source"
+      - rowgroup:
+        - row "EventAuditLog UNKNOWN 0x8f77888ce4…A0C9a3BD true UNKNOWN UNKNOWN":
+          - cell "EventAuditLog UNKNOWN":
+            - strong: EventAuditLog
+            - generic: UNKNOWN
+          - cell "0x8f77888ce4…A0C9a3BD":
+            - code: 0x8f77888ce4…A0C9a3BD
+          - cell "true":
+            - generic: "true"
+          - cell "UNKNOWN":
+            - generic: UNKNOWN
+          - cell "UNKNOWN"
+        - row "FirmwareReleaseRegistry UNKNOWN 0x9383D162d5…D1635690 true UNKNOWN UNKNOWN":
+          - cell "FirmwareReleaseRegistry UNKNOWN":
+            - strong: FirmwareReleaseRegistry
+            - generic: UNKNOWN
+          - cell "0x9383D162d5…D1635690":
+            - code: 0x9383D162d5…D1635690
+          - cell "true":
+            - generic: "true"
+          - cell "UNKNOWN":
+            - generic: UNKNOWN
+          - cell "UNKNOWN"
+        - row "V2XTrustRegistry UNKNOWN 0xA7E5e082c1…a55fa5bB true UNKNOWN UNKNOWN":
+          - cell "V2XTrustRegistry UNKNOWN":
+            - strong: V2XTrustRegistry
+            - generic: UNKNOWN
+          - cell "0xA7E5e082c1…a55fa5bB":
+            - code: 0xA7E5e082c1…a55fa5bB
+          - cell "true":
+            - generic: "true"
+          - cell "UNKNOWN":
+            - generic: UNKNOWN
+          - cell "UNKNOWN"
+        - row "EntityIdentityRegistry UNKNOWN 0x85f5cbe5d5…276f0B54 true UNKNOWN UNKNOWN":
+          - cell "EntityIdentityRegistry UNKNOWN":
+            - strong: EntityIdentityRegistry
+            - generic: UNKNOWN
+          - cell "0x85f5cbe5d5…276f0B54":
+            - code: 0x85f5cbe5d5…276f0B54
+          - cell "true":
+            - generic: "true"
+          - cell "UNKNOWN":
+            - generic: UNKNOWN
+          - cell "UNKNOWN"
+        - row "OtaAccessGrantRegistry UNKNOWN 0x6c7D0F2529…346AEA91 true UNKNOWN UNKNOWN":
+          - cell "OtaAccessGrantRegistry UNKNOWN":
+            - strong: OtaAccessGrantRegistry
+            - generic: UNKNOWN
+          - cell "0x6c7D0F2529…346AEA91":
+            - code: 0x6c7D0F2529…346AEA91
+          - cell "true":
+            - generic: "true"
+          - cell "UNKNOWN":
+            - generic: UNKNOWN
+          - cell "UNKNOWN"
+        - row "DigitalKeyRegistry UNKNOWN 0xdE14DB670d…a140c262 true UNKNOWN UNKNOWN":
+          - cell "DigitalKeyRegistry UNKNOWN":
+            - strong: DigitalKeyRegistry
+            - generic: UNKNOWN
+          - cell "0xdE14DB670d…a140c262":
+            - code: 0xdE14DB670d…a140c262
+          - cell "true":
+            - generic: "true"
+          - cell "UNKNOWN":
+            - generic: UNKNOWN
+          - cell "UNKNOWN"
+        - row "DigitalKeyAccessEvidenceRegistry UNKNOWN 0x358Ae6Bc2C…77E8bdDf true UNKNOWN UNKNOWN":
+          - cell "DigitalKeyAccessEvidenceRegistry UNKNOWN":
+            - strong: DigitalKeyAccessEvidenceRegistry
+            - generic: UNKNOWN
+          - cell "0x358Ae6Bc2C…77E8bdDf":
+            - code: 0x358Ae6Bc2C…77E8bdDf
+          - cell "true":
+            - generic: "true"
+          - cell "UNKNOWN":
+            - generic: UNKNOWN
+          - cell "UNKNOWN"
+        - row "V2XEventEvidenceRegistry UNKNOWN 0xAfD0e76786…4d57B551 true UNKNOWN UNKNOWN":
+          - cell "V2XEventEvidenceRegistry UNKNOWN":
+            - strong: V2XEventEvidenceRegistry
+            - generic: UNKNOWN
+          - cell "0xAfD0e76786…4d57B551":
+            - code: 0xAfD0e76786…4d57B551
+          - cell "true":
+            - generic: "true"
+          - cell "UNKNOWN":
+            - generic: UNKNOWN
+          - cell "UNKNOWN"
+        - row "GatewayEvidenceAnchorRegistry UNKNOWN 0x3F13a1B6D2…5C2C420d true UNKNOWN UNKNOWN":
+          - cell "GatewayEvidenceAnchorRegistry UNKNOWN":
+            - strong: GatewayEvidenceAnchorRegistry
+            - generic: UNKNOWN
+          - cell "0x3F13a1B6D2…5C2C420d":
+            - code: 0x3F13a1B6D2…5C2C420d
+          - cell "true":
+            - generic: "true"
+          - cell "UNKNOWN":
+            - generic: UNKNOWN
+          - cell "UNKNOWN"
+        - row "AuthorizationAuditRegistry UNKNOWN 0x9CB6b868Bc…272EcA8b true UNKNOWN UNKNOWN":
+          - cell "AuthorizationAuditRegistry UNKNOWN":
+            - strong: AuthorizationAuditRegistry
+            - generic: UNKNOWN
+          - cell "0x9CB6b868Bc…272EcA8b":
+            - code: 0x9CB6b868Bc…272EcA8b
+          - cell "true":
+            - generic: "true"
+          - cell "UNKNOWN":
+            - generic: UNKNOWN
+          - cell "UNKNOWN"
+  - complementary:
+    - heading "Latest block" [level=2]
+    - generic: "#37598"
+    - term: Height
+    - definition: "37598"
+    - term: Hash
+    - definition: 0x9be8ed72a0…834b54f0
+    - term: Parent hash
+    - definition: 0x26a7af4dca…b173f8a9
+    - term: Transactions
+    - definition: "0"
+    - term: Miner
+    - definition: 0x9a35e3110c…22b586da
+    - term: Observed
+    - definition: 8月16日 18:23
+    - heading "Consensus state" [level=2]
+    - generic: QBFT
+    - strong: QBFT
+    - generic: observed
+    - generic: CURRENT SNAPSHOT
+    - generic: Validator rows
+    - generic: "4"
+    - generic: Peer identities
+    - generic: NOT_AVAILABLE
+    - heading "Peer observation" [level=2]
+    - generic: COUNT ONLY
+    - strong: "4"
+    - generic: connected peer count
+    - paragraph: The accepted chain peers contract exposes a count but no peer identities, latency, region, or topology edges. No peer rows are fabricated.
+    - heading "Recent activity" [level=2]
+    - generic: BOUNDARY
+    - generic: LATEST BLOCK ONLY
+    - paragraph: Recent block history and transaction history require list endpoints. This page does not repeat one latest block as a trend or invent transaction rows.

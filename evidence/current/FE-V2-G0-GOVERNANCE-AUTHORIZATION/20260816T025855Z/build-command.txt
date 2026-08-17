@@ -1,0 +1,2 @@
+SKIPPED: V2-G0 is documentation-only and creates no production package or build target.
+

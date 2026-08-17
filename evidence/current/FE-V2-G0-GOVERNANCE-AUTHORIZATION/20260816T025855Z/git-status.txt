@@ -1,0 +1,5 @@
+Command: git status --porcelain
+Exit code: 0
+Output:
+(empty; target V2 worktree clean after governance commit)
+

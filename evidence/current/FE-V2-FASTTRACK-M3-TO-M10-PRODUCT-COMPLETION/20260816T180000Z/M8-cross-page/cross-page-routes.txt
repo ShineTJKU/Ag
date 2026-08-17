@@ -1,0 +1,4 @@
+Overview fixture → /vehicles?fixture=1
+Evidence fixture → /vehicles/veh-m2-bound?fixture=1
+Operation360 fixture → /evidence?fixture=1
+Vehicle360 back link → /vehicles?fixture=1

@@ -1,0 +1,5 @@
+BASELINE=a9e4c6fb
+BRANCH=feature/console-v2-productization
+WORKTREE=C:\Users\29170\Desktop\AegisDrive-CONSOLE-V2-WT
+SCOPE=FE-V2-FASTTRACK-M3-TO-M10-PRODUCT-COMPLETION / M7 Chain / Network
+DATE=2026-08-16

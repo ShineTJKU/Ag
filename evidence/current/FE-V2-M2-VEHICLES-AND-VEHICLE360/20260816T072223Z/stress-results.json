@@ -1,0 +1,7 @@
+{
+  "repeated_runs": 1,
+  "browser_interaction_runs": 1,
+  "unit_test_files": 12,
+  "unit_tests": 38,
+  "note": "No stress/repetition requirement was declared for M2; one complete browser loop and one final gate run were executed."
+}

@@ -1,0 +1,20 @@
+# M6 VERDICT
+
+```text
+FE-V2-M6-EVIDENCE = PASS
+
+API READ BINDING       = PASS
+EVENT LIST             = PASS
+BATCH REGISTRY         = PASS
+RECEIPT SEMANTICS      = PASS
+TX_HASH_ONLY           = PENDING_RECEIPT
+PROOF BOUNDARY         = EXPLICIT NOT_AVAILABLE
+NO MUTATIONS           = PASS
+UNAVAILABLE PATH       = PASS
+FIXTURE IS DEV ONLY    = PASS
+RESPONSIVE QA          = PASS
+TYPECHECK              = PASS
+LINT                   = PASS
+TESTS                  = 54 PASS
+BUILD                  = PASS
+```

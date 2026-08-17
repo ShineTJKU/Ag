@@ -1,0 +1,14 @@
+apps/console-web-v2/src/api/client.ts
+apps/console-web-v2/src/api/client.spec.ts
+apps/console-web-v2/src/api/operation.ts
+apps/console-web-v2/src/api/vehicle.ts
+apps/console-web-v2/src/composables/useOperationsViewModel.ts
+apps/console-web-v2/src/composables/useVehicle360ViewModel.ts
+apps/console-web-v2/src/composables/useVehiclesViewModel.ts
+apps/console-web-v2/src/services/operation.ts
+apps/console-web-v2/src/services/vehicle.ts
+apps/console-web-v2/vite.config.ts
+docs/frontend-v2/TASK_OPERATION_DATA_BINDING_MATRIX_V2.md
+docs/frontend-v2/VEHICLES_ARCHITECTURE_V2.md
+docs/frontend-v2/CONSOLE_V2_REAL_BACKEND_TRACEABILITY_MATRIX.md
+evidence/current/FE-V2-FASTTRACK-M3-TO-M10-PRODUCT-COMPLETION/20260816T102816Z/M9-real-backend

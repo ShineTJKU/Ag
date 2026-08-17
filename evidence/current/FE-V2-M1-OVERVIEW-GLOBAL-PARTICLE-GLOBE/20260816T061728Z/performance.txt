@@ -1,0 +1,7 @@
+PASS: particle lattice is bounded at 18,000; acceptance run generated 3,284 points.
+PASS: renderer pixel ratio is capped at 1.75.
+PASS: animation uses WebGLRenderer.setAnimationLoop.
+PASS: visibilitychange pauses the loop while the document is hidden.
+PASS: ResizeObserver updates camera and renderer dimensions.
+OBSERVED: 41 frame samples at 1440 after warm-up; 30 at stable 1920; 15 at stable 1366.
+BUILD NOTE: Vite emitted a dedicated three-globe chunk (1,172.53 kB minified; 353.12 kB gzip) and a 500 kB warning. Build succeeded.
