@@ -2,11 +2,16 @@
   <div class="next-action-panel">
     <div class="next-action-panel__header">
       <span class="next-action-panel__indicator" />
-      <h3 class="next-action-panel__title">推荐操作</h3>
+      <h3 class="next-action-panel__title">
+        推荐操作
+      </h3>
     </div>
 
     <!-- loading skeleton -->
-    <div v-if="loading" class="next-action-panel__loading">
+    <div
+      v-if="loading"
+      class="next-action-panel__loading"
+    >
       <div
         v-for="i in 3"
         :key="i"
@@ -18,7 +23,10 @@
     </div>
 
     <!-- action cards -->
-    <div v-else class="next-action-panel__list">
+    <div
+      v-else
+      class="next-action-panel__list"
+    >
       <button
         v-for="action in actions"
         :key="action.id"
@@ -31,7 +39,10 @@
         <span class="next-action-panel__card-desc">{{ action.description }}</span>
       </button>
 
-      <div v-if="actions.length === 0" class="next-action-panel__empty">
+      <div
+        v-if="actions.length === 0"
+        class="next-action-panel__empty"
+      >
         暂无推荐操作
       </div>
     </div>

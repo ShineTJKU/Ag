@@ -2,7 +2,9 @@
   <div class="ops-status-summary">
     <div class="ops-status-summary__header">
       <span class="ops-status-summary__indicator" />
-      <h3 class="ops-status-summary__title">{{ title }}</h3>
+      <h3 class="ops-status-summary__title">
+        {{ title }}
+      </h3>
     </div>
 
     <div class="ops-status-summary__grid">
@@ -32,7 +34,10 @@
         >
           {{ lastAnchorStatus }}
         </span>
-        <span v-else class="ops-status-summary__value ops-status-summary__value--muted">
+        <span
+          v-else
+          class="ops-status-summary__value ops-status-summary__value--muted"
+        >
           --
         </span>
       </div>
@@ -45,7 +50,10 @@
         >
           {{ nextAction }}
         </span>
-        <span v-else class="ops-status-summary__value ops-status-summary__value--muted">
+        <span
+          v-else
+          class="ops-status-summary__value ops-status-summary__value--muted"
+        >
           --
         </span>
       </div>

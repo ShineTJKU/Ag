@@ -301,7 +301,10 @@
                     v-if="rel.merkle_root"
                     :evidence-id="rel.merkle_root"
                   />
-                  <span v-else class="text-muted">--</span>
+                  <span
+                    v-else
+                    class="text-muted"
+                  >--</span>
                 </span>
                 <span class="release-table__col release-table__col--tx">
                   <span class="text-muted">--</span>

@@ -1,6 +1,10 @@
 <template>
   <div class="backend-required-notice">
-    <svg class="backend-required-notice__icon" viewBox="0 0 20 20" fill="none">
+    <svg
+      class="backend-required-notice__icon"
+      viewBox="0 0 20 20"
+      fill="none"
+    >
       <path
         d="M10 3L2 17H18L10 3Z"
         fill="none"
@@ -9,13 +13,18 @@
         stroke-linejoin="round"
       />
       <line
-        x1="10" y1="8" x2="10" y2="12"
+        x1="10"
+        y1="8"
+        x2="10"
+        y2="12"
         stroke="currentColor"
         stroke-width="1.4"
         stroke-linecap="round"
       />
       <circle
-        cx="10" cy="14.5" r="0.7"
+        cx="10"
+        cy="14.5"
+        r="0.7"
         fill="currentColor"
       />
     </svg>

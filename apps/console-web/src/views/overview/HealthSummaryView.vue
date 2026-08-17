@@ -3,27 +3,46 @@
     <template #left>
       <div class="health-left">
         <div class="health-topbar">
-          <button class="nav-btn" @click="router.push('/overview/dashboard')">
+          <button
+            class="nav-btn"
+            @click="router.push('/overview/dashboard')"
+          >
             <span class="nav-btn__arrow">&lsaquo;</span>
             <span>返回</span>
           </button>
-          <button class="nav-btn" :disabled="loading" @click="refresh">
+          <button
+            class="nav-btn"
+            :disabled="loading"
+            @click="refresh"
+          >
             <span :class="['nav-btn__icon', { 'is-spinning': loading }]">&#x21BB;</span>
             <span>刷新</span>
           </button>
         </div>
 
-        <PanelCard title="系统健康矩阵" :extra="lastUpdated">
-          <div v-if="loading && !health" class="health-left__loading">
+        <PanelCard
+          title="系统健康矩阵"
+          :extra="lastUpdated"
+        >
+          <div
+            v-if="loading && !health"
+            class="health-left__loading"
+          >
             加载中...
           </div>
-          <div v-else-if="healthError" class="health-left__error">
+          <div
+            v-else-if="healthError"
+            class="health-left__error"
+          >
             <ApiErrorBlock
               :message="healthError"
               :on-retry="refresh"
             />
           </div>
-          <div v-else class="health-matrix">
+          <div
+            v-else
+            class="health-matrix"
+          >
             <div
               v-for="svc in serviceList"
               :key="svc.key"
@@ -56,7 +75,11 @@
         <!-- 1. Runtime Health -->
         <PanelCard title="4 条业务链健康度">
           <div class="chain-bars">
-            <div class="chain-bar" v-for="chain in chainMetrics" :key="chain.label">
+            <div
+              v-for="chain in chainMetrics"
+              :key="chain.label"
+              class="chain-bar"
+            >
               <div class="chain-bar__head">
                 <span class="chain-bar__label">{{ chain.label }}</span>
                 <span class="chain-bar__value">{{ chain.display }}</span>
@@ -73,13 +96,25 @@
 
         <!-- AUD status (moved from right column) -->
         <PanelCard title="AUD 验收状态 (后端权威)">
-          <div v-if="audLoading && !audStatus" class="health-center__loading">
+          <div
+            v-if="audLoading && !audStatus"
+            class="health-center__loading"
+          >
             加载中...
           </div>
-          <div v-else-if="audError" class="health-center__error">
-            <ApiErrorBlock :message="audError" :on-retry="refreshAudStatus" />
+          <div
+            v-else-if="audError"
+            class="health-center__error"
+          >
+            <ApiErrorBlock
+              :message="audError"
+              :on-retry="refreshAudStatus"
+            />
           </div>
-          <div v-else-if="audStatus" class="aud-status">
+          <div
+            v-else-if="audStatus"
+            class="aud-status"
+          >
             <div class="aud-status__overall">
               <span class="aud-status__label">总体</span>
               <StatusBadge
@@ -114,23 +149,38 @@
             <div class="aud-status__gate">
               <div class="aud-status__gate-row">
                 <span class="aud-status__gate-label">Git Metadata</span>
-                <StatusBadge :text="audStatus.release_gate.git_metadata" :tone="audStatus.release_gate.git_metadata === 'OK' ? 'success' : 'danger'" />
+                <StatusBadge
+                  :text="audStatus.release_gate.git_metadata"
+                  :tone="audStatus.release_gate.git_metadata === 'OK' ? 'success' : 'danger'"
+                />
               </div>
               <div class="aud-status__gate-row">
                 <span class="aud-status__gate-label">Release Tag</span>
-                <StatusBadge :text="audStatus.release_gate.release_tag" :tone="audStatus.release_gate.release_tag === 'AVAILABLE' ? 'success' : 'danger'" />
+                <StatusBadge
+                  :text="audStatus.release_gate.release_tag"
+                  :tone="audStatus.release_gate.release_tag === 'AVAILABLE' ? 'success' : 'danger'"
+                />
               </div>
               <div class="aud-status__gate-row">
                 <span class="aud-status__gate-label">Capacity Test</span>
-                <StatusBadge :text="audStatus.release_gate.capacity_test" :tone="audGateTone(audStatus.release_gate.capacity_test)" />
+                <StatusBadge
+                  :text="audStatus.release_gate.capacity_test"
+                  :tone="audGateTone(audStatus.release_gate.capacity_test)"
+                />
               </div>
               <div class="aud-status__gate-row">
                 <span class="aud-status__gate-label">Contracts Test</span>
-                <StatusBadge :text="audStatus.release_gate.contracts_test" :tone="audGateTone(audStatus.release_gate.contracts_test)" />
+                <StatusBadge
+                  :text="audStatus.release_gate.contracts_test"
+                  :tone="audGateTone(audStatus.release_gate.contracts_test)"
+                />
               </div>
               <div class="aud-status__gate-row">
                 <span class="aud-status__gate-label">Gateway CTest</span>
-                <StatusBadge :text="audStatus.release_gate.gateway_ctest" :tone="audGateTone(audStatus.release_gate.gateway_ctest)" />
+                <StatusBadge
+                  :text="audStatus.release_gate.gateway_ctest"
+                  :tone="audGateTone(audStatus.release_gate.gateway_ctest)"
+                />
               </div>
             </div>
           </div>
@@ -139,11 +189,21 @@
         <!-- 2. Business Pending -->
         <PanelCard title="待处理队列">
           <div class="pending-grid">
-            <div class="pending-item" v-for="item in pendingItems" :key="item.label">
+            <div
+              v-for="item in pendingItems"
+              :key="item.label"
+              class="pending-item"
+            >
               <span class="pending-item__label">{{ item.label }}</span>
-              <StatusBadge :text="String(item.count)" :tone="item.count > 0 ? 'warning' : 'success'" />
+              <StatusBadge
+                :text="String(item.count)"
+                :tone="item.count > 0 ? 'warning' : 'success'"
+              />
             </div>
-            <div v-if="!pendingItems.length" class="pending-empty">
+            <div
+              v-if="!pendingItems.length"
+              class="pending-empty"
+            >
               暂无待处理项
             </div>
           </div>
@@ -177,7 +237,10 @@
                 :tone="item.count > 0 ? 'warning' : 'success'"
               />
             </div>
-            <div v-if="!opsPendingItems.length" class="pending-empty">
+            <div
+              v-if="!opsPendingItems.length"
+              class="pending-empty"
+            >
               暂无业务状态机数据
             </div>
           </div>
@@ -185,13 +248,19 @@
 
         <!-- 3. Security Risk -->
         <PanelCard title="安全风控">
-          <div v-if="securityBackendRequired" class="security-risk__notice">
+          <div
+            v-if="securityBackendRequired"
+            class="security-risk__notice"
+          >
             <BackendRequiredNotice
               code="BACKEND_REQUIRED"
               message="信誉风控聚合接口未接入 (NOT_IMPLEMENTED)。请等待 reputationsvc 启用 list-by-status 端点。"
             />
           </div>
-          <div v-else class="security-risk__grid">
+          <div
+            v-else
+            class="security-risk__grid"
+          >
             <div class="security-risk__cell">
               <span class="security-risk__label">高风控主体</span>
               <StatusBadge
@@ -243,19 +312,44 @@
     <template #right>
       <div class="health-right">
         <PanelCard title="最近审计活动">
-          <div v-if="loading && !auditLogs.length" class="health-right__loading">
+          <div
+            v-if="loading && !auditLogs.length"
+            class="health-right__loading"
+          >
             加载中...
           </div>
-          <div v-else-if="auditError" class="health-right__error">
-            <ApiErrorBlock :message="auditError" :on-retry="refresh" />
+          <div
+            v-else-if="auditError"
+            class="health-right__error"
+          >
+            <ApiErrorBlock
+              :message="auditError"
+              :on-retry="refresh"
+            />
           </div>
-          <div v-else-if="auditLogs.length === 0" class="health-right__empty">
-            <EmptyState title="暂无审计记录" :compact="true" />
+          <div
+            v-else-if="auditLogs.length === 0"
+            class="health-right__empty"
+          >
+            <EmptyState
+              title="暂无审计记录"
+              :compact="true"
+            />
           </div>
-          <div v-else class="audit-list">
-            <div v-for="log in auditLogs.slice(0, 20)" :key="log.id" class="audit-item">
+          <div
+            v-else
+            class="audit-list"
+          >
+            <div
+              v-for="log in auditLogs.slice(0, 20)"
+              :key="log.id"
+              class="audit-item"
+            >
               <span class="audit-item__ts">{{ formatTs(log.created_at) }}</span>
-              <DomainTag :domain="inferDomain(log.action)" size="sm" />
+              <DomainTag
+                :domain="inferDomain(log.action)"
+                size="sm"
+              />
               <span class="audit-item__action">{{ log.action }}</span>
               <span class="audit-item__actor">{{ log.actor_username }}</span>
             </div>

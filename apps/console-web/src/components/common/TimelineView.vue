@@ -23,11 +23,15 @@
         <div
           v-if="entry.target"
           class="timeline__target"
-        >{{ entry.target }}</div>
+        >
+          {{ entry.target }}
+        </div>
         <div
           v-if="entry.detail"
           class="timeline__detail"
-        >{{ entry.detail }}</div>
+        >
+          {{ entry.detail }}
+        </div>
       </div>
     </div>
   </div>

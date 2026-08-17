@@ -3,7 +3,10 @@
     <template #left>
       <div class="ep-left">
         <div class="ep-topbar">
-          <button class="nav-btn" @click="router.push('/audit/logs')">
+          <button
+            class="nav-btn"
+            @click="router.push('/audit/logs')"
+          >
             <span class="nav-btn__arrow">&lsaquo;</span>
             <span>返回审计</span>
           </button>
@@ -25,8 +28,12 @@
               type="text"
               placeholder="输入 Entity ID..."
               @keyup.enter="handleSearch"
-            />
-            <button class="entity-search__btn" :disabled="!searchInput.trim()" @click="handleSearch">
+            >
+            <button
+              class="entity-search__btn"
+              :disabled="!searchInput.trim()"
+              @click="handleSearch"
+            >
               <span class="entity-search__btn-icon">&#x1F50D;</span>
             </button>
           </div>
@@ -36,9 +43,16 @@
         <PanelCard title="实体标识">
           <div class="entity-id-row">
             <span class="entity-id-label">ID</span>
-            <HashText :value="entityId" :head="12" :tail="8" />
+            <HashText
+              :value="entityId"
+              :head="12"
+              :tail="8"
+            />
           </div>
-          <div v-if="panorama" class="entity-meta">
+          <div
+            v-if="panorama"
+            class="entity-meta"
+          >
             <span class="entity-meta__type">type: {{ panorama.entity_type }}</span>
             <span class="entity-meta__risk">risk: {{ panorama.summary.risk_level }}</span>
             <span class="entity-meta__status">status: {{ panorama.summary.overall_status }}</span>
@@ -47,14 +61,20 @@
 
         <!-- Cross-chain status summary -->
         <PanelCard title="跨链状态摘要">
-          <div v-if="entityNotFound" class="ep-not-found">
+          <div
+            v-if="entityNotFound"
+            class="ep-not-found"
+          >
             <EmptyState
               variant="planned"
               title="实体未找到"
               :description="notFoundMessage"
             />
           </div>
-          <div v-else class="ep-cards">
+          <div
+            v-else
+            class="ep-cards"
+          >
             <EntityPanoramaCard
               v-for="card in chainCards"
               :key="card.title"
@@ -65,40 +85,95 @@
             />
           </div>
         
-        <PanelCard title="Governance (API v2)">
-          <div v-if="governanceV2Error && !governanceV2" class="gv2-err">
-            {{ governanceV2Error }}
-          </div>
-          <template v-else-if="governanceV2">
-            <div class="gv2-grid">
-              <span class="gv2-label">control</span><span class="gv2-val gv2-status" :class="statusTone(governanceV2.governance.control_status)">{{ governanceV2.governance.control_status }}</span>
-              <span class="gv2-label">checkpoint</span><span class="gv2-val gv2-status" :class="statusTone(governanceV2.governance.checkpoint_status)">{{ governanceV2.governance.checkpoint_status }}</span>
-              <span class="gv2-label">identity</span><span class="gv2-val gv2-status" :class="statusTone(governanceV2.governance.identity_status)">{{ governanceV2.governance.identity_status }}</span>
-              <span class="gv2-label">binding</span><span class="gv2-val gv2-status" :class="statusTone(governanceV2.governance.binding_status)">{{ governanceV2.governance.binding_status }}</span>
-              <span class="gv2-label">eligibility</span><span class="gv2-val gv2-status" :class="statusTone(governanceV2.governance.eligibility_status)">{{ governanceV2.governance.eligibility_status }}</span>
-              <span class="gv2-label">capability</span><span class="gv2-val gv2-status" :class="statusTone(governanceV2.governance.capability_status)">{{ governanceV2.governance.capability_status }} (ota={{ governanceV2.governance.capability_ota_epoch }}/dk={{ governanceV2.governance.capability_dk_epoch }}/v2x={{ governanceV2.governance.capability_v2x_epoch }})</span>
-              <span class="gv2-label">trust</span><span class="gv2-val gv2-status" :class="statusTone(governanceV2.governance.trust_tier)">{{ governanceV2.governance.trust_tier }}</span>
-              <span class="gv2-label">risk</span><span class="gv2-val gv2-status" :class="statusTone(governanceV2.governance.risk_level)">{{ governanceV2.governance.risk_level }}</span>
-              <span class="gv2-label">settlement</span><span class="gv2-val gv2-status" :class="statusTone(governanceV2.governance.settlement_state)">{{ governanceV2.governance.settlement_state }}</span>
+          <PanelCard title="Governance (API v2)">
+            <div
+              v-if="governanceV2Error && !governanceV2"
+              class="gv2-err"
+            >
+              {{ governanceV2Error }}
             </div>
-            <div v-if="governanceV2.operations.length" class="gv2-ops-title">operation timeline</div>
-            <div v-for="op in governanceV2.operations" :key="op.operation_id" class="gv2-op">
-              <span class="gv2-op-id">{{ op.operation_id }}</span>
-              <span class="gv2-val gv2-status" :class="statusTone(op.status)">{{ op.status }}</span>
+            <template v-else-if="governanceV2">
+              <div class="gv2-grid">
+                <span class="gv2-label">control</span><span
+                  class="gv2-val gv2-status"
+                  :class="statusTone(governanceV2.governance.control_status)"
+                >{{ governanceV2.governance.control_status }}</span>
+                <span class="gv2-label">checkpoint</span><span
+                  class="gv2-val gv2-status"
+                  :class="statusTone(governanceV2.governance.checkpoint_status)"
+                >{{ governanceV2.governance.checkpoint_status }}</span>
+                <span class="gv2-label">identity</span><span
+                  class="gv2-val gv2-status"
+                  :class="statusTone(governanceV2.governance.identity_status)"
+                >{{ governanceV2.governance.identity_status }}</span>
+                <span class="gv2-label">binding</span><span
+                  class="gv2-val gv2-status"
+                  :class="statusTone(governanceV2.governance.binding_status)"
+                >{{ governanceV2.governance.binding_status }}</span>
+                <span class="gv2-label">eligibility</span><span
+                  class="gv2-val gv2-status"
+                  :class="statusTone(governanceV2.governance.eligibility_status)"
+                >{{ governanceV2.governance.eligibility_status }}</span>
+                <span class="gv2-label">capability</span><span
+                  class="gv2-val gv2-status"
+                  :class="statusTone(governanceV2.governance.capability_status)"
+                >{{ governanceV2.governance.capability_status }} (ota={{ governanceV2.governance.capability_ota_epoch }}/dk={{ governanceV2.governance.capability_dk_epoch }}/v2x={{ governanceV2.governance.capability_v2x_epoch }})</span>
+                <span class="gv2-label">trust</span><span
+                  class="gv2-val gv2-status"
+                  :class="statusTone(governanceV2.governance.trust_tier)"
+                >{{ governanceV2.governance.trust_tier }}</span>
+                <span class="gv2-label">risk</span><span
+                  class="gv2-val gv2-status"
+                  :class="statusTone(governanceV2.governance.risk_level)"
+                >{{ governanceV2.governance.risk_level }}</span>
+                <span class="gv2-label">settlement</span><span
+                  class="gv2-val gv2-status"
+                  :class="statusTone(governanceV2.governance.settlement_state)"
+                >{{ governanceV2.governance.settlement_state }}</span>
+              </div>
+              <div
+                v-if="governanceV2.operations.length"
+                class="gv2-ops-title"
+              >
+                operation timeline
+              </div>
+              <div
+                v-for="op in governanceV2.operations"
+                :key="op.operation_id"
+                class="gv2-op"
+              >
+                <span class="gv2-op-id">{{ op.operation_id }}</span>
+                <span
+                  class="gv2-val gv2-status"
+                  :class="statusTone(op.status)"
+                >{{ op.status }}</span>
+              </div>
+            </template>
+            <div
+              v-else
+              class="gv2-empty"
+            >
+              no v2 governance projection
             </div>
-          </template>
-          <div v-else class="gv2-empty">no v2 governance projection</div>
-        </PanelCard>
+          </PanelCard>
+        </panelcard>
       </div>
     </template>
 
     <template #center>
       <div class="ep-center">
         <!-- 无 Entity ID 时显示搜索入口页 -->
-        <PanelCard v-if="!hasEntityId" title="实体全景">
+        <PanelCard
+          v-if="!hasEntityId"
+          title="实体全景"
+        >
           <div class="ep-entry">
-            <div class="ep-entry__icon">&#x1F50D;</div>
-            <h2 class="ep-entry__title">实体全景查询</h2>
+            <div class="ep-entry__icon">
+              &#x1F50D;
+            </div>
+            <h2 class="ep-entry__title">
+              实体全景查询
+            </h2>
             <p class="ep-entry__desc">
               输入 Entity ID（vehicle / gateway / digital key / firmware publisher / V2X source 等）
               以查看该实体在 OTA、Digital Key、V2X、Evidence、Governance 五条业务链上的
@@ -159,13 +234,19 @@
               </div>
 
               <!-- Last event -->
-              <div v-if="detail.last_event_at" class="chain-detail__row">
+              <div
+                v-if="detail.last_event_at"
+                class="chain-detail__row"
+              >
                 <span class="chain-detail__label">最近事件</span>
                 <span class="chain-detail__value chain-detail__value--mono">{{ formatTimestamp(detail.last_event_at) }}</span>
               </div>
 
               <!-- Evidence link -->
-              <div v-if="detail.evidence_id" class="chain-detail__row">
+              <div
+                v-if="detail.evidence_id"
+                class="chain-detail__row"
+              >
                 <span class="chain-detail__label">Evidence</span>
                 <EvidenceLink
                   :evidence-id="detail.evidence_id"
@@ -174,31 +255,54 @@
               </div>
 
               <!-- Merkle root (evidence chain only) -->
-              <div v-if="detail.merkle_root" class="chain-detail__row">
+              <div
+                v-if="detail.merkle_root"
+                class="chain-detail__row"
+              >
                 <span class="chain-detail__label">Merkle Root</span>
-                <HashText :value="detail.merkle_root" :head="10" :tail="6" />
+                <HashText
+                  :value="detail.merkle_root"
+                  :head="10"
+                  :tail="6"
+                />
               </div>
 
               <!-- Tx hash (anchored only, never show empty) -->
-              <div v-if="detail.tx_hash && detail.block_number != null && detail.block_number > 0" class="chain-detail__row">
+              <div
+                v-if="detail.tx_hash && detail.block_number != null && detail.block_number > 0"
+                class="chain-detail__row"
+              >
                 <span class="chain-detail__label">Tx Hash</span>
-                <HashText :value="detail.tx_hash" :head="10" :tail="6" />
+                <HashText
+                  :value="detail.tx_hash"
+                  :head="10"
+                  :tail="6"
+                />
               </div>
 
               <!-- Block number (anchored only) -->
-              <div v-if="detail.block_number != null && detail.block_number > 0" class="chain-detail__row">
+              <div
+                v-if="detail.block_number != null && detail.block_number > 0"
+                class="chain-detail__row"
+              >
                 <span class="chain-detail__label">Block</span>
                 <span class="chain-detail__value chain-detail__value--mono">{{ detail.block_number }}</span>
               </div>
 
               <!-- Blockers from status_reason -->
-              <div v-if="detail.status_reason" class="chain-detail__row">
+              <div
+                v-if="detail.status_reason"
+                class="chain-detail__row"
+              >
                 <span class="chain-detail__label">阻塞原因</span>
                 <ReasonCodeTag :code="detail.status_reason" />
               </div>
 
               <!-- Next action -->
-              <div v-if="detail.next_action" class="chain-detail__row chain-detail__row--action">
+              <div
+                v-if="detail.next_action"
+                class="chain-detail__row chain-detail__row--action"
+              >
                 <span class="chain-detail__label">下一步</span>
                 <span class="chain-detail__action">{{ detail.next_action }}</span>
               </div>
@@ -206,13 +310,19 @@
           </PanelCard>
 
           <!-- Loading for center -->
-          <div v-if="loading" class="ep-center__loading">
+          <div
+            v-if="loading"
+            class="ep-center__loading"
+          >
             加载中...
           </div>
         </template>
 
         <!-- Empty state when no panorama data -->
-        <PanelCard v-else-if="!loading" title="链详情">
+        <PanelCard
+          v-else-if="!loading"
+          title="链详情"
+        >
           <EmptyState
             variant="planned"
             title="暂无链数据"
@@ -227,7 +337,10 @@
     <template #right>
       <div class="ep-right">
         <!-- 无 Entity ID 时右栏也显示提示 -->
-        <PanelCard v-if="!hasEntityId" title="业务信誉">
+        <PanelCard
+          v-if="!hasEntityId"
+          title="业务信誉"
+        >
           <EmptyState
             variant="planned"
             title="请先选择实体"
@@ -235,171 +348,227 @@
           />
         </PanelCard>
         <template v-else>
-        <!-- Business Reputation (independent of Besu consensus) -->
-        <PanelCard title="业务信誉 (Business Reputation)">
-          <div class="rep-hint">
-            <span class="rep-hint__tag">非 Besu validator 节点评分</span>
-            <span class="rep-hint__text">vehicle / gateway / source 业务信誉</span>
-          </div>
-          <div v-if="repLoading" class="ep-center__loading">加载中...</div>
-          <BackendRequiredNotice
-            v-else-if="repBackendRequired"
-            code="BACKEND_REQUIRED"
-            message="reputationsvc 未接入"
-          />
-          <div v-else-if="repError" class="ep-right__error">
-            <ApiErrorBlock :message="repError" />
-          </div>
-          <div v-else-if="repState" class="rep-summary">
-            <!-- ReputationScoreBar replaces the manual score layout -->
-            <ReputationScoreBar
-              :score="repState.score"
-              :trust-level="repState.trust_level || undefined"
-              :risk-level="repState.risk_level || undefined"
-              :positive-count="repState.positive_count"
-              :negative-count="repState.negative_count"
+          <!-- Business Reputation (independent of Besu consensus) -->
+          <PanelCard title="业务信誉 (Business Reputation)">
+            <div class="rep-hint">
+              <span class="rep-hint__tag">非 Besu validator 节点评分</span>
+              <span class="rep-hint__text">vehicle / gateway / source 业务信誉</span>
+            </div>
+            <div
+              v-if="repLoading"
+              class="ep-center__loading"
+            >
+              加载中...
+            </div>
+            <BackendRequiredNotice
+              v-else-if="repBackendRequired"
+              code="BACKEND_REQUIRED"
+              message="reputationsvc 未接入"
             />
-
-            <div class="rep-summary__row">
-              <span class="rep-summary__label">Service Status</span>
-              <StatusBadge
-                :text="repState.service_status"
-                :tone="repServiceTone"
-                :dot="true"
+            <div
+              v-else-if="repError"
+              class="ep-right__error"
+            >
+              <ApiErrorBlock :message="repError" />
+            </div>
+            <div
+              v-else-if="repState"
+              class="rep-summary"
+            >
+              <!-- ReputationScoreBar replaces the manual score layout -->
+              <ReputationScoreBar
+                :score="repState.score"
+                :trust-level="repState.trust_level || undefined"
+                :risk-level="repState.risk_level || undefined"
+                :positive-count="repState.positive_count"
+                :negative-count="repState.negative_count"
               />
-            </div>
 
-            <div v-if="repState.last_reason_code" class="rep-summary__row">
-              <span class="rep-summary__label">Last Reason</span>
-              <ReasonCodeTag :code="repState.last_reason_code" />
-            </div>
+              <div class="rep-summary__row">
+                <span class="rep-summary__label">Service Status</span>
+                <StatusBadge
+                  :text="repState.service_status"
+                  :tone="repServiceTone"
+                  :dot="true"
+                />
+              </div>
 
-            <!-- Recent reputation events table -->
-            <div v-if="repRecentEvents.length > 0" class="rep-events">
-              <div class="rep-events__header">近期信誉事件</div>
-              <table class="rep-events__table">
-                <thead>
-                  <tr>
-                    <th>时间</th>
-                    <th>原因</th>
-                    <th>分数变化</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr v-for="evt in repRecentEvents" :key="evt.id">
-                    <td class="rep-events__td--mono">{{ formatTimestamp(evt.timestamp) }}</td>
-                    <td>
-                      <ReasonCodeTag :code="evt.reason_code" />
-                    </td>
-                    <td class="rep-events__td--mono" :class="evt.score_delta >= 0 ? 'rep-events__td--pos' : 'rep-events__td--neg'">
-                      {{ evt.score_delta >= 0 ? '+' : '' }}{{ evt.score_delta.toFixed(2) }}
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-
-            <div class="rep-summary__checkpoint">
-              <span class="rep-summary__label">Chain Checkpoint</span>
-              <StatusBadge
-                text="NOT_CONFIGURED"
-                tone="warning"
-              />
-            </div>
-          </div>
-          <EmptyState
-            v-else
-            variant="planned"
-            title="暂无信誉分"
-            description="该实体尚未产生信誉事件"
-          />
-        </PanelCard>
-
-        <!-- Audit Timeline -->
-        <PanelCard title="审计时间线">
-          <div v-if="loading" class="ep-center__loading">加载中...</div>
-          <template v-else-if="auditTimeline.length > 0">
-            <div class="audit-timeline">
               <div
-                v-for="evt in auditTimeline"
-                :key="evt.id"
-                class="audit-event"
+                v-if="repState.last_reason_code"
+                class="rep-summary__row"
               >
-                <div class="audit-event__header">
-                  <span class="audit-event__ts">{{ formatTimestamp(evt.timestamp) }}</span>
-                  <StatusBadge
-                    :text="evt.status"
-                    :tone="eventStatusTone(evt.status)"
-                    :dot="true"
-                  />
+                <span class="rep-summary__label">Last Reason</span>
+                <ReasonCodeTag :code="repState.last_reason_code" />
+              </div>
+
+              <!-- Recent reputation events table -->
+              <div
+                v-if="repRecentEvents.length > 0"
+                class="rep-events"
+              >
+                <div class="rep-events__header">
+                  近期信誉事件
                 </div>
-                <div class="audit-event__body">
-                  <span v-if="evt.source" class="audit-event__source">{{ evt.source }}</span>
-                  <span class="audit-event__action">{{ evt.action }}</span>
-                </div>
-                <div class="audit-event__meta">
-                  <span v-if="evt.actor" class="audit-event__actor">{{ evt.actor }}</span>
-                  <span v-if="evt.domain" class="audit-event__domain">{{ evt.domain }}</span>
-                  <EvidenceLink
-                    v-if="evt.evidence_id"
-                    :evidence-id="evt.evidence_id"
-                    @click="navigateToEvidence"
-                  />
-                </div>
+                <table class="rep-events__table">
+                  <thead>
+                    <tr>
+                      <th>时间</th>
+                      <th>原因</th>
+                      <th>分数变化</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr
+                      v-for="evt in repRecentEvents"
+                      :key="evt.id"
+                    >
+                      <td class="rep-events__td--mono">
+                        {{ formatTimestamp(evt.timestamp) }}
+                      </td>
+                      <td>
+                        <ReasonCodeTag :code="evt.reason_code" />
+                      </td>
+                      <td
+                        class="rep-events__td--mono"
+                        :class="evt.score_delta >= 0 ? 'rep-events__td--pos' : 'rep-events__td--neg'"
+                      >
+                        {{ evt.score_delta >= 0 ? '+' : '' }}{{ evt.score_delta.toFixed(2) }}
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="rep-summary__checkpoint">
+                <span class="rep-summary__label">Chain Checkpoint</span>
+                <StatusBadge
+                  text="NOT_CONFIGURED"
+                  tone="warning"
+                />
               </div>
             </div>
-          </template>
-          <EmptyState
-            v-else
-            variant="planned"
-            title="暂无审计事件"
-            :description="fallbackMode
-              ? '前端聚合 MVP：审计时间线需后端 /ops/entities/{id}/panorama 接口支持'
-              : '该实体暂无审计事件记录'"
-          />
-        </PanelCard>
+            <EmptyState
+              v-else
+              variant="planned"
+              title="暂无信誉分"
+              description="该实体尚未产生信誉事件"
+            />
+          </PanelCard>
 
-        <!-- API status diagnostics -->
-        <PanelCard :title="fallbackMode ? 'API 状态 (fallback)' : '后端聚合状态'">
-          <div v-if="panoramaError && !fallbackMode" class="ep-right__error">
+          <!-- Audit Timeline -->
+          <PanelCard title="审计时间线">
+            <div
+              v-if="loading"
+              class="ep-center__loading"
+            >
+              加载中...
+            </div>
+            <template v-else-if="auditTimeline.length > 0">
+              <div class="audit-timeline">
+                <div
+                  v-for="evt in auditTimeline"
+                  :key="evt.id"
+                  class="audit-event"
+                >
+                  <div class="audit-event__header">
+                    <span class="audit-event__ts">{{ formatTimestamp(evt.timestamp) }}</span>
+                    <StatusBadge
+                      :text="evt.status"
+                      :tone="eventStatusTone(evt.status)"
+                      :dot="true"
+                    />
+                  </div>
+                  <div class="audit-event__body">
+                    <span
+                      v-if="evt.source"
+                      class="audit-event__source"
+                    >{{ evt.source }}</span>
+                    <span class="audit-event__action">{{ evt.action }}</span>
+                  </div>
+                  <div class="audit-event__meta">
+                    <span
+                      v-if="evt.actor"
+                      class="audit-event__actor"
+                    >{{ evt.actor }}</span>
+                    <span
+                      v-if="evt.domain"
+                      class="audit-event__domain"
+                    >{{ evt.domain }}</span>
+                    <EvidenceLink
+                      v-if="evt.evidence_id"
+                      :evidence-id="evt.evidence_id"
+                      @click="navigateToEvidence"
+                    />
+                  </div>
+                </div>
+              </div>
+            </template>
+            <EmptyState
+              v-else
+              variant="planned"
+              title="暂无审计事件"
+              :description="fallbackMode
+                ? '前端聚合 MVP：审计时间线需后端 /ops/entities/{id}/panorama 接口支持'
+                : '该实体暂无审计事件记录'"
+            />
+          </PanelCard>
+
+          <!-- API status diagnostics -->
+          <PanelCard :title="fallbackMode ? 'API 状态 (fallback)' : '后端聚合状态'">
+            <div
+              v-if="panoramaError && !fallbackMode"
+              class="ep-right__error"
+            >
+              <ApiErrorBlock
+                :message="panoramaError"
+                :on-retry="fetchPanorama"
+              />
+            </div>
+            <div
+              v-else
+              class="api-status-list"
+            >
+              <div
+                v-for="api in apiStatusList"
+                :key="api.name"
+                class="api-status-item"
+              >
+                <span class="api-status-name">{{ api.name }}</span>
+                <StatusBadge
+                  :text="api.ok ? 'OK' : 'ERROR'"
+                  :tone="api.ok ? 'success' : 'danger'"
+                  :dot="true"
+                />
+                <span
+                  v-if="api.elapsed"
+                  class="api-status-time"
+                >{{ api.elapsed }}ms</span>
+              </div>
+            </div>
+            <div
+              v-if="panorama"
+              class="ep-diagnostics"
+            >
+              <div
+                v-for="d in panorama.diagnostics"
+                :key="d.chain"
+                class="ep-diagnostic"
+              >
+                <span class="ep-diagnostic__chain">{{ d.chain }}</span>
+                <span class="ep-diagnostic__error">{{ d.error }}</span>
+              </div>
+            </div>
+          </PanelCard>
+
+          <div
+            v-for="err in apiErrors"
+            :key="err.name"
+          >
             <ApiErrorBlock
-              :message="panoramaError"
-              :on-retry="fetchPanorama"
+              :message="err.message"
+              :http-status="err.httpStatus"
             />
           </div>
-          <div v-else class="api-status-list">
-            <div
-              v-for="api in apiStatusList"
-              :key="api.name"
-              class="api-status-item"
-            >
-              <span class="api-status-name">{{ api.name }}</span>
-              <StatusBadge
-                :text="api.ok ? 'OK' : 'ERROR'"
-                :tone="api.ok ? 'success' : 'danger'"
-                :dot="true"
-              />
-              <span v-if="api.elapsed" class="api-status-time">{{ api.elapsed }}ms</span>
-            </div>
-          </div>
-          <div v-if="panorama" class="ep-diagnostics">
-            <div
-              v-for="d in panorama.diagnostics"
-              :key="d.chain"
-              class="ep-diagnostic"
-            >
-              <span class="ep-diagnostic__chain">{{ d.chain }}</span>
-              <span class="ep-diagnostic__error">{{ d.error }}</span>
-            </div>
-          </div>
-        </PanelCard>
-
-        <div v-for="err in apiErrors" :key="err.name">
-          <ApiErrorBlock
-            :message="err.message"
-            :http-status="err.httpStatus"
-          />
-        </div>
         </template>
       </div>
     </template>

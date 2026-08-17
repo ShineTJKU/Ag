@@ -3,11 +3,18 @@
     <template #left>
       <div class="ua-left">
         <div class="ua-topbar">
-          <button class="nav-btn" @click="router.push('/dashboard')">
+          <button
+            class="nav-btn"
+            @click="router.push('/dashboard')"
+          >
             <span class="nav-btn__arrow">&lsaquo;</span>
             <span>返回</span>
           </button>
-          <button class="nav-btn" :disabled="loading" @click="refresh">
+          <button
+            class="nav-btn"
+            :disabled="loading"
+            @click="refresh"
+          >
             <span :class="['nav-btn__icon', { 'is-spinning': loading }]">&#x21BB;</span>
             <span>刷新</span>
           </button>
@@ -29,7 +36,11 @@
               :class="[`domain-chip--${d.value}`, { 'is-active': activeDomain === d.value }]"
               @click="activeDomain = d.value"
             >
-              <DomainTag v-if="d.value !== 'all'" :domain="d.value as any" size="sm" />
+              <DomainTag
+                v-if="d.value !== 'all'"
+                :domain="d.value as any"
+                size="sm"
+              />
               <span>{{ d.label }}</span>
               <span class="domain-chip__count">{{ domainCount(d.value) }}</span>
             </button>
@@ -61,7 +72,10 @@
               :key="d.domain"
               class="stat-item"
             >
-              <DomainTag :domain="d.domain" size="sm" />
+              <DomainTag
+                :domain="d.domain"
+                size="sm"
+              />
               <strong class="stat-item__value">{{ d.count }}</strong>
             </div>
           </div>
@@ -75,11 +89,20 @@
           :title="fallbackMode ? '统一审计日志 (fallback)' : '统一审计日志 (后端聚合)'"
           :extra="`${filteredEntries.length} 条`"
         >
-          <div v-if="loading" class="ua-center__loading">
+          <div
+            v-if="loading"
+            class="ua-center__loading"
+          >
             加载中...
           </div>
-          <div v-else-if="unifiedError && !fallbackMode" class="ua-center__error">
-            <ApiErrorBlock :message="unifiedError" :on-retry="refresh" />
+          <div
+            v-else-if="unifiedError && !fallbackMode"
+            class="ua-center__error"
+          >
+            <ApiErrorBlock
+              :message="unifiedError"
+              :on-retry="refresh"
+            />
           </div>
           <template v-else-if="filteredEntries.length > 0">
             <TimelineView :entries="filteredEntries" />
@@ -89,8 +112,8 @@
             title="无匹配记录"
             :description="allEntries.length === 0
               ? (fallbackMode
-                  ? '前端聚合 MVP：所有数据源均为空或加载失败'
-                  : '所有数据源均为空或加载失败')
+                ? '前端聚合 MVP：所有数据源均为空或加载失败'
+                : '所有数据源均为空或加载失败')
               : '当前筛选条件下没有匹配的审计记录'"
             :compact="true"
           />
@@ -115,15 +138,24 @@
               />
             </div>
           </div>
-          <div v-if="fallbackMode" class="source-note">
+          <div
+            v-if="fallbackMode"
+            class="source-note"
+          >
             统一审计 API (GET /audit/unified) 未接入 (NOT_IMPLEMENTED)，当前为前端聚合 fallback
           </div>
-          <div v-else-if="!loading && !unifiedError" class="source-note source-note--ok">
+          <div
+            v-else-if="!loading && !unifiedError"
+            class="source-note source-note--ok"
+          >
             数据源状态由后端 auditunifiedsvc 返回；Merkle 条目仅显示 merkle_root
           </div>
         </PanelCard>
 
-        <div v-for="err in sourceErrors" :key="err.name">
+        <div
+          v-for="err in sourceErrors"
+          :key="err.name"
+        >
           <ApiErrorBlock :message="err.message" />
         </div>
       </div>

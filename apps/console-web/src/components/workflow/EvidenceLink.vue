@@ -7,7 +7,11 @@
     @click="$emit('click', evidenceId)"
   >
     <span class="evidence-link__id">{{ displayId }}</span>
-    <svg class="evidence-link__icon" viewBox="0 0 12 12" fill="none">
+    <svg
+      class="evidence-link__icon"
+      viewBox="0 0 12 12"
+      fill="none"
+    >
       <path
         d="M8.5 1.5L10.5 3.5M7.5 2.5L2.5 7.5L1.5 10.5L4.5 9.5L9.5 4.5"
         stroke="currentColor"

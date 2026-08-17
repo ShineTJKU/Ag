@@ -324,7 +324,10 @@
                     v-if="t.evidence_id"
                     :evidence-id="t.evidence_id"
                   />
-                  <span v-else class="task-list__ev task-list__ev--empty">--</span>
+                  <span
+                    v-else
+                    class="task-list__ev task-list__ev--empty"
+                  >--</span>
                 </span>
                 <span class="task-list__col task-list__col--merkle">
                   <span
@@ -332,7 +335,10 @@
                     class="task-list__ev task-list__ev--mono"
                     :title="t.merkle_root"
                   >{{ truncateHash(t.merkle_root) }}</span>
-                  <span v-else class="task-list__ev task-list__ev--empty">--</span>
+                  <span
+                    v-else
+                    class="task-list__ev task-list__ev--empty"
+                  >--</span>
                 </span>
                 <span class="task-list__col task-list__col--tx">
                   <span
@@ -340,13 +346,19 @@
                     class="task-list__ev task-list__ev--mono"
                     :title="t.tx_hash"
                   >{{ truncateHash(t.tx_hash) }}</span>
-                  <span v-else class="task-list__ev task-list__ev--empty">--</span>
+                  <span
+                    v-else
+                    class="task-list__ev task-list__ev--empty"
+                  >--</span>
                 </span>
                 <span class="task-list__col task-list__col--blk">
                   <span v-if="t.block_number != null && t.block_number > 0">
                     {{ t.block_number }}
                   </span>
-                  <span v-else class="task-list__ev task-list__ev--empty">--</span>
+                  <span
+                    v-else
+                    class="task-list__ev task-list__ev--empty"
+                  >--</span>
                 </span>
                 <span class="task-list__col task-list__col--anchor">
                   <!-- Use AnchorStatusCell with honest display — evidence insert != ANCHORED -->

@@ -42,7 +42,10 @@
           class="workflow-stage__dot"
         />
         <!-- pending dot -->
-        <span v-else class="workflow-stage__dot workflow-stage__dot--pending" />
+        <span
+          v-else
+          class="workflow-stage__dot workflow-stage__dot--pending"
+        />
       </div>
       <span class="workflow-stage__label">{{ stage.label }}</span>
       <!-- connecting line (except last) -->

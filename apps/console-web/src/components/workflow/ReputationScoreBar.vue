@@ -27,10 +27,16 @@
       v-if="positiveCount != null || negativeCount != null"
       class="reputation-score-bar__counts"
     >
-      <span v-if="positiveCount != null" class="reputation-score-bar__pos">
+      <span
+        v-if="positiveCount != null"
+        class="reputation-score-bar__pos"
+      >
         +{{ positiveCount }}
       </span>
-      <span v-if="negativeCount != null" class="reputation-score-bar__neg">
+      <span
+        v-if="negativeCount != null"
+        class="reputation-score-bar__neg"
+      >
         -{{ negativeCount }}
       </span>
     </div>
