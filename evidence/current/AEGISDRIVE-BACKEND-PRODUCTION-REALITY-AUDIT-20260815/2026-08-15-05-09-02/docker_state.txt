@@ -1,0 +1,23 @@
+aegisdrive-besu-validator-04|aegisdrive/besu:24.5.2-qbft-final|Up 43 minutes|8545-8547/tcp, 8550-8551/tcp, 30303/tcp
+aegisdrive-besu-validator-03|aegisdrive/besu:24.5.2-qbft-final|Up 43 minutes|8545-8547/tcp, 8550-8551/tcp, 30303/tcp
+aegisdrive-besu-validator-01|aegisdrive/besu:24.5.2-qbft-final|Up 43 minutes|8545-8547/tcp, 8550-8551/tcp, 30303/tcp
+aegisdrive-besu-qbft-rpc|aegisdrive/besu:24.5.2-qbft-final|Up 43 minutes|0.0.0.0:8545->8545/tcp, [::]:8545->8545/tcp
+aegisdrive-besu-validator-02|aegisdrive/besu:24.5.2-qbft-final|Up 43 minutes|8545-8547/tcp, 8550-8551/tcp, 30303/tcp
+aegisdrive-keri-verifier|4a394685334c|Up 2 hours|127.0.0.1:8600->8600/tcp
+aegisdrive-minio|minio/minio:RELEASE.2025-04-22T22-12-26Z|Up 10 hours|0.0.0.0:9000-9001->9000-9001/tcp, [::]:9000-9001->9000-9001/tcp
+p07-besu-rpc|aegisdrive/besu:24.5.2-qbft-final|Exited (255) 45 hours ago|8546-8547/tcp, 8550-8551/tcp, 30303/tcp, 0.0.0.0:8557->8545/tcp
+aegisdrive-cloud-anchor-worker|aegisdrive-cloud-workers:rm2-08h-fix|Exited (255) 45 hours ago|
+aegisdrive-cloud-evidence-ingest-worker|aegisdrive-cloud-workers:rm2-08h-fix|Exited (255) 45 hours ago|
+aegisdrive-cloud-evidence-worker|aegisdrive-cloud-workers:rm2-08h-fix|Exited (255) 45 hours ago|
+aegisdrive-cloud-v2x-worker|aegisdrive-cloud-workers:rm2-08h-fix|Exited (255) 45 hours ago|
+aegisdrive-gateway-v2|aegisdrive-gateway-v2:latest|Exited (255) 2 days ago|0.0.0.0:8081->8080/tcp
+aegisdrive-cloud-api|aegisdrive-cloud-api-go:latest|Exited (255) 45 hours ago|0.0.0.0:8000->8000/tcp
+aegisdrive-mysql|mysql:8.4|Exited (255) 45 hours ago|33060/tcp, 127.0.0.1:3307->3306/tcp
+aegisdrive-redis|redis:7.4-alpine|Exited (255) 45 hours ago|127.0.0.1:6379->6379/tcp
+cloud-api-rm2a-08h-final|aegisdrive-cloud-api-go:rm2-08h-fix|Exited (255) 2 days ago|0.0.0.0:8002->8000/tcp
+cloud-api-rm2a-local|bf9ac20e4d66|Exited (255) 2 days ago|127.0.0.1:8001->8000/tcp
+p07-besu-validator-4|aegisdrive/besu:24.5.2-qbft-final|Exited (143) 27 hours ago|
+p07-besu-validator-2|aegisdrive/besu:24.5.2-qbft-final|Exited (143) 27 hours ago|
+p07-besu-validator-1|aegisdrive/besu:24.5.2-qbft-final|Exited (143) 27 hours ago|
+p07-besu-validator-3|aegisdrive/besu:24.5.2-qbft-final|Exited (143) 27 hours ago|
+aegisdrive-rm2-mysql|mysql:8.4|Up 2 hours (healthy)|127.0.0.1:33308->3306/tcp

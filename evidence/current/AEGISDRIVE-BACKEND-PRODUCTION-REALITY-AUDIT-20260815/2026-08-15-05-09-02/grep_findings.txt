@@ -1,0 +1,79 @@
+# GREP FINDINGS (production code, *_test.go and vendor excluded)
+
+## pattern: TODO → 0 production hits
+
+## pattern: FIXME → 0 production hits
+
+## pattern: NOT_IMPLEMENTED → 15 production hits
+internal\http\handlers\audit_unified.go:12 // only when the backend returns 501/NOT_IMPLEMENTED (with a visible fallback
+internal\http\handlers\audit_unified.go:52 response.Error(w, r, http.StatusNotImplemented, "NOT_IMPLEMENTED",
+internal\http\handlers\aud_status.go:34 response.Error(w, r, http.StatusNotImplemented, "NOT_IMPLEMENTED",
+internal\http\handlers\api_v2_projection.go:317 response.Error(w, r, http.StatusInternalServerError, "NOT_IMPLEMENTED", "operations service not wired")
+internal\http\handlers\api_v2_projection.go:343 response.Error(w, r, http.StatusInternalServerError, "NOT_IMPLEMENTED", "operations service not wired")
+internal\http\handlers\operations.go:34 response.Error(w, r, http.StatusInternalServerError, "NOT_IMPLEMENTED", "operations service not wired")
+internal\http\handlers\ops.go:12 // and only on 501/NOT_IMPLEMENTED does it fall back to legacy frontend
+internal\http\handlers\ops.go:50 response.Error(w, r, http.StatusNotImplemented, "NOT_IMPLEMENTED",
+internal\http\handlers\ops_aggregation.go:21 response.Error(w, r, http.StatusNotImplemented, "NOT_IMPLEMENTED",
+internal\http\handlers\ops_aggregation.go:39 response.Error(w, r, http.StatusNotImplemented, "NOT_IMPLEMENTED",
+internal\http\handlers\ops_aggregation.go:89 response.Error(w, r, http.StatusNotImplemented, "NOT_IMPLEMENTED",
+internal\http\handlers\ops_aggregation.go:113 response.Error(w, r, http.StatusNotImplemented, "NOT_IMPLEMENTED",
+internal\http\handlers\ops_aggregation.go:142 response.Error(w, r, http.StatusNotImplemented, "NOT_IMPLEMENTED",
+internal\http\handlers\ops_aggregation.go:160 response.Error(w, r, http.StatusNotImplemented, "NOT_IMPLEMENTED",
+internal\http\handlers\ops_aggregation.go:180 response.Error(w, r, http.StatusNotImplemented, "NOT_IMPLEMENTED", err.Error())
+
+## pattern: not implemented → 6 production hits
+internal\application\audstatussvc\service.go:76 //   - AUD-09..AUD-11: PLANNED (Command worker full chain not implemented)
+internal\application\audstatussvc\service.go:208 Description: "Command module create -> poll -> ack full link not implemented; worker in PLANNED state.",
+internal\application\audstatussvc\service.go:217 Description: "Cloud -> vehicle command delivery/ack/timeout state machine not implemented.",
+internal\application\audstatussvc\service.go:226 Description: "Command lifecycle audit events and evidence correlation not implemented.",
+internal\application\auditunifiedsvc\service.go:16 //   - Command AUD-09/10/11 events that are not implemented return PLANNED,
+internal\http\handlers\audit_unified.go:22 //   - Command AUD-09/10/11 events that are not implemented return PLANNED,
+
+## pattern: panic\("TODO"\) → 0 production hits
+
+## pattern: return nil → 680 production hits
+cmd\ota-verify-tool\main.go:121 return nil
+cmd\ota-verify-tool\main.go:138 return nil
+cmd\ota-verify-tool\main.go:155 return nil
+cmd\ota-verify-tool\main.go:167 return nil
+cmd\ota-verify-tool\main.go:200 return nil
+cmd\ota-verify-tool\main.go:224 return nil
+cmd\ota-verify-tool\main.go:271 return nil
+cmd\ota-verify-tool\main.go:303 return nil
+cmd\ota-verify-tool\main.go:317 return nil
+cmd\ota-verify-tool\main.go:482 return nil, fmt.Errorf("private key not generated")
+cmd\ota-verify-tool\main.go:496 return nil, fmt.Errorf("sign gateway request: %w", err)
+cmd\ota-verify-tool\main.go:546 return nil
+cmd\ota-verify-tool\main.go:607 return nil
+internal\protocol\merkle.go:60 return nil
+internal\protocol\merkle.go:157 return nil, errors.New("merkle: empty entries not allowed")
+internal\protocol\merkle.go:160 return nil, fmt.Errorf("merkle: leaf index %d out of range [0,%d)", leafIndex, len(entries))
+internal\protocol\merkle.go:164 return nil, err
+internal\protocol\fingerprint.go:109 return nil, fmt.Errorf("fingerprint: nil public key")
+internal\protocol\canonical_json.go:54 return nil, fmt.Errorf("canonical json: marshal: %w", err)
+internal\protocol\canonical_json.go:60 return nil, fmt.Errorf("canonical json: decode: %w", err)
+internal\protocol\canonical_json.go:64 return nil, err
+internal\protocol\canonical_json.go:123 return nil
+cmd\gateway-sign-rig\main.go:81 return nil, err
+cmd\gateway-sign-rig\main.go:84 return nil, fmt.Errorf("private key must be 32 bytes")
+cmd\gateway-sign-rig\main.go:127 return nil
+  ...(655 more)
+
+## pattern: PLACEHOLDER → 0 production hits
+
+## pattern: placeholder → 15 production hits
+internal\application\operationssvc\auditchain.go:304 WHERE a.evidence_id IN (` + placeholders(len(ids)) + `)
+internal\application\operationssvc\auditchain.go:408 func placeholders(n int) string {
+internal\application\opssvc\service.go:644 // placeholder). Earlier the format string was passed as a 4th arg, which
+internal\application\opssvc\service.go:646 // placeholders (subject_id / vehicle_id / gateway_id). Embed the format
+internal\application\opssvc\service.go:679 // note in queryTrustEventTimeline. The SQL has only 1 '?' placeholder
+internal\infrastructure\outbox\outbox.go:316 placeholders := make([]string, len(ids))
+internal\infrastructure\outbox\outbox.go:320 placeholders[i] = "?"
+internal\infrastructure\outbox\outbox.go:327 `, strings.Join(placeholders, ","))
+internal\infrastructure\crypto\public_key.go:86 // FINGERPRINT_ONLY placeholder instead of a real public key.
+internal\infrastructure\crypto\public_key.go:92 // that can be parsed (i.e. not a placeholder and not a bare fingerprint hash).
+internal\infrastructure\migrations\migrations.go:2231 //     real parseable key (FINGERPRINT_ONLY placeholder, bare 64-hex legacy
+internal\infrastructure\migrations\migrations.go:2236 // Historical rows that were already anchored on chain with the placeholder
+internal\http\handlers\evidence_extra.go:199 placeholders := strings.TrimRight(strings.Repeat("?,", len(payload.EvidenceIDs)), ",")
+internal\http\handlers\evidence_extra.go:211 `, placeholders), queryArgs...)
+internal\http\handlers\trust_events.go:70 // placeholders — no string interpolation of user input.

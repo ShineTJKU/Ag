@@ -1,0 +1,30 @@
+5e55621f (HEAD -> feature/rm2-01b-keri-go) test(console-web): FRONTEND-F1 acceptance (F1-01..15) + SEMANTIC-CONTROL-R1 42 tests + evidence
+0c702bc3 feat(console-web): FRONTEND-F1 typed /console data client + SEMANTIC-CONTROL-R1 unified semantics (UNKNOWN first-class, no KERI change)
+e310e8fb task(keri-besu): authorize KB-01 authority-bypass remediation
+0b6cf30f docs(keri-besu): define dual-finality control-plane baseline
+54227b46 docs(governance): approve KERI-Besu dual-finality architecture baseline
+47a49909 docs(final): Round 2 — TASK-09 PASS + CPDL E2/E3 + E4 RELEASED (chain fully connected)
+b5ce0b1b docs(cpdl): E2/E3 implementation + E4 readiness gate = RELEASED (10/10)
+8bc99321 test(cpdl): E2/E3 acceptance — deterministic pagination + Vehicle360 + operation_id activity
+419f5956 feat(cpdl): CPDL E2/E3 — /console/* vehicle list pagination + Vehicle360 + activity (authority-annotated)
+23de46b6 docs(evidence): TASK-09 acceptance + card
+69b04f59 test(governance): TASK-09 acceptance — persisted grant + restart read-back + anchored-only ACTIVE
+5807c054 feat(governance): TASK-09 — persist governance authorization grants (up102 + outbox anchored ACTIVE)
+9052bc73 docs(tasks): long-run status — TASK-05..10 verdicts + CPDL remaining
+506dec17 docs(cpdl): CPDL-0 contract design + E4 readiness gate (honest) + long-run final report
+0c80f877 test(wiring): align NewService signatures with TASK-07/08 evidence writer
+dee362e8 docs(evidence): TASK-07/08/10 acceptance + D1/D2/D3 final audit docs
+63eeb0d2 test(evidence): TASK-07/08/10 acceptance — chained DK/V2X evidence + DK status truth
+a7372528 feat(evidence): TASK-07 DK evidence canonical (EvidenceWriter->PostEvent); TASK-08 V2X candidate evidence write-back; TASK-10 DK status truth (no ota_key_grants)
+8d160a81 docs(evidence): TASK-06 threading card + implementation + acceptance
+4831c905 test(opthread): TASK-06 acceptance — DK one-operation-per-request + V2X final-decision binding + restart
+14e0aa47 feat(opthread): TASK-06 — stable operation_id for DK online / V2X final decision / governance authorize+revoke (up101)
+17264f88 docs(evidence): TASK-05 inventory/canonical/matrix/implementation/acceptance
+912c3b24 test(operationstate): TASK-05 state×state matrix + canonical lifecycle integration + up77 16-state assertions
+fab19fa8 feat(operationstate): canonical 16-state Operation Lifecycle — single source for DB/service/worker (TASK-05)
+217e784c docs(tasks): Wave-1 ACCEPTED, Wave-2 TASK-05 start
+f5d8dd55 evidence(pre-cpdl): Wave-1 16-chain re-audit (BROKEN=0) + WAVE-1 FREEZE record
+ec406362 evidence(keri): E1-R2 FAIL reproduction + E1-R3 acceptance PASS + Wave-1 evidence
+10cbf3b7 docs(tasks): PRE-CPDL Wave-1 cards + E1-R2/RM2 status (acceptance PASS R3b)
+53fd2ddd test(keri): E1 harness itoa fix (seq>=4); G9C legacy-oracle guard probes python in container
+b8fc8d5f fix(keri): durable KEL replay no-op — skip commit on exact replay (KERI-02-RM2)

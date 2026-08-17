@@ -1,0 +1,29 @@
+# TEST RESULTS — acceptance integration suite (real MySQL, project test isolation)
+Command: go test -tags integration -count=1 -v -timeout 900s ./internal/http/handlers/ -run 'TestCPDLVehicles_Pagination_And_Vehicle360_RealDB|TestDigitalKeyStatusUsesDKTruth_RealDB|TestGovernanceAuthzPersisted_RealDB|TestOpThread_DKOnline_OneOperationPerRequest|TestOpThread_V2XFinalDecisionBindsOperation|TestRBACPermission|TestV2SecurityBoundary|TestV2KeriAuthority'
+Workdir: apps/cloud-api-go
+DB: aegisdrive_rm2_test @127.0.0.1:33308 (real MySQL, test DSN aegis_rm2_test:rm2_test_pw_2026)
+Result: ALL PASS (exit code 0)
+
+=== RUN TestCPDLVehicles_Pagination_And_Vehicle360_RealDB --- PASS (0.13s)
+  - /console/vehicles deterministic cursor pagination, no dup/omission; Vehicle360 blocks + authority annotations; UNKNOWN identity honest
+=== RUN TestDigitalKeyStatusUsesDKTruth_RealDB --- PASS (0.06s)
+  - digital-key status reads server-authoritative DK truth tables (not ota_key_grants)
+=== RUN TestGovernanceAuthzPersisted_RealDB --- PASS (0.12s)
+  - governance authorization grant persisted + restart read-back + anchored-only ACTIVE
+=== RUN TestV2KeriAuthority --- PASS (5/5 subtests, 0.04s)
+  - valid verifier verdict relayed with COMPLETE envelope, handler writes NO derived state
+  - legacy flattened body rejected 400 KERI_EVENT_MATERIAL_REQUIRED (zero mutation)
+  - subject_id != aid rejected 400 SUBJECT_AID_MISMATCH
+  - invalid verdict fails closed, zero DB mutation
+  - unreachable verifier fails closed 503, zero DB mutation
+=== RUN TestOpThread_DKOnline_OneOperationPerRequest --- PASS (1.31s)
+=== RUN TestOpThread_V2XFinalDecisionBindsOperation --- PASS (0.63s)
+=== RUN TestRBACPermission --- PASS (4/4)
+  - authorization_revoke / grant_revoke / ops_requests_read PASS
+  - with_permission_reaches_handler: gate passes, handler returns 501 BACKEND_REQUIRED when service NOT injected (test-only context; production main.go DOES inject all services)
+=== RUN TestV2SecurityBoundary --- PASS (5/5)
+  - anonymous reads 401 / anonymous control write 401 / no-perm 403 / auth read reaches handler / identity:control passes gate
+
+NOTE: after this run, rm2_test DB gained 1-row leftovers (governance_authorization_grants=1, ota_key_grants=1, kel_current_state=1, keri_control_transitions=1, governance_anchor_outbox=1) — test artifacts in the project's designated test DB (project test isolation), not production data.
+
+NOT_RUN: cloud-api live HTTP smoke (service not running), MinIO object-write tests (would mutate), Besu tx submission tests (would mutate chain).

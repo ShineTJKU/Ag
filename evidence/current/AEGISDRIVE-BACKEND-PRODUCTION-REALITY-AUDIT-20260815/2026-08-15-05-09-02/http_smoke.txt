@@ -1,0 +1,7 @@
+# HTTP SMOKE (read-only, 2026-08-15)
+- GET http://127.0.0.1:8545 (JSON-RPC POST eth_chainId/eth_blockNumber/net_peerCount): chainId=20261209 block=1238 peers=4 [OK]
+- GET http://127.0.0.1:8600/health: 404 (KERI has no /health; routes /v1/events/verify, /v1/aids/{aid}/state, /v1/aids/{aid}/recover)
+- MinIO S3 ListBuckets (minioadmin/minioadmin123): [aegisdrive-ota] empty [OK]
+- MySQL read-only via pymysql @33308: OK (see db_readback.txt)
+- http://127.0.0.1:8000 (cloud-api): NOT LISTENING — cloud-api not running, live endpoint smoke NOT RUN
+- http://127.0.0.1:8081 (gateway-v2): NOT LISTENING

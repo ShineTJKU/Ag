@@ -1,0 +1,23 @@
+# relevant_diffs.txt — key diffs relevant to the protocol layer (HEAD 5e55621f)
+## 1. internal/protocol copies (cloud-api-go vs cloud-workers-go) — verified byte-diff
+- canonical_json.go / evidence_hash.go / signature.go / fingerprint.go / merkle.go(code) / merkle_test.go: BYTE-IDENTICAL
+- merkle.go: 1 doc-comment line differs (self-reference to sibling app path), code identical
+- states.go: workers SUPERSET (+49 lines legacy OTA phase aliases + MapOTAPhaseLegacyAlias; C++ also has it => 3 copies)
+- errors.go: api SUPERSET (+10 P2-1 codes, ZERO call sites; comment claiming handlers/workers/Gateway reference them is FALSE); workers has 17 codes only => SEMANTIC_DRIFT
+- verify.go: workers-only, function-for-function duplicate of api internal/infrastructure/crypto/gateway_signature.go (incl. P0-6 low-S) => 3rd copy of signature verification
+- protocol_test.go: api has GoCppParity fixture test; workers has legacy-alias tests => asymmetric coverage
+## 2. Contract-vs-contract conflicts (from 02 inventory)
+- gateway_signed_request_contract: §4 pipe-format vs §5 worked-example uses \n; §10 "exactly 4 error codes" vs 18 in middleware; §2 GatewaySignature header not read (X-Aegis-Signature only)
+- gateway_profile_identity_contract vs protocol_contract_v1 §3: AEGIS role inverted (production vs legacy)
+- runtime_status_contract §2 7-value enum vs code/golden-cases batch vocabulary (BATCHED, no PENDING_CHAIN); evidence_batches.status has NO CHECK so both storable
+- evidence_integrity_contract claims "C++ BatchRoot stub returns empty" vs code: FULL concat-hash implementation with tests
+- ota_install_response_contract 9-value install_status vs C++ writes "INSTALLED" (not in enum) vs protocol_v1 §7.2 13 phases
+- docker_network_contract(protocols/) STALE vs docker_network_contract(deployment/) + actual compose (gateway-cpp:8200, PROXY_API_TARGET)
+## 3. Missing referenced artifacts (CONTRACT_MISSING provenance)
+- packages/canonical references registry/schema-registry.yaml, registry/crypto-registry.yaml, registry/error-codes.csv, "05 canonical-encoding.md" — NONE exist in checkout or git history
+## 4. Baseline-cited authority stubs
+- docs/architecture/system_architecture.md / evidence_model.md / chain_governance.md / api_contract.md / acceptance_criteria.md: 7-line boilerplate stubs, yet cited by baseline README / AGENTS.md / capabilities.yaml
+## 5. Live vs source schema drift (prior audit, re-confirmed)
+- schema_migrations live max=104 (up103 control_state_provenance, up104 control_state_quarantine) vs working-tree source ends at 102; versions 60-63 absent from source
+## 6. The one clean doc-code-DB agreement
+- up83 chk_operations_status_16 + packages/canonical/operationstate (16-state) + RM2-00B §3.6: consistent

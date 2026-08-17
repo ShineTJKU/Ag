@@ -1,0 +1,37 @@
+# DB READBACK (read-only, 2026-08-15)
+## MySQL aegisdrive_rm2_test @127.0.0.1:33308 (docker aegisdrive-rm2-mysql, healthy)
+- databases: aegisdrive_full_e2e, aegisdrive_rm2_test, aegisdrive_rm2_tgrtest, aegistrust_audit_wp8, aegistrust_wp10_test, aegistrust_wp8_test, aegistrust_wp9_test
+- aegisdrive_rm2_test: 188 tables; schema_migrations applied = 100 (latest versions 104,103,102,101,100,99,98,97)
+- ROW COUNTS (all ZERO unless noted):
+  vehicles=0 gateways=0 vehicle_gateway_bindings=0
+  digital_key_authorizations=0 digital_key_grants=0 digital_key_requests=0 offline_dk_leases=0
+  evidence_events=0 evidence_batches=0 evidence_anchors=0 evidence_anchor_receipt=0 evidence_outbox=0
+  governance_authorization_grants=0 governance_anchor_outbox=0 operations=0 operator_audit_logs=0
+  ota_campaigns=0 ota_install_tasks=0 ota_release_proposals=0 firmware_releases=0 firmware_chunks=0 ota_key_grants=0 ota_permits=0
+  v2x_candidates=0 v2x_candidate_supports=0 v2x_reputation=0 v2x_events=0 v2x_evidence_batches=0
+  users=1 roles=1 permissions=23 role_permissions=23
+  control_events=0 control_states=1 (subject_id=legacy-row aid=ELEGACY synthetic placeholder created 2026-08-15 03:03:33)
+  keri_control_outbox=8 (all PENDING, tx_hash='', block_number=0, stages endorse/finalize/ack, transition_id=0x67c1...)
+  chain_anchors=0 settlement_record=0 settlement_outbox=0 trust_events=0 entity_reputation=0 reputation_events=0
+- Other DBs also empty of business rows: aegisdrive_full_e2e (188 tables, 0 rows), aegistrust_wp8/9/10_test (0 rows)
+- Local mysqld @3306: authentication failed with known dev creds (root/root, aegisdrive_app/dev-pw) — not probed further.
+
+CONCLUSION: No live business data exists in ANY database. Runtime is schema-complete but data-empty.
+
+## MinIO @127.0.0.1:9000 (docker aegisdrive-minio, up)
+- buckets: [aegisdrive-ota] — EMPTY (0 objects, recursive count 0)
+
+## Besu RPC @127.0.0.1:8545 (docker aegisdrive-besu-qbft-rpc + 4 validators, up)
+- eth_chainId=0x1352959 (20261209) blockNumber=0x4d6 (1238) net_peerCount=0x4 (4)
+
+## KERI verifier @127.0.0.1:8600 (docker aegisdrive-keri-verifier, up)
+- routes (from source): POST /v1/events/verify, GET /v1/aids/{aid}/state, POST /v1/aids/{aid}/recover
+- /health returns 404 (no such route)
+- container log: "keri-verifier-go listening on :8600 (authority=go, verified-control-state sink wired)" at 2026-08-15 02:47:19
+- KERI_GO_DSN -> aegis_rm2_test@tcp(rm2-mysql:3306)/aegisdrive_rm2_test (same rm2 DB)
+
+## Cloud API / Gateway / Workers
+- cloud-api container EXITED 45h ago; no listener on 8000/8001/8002. aegisdrive-cloud-api NOT RUNNING.
+- gateway-v2 container EXITED 2d ago; no listener on 8081.
+- cloud workers (evidence/ingest/anchor/v2x) containers EXITED 45h ago.
+- => NO live HTTP smoke of cloud-api possible this round (recorded as NOT_RUN).

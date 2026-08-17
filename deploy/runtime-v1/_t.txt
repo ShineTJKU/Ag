@@ -1,0 +1,6 @@
+# Test doc
+| step | check |
+|------|-------|
+| 1 | GET /runtime/info -> build.git_commit |
+READ FAILURE MUST NOT AUTO-TRIGGER CONTRACT REDEPLOYMENT.
+symptom: API returns empty array
